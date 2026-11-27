@@ -8,7 +8,7 @@ from typing import Optional
 from pathlib import Path
 from pydantic import BaseModel, Field
 
-from fastapi import APIRouter, UploadFile, File, HTTPException, Form
+from fastapi import APIRouter, UploadFile, File, HTTPException, Form, Depends
 from fastapi.background import BackgroundTasks
 
 from models.schemas import DocumentList, IngestTextRequest, IngestUrlRequest
@@ -16,6 +16,9 @@ from services import rag_service
 from services.rag_store import rag_store
 from services.rag_store import DocumentMetadata
 from config import settings
+from routes.auth import require_user
+from services.request_context import can_access_document
+from services.url_guard import BlockedURLError
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/documents", tags=["documents"])
@@ -25,32 +28,44 @@ def _meta_to_dict(m: DocumentMetadata) -> dict:
     return m.to_dict()
 
 
+def _owned(metadata: Optional[dict], user: dict) -> dict:
+    """Stamp the uploader as owner; client-supplied owner fields are overwritten."""
+    return {**(metadata or {}), "owner_id": user["id"]}
+
+
+def _get_visible(doc_id: str, user: dict) -> DocumentMetadata:
+    meta = rag_store.get(doc_id)
+    # 404 (not 403) for other users' documents, so ids can't be probed.
+    if not meta or not can_access_document(user, meta.metadata):
+        raise HTTPException(status_code=404, detail="Document not found")
+    return meta
+
+
 @router.get("", response_model=DocumentList)
-async def list_documents():
-    docs = [_meta_to_dict(d) for d in rag_store.list()]
+async def list_documents(user: dict = Depends(require_user)):
+    docs = [_meta_to_dict(d) for d in rag_store.list() if can_access_document(user, d.metadata)]
     return {"documents": docs}
 
 
 @router.get("/{doc_id}")
-async def get_document(doc_id: str):
-    meta = rag_store.get(doc_id)
-    if not meta:
-        raise HTTPException(status_code=404, detail="Document not found")
+async def get_document(doc_id: str, user: dict = Depends(require_user)):
+    meta = _get_visible(doc_id, user)
     return {"meta": _meta_to_dict(meta), "chunks": rag_store.chunks(doc_id)}
 
 
 @router.delete("/{doc_id}")
-async def delete_document(doc_id: str):
+async def delete_document(doc_id: str, user: dict = Depends(require_user)):
+    _get_visible(doc_id, user)
     if not rag_store.delete(doc_id):
         raise HTTPException(status_code=404, detail="Document not found")
     return {"message": "Document deleted", "document_id": doc_id}
 
 
 @router.post("/text")
-async def ingest_text(payload: IngestTextRequest):
+async def ingest_text(payload: IngestTextRequest, user: dict = Depends(require_user)):
     try:
         meta = await _run_in_thread(
-            rag_service.ingest_text, payload.name, payload.text, "text", payload.metadata
+            rag_service.ingest_text, payload.name, payload.text, "text", _owned(payload.metadata, user)
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -61,11 +76,13 @@ async def ingest_text(payload: IngestTextRequest):
 
 
 @router.post("/url")
-async def ingest_url(payload: IngestUrlRequest):
+async def ingest_url(payload: IngestUrlRequest, user: dict = Depends(require_user)):
     try:
         meta = await _run_in_thread(
-            rag_service.ingest_url, str(payload.url), payload.name, payload.metadata
+            rag_service.ingest_url, str(payload.url), payload.name, _owned(payload.metadata, user)
         )
+    except BlockedURLError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
@@ -78,6 +95,7 @@ async def ingest_url(payload: IngestUrlRequest):
 async def upload_document(
     file: UploadFile = File(...),
     name: str = Form(None),
+    user: dict = Depends(require_user),
 ):
     import io
     from fastapi.concurrency import run_in_threadpool
@@ -92,10 +110,10 @@ async def upload_document(
     content_type = file.content_type or ""
     try:
         if "pdf" in content_type or doc_name.lower().endswith(".pdf"):
-            meta = await run_in_threadpool(rag_service.ingest_pdf, doc_name, raw, {})
+            meta = await run_in_threadpool(rag_service.ingest_pdf, doc_name, raw, _owned({}, user))
         else:
             text = raw.decode("utf-8", errors="ignore")
-            meta = await run_in_threadpool(rag_service.ingest_text, doc_name, text, "text", {})
+            meta = await run_in_threadpool(rag_service.ingest_text, doc_name, text, "text", _owned({}, user))
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
@@ -112,7 +130,7 @@ class GenerateDocRequest(BaseModel):
 
 
 @router.post("/generate")
-async def generate_document_endpoint(payload: GenerateDocRequest):
+async def generate_document_endpoint(payload: GenerateDocRequest, _: dict = Depends(require_user)):
     """Generate a document (PDF, Word, Markdown, CSV) directly via REST API."""
     from services.doc_generator import doc_generator
 

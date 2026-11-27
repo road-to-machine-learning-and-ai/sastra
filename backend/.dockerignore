@@ -1,0 +1,26 @@
+# Secrets and local environments must never be baked into the image.
+.env
+.env.*
+!.env.example
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+
+# Runtime data (personal data, logs, provider keys) — the container gets its
+# own copy on the backend_data volume.
+data/users.json
+data/user_chat_history.json
+data/activity_logs.json
+data/custom_providers.json
+data/generated_docs/
+data/generated_images/
+data/rag/
+data/.jwt_secret
+data/.cache/
+
+# Not needed at runtime
+tests/
+pytest.ini
+.python-version

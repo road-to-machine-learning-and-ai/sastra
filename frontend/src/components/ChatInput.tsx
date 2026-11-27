@@ -27,14 +27,12 @@ import {
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import ModeDropdown from "../features/modes/ModeDropdown";
-import LanguageDropdown from "./LanguageDropdown";
 import { useTranslation } from "../i18n/useTranslation";
 import { setMode, type AiMode } from "../features/modes/modesSlice";
 import { setDirectoryOpen } from "../features/directory/directorySlice";
 import {
   KhmerInputCorner,
   KhmerBorderPediment,
-  KhmerDividerAccent,
 } from "./KhmerOrnaments";
 import {
   companies,
@@ -60,6 +58,9 @@ interface SlashOption {
 }
 
 const MAX_LENGTH = 4000;
+// One line of 16px text plus padding; the box grows up to INPUT_MAX_HEIGHT, then scrolls.
+const INPUT_MIN_HEIGHT = 32;
+const INPUT_MAX_HEIGHT = 160;
 const MAX_IMAGE_MB = 8;
 
 interface ChatInputProps {
@@ -307,13 +308,16 @@ export default function ChatInput({
     const el = ref.current;
     if (!el) return;
     if (!value) {
-      el.style.height = "28px";
+      el.style.height = `${INPUT_MIN_HEIGHT}px`;
+      el.style.overflowY = "hidden";
       return;
     }
     const raf = requestAnimationFrame(() => {
-      el.style.height = "28px";
-      const targetHeight = Math.min(Math.max(el.scrollHeight, 28), 160);
+      el.style.height = `${INPUT_MIN_HEIGHT}px`;
+      const targetHeight = Math.min(Math.max(el.scrollHeight, INPUT_MIN_HEIGHT), INPUT_MAX_HEIGHT);
       el.style.height = `${targetHeight}px`;
+      // Only show a scrollbar once the box has reached its maximum height.
+      el.style.overflowY = el.scrollHeight > INPUT_MAX_HEIGHT ? "auto" : "hidden";
     });
     return () => cancelAnimationFrame(raf);
   }, [value]);
@@ -430,7 +434,7 @@ export default function ChatInput({
     setValue("");
     userTypedRef.current = false;
     if (ref.current) {
-      ref.current.style.height = "28px";
+      ref.current.style.height = `${INPUT_MIN_HEIGHT}px`;
     }
   };
 
@@ -441,10 +445,10 @@ export default function ChatInput({
         {slashOpen && filteredSlashOptions.length > 0 && (
           <div
             ref={listRef}
-            className="absolute bottom-full mb-3 left-0 right-0 z-40 max-h-72 overflow-y-auto rounded-2xl border border-gold/50 bg-[#14100B]/98 p-2 shadow-2xl shadow-black/95 backdrop-blur-2xl scrollbar-thin animate-fade-in"
+            className="absolute bottom-full mb-3 left-0 right-0 z-40 max-h-72 overflow-y-auto rounded-2xl border border-gold/50 bg-surface/98 p-2 shadow-2xl shadow-black/95 backdrop-blur-2xl scrollbar-thin animate-fade-in"
           >
             {/* Header Info */}
-            <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-[#2C2114] text-[11px] text-stone-400">
+            <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-line text-[11px] text-stone-400">
               <span className="font-semibold text-gold flex items-center gap-1.5">
                 <span>⚡</span>
                 <span>{t.input.slashTitle}</span>
@@ -470,7 +474,7 @@ export default function ChatInput({
                       "w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-all cursor-pointer",
                       active
                         ? "bg-gold/20 text-gold border border-gold/50 shadow-xs"
-                        : "text-stone-300 hover:bg-[#1C160F] border border-transparent",
+                        : "text-stone-300 hover:bg-raised border border-transparent",
                     )}
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -479,7 +483,7 @@ export default function ChatInput({
                           "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs",
                           active
                             ? "border-gold/60 bg-gold/20 text-gold"
-                            : "border-[#352818] bg-[#1C160F] text-stone-400",
+                            : "border-line bg-raised text-stone-400",
                         )}
                       >
                         <IconComp className="h-3.5 w-3.5" />
@@ -519,7 +523,7 @@ export default function ChatInput({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            "group relative flex flex-col rounded-2xl border border-[#4E371C]/90 bg-[#120E09]/95 px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_8px_30px_rgba(0,0,0,0.85)] backdrop-blur-2xl transition-all duration-300",
+            "group relative flex flex-col rounded-2xl border border-line-strong/90 bg-surface/95 px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_8px_30px_rgba(0,0,0,0.85)] backdrop-blur-2xl transition-all duration-300",
             "focus-within:border-gold/75 focus-within:shadow-[0_8px_32px_rgba(212,175,55,0.16)] focus-within:ring-1 focus-within:ring-gold/30",
             dragOver && "border-gold ring-2 ring-gold/50 bg-gold/10",
           )}
@@ -530,7 +534,7 @@ export default function ChatInput({
           </div>
 
           {/* Inner Golden Hairline Accent Frame */}
-          <div className="absolute inset-[2px] sm:inset-[2.5px] rounded-[13px] sm:rounded-[14px] border border-[#3E2E16]/40 pointer-events-none group-focus-within:border-[#D4AF37]/25 transition-colors duration-300" />
+          <div className="absolute inset-[2px] sm:inset-[2.5px] rounded-[13px] sm:rounded-[14px] border border-line-strong/40 pointer-events-none group-focus-within:border-[#D4AF37]/25 transition-colors duration-300" />
 
           {/* Four Inset Traditional Khmer Kbach Corner Motifs (ក្បាច់កាច់ជ្រុងបន្ទាយស្រី) */}
           <div className="absolute top-0.5 left-0.5 pointer-events-none z-20 transition-all duration-300 opacity-55 group-focus-within:opacity-85 group-focus-within:drop-shadow-[0_0_4px_rgba(212,175,55,0.35)]">
@@ -593,8 +597,9 @@ export default function ChatInput({
               disabled={disabled}
               rows={1}
               maxLength={MAX_LENGTH}
-              style={{ minHeight: "28px" }}
-              className="w-full resize-none bg-transparent font-khmer text-[13.5px] sm:text-[14.5px] leading-relaxed text-stone-100 placeholder:text-stone-500 placeholder:font-khmer placeholder:text-xs sm:placeholder:text-[13px] focus:outline-none scrollbar-thin py-0.5"
+              aria-label={t.input.placeholder}
+              style={{ minHeight: `${INPUT_MIN_HEIGHT}px`, overflowY: "hidden" }}
+              className="w-full resize-none bg-transparent font-khmer text-base sm:text-[15px] leading-relaxed text-stone-100 placeholder:text-stone-500 placeholder:font-khmer focus:outline-none scrollbar-thin py-0.5"
             />
             {value && (
               <button
@@ -603,7 +608,7 @@ export default function ChatInput({
                   setValue("");
                   userTypedRef.current = false;
                   if (ref.current) {
-                    ref.current.style.height = "28px";
+                    ref.current.style.height = `${INPUT_MIN_HEIGHT}px`;
                     ref.current.focus();
                   }
                 }}
@@ -616,22 +621,11 @@ export default function ChatInput({
             )}
           </div>
 
-          {/* Sleek Khmer Divider Accent */}
-          <div className="relative my-1 sm:my-1.5 flex items-center justify-center px-1">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-[#3B2C17]/60 group-focus-within:border-[#6B5024]/50 transition-colors" />
-            </div>
-            <div className="relative bg-[#120E09] px-2">
-              <KhmerDividerAccent className="h-1.5 sm:h-2 w-16 sm:w-20 text-gold/50 group-focus-within:text-gold/80 transition-colors" />
-            </div>
-          </div>
-
-          {/* Bottom Toolbar: Mode & Language Dropdowns on left, Tools & Golden Send on right */}
-          <div className="relative z-10 flex items-center justify-between gap-2 px-0.5">
+          {/* Bottom toolbar: mode on the left, attach / voice / send on the right */}
+          <div className="relative z-10 mt-1.5 flex items-center justify-between gap-2 px-0.5">
             {/* Mode & Language Dropdown Selectors */}
             <div className="flex items-center gap-1.5 sm:gap-2">
               <ModeDropdown />
-              <LanguageDropdown placement="top" />
             </div>
 
             {/* Right Action Tools */}
@@ -657,11 +651,11 @@ export default function ChatInput({
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="flex h-7 w-7 sm:h-7.5 sm:w-7.5 items-center justify-center rounded-lg text-stone-400 hover:text-gold hover:bg-[#1E1810] transition-colors cursor-pointer"
+                className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-stone-400 hover:text-gold hover:bg-raised transition-colors cursor-pointer"
                 title={t.input.attachImages}
                 aria-label={t.input.attachImages}
               >
-                <Paperclip className="h-3.5 w-3.5" />
+                <Paperclip className="h-4 w-4" />
               </button>
 
               {/* Voice input button */}
@@ -670,18 +664,18 @@ export default function ChatInput({
                   type="button"
                   onClick={speech.listening ? speech.stop : speech.start}
                   className={cn(
-                    "flex h-7 w-7 sm:h-7.5 sm:w-7.5 items-center justify-center rounded-lg transition-colors cursor-pointer",
+                    "flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl transition-colors cursor-pointer",
                     speech.listening
                       ? "bg-rose-500/20 text-rose-400 animate-pulse"
-                      : "text-stone-400 hover:text-gold hover:bg-[#1E1810]",
+                      : "text-stone-400 hover:text-gold hover:bg-raised",
                   )}
                   title={speech.listening ? t.input.stopListening : t.input.voiceInput}
                   aria-label={speech.listening ? t.input.stopListening : t.input.voiceInput}
                 >
                   {speech.listening ? (
-                    <MicOff className="h-3.5 w-3.5" />
+                    <MicOff className="h-4 w-4" />
                   ) : (
-                    <Mic className="h-3.5 w-3.5" />
+                    <Mic className="h-4 w-4" />
                   )}
                 </button>
               )}
@@ -691,7 +685,7 @@ export default function ChatInput({
                 <button
                   type="button"
                   onClick={onStop}
-                  className="flex h-7.5 w-7.5 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-amber-600 text-white shadow-md shadow-amber-600/30 hover:bg-amber-500 transition-all cursor-pointer"
+                  className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-amber-600 text-white shadow-md shadow-amber-600/30 hover:bg-amber-500 transition-all cursor-pointer"
                   title={t.input.stopGenerating}
                   aria-label={t.input.stopGenerating}
                 >
@@ -703,15 +697,15 @@ export default function ChatInput({
                   onClick={handleSubmit}
                   disabled={!value.trim() && attachments.length === 0}
                   className={cn(
-                    "flex h-7.5 w-7.5 sm:h-8 sm:w-8 items-center justify-center rounded-full transition-all duration-200 shadow-md cursor-pointer",
+                    "flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full transition-all duration-200 shadow-md cursor-pointer",
                     value.trim() || attachments.length > 0
                       ? "bg-gradient-to-br from-[#F5D77F] via-[#D4AF37] to-[#996515] text-black font-bold shadow-gold/25 hover:scale-105 active:scale-95"
-                      : "bg-[#221A10] text-stone-500 cursor-not-allowed border border-[#3A2E1C]",
+                      : "bg-raised text-stone-500 cursor-not-allowed border border-line-strong",
                   )}
                   title={t.input.sendMessage}
                   aria-label={t.input.sendMessage}
                 >
-                  <Send className="h-3.5 w-3.5 ml-0.5" />
+                  <Send className="h-4 w-4 ml-0.5" />
                 </button>
               )}
             </div>
@@ -719,7 +713,7 @@ export default function ChatInput({
         </div>
 
         {/* Footer Hint */}
-        <p className="mt-1.5 text-center text-[10.5px] text-stone-500/80 font-sans select-none">
+        <p className="mt-1.5 hidden sm:block text-center font-khmer text-xs text-stone-400 select-none">
           {t.input.shortcuts}
         </p>
       </div>

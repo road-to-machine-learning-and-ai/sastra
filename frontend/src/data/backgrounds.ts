@@ -1,13 +1,13 @@
-import bg1 from "../assets/background/image.png";
-import bg2 from "../assets/background/image copy.png";
-import bg3 from "../assets/background/image copy 2.png";
-import bg4 from "../assets/background/image copy 3.png";
-import bg5 from "../assets/background/image copy 4.png";
-import bg6 from "../assets/background/image copy 5.png";
-import bg7 from "../assets/background/image copy 6.png";
-import bg8 from "../assets/background/image copy 7.png";
-import bg9 from "../assets/background/image copy 8.png";
-import bg10 from "../assets/background/image copy 9.png";
+import bg1 from "../assets/background/angkor-wat-sanctuary.webp";
+import bg2 from "../assets/background/sacred-golden-dawn.webp";
+import bg3 from "../assets/background/bayon-royal-faces.webp";
+import bg4 from "../assets/background/banteay-srei-rose-stone.webp";
+import bg5 from "../assets/background/ta-prohm-ancient-jungle.webp";
+import bg6 from "../assets/background/preah-vihear-mountain-cliff.webp";
+import bg7 from "../assets/background/tonle-sap-twilight.webp";
+import bg8 from "../assets/background/phnom-bakheng-sunset.webp";
+import bg9 from "../assets/background/angkor-thom-victory-gate.webp";
+import bg10 from "../assets/background/celestial-lotus-pavilion.webp";
 
 export interface BackgroundItem {
   id: string;

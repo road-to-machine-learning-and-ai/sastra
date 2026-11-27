@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Toaster, toast } from "react-hot-toast";
+import { Loader2 } from "lucide-react";
 import {
   addMessage,
   setSessionId,
@@ -20,23 +21,28 @@ import {
   useClearSessionMutation,
   useCheckHealthQuery,
 } from "./features/chat/chatApi";
-import { API_BASE } from "./config/api";
+import { API_BASE, authHeaders } from "./config/api";
 import Sidebar from "./components/Sidebar";
 import Topbar from "./components/Topbar";
 import ChatContainer from "./components/ChatContainer";
 import ChatInput from "./components/ChatInput";
 import WelcomeScreen from "./components/WelcomeScreen";
-import DirectoryPanel from "./features/directory/DirectoryPanel";
-import DocumentsPanel from "./features/documents/DocumentsPanel";
-import PinnedMessagesDrawer from "./features/pin/PinnedMessagesDrawer";
-import AgentPanel from "./features/agent/AgentPanel";
-import SettingsModal, { type SettingsTab } from "./components/SettingsModal";
-import AuthModal from "./features/auth/AuthModal";
-import LoginPage from "./features/auth/LoginPage";
-import { setAuthModalOpen, setAuthMode } from "./features/auth/authSlice";
+import {
+  LazyAgentPanel,
+  LazyAuthModal,
+  LazyDirectoryPanel,
+  LazyDocumentsPanel,
+  LazyPinnedMessagesDrawer,
+  LazySettingsModal,
+} from "./components/LazyPanels";
+import type { SettingsTab } from "./components/SettingsModal";
+import { logout, setAuthModalOpen, setAuthMode } from "./features/auth/authSlice";
 import KhmerSanctuaryBackdrop from "./components/KhmerSanctuaryBackdrop";
 import { getFontById } from "./data/fonts";
 import type { RootState } from "./store";
+
+// Only signed-out visitors need the login screen, so it ships as its own chunk.
+const LoginPage = lazy(() => import("./features/auth/LoginPage"));
 
 export default function App() {
   const dispatch = useDispatch();
@@ -52,9 +58,8 @@ export default function App() {
   const currentUser = useSelector((s: RootState) => s.auth.user);
   const isAuthenticated = useSelector((s: RootState) => s.auth.isAuthenticated);
   const responseLanguage = useSelector((s: RootState) => s.chat.responseLanguage || "km");
-  const responseLanguageRef = useRef(responseLanguage);
+  const replyLanguage = useSelector((s: RootState) => s.chat.replyLanguage || "auto");
   useEffect(() => {
-    responseLanguageRef.current = responseLanguage;
     document.documentElement.lang = responseLanguage;
     const titles: Record<string, string> = {
       km: "សាស្ត្រា AI — ជំនួយការឆ្លាតវៃជាតិខ្មែរ",
@@ -70,7 +75,7 @@ export default function App() {
   const [docsOpen, setDocsOpen] = useState(false);
   const [pinsOpen, setPinsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [settingsTab, setSettingsTab] = useState<SettingsTab>("profile");
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>("general");
   const [showScrollBtn, setShowScrollBtn] = useState(false);
 
   const handleOpenSettings = (tab: SettingsTab = "appearance") => {
@@ -132,6 +137,10 @@ export default function App() {
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
+    if (messages.length === 0) {
+      el.scrollTop = 0; // the welcome screen starts at the top
+      return;
+    }
     const raf = requestAnimationFrame(() => {
       const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
       if (distanceFromBottom < 350) {
@@ -140,6 +149,16 @@ export default function App() {
     });
     return () => cancelAnimationFrame(raf);
   }, [messages]);
+
+  // Keep the sidebar's "Recent" list current: save the conversation each time a
+  // reply finishes (saveConversation updates the entry for this session in place).
+  const wasStreamingRef = useRef(false);
+  useEffect(() => {
+    if (wasStreamingRef.current && !isStreaming && sessionId && messages.length > 0) {
+      dispatch(saveConversation({ messages, sessionId, userEmail: currentUser?.email }));
+    }
+    wasStreamingRef.current = isStreaming;
+  }, [isStreaming, messages, sessionId, currentUser?.email, dispatch]);
 
   // Track scroll position for "scroll to bottom" button
   useEffect(() => {
@@ -194,20 +213,13 @@ export default function App() {
       dispatch(setStreaming(true));
 
       try {
-        const token = localStorage.getItem("sastra_auth_token");
-        const headers: Record<string, string> = { "Content-Type": "application/json" };
-        if (token) {
-          headers["Authorization"] = `Bearer ${token}`;
-        }
-
         const res = await fetch(`${API_BASE}/api/chat/stream`, {
           method: "POST",
-          headers,
+          headers: authHeaders({ "Content-Type": "application/json" }),
           signal: controller.signal,
           body: JSON.stringify({
             message: trimmed,
             session_id: sessionId ?? undefined,
-            user_email: currentUser?.email || undefined,
             images: currentAttachments,
             image_data: currentAttachments,
             provider: currentProvider,
@@ -216,9 +228,18 @@ export default function App() {
             selected_document_ids: selectedDocs,
             document_ids: selectedDocs,
             mode: currentMode,
-            response_language: responseLanguageRef.current || responseLanguage || "km",
+            // "auto" = reply in the language the user wrote in (the backend matches it).
+            response_language: replyLanguage,
           }),
         });
+
+        if (res.status === 401) {
+          // Session expired or revoked: return to the login screen.
+          dispatch(setStreaming(false));
+          dispatch(logout());
+          toast.error("Your session has expired. Please sign in again.");
+          return;
+        }
 
         if (!res.ok) {
           const errBody = await res.json().catch(() => ({}));
@@ -305,7 +326,7 @@ export default function App() {
         dispatch(persistChat());
       }
     },
-    [dispatch, sessionId, attachments, currentProvider, currentModel, useTools, selectedDocs, currentMode, currentUser?.email, responseLanguage],
+    [dispatch, sessionId, attachments, currentProvider, currentModel, useTools, selectedDocs, currentMode, replyLanguage],
   );
 
   const handleStop = useCallback(() => {
@@ -374,15 +395,15 @@ export default function App() {
   // Protected Route: If not authenticated, require login first!
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen w-full bg-[#0A0805]">
+      <div className="min-h-screen w-full bg-basalt">
         <Toaster
           position="top-right"
           toastOptions={{
             duration: 3000,
             style: {
-              background: "#16120C",
+              background: "rgb(var(--sa-surface))",
               color: "#F3EFE6",
-              border: "1px solid #45341E",
+              border: "1px solid rgb(var(--sa-line-strong))",
               borderRadius: "14px",
               fontSize: "13px",
               padding: "12px 16px",
@@ -396,13 +417,21 @@ export default function App() {
             },
           }}
         />
-        <LoginPage />
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center">
+              <Loader2 className="h-6 w-6 animate-spin text-gold" aria-label="Loading" />
+            </div>
+          }
+        >
+          <LoginPage />
+        </Suspense>
       </div>
     );
   }
 
   return (
-    <div className="flex h-dvh max-h-dvh w-full max-w-full overflow-hidden bg-[#0A0805] text-[#F3EFE6] relative">
+    <div className="flex h-dvh max-h-dvh w-full max-w-full overflow-hidden bg-basalt text-[#F3EFE6] relative">
       <Toaster
         position="bottom-right"
         gutter={12}
@@ -410,9 +439,9 @@ export default function App() {
         toastOptions={{
           duration: 3000,
           style: {
-            background: "#16120C",
+            background: "rgb(var(--sa-surface))",
             color: "#F3EFE6",
-            border: "1px solid #45341E",
+            border: "1px solid rgb(var(--sa-line-strong))",
             borderRadius: "14px",
             fontSize: "13px",
             padding: "12px 16px",
@@ -441,8 +470,7 @@ export default function App() {
         onNewChat={handleNewChat}
         onOpenDocs={() => setDocsOpen(true)}
         onOpenPins={() => setPinsOpen(true)}
-        onOpenSettings={() => handleOpenSettings("provider")}
-        onSelectPrompt={(p) => handleSend(p)}
+        onOpenSettings={() => handleOpenSettings("general")}
       />
 
       {/* Main Chat Workspace */}
@@ -454,7 +482,7 @@ export default function App() {
           sidebarCollapsed={sidebarCollapsed}
           onOpenDocs={() => setDocsOpen(true)}
           onOpenPins={() => setPinsOpen(true)}
-          onOpenSettings={(tab) => handleOpenSettings(tab || "provider")}
+          onOpenSettings={(tab) => handleOpenSettings(tab || "general")}
           onNewChat={handleNewChat}
         />
 
@@ -479,7 +507,7 @@ export default function App() {
           <button
             type="button"
             onClick={scrollToBottom}
-            className="absolute bottom-28 left-1/2 z-20 -translate-x-1/2 animate-fade-in rounded-full border border-gold/40 bg-[#16120C]/90 px-4 py-2 text-xs font-semibold text-gold shadow-xl backdrop-blur transition-all hover:border-gold hover:scale-105"
+            className="absolute bottom-28 left-1/2 z-20 -translate-x-1/2 animate-fade-in rounded-full border border-gold/40 bg-surface/90 px-4 py-2 text-xs font-semibold text-gold shadow-xl backdrop-blur transition-all hover:border-gold hover:scale-105"
             title="Scroll to bottom"
           >
             ↓ Scroll to bottom
@@ -499,12 +527,12 @@ export default function App() {
       </main>
 
       {/* Modals & Drawers */}
-      <DirectoryPanel />
-      <DocumentsPanel open={docsOpen} onClose={() => setDocsOpen(false)} />
-      <PinnedMessagesDrawer open={pinsOpen} onClose={() => setPinsOpen(false)} />
-      <AgentPanel />
-      <SettingsModal open={settingsOpen} initialTab={settingsTab} onClose={() => setSettingsOpen(false)} />
-      <AuthModal />
+      <LazyDirectoryPanel />
+      <LazyDocumentsPanel open={docsOpen} onClose={() => setDocsOpen(false)} />
+      <LazyPinnedMessagesDrawer open={pinsOpen} onClose={() => setPinsOpen(false)} />
+      <LazyAgentPanel />
+      <LazySettingsModal open={settingsOpen} initialTab={settingsTab} onClose={() => setSettingsOpen(false)} />
+      <LazyAuthModal />
     </div>
   );
 }

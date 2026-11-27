@@ -91,7 +91,7 @@ export default memo(function ModeDropdown() {
           "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] sm:text-xs font-medium transition-all duration-200 cursor-pointer shadow-xs",
           open
             ? "border-gold bg-gold/20 text-gold ring-1 ring-gold/40"
-            : "border-[#4A381E] bg-[#1A140D]/90 text-stone-200 hover:border-gold/60 hover:text-gold hover:bg-[#221B11]",
+            : "border-line-strong bg-raised/90 text-stone-200 hover:border-gold/60 hover:text-gold hover:bg-raised",
         )}
         title="Select AI interaction mode"
         aria-haspopup="true"
@@ -106,7 +106,7 @@ export default memo(function ModeDropdown() {
 
       {/* Dropdown Popup Menu */}
       {open && (
-        <div className="absolute bottom-full left-0 mb-2 w-72 sm:w-80 rounded-2xl border-2 border-[#5C4520] bg-[#140F0A] p-2 shadow-2xl shadow-black/90 backdrop-blur-xl z-50 animate-scale-in">
+        <div className="absolute bottom-full left-0 mb-2 w-72 sm:w-80 rounded-2xl border-2 border-line-strong bg-surface p-2 shadow-2xl shadow-black/90 backdrop-blur-xl z-50 animate-scale-in">
           {/* Subtle Corner Ornaments */}
           <div className="absolute top-1 left-1 text-gold/30 pointer-events-none">
             <KbachCorner className="h-3.5 w-3.5" />
@@ -116,7 +116,7 @@ export default memo(function ModeDropdown() {
           </div>
 
           {/* Header */}
-          <div className="px-2.5 py-1.5 border-b border-[#2C2012] mb-1">
+          <div className="px-2.5 py-1.5 border-b border-line mb-1">
             <span className="text-[11px] font-heading font-semibold text-gold tracking-normal">
               {t.settings.tabs.models} · AI Modes
             </span>
@@ -140,7 +140,7 @@ export default memo(function ModeDropdown() {
                     "w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-all duration-150 cursor-pointer",
                     isSelected
                       ? "border border-gold/50 bg-gradient-to-r from-gold/15 to-transparent text-gold"
-                      : "border border-transparent text-stone-300 hover:bg-[#201810] hover:text-stone-100",
+                      : "border border-transparent text-stone-300 hover:bg-raised hover:text-stone-100",
                   )}
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -149,7 +149,7 @@ export default memo(function ModeDropdown() {
                         "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border",
                         isSelected
                           ? "border-gold/60 bg-gold/20 text-gold"
-                          : "border-[#3A2C18] bg-[#18120C] text-stone-400",
+                          : "border-line-strong bg-surface text-stone-400",
                       )}
                     >
                       <Icon className="h-4 w-4" />
@@ -167,7 +167,7 @@ export default memo(function ModeDropdown() {
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[9.5px] font-mono text-stone-500 bg-black/40 px-1.5 py-0.5 rounded border border-[#2C2012]">
+                    <span className="text-[9.5px] font-mono text-stone-500 bg-black/40 px-1.5 py-0.5 rounded border border-line">
                       {mode.shortcut}
                     </span>
                     {isSelected && <Check className="h-3.5 w-3.5 text-gold stroke-[2.5]" />}

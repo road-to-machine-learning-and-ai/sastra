@@ -1,3 +1,4 @@
+import { CHAT_APP_URL } from "../config/links";
 import { useState, type FormEvent } from "react";
 import { Lock, Mail, Eye, EyeOff, ArrowRight, ShieldAlert, KeyRound, CheckCircle2, Sparkles } from "lucide-react";
 import { KhmerLotusMedallion, KhmerLotusCrest, KhmerCardCorners } from "./Ornaments";
@@ -157,7 +158,7 @@ export function AdminAuthGate({ onAuthenticated }: AdminAuthGateProps) {
             Zero-Trust Vault
           </span>
           <a
-            href={typeof window !== "undefined" ? `${window.location.protocol}//${window.location.hostname}:5173` : "http://localhost:5173"}
+            href={CHAT_APP_URL}
             className="text-gold/80 hover:text-gold hover:underline transition-colors"
           >
             ← Chat Portal

@@ -71,7 +71,7 @@ export function GeneratedDocCard({ doc }: { doc: GeneratedDocMeta }) {
   const isCsv = doc.format.toUpperCase().includes("CSV");
 
   return (
-    <div className="my-4 overflow-hidden rounded-2xl border border-[#483B24] bg-gradient-to-br from-[#1A140E] via-[#140F0A] to-[#0D0A06] p-4 shadow-2xl transition-all hover:border-gold/60">
+    <div className="my-4 overflow-hidden rounded-2xl border border-line-strong bg-gradient-to-br from-raised via-surface to-panel p-4 shadow-2xl transition-all hover:border-gold/60">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5 min-w-0">
           <div

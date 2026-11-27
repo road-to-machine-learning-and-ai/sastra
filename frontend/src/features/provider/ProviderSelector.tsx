@@ -41,14 +41,14 @@ export default function ProviderSelector() {
               className={cn(
                 "group flex flex-col gap-1 rounded-xl p-2 text-left transition-all border cursor-pointer",
                 active
-                  ? "bg-[#2A2012]/90 text-gold border-gold/60 shadow-xs ring-1 ring-gold/40"
-                  : "bg-[#14100A]/80 text-stone-300 border-[#2D2417] hover:border-gold/30 hover:bg-[#1C160F]",
+                  ? "bg-line/90 text-gold border-gold/60 shadow-xs ring-1 ring-gold/40"
+                  : "bg-surface/80 text-stone-300 border-line hover:border-gold/30 hover:bg-raised",
               )}
             >
               <div className="flex items-center gap-2">
                 <div className={cn(
                   "flex h-6 w-6 items-center justify-center rounded-lg p-1 shrink-0",
-                  active ? "bg-gold/20 text-gold" : "bg-[#1E1810] text-gold/60 group-hover:text-gold"
+                  active ? "bg-gold/20 text-gold" : "bg-raised text-gold/60 group-hover:text-gold"
                 )}>
                   <Sparkles className="h-3.5 w-3.5" />
                 </div>
@@ -85,13 +85,13 @@ export default function ProviderSelector() {
                       "group flex flex-col gap-0.5 rounded-xl p-2 text-left transition-all border cursor-pointer",
                       active
                         ? "bg-emerald-950/40 text-emerald-300 border-emerald-500/60 shadow-xs ring-1 ring-emerald-500/30"
-                        : "bg-[#14100A]/80 text-stone-300 border-[#2D2417] hover:border-emerald-500/30 hover:bg-[#1C160F]",
+                        : "bg-surface/80 text-stone-300 border-line hover:border-emerald-500/30 hover:bg-raised",
                     )}
                   >
                     <div className="flex items-center gap-2">
                       <div className={cn(
                         "flex h-6 w-6 items-center justify-center rounded-lg p-1 shrink-0",
-                        active ? "bg-emerald-500/20 text-emerald-400" : "bg-[#1E1810] text-emerald-400/60 group-hover:text-emerald-400"
+                        active ? "bg-emerald-500/20 text-emerald-400" : "bg-raised text-emerald-400/60 group-hover:text-emerald-400"
                       )}>
                         <Cpu className="h-3.5 w-3.5" />
                       </div>
@@ -134,13 +134,13 @@ export default function ProviderSelector() {
                       "group flex flex-col gap-0.5 rounded-xl p-2 text-left transition-all border cursor-pointer",
                       active
                         ? "bg-sky-950/40 text-sky-300 border-sky-500/60 shadow-xs ring-1 ring-sky-500/30"
-                        : "bg-[#14100A]/80 text-stone-300 border-[#2D2417] hover:border-sky-500/30 hover:bg-[#1C160F]",
+                        : "bg-surface/80 text-stone-300 border-line hover:border-sky-500/30 hover:bg-raised",
                     )}
                   >
                     <div className="flex items-center gap-2">
                       <div className={cn(
                         "flex h-6 w-6 items-center justify-center rounded-lg p-1 shrink-0",
-                        active ? "bg-sky-500/20 text-sky-400" : "bg-[#1E1810] text-sky-400/60 group-hover:text-sky-400"
+                        active ? "bg-sky-500/20 text-sky-400" : "bg-raised text-sky-400/60 group-hover:text-sky-400"
                       )}>
                         <Cloud className="h-3.5 w-3.5" />
                       </div>

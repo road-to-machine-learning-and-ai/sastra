@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { store } from "./store";
 import App from "./App";
-import "katex/dist/katex.min.css";
+// KaTeX's stylesheet is loaded on demand with the math plugins (components/chat/mathPlugins.ts).
 import "./index.css";
 
 createRoot(document.getElementById("root")!).render(

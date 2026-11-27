@@ -104,3 +104,29 @@ def test_speech_acronym_and_honorific_normalization():
     assert "អាយ ធី ស៊ី" in t3
     assert "អ៊ី ឌី ស៊ី" in t3
     assert "ស៊ី អេ ឌី ធី" in t3
+
+
+def test_auto_reply_language_matches_the_user_and_keeps_khmer_rules():
+    from prompts.builder import prompt_builder
+    prompt = prompt_builder.get_system_prompt("chat", response_language="auto")
+    assert "MATCH THE USER" in prompt
+    assert "STRICTLY ENGLISH" not in prompt and "LANGUAGE IS KHMER" not in prompt
+    assert "KHMER LANGUAGE LINGUISTIC MASTERY" in prompt  # applies when the reply is Khmer
+    assert prompt_builder.wrap_user_message("hello", response_language="auto") == "hello"
+
+
+def test_fixed_reply_language_still_forced():
+    from prompts.builder import prompt_builder
+    assert "STRICTLY ENGLISH" in prompt_builder.get_system_prompt("chat", response_language="en")
+    assert prompt_builder.wrap_user_message("សួស្តី", response_language="en").startswith("[Output Language Requirement: English")
+
+
+def test_auto_reply_language_is_resolved_from_the_message():
+    from prompts.builder import resolve_reply_language as r
+    assert r("what can you do for me?", "auto") == "en"
+    assert r("តើអ្នកអាចជួយអ្វីខ្លះ?", "auto") == "km"
+    assert r("សួស្តី, how are you? តើអ្នកសុខសប្បាយទេ", "auto") == "km"  # mostly Khmer
+    assert r("你能帮我做什么？", "auto") == "zh"
+    assert r("Bonjour, que peux-tu faire pour moi ?", "auto") == "fr"
+    assert r("", "auto") == "km"
+    assert r("what can you do?", "km") == "km"  # a fixed choice is kept

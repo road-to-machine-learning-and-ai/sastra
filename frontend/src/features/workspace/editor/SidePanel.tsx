@@ -1,0 +1,194 @@
+import { useState, type ReactNode } from "react";
+import { Ban, Plus, Trash2 } from "lucide-react";
+import { cn, formatConversationDate } from "../../../lib/utils";
+import { fmt } from "../../../lib/route";
+import type { TranslationSchema } from "../../../i18n/translations";
+import type { BlockStyle, BlockType, Script, WorkspaceBlock, WorkspaceFile } from "../types";
+import { BLOCK_TYPES, FONT_OPTIONS, HIGHLIGHTS, TYPE_DEFAULTS } from "./blocks";
+import { typeLabel } from "./Toolbar";
+import { formatBytes, toIso } from "../FilesView";
+
+type T = TranslationSchema["files"];
+
+interface SidePanelProps {
+  t: T;
+  locale: string;
+  file: WorkspaceFile;
+  version: number;
+  wordCount: number;
+  block: WorkspaceBlock | null;
+  onType: (type: BlockType) => void;
+  onStyle: (patch: Partial<BlockStyle>) => void;
+  onScript: (script: Script) => void;
+  onAddBlock: () => void;
+  onDeleteBlock: () => void;
+}
+
+const Row = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div className="grid grid-cols-[6.5rem_1fr] items-center gap-2">
+    <span className="font-khmer text-[13px] text-stone-400">{label}</span>
+    <div className="min-w-0">{children}</div>
+  </div>
+);
+
+const FIELD = "h-8 w-full rounded-lg border border-line bg-surface px-2 text-[13px] text-stone-100 focus:border-gold/60 focus:outline-none";
+
+function NumberField({ value, step, min, max, onChange, label }: { value: number; step: number; min: number; max: number; onChange: (n: number) => void; label: string }) {
+  return (
+    <input
+      type="number"
+      aria-label={label}
+      value={value}
+      step={step}
+      min={min}
+      max={max}
+      onChange={(e) => {
+        const n = Number(e.target.value);
+        if (!Number.isNaN(n)) onChange(Math.min(max, Math.max(min, n)));
+      }}
+      className={cn(FIELD, "tabular-nums")}
+    />
+  );
+}
+
+/** Right-hand panel: style the selected block (Design) or see the file's details (Info). */
+export function SidePanel(p: SidePanelProps) {
+  const { t, block } = p;
+  const [tab, setTab] = useState<"design" | "info">("design");
+  const style = block ? { ...TYPE_DEFAULTS[block.type], ...block.style } : null;
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex gap-1 border-b border-line p-2" role="tablist">
+        {(["design", "info"] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={cn(
+              "flex-1 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer",
+              tab === id ? "bg-gold/15 text-gold" : "text-stone-400 hover:bg-raised hover:text-stone-100",
+            )}
+          >
+            {id === "design" ? t.design : t.info}
+          </button>
+        ))}
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin p-4">
+        {tab === "info" ? (
+          <dl className="space-y-2.5 text-[13px]">
+            {[
+              [t.infoName, p.file.name],
+              [t.infoType, p.file.mime_type === "application/pdf" ? "PDF" : p.file.mime_type.replace("image/", "").toUpperCase()],
+              [t.infoSize, formatBytes(p.file.size_bytes)],
+              [t.infoPages, String(p.file.page_count ?? "–")],
+              [t.infoWords, String(p.wordCount)],
+              [t.infoVersion, `v${p.version}`],
+              [t.infoCreated, formatConversationDate(toIso(p.file.created_at), p.locale)],
+              [t.infoUpdated, formatConversationDate(toIso(p.file.updated_at), p.locale)],
+            ].map(([k, v]) => (
+              <div key={k} className="grid grid-cols-[6.5rem_1fr] gap-2">
+                <dt className="font-khmer text-stone-400">{k}</dt>
+                <dd className="break-words text-stone-100">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : !block || !style ? (
+          <div className="space-y-4">
+            <p className="font-khmer text-[13px] leading-relaxed text-stone-400">{t.selectBlock}</p>
+            <button type="button" onClick={p.onAddBlock} className="inline-flex items-center gap-2 rounded-lg border border-line-strong px-3 py-2 text-[13px] text-stone-200 hover:border-gold/60 hover:text-gold cursor-pointer">
+              <Plus className="h-4 w-4" />
+              {t.addBlock}
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-5">
+            <section className="space-y-2.5">
+              <Row label={t.type}>
+                <select aria-label={t.type} value={block.type} onChange={(e) => p.onType(e.target.value as BlockType)} className={FIELD}>
+                  {BLOCK_TYPES.map((type) => <option key={type} value={type}>{typeLabel(t, type)}</option>)}
+                </select>
+              </Row>
+              <Row label={t.script}>
+                <div className="flex rounded-lg border border-line bg-surface p-0.5" role="radiogroup" aria-label={t.script}>
+                  {([["khmer", t.scriptKhmer], ["latin", t.scriptLatin], ["mixed", t.scriptMixed]] as const).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={block.script === id}
+                      onClick={() => p.onScript(id)}
+                      className={cn("flex-1 rounded-md px-1.5 py-1 font-khmer text-xs transition-colors cursor-pointer", block.script === id ? "bg-raised text-gold" : "text-stone-400 hover:text-stone-100")}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </Row>
+            </section>
+
+            <section className="space-y-2.5 border-t border-line pt-4">
+              <h3 className="font-heading text-xs font-semibold text-stone-300">{t.font}</h3>
+              <select aria-label={t.font} value={style.fontFamily || ""} onChange={(e) => p.onStyle({ fontFamily: e.target.value || undefined })} className={FIELD}>
+                <option value="">{FONT_OPTIONS[0].label}</option>
+                {FONT_OPTIONS.slice(1).map((f) => <option key={f.label} value={f.css}>{f.label}</option>)}
+              </select>
+              <div className="grid grid-cols-2 gap-2">
+                <select aria-label={t.weight} value={style.fontWeight ?? 400} onChange={(e) => p.onStyle({ fontWeight: Number(e.target.value) })} className={FIELD}>
+                  <option value={400}>{t.regular}</option>
+                  <option value={600}>{t.semibold}</option>
+                  <option value={700}>{t.boldWeight}</option>
+                </select>
+                <NumberField label={t.size} value={style.fontSize ?? 15} step={1} min={8} max={96} onChange={(n) => p.onStyle({ fontSize: n })} />
+              </div>
+              <Row label={t.lineHeight}>
+                <NumberField label={t.lineHeight} value={style.lineHeight ?? 1.65} step={0.05} min={1} max={3} onChange={(n) => p.onStyle({ lineHeight: Number(n.toFixed(2)) })} />
+              </Row>
+              <Row label={t.letterSpacing}>
+                <NumberField label={t.letterSpacing} value={style.letterSpacing ?? 0} step={1} min={-10} max={50} onChange={(n) => p.onStyle({ letterSpacing: n })} />
+              </Row>
+              <Row label={t.spacingAfter}>
+                <NumberField label={t.spacingAfter} value={style.spacingAfter ?? 8} step={1} min={0} max={96} onChange={(n) => p.onStyle({ spacingAfter: n })} />
+              </Row>
+            </section>
+
+            <section className="space-y-2.5 border-t border-line pt-4">
+              <h3 className="font-heading text-xs font-semibold text-stone-300">{t.colour}</h3>
+              <Row label={t.textColor}>
+                <div className="flex items-center gap-2">
+                  <input type="color" aria-label={t.textColor} value={style.color || "#262624"} onChange={(e) => p.onStyle({ color: e.target.value })} className="h-8 w-10 cursor-pointer rounded border border-line bg-surface" />
+                  <span className="font-mono text-xs uppercase text-stone-300">{(style.color || "#262624").replace("#", "")}</span>
+                </div>
+              </Row>
+              <Row label={t.highlight}>
+                <div className="flex items-center gap-1.5">
+                  <button type="button" onClick={() => p.onStyle({ highlight: null })} aria-label={t.none} aria-pressed={!style.highlight} className={cn("flex h-7 w-7 items-center justify-center rounded-md border text-stone-400 cursor-pointer", !style.highlight ? "border-gold" : "border-line")}>
+                    <Ban className="h-3.5 w-3.5" />
+                  </button>
+                  {HIGHLIGHTS.map((c) => (
+                    <button key={c} type="button" onClick={() => p.onStyle({ highlight: c })} aria-label={`${t.highlight} ${c}`} aria-pressed={style.highlight === c} className={cn("h-7 w-7 rounded-md border-2 cursor-pointer", style.highlight === c ? "border-gold" : "border-transparent")} style={{ backgroundColor: c }} />
+                  ))}
+                </div>
+              </Row>
+            </section>
+
+            <section className="flex flex-wrap gap-2 border-t border-line pt-4">
+              <button type="button" onClick={p.onAddBlock} className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-3 py-1.5 text-[13px] text-stone-200 hover:border-gold/60 hover:text-gold cursor-pointer">
+                <Plus className="h-4 w-4" />
+                {t.addBlock}
+              </button>
+              <button type="button" onClick={p.onDeleteBlock} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 px-3 py-1.5 text-[13px] text-rose-300 hover:bg-rose-500/10 cursor-pointer">
+                <Trash2 className="h-4 w-4" />
+                {t.deleteBlock}
+              </button>
+            </section>
+            <p className="text-xs text-stone-500">{fmt(t.wordsCount, { n: p.wordCount })}</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

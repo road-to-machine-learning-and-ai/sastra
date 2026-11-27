@@ -1,4 +1,4 @@
-"""Authentication service providing secure password hashing, JWT tokens, and user repository."""
+"""Authentication: password hashing, JWT tokens, and the user repository (PostgreSQL)."""
 import os
 import json
 import time
@@ -7,14 +7,44 @@ import hashlib
 import base64
 import secrets
 import logging
-from typing import Optional, Dict, Any, List
 from pathlib import Path
+from typing import Optional, Dict, Any, List
+
+from sqlalchemy import select, func, delete as sa_delete
+from sqlalchemy.exc import IntegrityError
+
+from database.models import UserDB, ChatTurnDB
 
 logger = logging.getLogger("cambo.auth")
-
-USERS_FILE = Path(__file__).resolve().parent.parent / "data" / "users.json"
 from config import settings as _settings
-JWT_SECRET = _settings.jwt_secret or os.environ.get("JWT_SECRET")
+
+JWT_SECRET_FILE = Path(__file__).resolve().parent.parent / "data" / ".jwt_secret"
+
+
+def _load_jwt_secret() -> str:
+    """JWT_SECRET from the environment, or else a random one kept in data/.jwt_secret.
+
+    Generating one means a fresh install (e.g. `docker compose up` on a new
+    machine) works without manual setup, while sessions still survive restarts.
+    """
+    configured = _settings.jwt_secret or os.environ.get("JWT_SECRET")
+    if configured:
+        return configured
+    try:
+        if JWT_SECRET_FILE.exists():
+            return JWT_SECRET_FILE.read_text(encoding="utf-8").strip()
+        secret = secrets.token_hex(32)
+        JWT_SECRET_FILE.parent.mkdir(parents=True, exist_ok=True)
+        JWT_SECRET_FILE.write_text(secret, encoding="utf-8")
+        JWT_SECRET_FILE.chmod(0o600)
+        logger.warning("JWT_SECRET is not set; generated a random one in %s", JWT_SECRET_FILE)
+        return secret
+    except OSError as e:
+        logger.error("JWT_SECRET is not set and %s is not writable: %s", JWT_SECRET_FILE, e)
+        return ""
+
+
+JWT_SECRET = _load_jwt_secret()
 TOKEN_EXPIRE_SECONDS = 7 * 24 * 3600  # 7 days
 
 
@@ -92,103 +122,97 @@ def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
         return None
 
 
+USER_FIELDS = ("id", "email", "name", "password_hash", "role", "status", "avatar", "created_at")
+UPDATABLE_FIELDS = ("name", "avatar", "role", "password_hash", "status")
+
+
+def _user_dict(u: UserDB) -> dict:
+    return {f: getattr(u, f) for f in USER_FIELDS}
+
+
 class UserRepository:
-    def __init__(self):
-        self.file_path = USERS_FILE
-        self._ensure_storage()
+    """User accounts, stored in the `users` table (PostgreSQL)."""
 
-    def _ensure_storage(self):
-        self.file_path.parent.mkdir(parents=True, exist_ok=True)
-        if not self.file_path.exists():
-            # Seed default demo account
-            demo_user = {
-                "id": "usr-demo-001",
-                "email": "demo@sastra.ai",
-                "name": "Sokha Pich",
-                "password_hash": hash_password("password123"),
-                "created_at": time.time(),
-                "role": "member",
-                "avatar": "https://api.dicebear.com/7.x/bottts/svg?seed=Sokha",
-            }
-            self._save_all({demo_user["email"]: demo_user})
+    def __init__(self, session_maker=None):
+        self._session_maker = session_maker
 
-    def _load_all(self) -> Dict[str, dict]:
-        try:
-            if self.file_path.exists():
-                with open(self.file_path, "r", encoding="utf-8") as f:
-                    return json.load(f)
-        except Exception as e:
-            logger.error("Failed to load users: %s", e)
-        return {}
+    @property
+    def session_maker(self):
+        if self._session_maker is None:
+            from database.session import async_session_maker
+            self._session_maker = async_session_maker
+        return self._session_maker
 
-    def _save_all(self, users: Dict[str, dict]):
-        try:
-            with open(self.file_path, "w", encoding="utf-8") as f:
-                json.dump(users, f, indent=2, ensure_ascii=False)
-        except Exception as e:
-            logger.error("Failed to save users: %s", e)
+    async def list_all(self) -> List[dict]:
+        async with self.session_maker() as s:
+            rows = (await s.execute(select(UserDB).order_by(UserDB.created_at))).scalars().all()
+            return [_user_dict(u) for u in rows]
 
-    def list_all(self) -> List[dict]:
-        return list(self._load_all().values())
+    async def count(self) -> int:
+        async with self.session_maker() as s:
+            return (await s.execute(select(func.count()).select_from(UserDB))).scalar_one()
 
-    def list_users(self) -> List[dict]:
-        return self.list_all()
-
-    def find_by_email(self, email: str) -> Optional[dict]:
-        users = self._load_all()
+    async def find_by_email(self, email: str) -> Optional[dict]:
         target = email.strip().lower()
-        if target in users:
-            return users[target]
-        for u in users.values():
-            if u.get("email", "").strip().lower() == target or u.get("name", "").strip().lower() == target:
-                return u
-        return None
+        async with self.session_maker() as s:
+            user = (await s.execute(select(UserDB).where(UserDB.email == target))).scalar_one_or_none()
+            if user is not None:
+                return _user_dict(user)
+            # Allow signing in by display name only when exactly one account has it;
+            # names aren't unique, so an ambiguous name must not pick an account.
+            by_name = (await s.execute(
+                select(UserDB).where(func.lower(UserDB.name) == target).limit(2)
+            )).scalars().all()
+            return _user_dict(by_name[0]) if len(by_name) == 1 else None
 
-    def find_by_id(self, user_id: str) -> Optional[dict]:
-        users = self._load_all()
-        for u in users.values():
-            if u.get("id") == user_id:
-                return u
-        return None
+    async def find_by_id(self, user_id: str) -> Optional[dict]:
+        async with self.session_maker() as s:
+            user = await s.get(UserDB, user_id)
+            return _user_dict(user) if user is not None else None
 
-    def create_user(self, email: str, name: str, password: str, role: str = "member", status: str = "active") -> dict:
-        users = self._load_all()
+    async def create_user(self, email: str, name: str, password: str, role: str = "member", status: str = "active") -> dict:
         email_clean = email.strip().lower()
-        if email_clean in users:
-            raise ValueError("Email already registered")
+        user = UserDB(
+            id=f"usr-{secrets.token_hex(6)}",
+            email=email_clean,
+            name=name.strip(),
+            password_hash=hash_password(password),
+            created_at=time.time(),
+            role=role,
+            status=status,
+            avatar=f"https://api.dicebear.com/7.x/bottts/svg?seed={name.strip().replace(' ', '')}",
+        )
+        async with self.session_maker() as s:
+            s.add(user)
+            try:
+                await s.commit()
+            except IntegrityError as e:
+                await s.rollback()
+                raise ValueError("Email already registered") from e
+            return _user_dict(user)
 
-        user_id = f"usr-{secrets.token_hex(6)}"
-        user = {
-            "id": user_id,
-            "email": email_clean,
-            "name": name.strip(),
-            "password_hash": hash_password(password),
-            "created_at": time.time(),
-            "role": role,
-            "status": status,
-            "avatar": f"https://api.dicebear.com/7.x/bottts/svg?seed={name.strip().replace(' ', '')}",
-        }
-        users[email_clean] = user
-        self._save_all(users)
-        return user
+    async def update_user(self, user_id: str, updates: dict) -> Optional[dict]:
+        async with self.session_maker() as s:
+            user = await s.get(UserDB, user_id)
+            if user is None:
+                return None
+            for k, v in updates.items():
+                if v is not None and k in UPDATABLE_FIELDS:
+                    setattr(user, k, v)
+            await s.commit()
+            return _user_dict(user)
 
-    def update_user(self, user_id: str, updates: dict) -> Optional[dict]:
-        users = self._load_all()
-        target_email = None
-        for email, u in users.items():
-            if u.get("id") == user_id:
-                target_email = email
-                break
-        if not target_email:
-            return None
-
-        user = users[target_email]
-        for k, v in updates.items():
-            if v is not None and k in ["name", "avatar", "role", "password_hash", "status"]:
-                user[k] = v
-        users[target_email] = user
-        self._save_all(users)
-        return user
+    async def delete_user(self, user_id: str) -> Optional[dict]:
+        """Delete an account and its chat transcripts. Returns the deleted user, or None."""
+        async with self.session_maker() as s:
+            user = await s.get(UserDB, user_id)
+            if user is None:
+                return None
+            deleted = _user_dict(user)
+            await s.execute(sa_delete(ChatTurnDB).where(ChatTurnDB.user_email == user.email))
+            await s.delete(user)
+            await s.commit()
+            return deleted
 
 
 user_repo = UserRepository()

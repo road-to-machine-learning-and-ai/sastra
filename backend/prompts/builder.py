@@ -4,9 +4,39 @@ Assembles system instructions, persona constraints, RAG context, and historical
 turn data into standardized model prompts.
 """
 
+import re
 from typing import Optional, List, Dict, Any
 from prompts.mode_prompts import MODE_PROMPTS, RAG_INSTRUCTION
 from prompts.khmer_linguistics import KHMER_LINGUISTIC_CORE
+
+
+_FRENCH_HINTS = re.compile(
+    r"[àâçéèêëîïôûùüÿœæ]|\b(bonjour|merci|je|tu|vous|nous|est|sont|le|la|les|des|une|pour|avec|dans|que|qui|quoi|comment|pourquoi)\b",
+    re.IGNORECASE,
+)
+
+
+def resolve_reply_language(message: str, requested: Optional[str]) -> str:
+    """Turn the "auto" reply setting into a concrete language from the message itself.
+
+    The model is not reliable at choosing on its own (the Khmer-heavy system
+    prompt pulls it towards Khmer), so the language is decided here from the
+    script the user wrote in, and then enforced like a fixed choice.
+    """
+    lang = (requested or "km").lower().strip()
+    if lang != "auto":
+        return lang
+    text = message or ""
+    khmer = sum(1 for ch in text if "\u1780" <= ch <= "\u17ff")
+    cjk = sum(1 for ch in text if "\u4e00" <= ch <= "\u9fff")
+    latin = sum(1 for ch in text if ch.isascii() and ch.isalpha() or "\u00c0" <= ch <= "\u00ff")
+    if not (khmer or cjk or latin):
+        return "km"  # e.g. an image with no text: Sastra AI's home language
+    if khmer >= max(cjk, latin):
+        return "km"
+    if cjk >= latin:
+        return "zh"
+    return "fr" if _FRENCH_HINTS.search(text) else "en"
 
 
 class PromptBuilder:
@@ -36,7 +66,17 @@ class PromptBuilder:
         )
 
         lang = (response_language or "km").lower().strip()
-        if lang in ["en", "english"]:
+        if lang == "auto":
+            lang_directive = (
+                "========================================================================\n"
+                "RESPONSE LANGUAGE: MATCH THE USER\n"
+                "Reply in the language of the user's latest message - Khmer, English, French or Chinese.\n"
+                "If a message mixes languages, use the one most of the message is written in.\n"
+                "If the user asks for a specific language (e.g. 'answer in Khmer'), use that language.\n"
+                "When you reply in Khmer, follow the Khmer language rules below.\n"
+                "========================================================================"
+            )
+        elif lang in ["en", "english"]:
             lang_directive = (
                 "========================================================================\n"
                 "CRITICAL MANDATORY INSTRUCTION - RESPONSE LANGUAGE IS STRICTLY ENGLISH:\n"
@@ -88,7 +128,8 @@ class PromptBuilder:
         )
 
         parts = [lang_directive, base_prompt, temporal_instructions]
-        if lang == "km":
+        # Khmer-specific rules apply whenever the reply may be in Khmer.
+        if lang in ("km", "auto"):
             parts.append(thai_prohibition)
             parts.append(KHMER_LINGUISTIC_CORE)
 
@@ -111,7 +152,10 @@ class PromptBuilder:
 
     @staticmethod
     def wrap_user_message(message: str, response_language: Optional[str] = "km") -> str:
-        """Wraps the current user message with clear output language guidance if an alternative language was chosen."""
+        """Wraps the current user message with clear output language guidance if an alternative language was chosen.
+
+        "auto" (reply in the user's own language) needs no wrapper: the message itself is the signal.
+        """
         lang = (response_language or "km").lower().strip()
         if lang in ["en", "english"]:
             return f"[Output Language Requirement: English - Answer completely in English]\n{message}"

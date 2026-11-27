@@ -41,6 +41,13 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // Sanctuary palette (index.css :root). Six steps, darkest to lightest.
+        basalt: "rgb(var(--sa-basalt) / <alpha-value>)", // page
+        panel: "rgb(var(--sa-panel) / <alpha-value>)", // sidebar, top bar
+        surface: "rgb(var(--sa-surface) / <alpha-value>)", // cards, inputs, menus
+        raised: "rgb(var(--sa-raised) / <alpha-value>)", // hover, selected
+        line: "rgb(var(--sa-line) / <alpha-value>)", // borders
+        "line-strong": "rgb(var(--sa-line-strong) / <alpha-value>)", // emphasised borders
         gold: "#D4AF37",
         "gold-light": "#F5D061",
         terracotta: "#A0522D",

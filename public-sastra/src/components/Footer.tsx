@@ -1,3 +1,4 @@
+import { CHAT_LOGIN_URL } from "../config/links";
 import { KhmerLotusMedallion } from "./KhmerOrnaments";
 import { Heart } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -28,7 +29,7 @@ export function Footer() {
           <div className="space-y-2.5">
             <span className="text-[11px] uppercase font-mono font-bold text-gold/90">{t.footer.platformServices}</span>
             <ul className="space-y-1.5 text-stone-400 text-xs font-khmer">
-              <li><a href="http://localhost:5173/?auth=login" className="hover:text-gold transition-colors">{t.footer.chatAssistant}</a></li>
+              <li><a href={CHAT_LOGIN_URL} className="hover:text-gold transition-colors">{t.footer.chatAssistant}</a></li>
               <li><a href="#features" className="hover:text-gold transition-colors">{t.footer.capabilities}</a></li>
               <li><a href="#models" className="hover:text-gold transition-colors">{t.footer.aiModels}</a></li>
             </ul>

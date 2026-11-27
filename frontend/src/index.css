@@ -3,6 +3,19 @@
 @tailwind utilities;
 
 @layer base {
+  /* ═══════════════ SANCTUARY PALETTE ═══════════════
+     Warm lamplit basalt. Every surface in the app uses these six steps
+     (Tailwind: bg-basalt, bg-panel, bg-surface, bg-raised, border-line,
+     border-line-strong), so the whole UI can be lightened or darkened here. */
+  :root {
+    --sa-basalt: 26 21 15;      /* #1A150F page */
+    --sa-panel: 31 25 18;       /* #1F1912 sidebar, top bar */
+    --sa-surface: 37 30 21;     /* #251E15 cards, inputs, menus */
+    --sa-raised: 46 37 25;      /* #2E2519 hover, selected */
+    --sa-line: 61 49 34;        /* #3D3122 borders */
+    --sa-line-strong: 87 69 43; /* #57452B emphasised borders */
+  }
+
   /* ═══════════════ LIGHT THEME (Royal Sandstone & Angkor Gold) ═══════════════ */
   :root {
     --background: 38 30% 97%;
@@ -94,7 +107,7 @@
   /* ═══════════════ LOCAL AUTHENTIC KHMER FONTS ═══════════════ */
   @font-face {
     font-family: "Kantumruy Pro";
-    src: local("Kantumruy Pro"), url("/src/assets/fonts/KantumruyPro-Variable.ttf") format("truetype");
+    src: local("Kantumruy Pro"), url("/src/assets/fonts/KantumruyPro-Variable.woff2") format("woff2");
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;
@@ -102,7 +115,7 @@
 
   @font-face {
     font-family: "Battambang";
-    src: local("Battambang"), url("/src/assets/fonts/Battambang-Regular.ttf") format("truetype");
+    src: local("Battambang"), url("/src/assets/fonts/Battambang-Regular.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -110,7 +123,7 @@
 
   @font-face {
     font-family: "Battambang";
-    src: local("Battambang Bold"), url("/src/assets/fonts/Battambang-Bold.ttf") format("truetype");
+    src: local("Battambang Bold"), url("/src/assets/fonts/Battambang-Bold.woff2") format("woff2");
     font-weight: 700;
     font-style: normal;
     font-display: swap;
@@ -118,7 +131,7 @@
 
   @font-face {
     font-family: "Siemreap";
-    src: local("Siemreap"), url("/src/assets/fonts/Siemreap-Regular.ttf") format("truetype");
+    src: local("Siemreap"), url("/src/assets/fonts/Siemreap-Regular.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -126,7 +139,7 @@
 
   @font-face {
     font-family: "Moul";
-    src: local("Moul"), url("/src/assets/fonts/Moul-Regular.ttf") format("truetype");
+    src: local("Moul"), url("/src/assets/fonts/Moul-Regular.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -134,7 +147,7 @@
 
   @font-face {
     font-family: "Hanuman";
-    src: local("Hanuman"), url("/src/assets/fonts/Hanuman-Variable.ttf") format("truetype");
+    src: local("Hanuman"), url("/src/assets/fonts/Hanuman-Variable.woff2") format("woff2");
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;
@@ -142,7 +155,7 @@
 
   @font-face {
     font-family: "Noto Serif Khmer";
-    src: local("Noto Serif Khmer"), url("/src/assets/fonts/NotoSerifKhmer-Variable.ttf") format("truetype");
+    src: local("Noto Serif Khmer"), url("/src/assets/fonts/NotoSerifKhmer-Variable.woff2") format("woff2");
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;
@@ -150,7 +163,7 @@
 
   @font-face {
     font-family: "Suwannaphum";
-    src: local("Suwannaphum"), url("/src/assets/fonts/Suwannaphum-Regular.ttf") format("truetype");
+    src: local("Suwannaphum"), url("/src/assets/fonts/Suwannaphum-Regular.woff2") format("woff2");
     font-weight: 400 700;
     font-style: normal;
     font-display: swap;
@@ -158,7 +171,7 @@
 
   @font-face {
     font-family: "Kdam Thmor Pro";
-    src: local("Kdam Thmor Pro"), url("/src/assets/fonts/KdamThmorPro-Regular.ttf") format("truetype");
+    src: local("Kdam Thmor Pro"), url("/src/assets/fonts/KdamThmorPro-Regular.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -166,7 +179,7 @@
 
   @font-face {
     font-family: "Preahvihear";
-    src: local("Preahvihear"), url("/src/assets/fonts/Preahvihear-Regular.ttf") format("truetype");
+    src: local("Preahvihear"), url("/src/assets/fonts/Preahvihear-Regular.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -174,7 +187,7 @@
 
   @font-face {
     font-family: "Bayon";
-    src: local("Bayon"), url("/src/assets/fonts/Bayon-Regular.ttf") format("truetype");
+    src: local("Bayon"), url("/src/assets/fonts/Bayon-Regular.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -256,6 +269,14 @@
 }
 
 @layer utilities {
+  /* ── Hidden scrollbar (swipeable rows) ── */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
   /* ── Scrollbar ── */
   .scrollbar-thin::-webkit-scrollbar {
     width: 6px;
@@ -489,16 +510,16 @@
     color: #1F2937;
   }
   .dark .markdown th {
-    border-color: #374151;
-    background-color: #1F2937;
-    color: #F9FAFB;
+    border-color: #3C301D;
+    background-color: #1C1710;
+    color: #E5C058;
   }
   .markdown td {
     padding: 0.6rem 0.85rem;
     border: 1px solid #E5E7EB;
   }
   .dark .markdown td {
-    border-color: #374151;
+    border-color: #2C2114;
   }
 
   /* ═══════════════ KATEX MATH TYPOGRAPHY ═══════════════ */
@@ -558,5 +579,26 @@
   }
   .dark .markdown .katex-display::-webkit-scrollbar-thumb {
     background: rgba(245, 208, 97, 0.3);
+  }
+}
+
+/* ═══════════════ ACCESSIBILITY ═══════════════ */
+@layer base {
+  /* A visible gold ring for keyboard users only (mouse clicks don't show it). */
+  :focus-visible {
+    outline: 2px solid #D4AF37;
+    outline-offset: 2px;
+  }
+}
+
+/* Respect "reduce motion": no entrance, hover-zoom or looping animations. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

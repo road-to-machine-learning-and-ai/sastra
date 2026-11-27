@@ -1,3 +1,28 @@
+# SASTRA AI — the whole app with one command:
+#
+#     docker compose up -d --build
+#
+#   Chat app      http://localhost:8080   (API docs at /docs)
+#   Admin portal  http://localhost:8081
+#   Landing page  http://localhost:8082
+#
+# Settings: backend/.env (API keys — copy backend/.env.example) and the
+# optional root .env (ports, database password — copy .env.example).
+# Database tools (Adminer, pgAdmin):  docker compose --profile tools up -d
+# Stop everything:                    docker compose down
+name: sastra
+
+# Lets each web app link to the others on the ports used here.
+x-app-links: &app-links
+  VITE_CHAT_APP_PORT: ${FRONTEND_PORT:-8080}
+  VITE_ADMIN_PORT: ${ADMIN_PORT:-8081}
+  VITE_PUBLIC_SITE_PORT: ${PUBLIC_PORT:-8082}
+
+x-web: &web
+  restart: unless-stopped
+  depends_on:
+    - backend
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -5,10 +30,13 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password123
+      # Only used when the volume is first created; must match DATABASE_URL below.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password123}
       POSTGRES_DB: cambo_ai
     ports:
-      - "5432:5432"
+      # This machine only. 5433 so it doesn't clash with another Postgres on 5432;
+      # a backend run outside Docker (uvicorn) connects here.
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -17,12 +45,72 @@ services:
       timeout: 5s
       retries: 5
 
+  backend:
+    build: ./backend
+    container_name: cambo_ai_backend
+    restart: unless-stopped
+    env_file:
+      # API keys and other settings. Optional: without it the app still starts
+      # (a JWT secret is generated), but AI replies need GEMINI_API_KEY.
+      - path: ./backend/.env
+        required: false
+    environment:
+      # These override backend/.env, whose values point at this machine
+      # ("localhost") for running the backend outside Docker.
+      DATABASE_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:-password123}@postgres:5432/cambo_ai
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL_DOCKER:-http://host.docker.internal:11434}
+      OLLAMA_CLOUD_BASE_URL: ${OLLAMA_CLOUD_BASE_URL_DOCKER:-http://host.docker.internal:11434}
+      GENERATED_IMAGES_DIR: /app/generated
+      DEBUG: "false"
+      # The coding agent reads and runs files on the host; never inside this stack.
+      AGENT_ENABLED: "false"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # reach Ollama running on this machine
+    volumes:
+      # Same files as a backend run outside Docker: RAG documents, generated
+      # documents/images, logs, the embedding-model cache.
+      - ./backend/data:/app/data
+      - ./frontend/public/generated:/app/generated
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Not published: the web apps' nginx forwards /api to it.
+
+  frontend:
+    <<: *web
+    build:
+      context: ./frontend
+      args: *app-links
+    container_name: cambo_ai_frontend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+
+  admin-site:
+    <<: *web
+    build:
+      context: ./admin-site
+      args: *app-links
+    container_name: cambo_ai_admin
+    ports:
+      - "${ADMIN_PORT:-8081}:80"
+
+  public-site:
+    build:
+      context: ./public-sastra
+      args: *app-links
+    container_name: cambo_ai_public
+    restart: unless-stopped
+    ports:
+      - "${PUBLIC_PORT:-8082}:80"
+
+  # --- Optional database tools: docker compose --profile tools up -d ---
   adminer:
     image: adminer:latest
     container_name: cambo_ai_adminer
     restart: unless-stopped
+    profiles: [tools]
     ports:
-      - "8088:8080"
+      - "127.0.0.1:8088:8080"
     depends_on:
       postgres:
         condition: service_healthy
@@ -31,11 +119,12 @@ services:
     image: dpage/pgadmin4:latest
     container_name: cambo_ai_pgadmin
     restart: unless-stopped
+    profiles: [tools]
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@sastra.ai
-      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
     ports:
-      - "5050:80"
+      - "127.0.0.1:5050:80"
     depends_on:
       postgres:
         condition: service_healthy

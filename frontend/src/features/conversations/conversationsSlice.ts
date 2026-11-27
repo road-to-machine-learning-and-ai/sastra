@@ -100,11 +100,11 @@ const conversationsSlice = createSlice({
         messageCount: messages.filter((m) => m.content).length,
       };
 
+      // Most recently active first.
       if (existingIdx >= 0) {
-        state.list[existingIdx] = entry;
-      } else {
-        state.list.unshift(entry);
+        state.list.splice(existingIdx, 1);
       }
+      state.list.unshift(entry);
 
       save(state.list, userEmail);
     },

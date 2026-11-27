@@ -1,16 +1,20 @@
 import time
+import uuid
 import logging
 import httpx
 from typing import Optional
-from fastapi import APIRouter, HTTPException, Header
+from fastapi import APIRouter, HTTPException, Depends
 from fastapi.responses import StreamingResponse
 from models.schemas import Question, Answer, ChatRequest, ChatResponse, ToolCallRecord
-from services.chat_history import chat_history
+from services.user_chat_store import user_chat_store
 from services.provider_manager import provider_manager
 from services.rag_store import rag_store
 from services.rag_context import build_context
 from config import settings
 from prompts.khmer_linguistics import sanitize_unwanted_thai
+from prompts.builder import resolve_reply_language
+from routes.auth import require_user
+from services.request_context import current_user, can_access_document
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["chat"])
@@ -45,8 +49,17 @@ def _ai_error(e: Exception) -> HTTPException:
     return HTTPException(status_code=500, detail=f"Chat error: {str(e)}")
 
 
-def _retrieve_rag(req: ChatRequest) -> dict:
-    doc_ids = req.get_document_ids()
+def _visible_doc_ids(doc_ids: list, user: dict) -> list:
+    """Drop document ids the user isn't allowed to read."""
+    visible = []
+    for doc_id in doc_ids:
+        meta = rag_store.get(doc_id)
+        if meta and can_access_document(user, meta.metadata):
+            visible.append(doc_id)
+    return visible
+
+
+def _retrieve_rag(req: ChatRequest, doc_ids: list) -> dict:
     if not doc_ids:
         return {"context": "", "citations": []}
     try:
@@ -65,7 +78,8 @@ async def get_available_models():
 
 
 @router.post("/ask", response_model=Answer)
-async def ask(q: Question):
+async def ask(q: Question, user: dict = Depends(require_user)):
+    current_user.set(user)
     try:
         result = await provider_manager.ask(q.question)
         if "answer" in result:
@@ -76,30 +90,21 @@ async def ask(q: Question):
 
 
 @router.post("/chat/stream")
-async def chat_stream(req: ChatRequest, authorization: str = Header(None)):
+async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
     import json
-    from services.auth_service import decode_access_token, user_repo
-    from services.user_chat_store import user_chat_store
     from services.telemetry_service import telemetry_service
 
-    user_email = req.user_email or "guest@sastra.ai"
-    if authorization and authorization.startswith("Bearer "):
-        token = authorization.split(" ", 1)[1].strip()
-        payload = decode_access_token(token)
-        if payload and "email" in payload:
-            user_email = payload["email"]
-            
-    u = user_repo.find_by_email(user_email)
-    if u and u.get("status") == "locked":
-        raise HTTPException(status_code=403, detail="Account is locked by administrator.")
+    # Identity comes from the verified token, never from the request body.
+    user_email = user["email"]
 
     async def generate():
+        current_user.set(user)  # lets model-invoked tools scope reads to this user
         try:
-            session_id = req.session_id or chat_history.create_session()
-            history = chat_history.get_history(session_id)
-            chat_history.add_message(session_id, "user", req.message)
+            session_id = req.session_id or str(uuid.uuid4())
+            history = await user_chat_store.session_history(session_id, user_email)
 
-            rag = _retrieve_rag(req)
+            doc_ids = _visible_doc_ids(req.get_document_ids(), user)
+            rag = _retrieve_rag(req, doc_ids)
             provider = req.provider or settings.default_provider
 
             # Emit initial metadata frame with session_id
@@ -115,10 +120,10 @@ async def chat_stream(req: ChatRequest, authorization: str = Header(None)):
                 model=req.model,
                 image_data=req.get_image_data(),
                 image_urls=[str(u) for u in req.image_urls],
-                document_ids=req.get_document_ids(),
+                document_ids=doc_ids,
                 rag_context=rag["context"] or None,
                 use_tools=req.use_tools,
-                response_language=req.response_language,
+                response_language=resolve_reply_language(req.message, req.response_language),
             ):
                 cleaned_chunk = sanitize_unwanted_thai(chunk, user_prompt=req.message)
                 full_answer.append(cleaned_chunk)
@@ -126,15 +131,15 @@ async def chat_stream(req: ChatRequest, authorization: str = Header(None)):
 
             elapsed_ms = (time.perf_counter() - start_t) * 1000
             answer = sanitize_unwanted_thai("".join(full_answer), user_prompt=req.message)
-            chat_history.add_message(session_id, "assistant", answer)
 
-            # Record turn in persistent user chat store for Admin
-            user_chat_store.record_turn(
+            # Persist the turn: future context for this session + admin transcript.
+            await user_chat_store.record_turn(
                 user_email=user_email,
                 user_message=req.message,
                 ai_response=answer,
                 session_id=session_id,
                 provider=provider,
+                model=req.model or "",
             )
             telemetry_service.record_activity(
                 action="chat.stream",
@@ -153,29 +158,19 @@ async def chat_stream(req: ChatRequest, authorization: str = Header(None)):
 
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat(req: ChatRequest, authorization: str = Header(None)):
-    from services.auth_service import decode_access_token, user_repo
-    from services.user_chat_store import user_chat_store
+async def chat(req: ChatRequest, user: dict = Depends(require_user)):
     from services.telemetry_service import telemetry_service
 
-    user_email = req.user_email or "guest@sastra.ai"
-    if authorization and authorization.startswith("Bearer "):
-        token = authorization.split(" ", 1)[1].strip()
-        payload = decode_access_token(token)
-        if payload and "email" in payload:
-            user_email = payload["email"]
-            
-    u = user_repo.find_by_email(user_email)
-    if u and u.get("status") == "locked":
-        raise HTTPException(status_code=403, detail="Account is locked by administrator.")
+    # Identity comes from the verified token, never from the request body.
+    user_email = user["email"]
+    current_user.set(user)  # lets model-invoked tools scope reads to this user
 
     try:
-        session_id = req.session_id or chat_history.create_session()
-        history = chat_history.get_history(session_id)
-        chat_history.add_message(session_id, "user", req.message)
+        session_id = req.session_id or str(uuid.uuid4())
+        history = await user_chat_store.session_history(session_id, user_email)
 
         # RAG grounding
-        rag = _retrieve_rag(req)
+        rag = _retrieve_rag(req, _visible_doc_ids(req.get_document_ids(), user))
         provider = req.provider or settings.default_provider
 
         start_t = time.perf_counter()
@@ -183,21 +178,19 @@ async def chat(req: ChatRequest, authorization: str = Header(None)):
             req.message, history=history, mode=req.mode, provider=provider,
             image_data=req.image_data, image_urls=[str(u) for u in req.image_urls],
             rag_context=rag["context"] or None, use_tools=req.use_tools,
-            response_language=req.response_language,
+            response_language=resolve_reply_language(req.message, req.response_language),
         )
         elapsed_ms = (time.perf_counter() - start_t) * 1000
         result["answer"] = sanitize_unwanted_thai(result.get("answer", ""), user_prompt=req.message)
 
-        chat_history.add_message(session_id, "assistant", result["answer"])
-
-        # Record turn in persistent user chat store for Admin
-        user_chat_store.record_turn(
+        # Persist the turn: future context for this session + admin transcript.
+        await user_chat_store.record_turn(
             user_email=user_email,
             user_message=req.message,
             ai_response=result["answer"],
             session_id=session_id,
             provider=provider,
-            model=result.get("model", "gemini-3.7-flash"),
+            model=result.get("model", ""),
             tokens_used=result.get("tokens_used"),
             tool_calls=result.get("tool_calls"),
         )
@@ -221,8 +214,8 @@ async def chat(req: ChatRequest, authorization: str = Header(None)):
 
 
 @router.delete("/chat/{session_id}")
-async def clear_chat(session_id: str):
-    chat_history.clear(session_id)
+async def clear_chat(session_id: str, user: dict = Depends(require_user)):
+    await user_chat_store.clear_session_context(session_id, user["email"])
     return {"message": "Session cleared", "session_id": session_id}
 
 
@@ -361,7 +354,7 @@ class TTSRequest(Question.__base__):
 
 
 @router.post("/tts")
-async def text_to_speech(req: TTSRequest):
+async def text_to_speech(req: TTSRequest, _: dict = Depends(require_user)):
     import io
     import re
     from fastapi.responses import Response
@@ -424,7 +417,7 @@ async def text_to_speech(req: TTSRequest):
                 headers={"Content-Disposition": "inline; filename=speech.mp3"},
             )
     except Exception as e:
-        logger.warning("Neural TTS failed with voice=%s: %s, falling back to gTTS", voice, e)
+        logger.warning("Neural TTS failed with voice=%s: %s, falling back to gTTS", base_voice, e)
 
     # 2. Fallback to gTTS if Neural service is unreachable
     try:

@@ -1,6 +1,6 @@
 """SQLAlchemy Database Models for Sastra AI (PostgreSQL)."""
 import time
-from sqlalchemy import Column, String, Float, Integer, Text, Boolean, ForeignKey, Index
+from sqlalchemy import Column, String, Float, Integer, Text, Boolean, ForeignKey, Index, JSON
 from sqlalchemy.orm import declarative_base, relationship
 
 Base = declarative_base()
@@ -15,6 +15,7 @@ class UserDB(Base):
     name = Column(String(128), nullable=False)
     password_hash = Column(String(256), nullable=False)
     role = Column(String(32), default="member", nullable=False)  # admin, member, guest
+    status = Column(String(32), default="active", server_default="active", nullable=False)  # active, locked
     avatar = Column(Text, nullable=True)
     created_at = Column(Float, default=time.time, nullable=False)
     updated_at = Column(Float, default=time.time, onupdate=time.time, nullable=False)
@@ -81,3 +82,41 @@ class ChatMessageDB(Base):
     created_at = Column(Float, default=time.time, nullable=False)
 
     session = relationship("ChatSessionDB", back_populates="messages")
+
+
+class ChatTurnDB(Base):
+    """One user message and the AI's reply.
+
+    Serves two purposes: the conversation context sent back to the model for a
+    session, and the per-user transcript shown in the admin portal. Keyed by
+    email rather than a users.id foreign key because guests have no account row.
+    """
+    __tablename__ = "chat_turns"
+
+    id = Column(String(64), primary_key=True)
+    timestamp = Column(Float, default=time.time, nullable=False)
+    user_email = Column(String(128), nullable=False)
+    session_id = Column(String(64), nullable=False, default="")
+    user_message = Column(Text, nullable=False, default="")
+    ai_response = Column(Text, nullable=False, default="")
+    provider = Column(String(64), nullable=False, default="gemini")
+    model = Column(String(128), nullable=False, default="")
+    tokens_used = Column(Integer, nullable=False, default=0)
+    tool_calls = Column(JSON, nullable=False, default=list)
+    has_document = Column(Boolean, nullable=False, default=False)
+    # Set when the user clears a conversation: the turn stays in the admin
+    # transcript but is no longer sent to the model as context.
+    context_cleared = Column(Boolean, nullable=False, default=False)
+
+    __table_args__ = (
+        Index("ix_chat_turns_user_time", "user_email", "timestamp"),
+        Index("ix_chat_turns_session_user", "session_id", "user_email"),
+    )
+
+
+class AppMetaDB(Base):
+    """Small key/value table for one-off markers such as completed data imports."""
+    __tablename__ = "app_meta"
+
+    key = Column(String(64), primary_key=True)
+    value = Column(Text, nullable=False, default="")

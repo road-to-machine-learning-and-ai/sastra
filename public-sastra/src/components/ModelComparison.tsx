@@ -1,3 +1,4 @@
+import { CHAT_LOGIN_URL } from "../config/links";
 import { Check, X, Sparkles, Cloud, Cpu, ArrowRight } from "lucide-react";
 import { KhmerCardCorners } from "./KhmerOrnaments";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -146,7 +147,7 @@ export function ModelComparison() {
                 </div>
 
                 <a
-                  href="http://localhost:5173/?auth=login"
+                  href={CHAT_LOGIN_URL}
                   className={`flex items-center justify-center gap-2 rounded-2xl py-2.5 text-xs font-bold transition-all cursor-pointer shadow-xs font-khmer ${
                     m.featured
                       ? "bg-gradient-to-r from-gold to-amber-600 text-black hover:brightness-110"

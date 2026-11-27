@@ -5,14 +5,15 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password123}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-cambo_ai}
+    # Reachable from this machine only; the backend uses the internal network.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d cambo_ai"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -26,9 +27,12 @@ services:
     ports:
       - "8001:8001"
     environment:
-      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-password123}@postgres:5432/${POSTGRES_DB:-cambo_ai}
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-cambo_ai}
       - GEMINI_API_KEY=${GEMINI_API_KEY}
-      - JWT_SECRET=${JWT_SECRET}
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env (e.g. openssl rand -hex 32)}
+      - DEBUG=false
+      - METRICS_TOKEN=${METRICS_TOKEN:-}
+      - GENERATED_IMAGES_DIR=/app/data/generated_images
       - DEFAULT_PROVIDER=${DEFAULT_PROVIDER:-gemini}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:5174}
       - TAVILY_API_KEY=${TAVILY_API_KEY:-}
@@ -59,6 +63,15 @@ services:
       - "5174:80"
     depends_on:
       - backend
+
+  public-site:
+    build:
+      context: ./public-sastra
+      dockerfile: Dockerfile
+    container_name: cambo_ai_public
+    restart: unless-stopped
+    ports:
+      - "5175:80"
 
 volumes:
   postgres_data:

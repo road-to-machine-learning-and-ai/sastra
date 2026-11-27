@@ -1,10 +1,13 @@
 """CAMBO AI — FastAPI Backend."""
+import hmac
+import ipaddress
 import logging
 import time
 import uuid
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
@@ -39,8 +42,27 @@ logging.basicConfig(
 )
 logger = logging.getLogger("cambo")
 
+def client_ip(request: Request) -> str:
+    """Rate-limit key: the real client IP.
+
+    Behind the frontend/admin nginx proxy every request arrives from a private
+    Docker address, which would make all users share one rate-limit bucket. Only
+    in that case trust the X-Real-IP header nginx sets; a direct public client
+    can't spoof its key this way.
+    """
+    peer = get_remote_address(request)
+    try:
+        if ipaddress.ip_address(peer).is_private:
+            forwarded = request.headers.get("x-real-ip", "").strip()
+            if forwarded:
+                return forwarded
+    except ValueError:
+        pass
+    return peer
+
+
 # Per-IP rate limiting for chat/upload endpoints.
-limiter = Limiter(key_func=get_remote_address, default_limits=[f"{settings.rate_limit_per_minute}/minute"])
+limiter = Limiter(key_func=client_ip, default_limits=[f"{settings.rate_limit_per_minute}/minute"])
 
 
 @asynccontextmanager
@@ -54,6 +76,15 @@ async def lifespan(app: FastAPI):
     from database.session import init_db
     try:
         await init_db()
+    except Exception as e:
+        # Users and chats live only in Postgres: refuse to start rather than run
+        # in a state where nobody can sign in.
+        logger.critical(
+            "Database unavailable (%s). Check DATABASE_URL in backend/.env and that "
+            "Postgres is running (`docker compose up -d postgres`).", e,
+        )
+        raise
+    try:
         await run_in_threadpool(warm_up)
         logger.info("Database & RAG Embedding model ready.")
     except Exception as e:
@@ -98,8 +129,10 @@ if cors_origins == ["*"]:
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
-    allow_origin_regex=cors_regex,
-    allow_credentials=True,
+    allow_origin_regex=cors_regex or None,
+    # Auth uses bearer tokens in the Authorization header, never cookies, so
+    # browsers don't need to send credentials cross-origin.
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -153,7 +186,7 @@ def require_metrics_token(authorization: str | None = Header(None)) ->None:
     """ Guards GET /metrics with a static bearer token - Prometheus scraps this on a schedule, it isn't a user session. No-op if METRICS_TOKEN is unset (fine for local dev; set one before this is reachable beyond localhost). """
     if not settings.metrics_token:
         return 
-    if authorization != f"Bearer {settings.metrics_token}":
+    if not hmac.compare_digest(authorization or "", f"Bearer {settings.metrics_token}"):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or missing metrics token")
 
 # GET /metrics -per-route request-duration histograms + scraped by 
@@ -164,13 +197,9 @@ def require_metrics_token(authorization: str | None = Header(None)) ->None:
 
 Instrumentator(should_ignore_untemplated=True).instrument(app).expose(app, endpoint="/metrics", include_in_schema=False, dependencies=[Depends(require_metrics_token)])
 
-# backend/config.py — add alongside the other settings
-    # --- Metrics ---
-    # GET /metrics (Prometheus scrape target). Empty = no auth check (dev
-    # default); set a real value before deploying anywhere public.
-metrics_token: str = ""
-
-
+# Generated images (written by services/image_service.py) are served from here
+# so they also work in Docker, where the frontend container can't see them.
+app.mount("/generated", StaticFiles(directory=settings.generated_images_path), name="generated")
 
 
 # Mount routes

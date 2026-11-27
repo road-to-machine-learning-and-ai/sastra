@@ -1,3 +1,4 @@
+import { CHAT_LOGIN_URL } from "../config/links";
 import { useState, useEffect, useRef } from "react";
 import {
   Monitor,
@@ -669,7 +670,7 @@ export function HeroVisual() {
                 </div>
 
                 <a
-                  href="http://localhost:5173/?auth=login"
+                  href={CHAT_LOGIN_URL}
                   className="inline-flex items-center gap-1.5 font-bold text-gold hover:text-amber-300 transition-colors font-mono text-xs cursor-pointer group"
                 >
                   <span>Open Full Chat Workspace</span>

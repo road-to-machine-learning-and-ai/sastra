@@ -1,3 +1,4 @@
+import { CHAT_LOGIN_URL } from "../config/links";
 import { ArrowRight, Play, Shield, Cpu, FileCheck } from "lucide-react";
 import { KhmerLotusCrest, KhmerCardCorners, KhmerLotusMedallion } from "./KhmerOrnaments";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -53,7 +54,7 @@ export function Hero() {
             {/* Primary CTA Buttons */}
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2 font-khmer animate-fade-in-up" style={{ animationDelay: "0.3s" }}>
               <a
-                href="http://localhost:5173/?auth=login"
+                href={CHAT_LOGIN_URL}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-gold via-amber-500 to-amber-700 px-7 py-3.5 text-sm font-bold text-black shadow-lg shadow-gold/20 hover:shadow-gold/30 hover:brightness-110 hover:translate-y-[-1px] active:translate-y-[0px] transition-all cursor-pointer"
               >
                 <span>{t.hero.getStartedBtn}</span>

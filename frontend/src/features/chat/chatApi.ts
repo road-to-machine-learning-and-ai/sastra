@@ -7,11 +7,17 @@ import type {
   ToolDescriptor,
 } from "../../types/chat";
 
-import { API_BASE } from "../../config/api";
+import { API_BASE, authHeaders } from "../../config/api";
 
 export const chatApi = createApi({
   reducerPath: "chatApi",
-  baseQuery: fetchBaseQuery({ baseUrl: API_BASE }),
+  baseQuery: fetchBaseQuery({
+    baseUrl: API_BASE,
+    prepareHeaders: (headers) => {
+      for (const [k, v] of Object.entries(authHeaders())) headers.set(k, v);
+      return headers;
+    },
+  }),
   tagTypes: ["Health", "Documents"],
   endpoints: (builder) => ({
     sendMessage: builder.mutation<ChatResponse, ChatRequest>({

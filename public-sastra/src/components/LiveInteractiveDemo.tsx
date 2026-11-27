@@ -1,3 +1,4 @@
+import { CHAT_LOGIN_URL } from "../config/links";
 import { useState, useEffect, useRef } from "react";
 import {
   Sparkles,
@@ -432,7 +433,7 @@ export function LiveInteractiveDemo() {
               </span>
 
               <a
-                href="http://localhost:5173/?auth=login"
+                href={CHAT_LOGIN_URL}
                 className="inline-flex items-center gap-1 text-gold hover:text-amber-300 font-semibold transition-colors cursor-pointer group ml-1"
               >
                 <span>Launch App</span>
@@ -614,7 +615,7 @@ export function LiveInteractiveDemo() {
                           </div>
 
                           <a
-                            href="http://localhost:5173/?auth=login"
+                            href={CHAT_LOGIN_URL}
                             onClick={(e) => e.stopPropagation()}
                             className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-gold via-amber-500 to-amber-600 px-5 py-2.5 text-xs sm:text-sm font-extrabold text-black hover:brightness-110 shadow-md shadow-gold/30 cursor-pointer transition-all shrink-0 font-khmer"
                           >

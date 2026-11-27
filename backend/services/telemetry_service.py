@@ -66,7 +66,7 @@ class TelemetryService:
         if len(self._logs) % 10 == 0:
             self._persist_logs()
 
-    def get_stats(self) -> Dict[str, Any]:
+    async def get_stats(self) -> Dict[str, Any]:
         from services.auth_service import user_repo
 
         logs = list(self._logs)
@@ -79,7 +79,7 @@ class TelemetryService:
 
         # Unique active users from registered users and logs
         user_emails = set(l.get("user") for l in logs if l.get("user"))
-        reg_users_count = len(user_repo.list_users())
+        reg_users_count = await user_repo.count()
         active_users_count = max(len(user_emails), reg_users_count)
 
         # Provider breakdown

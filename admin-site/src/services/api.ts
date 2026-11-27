@@ -1,46 +1,28 @@
 import type { UserItem, ProviderItem, TelemetryStats, ActivityLogItem } from "../types";
 
+function isLocalHost(host: string): boolean {
+  return (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) ||
+    host.endsWith(".local")
+  );
+}
+
+/**
+ * The admin site talks to the server it was loaded from ("" = same origin):
+ * nginx (Docker) or Vite's dev proxy (vite.config.ts) forwards /api to the
+ * backend. Only an explicit public VITE_API_BASE overrides that.
+ */
 export function getApiBase(): string {
-  const envBase = (import.meta as any).env?.VITE_API_BASE;
-  if (typeof window !== "undefined" && window.location?.hostname) {
-    const host = window.location.hostname;
-    const protocol = window.location.protocol;
-    const isPrivateOrLocal =
-      host === "localhost" ||
-      host === "127.0.0.1" ||
-      /^(192\.168\.|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|.*\.local$)/.test(host);
-
-    if (envBase && typeof envBase === "string" && envBase.trim() !== "") {
-      try {
-        const parsed = new URL(envBase);
-        const isLoopbackOrStale =
-          parsed.hostname === "localhost" ||
-          parsed.hostname === "127.0.0.1" ||
-          parsed.hostname === "172.16.1.129";
-
-        // LAN mobile/desktop cross-testing: only map host:8001 if host is local/private IP
-        if (isLoopbackOrStale && isPrivateOrLocal && host !== "localhost" && host !== "127.0.0.1") {
-          return `${protocol}//${host}:8001`;
-        }
-        if ((host === "localhost" || host === "127.0.0.1") && parsed.hostname === "172.16.1.129") {
-          return `${protocol}//${host}:8001`;
-        }
-
-        // Valid external or explicitly configured URL
-        if (!isLoopbackOrStale || isPrivateOrLocal) {
-          return envBase.replace(/\/+$/, "");
-        }
-      } catch {
-        // fallback
-      }
-    }
-
-    // Default for local development
-    if (isPrivateOrLocal) {
-      return `${protocol}//${host}:8001`;
-    }
+  const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+  const envBase = (env?.VITE_API_BASE ?? "").trim().replace(/\/+$/, "");
+  if (!envBase) return "";
+  try {
+    return isLocalHost(new URL(envBase).hostname) ? "" : envBase;
+  } catch {
+    return "";
   }
-  return envBase || "";
 }
 
 export const API_BASE = getApiBase();

@@ -21,6 +21,9 @@ def _require_admin(user: Optional[dict] = Depends(get_current_user)):
     return user
 
 
+VALID_ROLES = ("admin", "member", "guest")
+
+
 # --- Schemas ---
 class CreateUserAdminRequest(BaseModel):
     name: str
@@ -59,43 +62,37 @@ class UpdateProviderKeyRequest(BaseModel):
 @router.get("/users")
 async def get_all_users(_: dict = Depends(_require_admin)):
     """List all registered users with live usage stats and lock status."""
-    raw_users = user_repo._load_all()
-    sanitized = []
-    for u in raw_users.values():
-        email = u.get("email", "")
-        summary = user_chat_store.get_user_summary(email)
-        sanitized.append({
-            "id": u.get("id"),
-            "email": email,
-            "name": u.get("name"),
+    users = await user_repo.list_all()
+    summaries = await user_chat_store.get_summaries([u["email"] for u in users])
+    result = []
+    for u in users:
+        summary = summaries.get(u["email"], {})
+        result.append({
+            "id": u["id"],
+            "email": u["email"],
+            "name": u["name"],
             "role": u.get("role", "member"),
             "status": u.get("status", "active"),
             "avatar": u.get("avatar"),
             "created_at": u.get("created_at", time.time()),
-            "last_active": summary["last_active"] or u.get("created_at", time.time()),
-            "total_queries": summary["total_queries"],
-            "total_tokens": summary["total_tokens"],
-            "docs_count": summary["docs_count"],
+            "last_active": summary.get("last_active") or u.get("created_at", time.time()),
+            "total_queries": summary.get("total_queries", 0),
+            "total_tokens": summary.get("total_tokens", 0),
+            "docs_count": summary.get("docs_count", 0),
         })
-    return sanitized
+    return result
 
 
 @router.get("/users/{user_id}/chats")
 async def get_user_chat_history(user_id: str, _: dict = Depends(_require_admin)):
     """Retrieve full AI chat history and conversation transcripts for a specific user."""
-    users = user_repo._load_all()
-    target_user = None
-    for u in users.values():
-        if u.get("id") == user_id:
-            target_user = u
-            break
-
+    target_user = await user_repo.find_by_id(user_id)
     if not target_user:
         raise HTTPException(status_code=404, detail="User not found")
 
-    email = target_user.get("email", "")
-    chats = user_chat_store.get_user_chats(email, limit=200)
-    summary = user_chat_store.get_user_summary(email)
+    email = target_user["email"]
+    chats = await user_chat_store.get_user_chats(email, limit=200)
+    summary = await user_chat_store.get_user_summary(email)
 
     return {
         "user": {
@@ -115,17 +112,21 @@ async def get_user_chat_history(user_id: str, _: dict = Depends(_require_admin))
 @router.post("/users")
 async def create_user_by_admin(req: CreateUserAdminRequest, _: dict = Depends(_require_admin)):
     """Admin creates a new user account."""
-    existing = user_repo.find_by_email(req.email)
-    if existing:
+    if req.role not in VALID_ROLES:
+        raise HTTPException(status_code=400, detail=f"Role must be one of: {', '.join(VALID_ROLES)}")
+    if await user_repo.find_by_email(req.email):
         raise HTTPException(status_code=400, detail="User with this email already exists")
 
-    user = user_repo.create_user(
-        email=req.email,
-        name=req.name,
-        password=req.password,
-        role=req.role,
-        status=req.status,
-    )
+    try:
+        user = await user_repo.create_user(
+            email=req.email,
+            name=req.name,
+            password=req.password,
+            role=req.role,
+            status=req.status,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     telemetry_service.record_activity(
         action="admin.user_create",
         user_email=req.email,
@@ -144,21 +145,15 @@ async def create_user_by_admin(req: CreateUserAdminRequest, _: dict = Depends(_r
 @router.patch("/users/{user_id}/role")
 async def update_user_role(user_id: str, req: UpdateUserRoleRequest, _: dict = Depends(_require_admin)):
     """Update a user's role (admin, member, guest)."""
-    users = user_repo._load_all()
-    target_email = None
-    for email, u in users.items():
-        if u.get("id") == user_id:
-            target_email = email
-            u["role"] = req.role
-            break
-
-    if not target_email:
+    if req.role not in VALID_ROLES:
+        raise HTTPException(status_code=400, detail=f"Role must be one of: {', '.join(VALID_ROLES)}")
+    updated = await user_repo.update_user(user_id, {"role": req.role})
+    if not updated:
         raise HTTPException(status_code=404, detail="User not found")
 
-    user_repo._save_all(users)
     telemetry_service.record_activity(
         action="admin.user_role_change",
-        user_email=target_email,
+        user_email=updated["email"],
         details=f"Changed role to {req.role}",
     )
     return {"status": "ok", "user_id": user_id, "new_role": req.role}
@@ -171,21 +166,13 @@ async def update_user_status(user_id: str, req: UpdateUserStatusRequest, _: dict
     if new_status not in ["active", "locked"]:
         raise HTTPException(status_code=400, detail="Status must be 'active' or 'locked'")
 
-    users = user_repo._load_all()
-    target_email = None
-    for email, u in users.items():
-        if u.get("id") == user_id:
-            target_email = email
-            u["status"] = new_status
-            break
-
-    if not target_email:
+    updated = await user_repo.update_user(user_id, {"status": new_status})
+    if not updated:
         raise HTTPException(status_code=404, detail="User not found")
 
-    user_repo._save_all(users)
     telemetry_service.record_activity(
         action="admin.user_status_change",
-        user_email=target_email,
+        user_email=updated["email"],
         details=f"Changed status to {new_status}",
     )
     return {"status": "ok", "user_id": user_id, "status": new_status}
@@ -193,28 +180,19 @@ async def update_user_status(user_id: str, req: UpdateUserStatusRequest, _: dict
 
 @router.delete("/users/{user_id}")
 async def delete_user(user_id: str, _: dict = Depends(_require_admin)):
-    """Delete a user account."""
-    users = user_repo._load_all()
-    target_email = None
-    for email, u in list(users.items()):
-        if u.get("id") == user_id:
-            target_email = email
-            del users[email]
-            break
-
-    if not target_email:
+    """Delete a user account together with its chat transcripts."""
+    deleted = await user_repo.delete_user(user_id)
+    if not deleted:
         raise HTTPException(status_code=404, detail="User not found")
 
-    user_repo._save_all(users)
     telemetry_service.record_activity(
         action="admin.user_delete",
-        user_email=target_email,
-        details="User account deleted by admin",
+        user_email=deleted["email"],
+        details="User account and chat history deleted by admin",
     )
-    return {"status": "ok", "message": f"User {target_email} deleted"}
+    return {"status": "ok", "message": f"User {deleted['email']} deleted"}
 
 
-# --- Providers Management ---
 @router.get("/providers")
 async def get_all_providers(_: dict = Depends(_require_admin)):
     """List all configured model providers including discovered Ollama models with masked key status."""
@@ -419,7 +397,7 @@ async def delete_provider(provider_id: str, _: dict = Depends(_require_admin)):
 @router.get("/telemetry/stats")
 async def get_telemetry_stats(_: dict = Depends(_require_admin)):
     """Retrieve telemetry overview analytics."""
-    return telemetry_service.get_stats()
+    return await telemetry_service.get_stats()
 
 
 @router.get("/telemetry/logs")

@@ -11,28 +11,35 @@ import themeReducer from "./features/theme/themeSlice";
 import conversationsReducer from "./features/conversations/conversationsSlice";
 import documentsReducer from "./features/documents/documentsSlice";
 import agentReducer from "./features/agent/agentSlice";
+import { workspaceApi } from "./features/workspace/workspaceApi";
 
-export const store = configureStore({
-  reducer: {
-    chat: chatReducer,
-    auth: authReducer,
-    modes: modesReducer,
-    pin: pinReducer,
-    directory: directoryReducer,
-    provider: providerReducer,
-    theme: themeReducer,
-    conversations: conversationsReducer,
-    documents: documentsReducer,
-    agent: agentReducer,
-    [chatApi.reducerPath]: chatApi.reducer,
-    [authApi.reducerPath]: authApi.reducer,
-  },
-  middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware({
-      serializableCheck: false,
-      immutableCheck: false,
-    }).concat(chatApi.middleware, authApi.middleware),
-});
+/** A fresh store; tests use this to start from a clean state. */
+export function makeStore() {
+  return configureStore({
+    reducer: {
+      chat: chatReducer,
+      auth: authReducer,
+      modes: modesReducer,
+      pin: pinReducer,
+      directory: directoryReducer,
+      provider: providerReducer,
+      theme: themeReducer,
+      conversations: conversationsReducer,
+      documents: documentsReducer,
+      agent: agentReducer,
+      [chatApi.reducerPath]: chatApi.reducer,
+      [authApi.reducerPath]: authApi.reducer,
+      [workspaceApi.reducerPath]: workspaceApi.reducer,
+    },
+    middleware: (getDefaultMiddleware) =>
+      getDefaultMiddleware({
+        serializableCheck: false,
+        immutableCheck: false,
+      }).concat(chatApi.middleware, authApi.middleware, workspaceApi.middleware),
+  });
+}
+
+export const store = makeStore();
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;

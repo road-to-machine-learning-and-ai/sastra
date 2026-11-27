@@ -1,3 +1,4 @@
+import { CHAT_LOGIN_URL } from "../config/links";
 import { useState, useEffect } from "react";
 import { ArrowRight, Menu, X, ChevronDown } from "lucide-react";
 import { KhmerLotusMedallion } from "./KhmerOrnaments";
@@ -117,7 +118,7 @@ export function Navbar() {
 
             {/* MAIN GET STARTED BUTTON */}
             <a
-              href="http://localhost:5173/?auth=login"
+              href={CHAT_LOGIN_URL}
               className="flex items-center gap-2 rounded-2xl border border-gold/60 bg-gradient-to-r from-gold via-amber-500 to-amber-700 px-5 py-2.5 text-xs font-bold text-black shadow-lg shadow-gold/20 hover:shadow-gold/30 hover:brightness-110 hover:translate-y-[-1px] active:translate-y-[0px] transition-all cursor-pointer animate-fade-in-up"
               style={{ animationDelay: "0.15s" }}
             >
@@ -173,7 +174,7 @@ export function Navbar() {
 
           <div className="pt-3 border-t border-[#261E13] flex flex-col gap-2.5">
             <a
-              href="http://localhost:5173/?auth=login"
+              href={CHAT_LOGIN_URL}
               className="flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-gold via-amber-500 to-amber-700 py-2.5 text-xs font-bold text-black shadow-md"
             >
               <span>{t.nav.launchApp}</span>

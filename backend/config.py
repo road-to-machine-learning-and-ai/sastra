@@ -27,19 +27,25 @@ class Settings(BaseSettings):
     # --- App ---
     app_name: str = "SASTRA AI Assistant"
     app_version: str = "0.2.0"
-    debug: bool = True
+    # Off by default so a deployment never runs with debug logging + auto-reload.
+    # Set DEBUG=true in backend/.env for local development.
+    debug: bool = False
     default_provider: str = "gemini"
 
     # --- Database (PostgreSQL) ---
     database_url: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/cambo_ai"
 
     # --- CORS ---
+    # Production frontends must be listed explicitly in ALLOWED_ORIGINS
+    # (e.g. https://sastra.example.com). Same-origin deployments behind the
+    # bundled nginx proxy don't need CORS at all.
     allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174"
+    # Local development and LAN testing (phones on the same Wi-Fi) only. This
+    # used to also match every *.vercel.app / *.pages.dev / *.hf.space /
+    # *.onrender.com / *.koyeb.app site — i.e. anyone's app on those hosts.
     cors_origin_regex: str = (
         r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|"
-        r"172\.\d{1,3}\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$|"
-        r"^https://.*\.vercel\.app$|^https://.*\.pages\.dev$|^https://.*\.hf\.space$|"
-        r"^https://.*\.onrender\.com$|^https://.*\.koyeb\.app$"
+        r"172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$"
     )
 
     # --- RAG / Embeddings ---
@@ -81,9 +87,28 @@ class Settings(BaseSettings):
     # --- JWT Auth ---
     jwt_secret: str = ""
 
+    # --- Metrics ---
+    # Bearer token required by GET /metrics (Prometheus scrape target).
+    # Empty = no auth check (fine for local dev); set one before deploying.
+    metrics_token: str = ""
+
+    # --- Generated images ---
+    # Where generated images are written; served by the backend at /generated.
+    # Empty = frontend/public/generated (so the Vite dev server can serve them too).
+    generated_images_dir: str = ""
+
     @property
     def origins_list(self) -> List[str]:
-        return [o.strip() for o in self.allowed_origins.split(",")]
+        return [o.strip().rstrip("/") for o in self.allowed_origins.split(",") if o.strip()]
+
+    @property
+    def generated_images_path(self) -> Path:
+        if self.generated_images_dir:
+            p = Path(self.generated_images_dir)
+        else:
+            p = Path(__file__).resolve().parent.parent / "frontend" / "public" / "generated"
+        p.mkdir(parents=True, exist_ok=True)
+        return p
 
     @property
     def rag_dir_path(self) -> Path:

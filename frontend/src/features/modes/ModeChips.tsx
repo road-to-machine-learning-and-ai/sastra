@@ -29,7 +29,7 @@ export default function ModeChips() {
               "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all border",
               active
                 ? "border-gold/60 bg-gold/15 text-gold shadow-xs"
-                : "border-[#3A2E1C]/60 bg-[#16120C]/60 text-stone-400 hover:border-gold/40 hover:text-stone-200",
+                : "border-line-strong/60 bg-surface/60 text-stone-400 hover:border-gold/40 hover:text-stone-200",
             )}
             title={`Switch to ${mode.label} mode (${mode.shortcut})`}
           >

@@ -127,7 +127,7 @@ export const KhmerProfileAvatar = memo(function KhmerProfileAvatar({
         )}
       >
         <img
-          src="/images/khmer-assets/khmer-medallion-lotus-4.png"
+          src="/images/khmer-assets/khmer-medallion-lotus-4.webp"
           alt="Khmer Art Golden Frame"
           className="h-full w-full object-contain filter drop-shadow group-hover:rotate-12 transition-transform duration-700"
         />
@@ -143,9 +143,9 @@ export const KhmerProfileAvatar = memo(function KhmerProfileAvatar({
       >
         {isAi ? (
           /* Sastra AI Logo / Sacred Emblem */
-          <div className="h-full w-full bg-gradient-to-br from-[#2A1F10] via-[#1A140A] to-[#0D0A06] p-1 flex items-center justify-center">
+          <div className="h-full w-full bg-gradient-to-br from-line via-raised to-panel p-1 flex items-center justify-center">
             <img
-              src="/images/khmer-assets/khmer-medallion-lotus-4.png"
+              src="/images/khmer-assets/khmer-medallion-lotus-4.webp"
               alt="Sastra AI Avatar"
               className="h-full w-full object-contain filter drop-shadow-[0_0_4px_rgba(212,175,55,0.6)]"
             />

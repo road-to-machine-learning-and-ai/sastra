@@ -8,7 +8,6 @@ from __future__ import annotations
 import re
 from typing import List, Optional
 
-import httpx
 
 from config import settings
 from services.rag_store import RagStore, chunk_text, rag_store
@@ -47,7 +46,9 @@ def extract_text_from_url(url: str) -> str:
     timeout = settings.web_fetch_timeout_seconds
     max_chars = settings.web_fetch_max_chars
     headers = {"User-Agent": settings.web_fetch_user_agent, "Accept": "text/html,text/markdown,*/*"}
-    with httpx.Client(timeout=timeout, follow_redirects=True) as client:
+    from services.url_guard import safe_client
+    # safe_client blocks localhost/private/metadata addresses on every redirect hop.
+    with safe_client(timeout=timeout, follow_redirects=True) as client:
         resp = client.get(str(url), headers=headers)
         resp.raise_for_status()
         ctype = resp.headers.get("content-type", "")

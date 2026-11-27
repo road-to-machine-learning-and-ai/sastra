@@ -40,7 +40,7 @@ A production-ready, full-stack sovereign AI intelligence ecosystem powered by **
                 ▼                                      ▼                                      ▼
 ┌─────────────────────────────┐        ┌─────────────────────────────┐        ┌─────────────────────────────┐
 │    PostgreSQL 16 Database   │        │     AI Model Provider Hub   │        │    Vector Store & RAG       │
-│  (Docker — Port 5432)       │        │  • Gemini 3.7 Flash         │        │  • 384-dim Embeddings       │
+│  (Docker — Port 5433)       │        │  • Gemini 3.7 Flash         │        │  • 384-dim Embeddings       │
 │  • Users & RBAC             │        │  • MiniMax M3 Cloud         │        │  • Document Chunking        │
 │  • Custom AI Endpoints      │        │  • Ollama Local Engine      │        │  • Web Search Grounding     │
 │  • Audit & Telemetry Logs   │        │  • Custom LLMs (OpenAI/etc) │        │  • Cambodia Sector DB       │
@@ -82,20 +82,43 @@ A production-ready, full-stack sovereign AI intelligence ecosystem powered by **
 
 ---
 
-## 🚀 Quick Start Guide
-
-### 1. Start Database & pgAdmin (Docker)
+## 🐳 Run Everything with Docker (one command)
 
 ```bash
-# Start PostgreSQL 16, pgAdmin 4, and Adminer in background
-docker compose up -d
+cp backend/.env.example backend/.env   # first time only: add your GEMINI_API_KEY
+docker compose up -d --build
+```
+
+| App | URL |
+| :--- | :--- |
+| **Chat app** | [http://localhost:8080](http://localhost:8080) (API docs at [/docs](http://localhost:8080/docs)) |
+| **Admin portal** | [http://localhost:8081](http://localhost:8081) |
+| **Landing page** | [http://localhost:8082](http://localhost:8082) |
+
+This builds and starts PostgreSQL, the FastAPI backend and the three web apps. The web apps' nginx forwards `/api` to the backend, so there is nothing else to configure.
+
+- **Logs:** `docker compose logs -f backend` · **Stop:** `docker compose down` (data is kept)
+- **Ports / DB password:** copy `.env.example` to `.env` and edit.
+- **Database tools:** `docker compose --profile tools up -d` adds Adminer ([:8088](http://localhost:8088)) and pgAdmin ([:5050](http://localhost:5050)).
+- The first start downloads the embedding model (~90 MB) into `backend/data/.cache`.
+- Ollama, if you use it, is reached on this machine at `host.docker.internal:11434`.
+
+---
+
+## 🚀 Development Setup (without Docker for the apps)
+
+### 1. Start the Database (Docker)
+
+```bash
+# PostgreSQL only — the backend below connects to it on localhost:5433
+docker compose up -d postgres
 ```
 
 | Service | URL / Port | Credentials |
 | :--- | :--- | :--- |
-| **PostgreSQL 16** | `localhost:5432` | User: `postgres` / Pass: `password123` / DB: `cambo_ai` |
-| **pgAdmin 4** | [http://localhost:5050](http://localhost:5050) | Email: `admin@sastra.ai` / Pass: `admin` |
-| **Adminer UI** | [http://localhost:8088](http://localhost:8088) | Server: `postgres` / Pass: `password123` |
+| **PostgreSQL 16** | `localhost:5433` | User: `postgres` / Pass: `password123` / DB: `cambo_ai` |
+| **pgAdmin 4** (`--profile tools`) | [http://localhost:5050](http://localhost:5050) | Email: `admin@sastra.ai` / Pass: `admin` |
+| **Adminer UI** (`--profile tools`) | [http://localhost:8088](http://localhost:8088) | Server: `postgres` / Pass: `password123` |
 
 ---
 
@@ -198,7 +221,7 @@ DEBUG=True
 ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174
 
 # --- PostgreSQL Connection ---
-DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/cambo_ai
+DATABASE_URL=postgresql+asyncpg://postgres:password123@localhost:5433/cambo_ai
 
 # --- AI Providers & API Keys ---
 DEFAULT_PROVIDER=gemini

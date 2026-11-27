@@ -1,89 +1,162 @@
-"""Persistent storage and lookup for all user conversations and AI query logs for the Admin Portal."""
-import json
+"""Chat turns stored in PostgreSQL.
+
+One table (`chat_turns`) backs two things that used to live elsewhere:
+- the conversation context sent to the model for a session (previously an
+  unbounded in-memory dict, lost on every restart), and
+- the per-user transcripts and usage stats in the admin portal (previously
+  data/user_chat_history.json, rewritten in full on every message).
+"""
+import logging
 import time
 import uuid
-import logging
-from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List, Optional
+
+from sqlalchemy import case, func, select, update
+
+from database.models import ChatTurnDB
 
 logger = logging.getLogger("cambo.services.user_chat_store")
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-CHAT_LOGS_FILE = DATA_DIR / "user_chat_history.json"
+
+# How many earlier turns of a session are sent back to the model as context.
+CONTEXT_TURNS = 20
+
+
+def _turn_dict(t: ChatTurnDB) -> Dict[str, Any]:
+    return {
+        "id": t.id,
+        "timestamp": t.timestamp,
+        "user_email": t.user_email,
+        "session_id": t.session_id,
+        "user_message": t.user_message,
+        "ai_response": t.ai_response,
+        "provider": t.provider,
+        "model": t.model,
+        "tokens_used": t.tokens_used,
+        "tool_calls": t.tool_calls or [],
+        "has_document": t.has_document,
+    }
+
+
+def _empty_summary() -> Dict[str, Any]:
+    return {"total_queries": 0, "total_tokens": 0, "docs_count": 0, "last_active": None}
 
 
 class UserChatStore:
-    def __init__(self):
-        DATA_DIR.mkdir(parents=True, exist_ok=True)
-        self._chats: List[Dict[str, Any]] = []
-        self._load()
+    def __init__(self, session_maker=None):
+        self._session_maker = session_maker
 
-    def _load(self):
-        try:
-            if CHAT_LOGS_FILE.exists():
-                with open(CHAT_LOGS_FILE, "r", encoding="utf-8") as f:
-                    self._chats = json.load(f)
-        except Exception as e:
-            logger.error("Failed to load user chat history: %s", e)
+    @property
+    def session_maker(self):
+        if self._session_maker is None:
+            from database.session import async_session_maker
+            self._session_maker = async_session_maker
+        return self._session_maker
 
-    def _persist(self):
-        try:
-            with open(CHAT_LOGS_FILE, "w", encoding="utf-8") as f:
-                json.dump(self._chats[-2000:], f, indent=2, ensure_ascii=False)
-        except Exception as e:
-            logger.error("Failed to persist user chat history: %s", e)
-
-    def record_turn(
+    async def record_turn(
         self,
         user_email: str,
         user_message: str,
         ai_response: str,
         session_id: str = "",
         provider: str = "gemini",
-        model: str = "gemini-3.7-flash",
+        model: str = "",
         tokens_used: Optional[int] = None,
         tool_calls: Optional[List[dict]] = None,
-    ):
+    ) -> None:
+        """Store a completed turn. Never raises: the user already has their answer."""
         if not user_message and not ai_response:
             return
+        turn = ChatTurnDB(
+            id=f"chat-{int(time.time() * 1000)}-{uuid.uuid4().hex[:6]}",
+            timestamp=time.time(),
+            user_email=user_email.strip().lower(),
+            session_id=session_id,
+            user_message=user_message,
+            ai_response=ai_response,
+            provider=provider,
+            model=model or "",
+            tokens_used=tokens_used or (len(user_message.split()) + len(ai_response.split())),
+            tool_calls=tool_calls or [],
+            has_document="[DOCUMENT_GENERATED]" in ai_response,
+        )
+        try:
+            async with self.session_maker() as s:
+                s.add(turn)
+                await s.commit()
+        except Exception as e:
+            logger.error("Failed to store chat turn: %s", e)
 
-        turn = {
-            "id": f"chat-{int(time.time() * 1000)}-{uuid.uuid4().hex[:6]}",
-            "timestamp": time.time(),
-            "user_email": user_email.strip().lower(),
-            "session_id": session_id,
-            "user_message": user_message,
-            "ai_response": ai_response,
-            "provider": provider,
-            "model": model,
-            "tokens_used": tokens_used or (len(user_message.split()) + len(ai_response.split())),
-            "tool_calls": tool_calls or [],
-            "has_document": "[DOCUMENT_GENERATED]" in ai_response,
-        }
-        self._chats.append(turn)
-        self._persist()
+    async def session_history(self, session_id: str, user_email: str) -> List[Dict[str, str]]:
+        """Earlier messages of this user's session, oldest first, as model context.
 
-    def get_user_chats(self, user_email: str, limit: int = 150) -> List[Dict[str, Any]]:
-        target = user_email.strip().lower()
-        records = [c for c in self._chats if c.get("user_email") == target]
-        return list(reversed(records[-limit:]))
+        Scoped to the user, so knowing someone else's session id reveals nothing.
+        """
+        if not session_id:
+            return []
+        async with self.session_maker() as s:
+            rows = (await s.execute(
+                select(ChatTurnDB)
+                .where(
+                    ChatTurnDB.session_id == session_id,
+                    ChatTurnDB.user_email == user_email.strip().lower(),
+                    ChatTurnDB.context_cleared.is_(False),
+                )
+                .order_by(ChatTurnDB.timestamp.desc())
+                .limit(CONTEXT_TURNS)
+            )).scalars().all()
+        history: List[Dict[str, str]] = []
+        for t in reversed(rows):
+            history.append({"role": "user", "content": t.user_message})
+            history.append({"role": "assistant", "content": t.ai_response})
+        return history
 
-    def get_all_chats(self, limit: int = 200) -> List[Dict[str, Any]]:
-        return list(reversed(self._chats[-limit:]))
+    async def clear_session_context(self, session_id: str, user_email: str) -> None:
+        """Stop sending a session's turns to the model; the admin transcript keeps them."""
+        async with self.session_maker() as s:
+            await s.execute(
+                update(ChatTurnDB)
+                .where(ChatTurnDB.session_id == session_id, ChatTurnDB.user_email == user_email.strip().lower())
+                .values(context_cleared=True)
+            )
+            await s.commit()
 
-    def get_user_summary(self, user_email: str) -> Dict[str, Any]:
-        target = user_email.strip().lower()
-        records = [c for c in self._chats if c.get("user_email") == target]
-        total_queries = len(records)
-        total_tokens = sum(c.get("tokens_used", 0) for c in records)
-        docs_count = sum(1 for c in records if c.get("has_document", False))
-        last_active = records[-1]["timestamp"] if records else None
+    async def get_user_chats(self, user_email: str, limit: int = 150) -> List[Dict[str, Any]]:
+        """Most recent turns first."""
+        async with self.session_maker() as s:
+            rows = (await s.execute(
+                select(ChatTurnDB)
+                .where(ChatTurnDB.user_email == user_email.strip().lower())
+                .order_by(ChatTurnDB.timestamp.desc())
+                .limit(limit)
+            )).scalars().all()
+        return [_turn_dict(t) for t in rows]
 
+    async def get_summaries(self, emails: Optional[List[str]] = None) -> Dict[str, Dict[str, Any]]:
+        """Usage stats per email in one query (for the admin user list)."""
+        stmt = select(
+            ChatTurnDB.user_email,
+            func.count(),
+            func.coalesce(func.sum(ChatTurnDB.tokens_used), 0),
+            func.sum(case((ChatTurnDB.has_document.is_(True), 1), else_=0)),
+            func.max(ChatTurnDB.timestamp),
+        ).group_by(ChatTurnDB.user_email)
+        if emails is not None:
+            stmt = stmt.where(ChatTurnDB.user_email.in_([e.strip().lower() for e in emails]))
+        async with self.session_maker() as s:
+            rows = (await s.execute(stmt)).all()
         return {
-            "total_queries": total_queries,
-            "total_tokens": total_tokens,
-            "docs_count": docs_count,
-            "last_active": last_active,
+            email: {
+                "total_queries": int(count),
+                "total_tokens": int(tokens or 0),
+                "docs_count": int(docs or 0),
+                "last_active": last,
+            }
+            for email, count, tokens, docs, last in rows
         }
+
+    async def get_user_summary(self, user_email: str) -> Dict[str, Any]:
+        email = user_email.strip().lower()
+        return (await self.get_summaries([email])).get(email, _empty_summary())
 
 
 user_chat_store = UserChatStore()

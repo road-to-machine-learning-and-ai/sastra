@@ -1,3 +1,4 @@
+import { CHAT_APP_URL, PUBLIC_SITE_URL } from "../config/links";
 import { RefreshCw, ExternalLink, Menu, Sparkles, LogOut, ShieldCheck } from "lucide-react";
 import { KhmerLotusMedallion } from "./Ornaments";
 import { cn } from "../lib/utils";
@@ -59,7 +60,7 @@ export function Topbar({ onRefreshAll, isRefreshing, onSignOut, onToggleMobileSi
 
         {/* User Chat App Link */}
         <a
-          href={typeof window !== "undefined" ? `${window.location.protocol}//${window.location.hostname}:5173` : "http://localhost:5173"}
+          href={CHAT_APP_URL}
           target="_blank"
           rel="noreferrer"
           className="flex items-center gap-1.5 rounded-xl border border-gold/40 bg-gold/15 px-3 py-1.5 text-xs font-semibold text-gold hover:bg-gold/25 transition-all shadow-xs"
@@ -88,7 +89,7 @@ export function Topbar({ onRefreshAll, isRefreshing, onSignOut, onToggleMobileSi
             if (onSignOut) {
               onSignOut();
             } else {
-              window.location.href = "http://localhost:5175";
+              window.location.href = PUBLIC_SITE_URL;
             }
           }}
           className="flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-rose-400 hover:bg-rose-500/20 transition-all cursor-pointer shadow-xs"

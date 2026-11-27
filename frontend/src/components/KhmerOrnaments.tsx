@@ -263,7 +263,7 @@ export function KhmerAngkorCrest({ className = "h-8 w-8" }: { className?: string
 /** Golden Kbach Ornate Corner Border Frame */
 export function KhmerGoldenFrame({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`relative rounded-2xl border border-amber-600/40 bg-gradient-to-r from-[#17130E] via-[#20180F] to-[#120E0A] p-4 sm:p-5 shadow-xl shadow-black/60 overflow-hidden ${className}`}>
+    <div className={`relative rounded-2xl border border-amber-600/40 bg-gradient-to-r from-surface via-raised to-surface p-4 sm:p-5 shadow-xl shadow-black/60 overflow-hidden ${className}`}>
       {/* Corner Ornaments */}
       <div className="absolute top-1.5 left-1.5 text-gold/70 pointer-events-none">
         <KbachCorner className="h-4 w-4" />

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Download, FileText, FileCode, Loader2, ChevronDown } from "lucide-react";
 import { toast } from "react-hot-toast";
-import { API_BASE } from "../../config/api";
+import { API_BASE, authHeaders } from "../../config/api";
 
 interface ExportDocButtonProps {
   content: string;
@@ -42,7 +42,7 @@ export function ExportDocButton({ content, titlePrefix }: ExportDocButtonProps) 
       const title = extractDocumentTitle(content, titlePrefix);
       const res = await fetch(`${API_BASE}/api/documents/generate`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           title,
           format,
@@ -94,7 +94,7 @@ export function ExportDocButton({ content, titlePrefix }: ExportDocButtonProps) 
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute right-0 bottom-full mb-1 z-50 w-36 rounded-xl border border-[#3C301D] bg-[#14100B] p-1 shadow-xl animate-fade-in">
+          <div className="absolute right-0 bottom-full mb-1 z-50 w-36 rounded-xl border border-line-strong bg-surface p-1 shadow-xl animate-fade-in">
             <button
               onClick={() => handleExport("pdf")}
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs text-stone-200 hover:bg-gold/15 hover:text-gold transition-colors"

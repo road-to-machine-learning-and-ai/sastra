@@ -17,6 +17,27 @@ export function formatTime(iso: string): string {
 }
 
 /**
+ * Short label for when a conversation happened: the time for today, otherwise
+ * the date (with the year only when it isn't this year), in the UI language.
+ */
+export function formatConversationDate(iso: string, locale: string, now: Date = new Date()): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  try {
+    if (d.toDateString() === now.toDateString()) {
+      return d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+    }
+    return d.toLocaleDateString(locale, {
+      day: "numeric",
+      month: "short",
+      ...(d.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
+    });
+  } catch {
+    return d.toISOString().slice(0, 10);
+  }
+}
+
+/**
  * Preprocess markdown content to normalize LaTeX math expressions and block environments
  * so remark-math and rehype-katex render them cleanly and accurately without breaking
  * existing inline or display math expressions.

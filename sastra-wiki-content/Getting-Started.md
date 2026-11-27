@@ -16,7 +16,7 @@ From the repository root:
 docker compose up -d
 ```
 
-This starts PostgreSQL on `5432`, pgAdmin on `5050`, and Adminer on `8088` using the development defaults in `docker-compose.yml`.
+This starts PostgreSQL on `5433` (so it doesn't clash with another Postgres on 5432), pgAdmin on `5050`, and Adminer on `8088` using the development defaults in `docker-compose.yml`.
 
 ## 2. Backend
 
@@ -31,7 +31,7 @@ Configure at minimum:
 
 ```dotenv
 JWT_SECRET=replace-with-a-long-random-value
-DATABASE_URL=postgresql+asyncpg://postgres:password123@localhost:5432/cambo_ai
+DATABASE_URL=postgresql+asyncpg://postgres:password123@localhost:5433/cambo_ai
 DEFAULT_PROVIDER=gemini
 GEMINI_API_KEY=your-key
 ```

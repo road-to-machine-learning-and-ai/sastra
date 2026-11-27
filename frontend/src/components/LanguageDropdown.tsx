@@ -108,11 +108,11 @@ export const LanguageDropdown = memo(function LanguageDropdown({
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         className={cn(
-          "group flex items-center gap-1.5 rounded-xl border border-[#3C301D] bg-[#16120C]/90 text-stone-300 transition-all duration-200 hover:border-gold/60 hover:bg-[#201911] hover:text-gold shadow-xs cursor-pointer select-none",
+          "group flex items-center gap-1.5 rounded-xl border border-line-strong bg-surface/90 text-stone-300 transition-all duration-200 hover:border-gold/60 hover:bg-raised hover:text-gold shadow-xs cursor-pointer select-none",
           size === "sm"
             ? "h-8 px-2 sm:px-2.5 text-xs"
             : "h-7 sm:h-8 px-2 sm:px-2.5 text-xs",
-          open && "border-gold/80 bg-[#221A11] text-gold ring-1 ring-gold/30",
+          open && "border-gold/80 bg-raised text-gold ring-1 ring-gold/30",
         )}
         title={`Response Language: ${selected.name} (${selected.enName})`}
         aria-label={`Select AI Response Language. Currently ${selected.name}`}
@@ -135,14 +135,14 @@ export const LanguageDropdown = memo(function LanguageDropdown({
       {open && (
         <div
           className={cn(
-            "absolute z-50 w-64 sm:w-72 rounded-2xl border-2 border-[#4A3B22] bg-[#16120C] p-2 shadow-2xl shadow-black animate-fade-in backdrop-blur-md",
+            "absolute z-50 w-64 sm:w-72 rounded-2xl border-2 border-line-strong bg-surface p-2 shadow-2xl shadow-black animate-fade-in backdrop-blur-md",
             placement === "top"
               ? "bottom-full mb-2 left-0 sm:left-auto"
               : "top-full mt-2 right-0",
           )}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-[#2C2114] mb-1">
+          <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-line mb-1">
             <span className="flex items-center gap-1.5 font-khmer text-xs font-semibold text-gold">
               <Languages className="h-3.5 w-3.5 text-gold" />
               ភាសាឆ្លើយតបរបស់ AI
@@ -164,8 +164,8 @@ export const LanguageDropdown = memo(function LanguageDropdown({
                   className={cn(
                     "w-full flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left transition-all duration-150 cursor-pointer",
                     isSelected
-                      ? "bg-[#271E12] border border-gold/50 text-gold shadow-sm"
-                      : "border border-transparent hover:bg-[#1E170F] hover:border-[#382B18] text-stone-200 hover:text-stone-100",
+                      ? "bg-line border border-gold/50 text-gold shadow-sm"
+                      : "border border-transparent hover:bg-raised hover:border-line-strong text-stone-200 hover:text-stone-100",
                   )}
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -198,7 +198,7 @@ export const LanguageDropdown = memo(function LanguageDropdown({
           </div>
 
           {/* Footer note */}
-          <div className="mt-2 pt-1.5 border-t border-[#261B0E] px-2 text-center">
+          <div className="mt-2 pt-1.5 border-t border-raised px-2 text-center">
             <span className="text-[10px] text-stone-400 font-khmer">
               ជ្រើសរើសភាសាដែលអ្នកចង់ឱ្យ AI ឆ្លើយតប
             </span>

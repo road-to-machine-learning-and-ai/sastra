@@ -74,11 +74,12 @@ async def run_tool(name: str, args: dict) -> str:
     },
 )
 def web_fetch(url: str) -> str:
-    import httpx
     from config import settings
+    from services.url_guard import safe_client
     timeout = settings.web_fetch_timeout_seconds
     headers = {"User-Agent": settings.web_fetch_user_agent, "Accept": "*/*"}
-    with httpx.Client(timeout=timeout, follow_redirects=True) as client:
+    # safe_client blocks localhost/private/metadata addresses on every redirect hop.
+    with safe_client(timeout=timeout, follow_redirects=True) as client:
         resp = client.get(url, headers=headers)
         resp.raise_for_status()
         body = resp.text
@@ -299,7 +300,11 @@ def calculator(expression: str) -> str:
     },
 )
 def rag_query(query: str, document_ids: list | None = None) -> str:
-    ids = document_ids or [d.id for d in rag_store.list()]
+    from services.request_context import current_user, can_access_document
+    # Only search documents the user behind this chat request may see.
+    user = current_user.get()
+    visible = [d.id for d in rag_store.list() if can_access_document(user, d.metadata)]
+    ids = [i for i in (document_ids or visible) if i in visible]
     if not ids:
         return "No RAG documents are available to search."
     results = rag_store.search(ids, query)

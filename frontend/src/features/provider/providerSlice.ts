@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from "@reduxjs/toolkit";
+import { API_BASE } from "../../config/api";
 
 export type AiProvider = "gemini" | "ollama" | "ollama-cloud" | string;
 
@@ -169,7 +170,7 @@ const initialState: ProviderState = {
 
 export const fetchModels = createAsyncThunk("provider/fetchModels", async () => {
   try {
-    const res = await fetch("/api/models");
+    const res = await fetch(`${API_BASE}/api/models`);
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data) && data.length > 0) {

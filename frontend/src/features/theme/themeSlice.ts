@@ -34,10 +34,13 @@ function loadBackgroundOpacity(): number {
     const val = localStorage.getItem(STORAGE_OPACITY_KEY);
     if (val) {
       const parsed = parseFloat(val);
+      // The artwork used to be dimmer; move the old presets up to the new ones.
+      const legacy: Record<string, number> = { "0.25": 0.45, "0.5": 0.7, "0.75": 0.9 };
+      if (legacy[val] !== undefined) return legacy[val];
       if (!isNaN(parsed) && parsed >= 0.1 && parsed <= 1.0) return parsed;
     }
   } catch { /* noop */ }
-  return 0.5;
+  return 0.7;
 }
 
 function loadFontId(): KhmerFontId {

@@ -32,7 +32,7 @@ export default memo(function KhmerSanctuaryBackdrop() {
     currentTheme === "dark" ? backgroundOpacity : backgroundOpacity * 0.6;
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none bg-[#FAF7F2] dark:bg-[#090705] transition-colors duration-500">
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none bg-[#FAF7F2] dark:bg-basalt transition-colors duration-500">
       {/* ── Keyframe Animations for Living Organic Sanctuary ── */}
       <style>{`
         @keyframes sanctuary-breathe {
@@ -184,11 +184,11 @@ export default memo(function KhmerSanctuaryBackdrop() {
 
       {/* 6. Balanced Ambient Scrim: Clear on Left/Right Edges with Readable Center */}
       <div
-        className="absolute inset-0 bg-gradient-to-r from-[#FAF7F2]/30 via-[#FAF7F2]/55 to-[#FAF7F2]/30 dark:from-[#090705]/20 via-[#090705]/42 dark:to-[#090705]/20 pointer-events-none transition-opacity duration-500"
+        className="absolute inset-0 bg-gradient-to-r from-[#FAF7F2]/30 via-[#FAF7F2]/55 to-[#FAF7F2]/30 dark:from-basalt/10 via-basalt/30 dark:to-basalt/10 pointer-events-none transition-opacity duration-500"
         aria-hidden="true"
       />
       <div
-        className="absolute inset-0 bg-gradient-to-b from-[#FAF7F2]/55 via-transparent to-[#FAF7F2]/70 dark:from-[#090705]/35 dark:via-transparent dark:to-[#090705]/55 pointer-events-none"
+        className="absolute inset-0 bg-gradient-to-b from-[#FAF7F2]/55 via-transparent to-[#FAF7F2]/70 dark:from-basalt/25 dark:via-transparent dark:to-basalt/45 pointer-events-none"
         aria-hidden="true"
       />
 

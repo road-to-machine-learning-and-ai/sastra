@@ -1,11 +1,9 @@
+import { ADMIN_URL, PUBLIC_SITE_URL } from "../config/links";
 import { memo, useState, useRef, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { toast } from "react-hot-toast";
 import {
   PanelLeft,
-  PanelLeftClose,
   Bot,
-  BookOpen,
   FileText,
   User,
   ChevronDown,
@@ -14,12 +12,10 @@ import {
   UserCheck,
   Shield,
   ExternalLink,
-  Bell,
   Palette,
 } from "lucide-react";
 import { cn } from "../lib/utils";
-import { setDirectoryOpen } from "../features/directory/directorySlice";
-import { setAuthModalOpen, logout } from "../features/auth/authSlice";
+import { setAuthModalOpen, setAuthMode, logout } from "../features/auth/authSlice";
 import { KhmerProfileAvatar } from "./KhmerProfileAvatar";
 import LanguageDropdown from "./LanguageDropdown";
 import { useTranslation } from "../i18n/useTranslation";
@@ -67,7 +63,7 @@ export default memo(function Topbar({
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-[#2D2417] bg-[#0E0C09] px-3 sm:px-6 transition-all w-full max-w-full overflow-visible select-none shadow-md">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-line bg-panel px-3 sm:px-6 transition-all w-full max-w-full overflow-visible select-none shadow-md">
       {/* Left: Sidebar Toggle + Brand Identity */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <button
@@ -80,33 +76,27 @@ export default memo(function Topbar({
             }
           }}
           className={cn(
-            "h-8 w-8 items-center justify-center rounded-xl border border-[#3C301D] bg-[#16120C] text-gold/80 hover:text-gold hover:border-gold/60 hover:bg-[#1F1910] transition-all duration-300 shrink-0 shadow-xs cursor-pointer",
-            sidebarCollapsed ? "flex opacity-100 scale-100" : "flex md:hidden opacity-0 scale-95 pointer-events-none md:pointer-events-auto",
+            "h-10 w-10 md:h-9 md:w-9 items-center justify-center rounded-xl border border-line-strong bg-surface text-gold/80 hover:text-gold hover:border-gold/60 hover:bg-raised transition-colors shrink-0 shadow-xs cursor-pointer",
+            sidebarCollapsed ? "flex" : "flex md:hidden",
           )}
-          title={sidebarCollapsed ? "Expand sidebar (Ctrl+B)" : "Toggle sidebar"}
-          aria-label={sidebarCollapsed ? "Expand sidebar" : "Toggle sidebar"}
+          title={sidebarCollapsed ? `${t.nav.expandSidebar} (Ctrl+B)` : t.nav.expandSidebar}
+          aria-label={t.nav.expandSidebar}
         >
-          {sidebarCollapsed ? (
-            <PanelLeft className="h-4 w-4 text-gold" />
-          ) : (
-            <PanelLeftClose className="h-4 w-4 text-gold" />
-          )}
+          <PanelLeft className="h-4 w-4 text-gold" />
         </button>
 
         {/* Brand Crest & Title - On mobile always, and on desktop when sidebar is collapsed */}
         <div
           className={cn(
             "items-center gap-2.5 shrink-0 transition-all duration-300 ease-in-out",
-            sidebarCollapsed
-              ? "flex opacity-100 translate-x-0"
-              : "flex md:hidden opacity-0 -translate-x-2 pointer-events-none md:pointer-events-auto",
+            sidebarCollapsed ? "flex" : "flex md:hidden",
           )}
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#241D12] via-[#1A140D] to-[#100C08] text-gold shadow-md border border-gold/50 p-1 overflow-hidden">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-raised via-raised to-panel text-gold shadow-md border border-gold/50 p-1 overflow-hidden">
             <img
-              src="/images/khmer-assets/khmer-medallion-lotus-4.png"
-              alt="Sastra AI Sacred Lotus"
-              className="h-full w-full object-contain filter drop-shadow hover:rotate-45 transition-transform duration-500"
+              src="/images/khmer-assets/khmer-medallion-lotus-4.webp"
+              alt=""
+              className="h-full w-full object-contain filter drop-shadow"
             />
           </div>
           <div className="flex flex-col">
@@ -115,7 +105,7 @@ export default memo(function Topbar({
                 Sastra AI
               </span>
             </div>
-            <span className="font-khmer text-[11px] text-gold/75 mt-0.5 leading-none">
+            <span className="hidden sm:block font-khmer text-xs text-gold/75 mt-0.5 leading-none">
               {t.common.tagline}
             </span>
           </div>
@@ -131,8 +121,8 @@ export default memo(function Topbar({
           )}
         >
           <img
-            src="/images/khmer-assets/khmer-crest-lotus-2.png"
-            alt="Khmer Royal Lotus Pediment Crest"
+            src="/images/khmer-assets/khmer-crest-lotus-2.webp"
+            alt=""
             className="h-8 w-auto object-contain drop-shadow-[0_2px_10px_rgba(212,175,55,0.4)]"
           />
         </div>
@@ -140,18 +130,7 @@ export default memo(function Topbar({
 
       {/* Right: Actions (Directory, Docs, Theme, Notifications, User Auth) */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {/* Directory Button */}
-        <button
-          type="button"
-          onClick={() => dispatch(setDirectoryOpen(true))}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#3C301D] bg-[#16120C] h-8 px-2.5 sm:px-3 text-xs font-medium text-stone-200 transition-all hover:border-gold/50 hover:text-gold shadow-xs cursor-pointer"
-          title="Browse Tech Directory"
-        >
-          <BookOpen className="h-3.5 w-3.5 text-gold" />
-          <span className="hidden md:inline">{t.topbar.directory}</span>
-        </button>
-
-        {/* AI Response Language Dropdown */}
+        {/* Interface language */}
         <LanguageDropdown size="sm" placement="bottom" />
 
         {/* Selected Docs Pill Indicator */}
@@ -168,7 +147,8 @@ export default memo(function Topbar({
           </button>
         )}
 
-        {/* Agent Mode Button */}
+        {/* Agent Mode Button — admins only; the API refuses everyone else */}
+        {user?.role === "admin" && (
         <button
           type="button"
           onClick={() => dispatch(setPanelOpen(!agentOpen))}
@@ -187,18 +167,7 @@ export default memo(function Topbar({
             </span>
           )}
         </button>
-
-        {/* Notifications Button */}
-        <button
-          type="button"
-          onClick={() => toast(t.topbar.allSystemsNormal, { icon: "🔔" })}
-          className="relative flex h-8 w-8 items-center justify-center rounded-xl text-stone-400 hover:text-gold hover:bg-[#1F1910] transition-colors cursor-pointer"
-          title={t.topbar.notifications}
-          aria-label={t.topbar.notifications}
-        >
-          <Bell className="h-4 w-4" />
-          <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
-        </button>
+        )}
 
         {/* User Authentication Pill / Menu */}
         {isAuthenticated && user ? (
@@ -206,8 +175,10 @@ export default memo(function Topbar({
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
-              className="flex items-center gap-2 rounded-full border border-gold/50 bg-[#16120C] p-1 sm:pl-1 sm:pr-3 sm:py-1 text-xs text-stone-200 cursor-pointer hover:border-gold hover:bg-[#1F1810] transition-all shadow-md group"
-              title="User Account"
+              className="flex items-center gap-2 rounded-full border border-gold/50 bg-surface p-1 sm:pl-1 sm:pr-3 sm:py-1 text-xs text-stone-200 cursor-pointer hover:border-gold hover:bg-raised transition-all shadow-md group"
+              title={t.topbar.account}
+              aria-label={t.topbar.account}
+              aria-expanded={menuOpen}
             >
               <KhmerProfileAvatar
                 name={user.name}
@@ -225,9 +196,9 @@ export default memo(function Topbar({
 
             {/* 100% Solid Non-Transparent Profile Dropdown Menu */}
             {menuOpen && (
-              <div className="absolute right-0 top-full mt-2 w-76 rounded-2xl border-2 border-[#523E1E] bg-[#16120C] p-3.5 shadow-2xl shadow-black animate-fade-in z-50">
+              <div className="absolute right-0 top-full mt-2 w-76 rounded-2xl border-2 border-line-strong bg-surface p-3.5 shadow-2xl shadow-black animate-fade-in z-50">
                 {/* User Info Header with Large Khmer Art Avatar */}
-                <div className="flex items-center gap-3.5 pb-3 border-b border-[#2C2114] bg-[#16120C]">
+                <div className="flex items-center gap-3.5 pb-3 border-b border-line bg-surface">
                   <KhmerProfileAvatar
                     name={user.name}
                     avatar={user.avatar}
@@ -253,18 +224,23 @@ export default memo(function Topbar({
                 </div>
 
                 {/* Menu Items */}
-                <div className="mt-2 space-y-1 bg-[#16120C]">
-                  {/* Option 1: Profile */}
+                <div className="mt-2 space-y-1 bg-surface">
+                  {/* Option 1: Profile — or, for guests, create a real account */}
                   <button
                     type="button"
                     onClick={() => {
                       setMenuOpen(false);
-                      if (onOpenSettings) onOpenSettings("profile");
+                      if (isGuest) {
+                        dispatch(setAuthMode("signup"));
+                        dispatch(setAuthModalOpen(true));
+                      } else if (onOpenSettings) {
+                        onOpenSettings("account");
+                      }
                     }}
-                    className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs text-stone-200 hover:bg-[#241D13] hover:text-gold transition-all text-left cursor-pointer"
+                    className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] text-stone-200 hover:bg-raised hover:text-gold transition-all text-left cursor-pointer"
                   >
                     <UserCheck className="h-4 w-4 text-gold" />
-                    <span>{t.topbar.profile}</span>
+                    <span>{isGuest ? t.topbar.createAccount : t.topbar.profile}</span>
                   </button>
 
                   {/* Option 2: Settings & Engine */}
@@ -274,7 +250,7 @@ export default memo(function Topbar({
                       setMenuOpen(false);
                       if (onOpenSettings) onOpenSettings("provider");
                     }}
-                    className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs text-stone-200 hover:bg-[#241D13] hover:text-gold transition-all text-left cursor-pointer"
+                    className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] text-stone-200 hover:bg-raised hover:text-gold transition-all text-left cursor-pointer"
                   >
                     <Settings className="h-4 w-4 text-gold" />
                     <span>{t.topbar.settingsAndModels}</span>
@@ -287,7 +263,7 @@ export default memo(function Topbar({
                       setMenuOpen(false);
                       if (onOpenSettings) onOpenSettings("appearance");
                     }}
-                    className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs text-stone-200 hover:bg-[#241D13] hover:text-gold transition-all text-left cursor-pointer"
+                    className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] text-stone-200 hover:bg-raised hover:text-gold transition-all text-left cursor-pointer"
                   >
                     <Palette className="h-4 w-4 text-gold" />
                     <span>{t.settings.tabs.appearance}</span>
@@ -296,7 +272,7 @@ export default memo(function Topbar({
                   {/* Option: Admin Console (ONLY visible to user.role === "admin") */}
                   {user.role === "admin" && (
                     <a
-                      href="http://localhost:5174"
+                      href={ADMIN_URL}
                       target="_blank"
                       rel="noreferrer"
                       onClick={() => setMenuOpen(false)}
@@ -311,15 +287,15 @@ export default memo(function Topbar({
                   )}
 
                   {/* Option 4: Sign Out */}
-                  <div className="pt-1 border-t border-[#2C2114]">
+                  <div className="pt-1 border-t border-line">
                     <button
                       type="button"
                       onClick={() => {
                         setMenuOpen(false);
                         dispatch(logout());
-                        window.location.href = "http://localhost:5175";
+                        window.location.href = PUBLIC_SITE_URL;
                       }}
-                      className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs text-rose-400 hover:bg-rose-500/15 transition-all text-left cursor-pointer"
+                      className="w-full flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] text-rose-400 hover:bg-rose-500/15 transition-all text-left cursor-pointer"
                     >
                       <LogOut className="h-4 w-4" />
                       <span>{t.topbar.signOut}</span>

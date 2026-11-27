@@ -47,7 +47,24 @@ class AuthResponse(BaseModel):
     user: UserResponse
 
 
-def get_current_user(authorization: str = Header(None)) -> Optional[dict]:
+GUEST_ID_PREFIX = "guest-"
+GUEST_TOKEN_SECONDS = 7 * 24 * 3600
+
+
+def _guest_user(payload: dict) -> dict:
+    """Guests have no stored account; their identity lives only in the signed token."""
+    return {
+        "id": payload["sub"],
+        "email": payload.get("email", f"{payload['sub']}@guest.sastra.ai"),
+        "name": payload.get("name", "Guest"),
+        "role": "guest",
+        "status": "active",
+        "created_at": float(payload.get("iat", 0)),
+        "avatar": None,
+    }
+
+
+async def get_current_user(authorization: str = Header(None)) -> Optional[dict]:
     """Dependency to retrieve the authenticated user from Authorization header."""
     if not authorization or not authorization.startswith("Bearer "):
         return None
@@ -55,19 +72,29 @@ def get_current_user(authorization: str = Header(None)) -> Optional[dict]:
     payload = decode_access_token(token)
     if not payload or "sub" not in payload:
         return None
-    user = user_repo.find_by_id(payload["sub"])
+    if str(payload["sub"]).startswith(GUEST_ID_PREFIX) and payload.get("role") == "guest":
+        return _guest_user(payload)
+    return await user_repo.find_by_id(payload["sub"])
+
+
+def require_user(user: Optional[dict] = Depends(get_current_user)) -> dict:
+    """Dependency for endpoints that need a signed-in (or guest) user that isn't locked."""
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated or token expired.")
+    if user.get("status") == "locked":
+        raise HTTPException(status_code=403, detail="Account is locked by administrator.")
     return user
 
 
 @router.post("/register", response_model=AuthResponse)
 async def register(req: RegisterRequest):
     """Register a new user account."""
-    existing = user_repo.find_by_email(req.email)
+    existing = await user_repo.find_by_email(req.email)
     if existing:
         raise HTTPException(status_code=400, detail="An account with this email already exists.")
 
     try:
-        user = user_repo.create_user(
+        user = await user_repo.create_user(
             email=req.email,
             name=req.name,
             password=req.password,
@@ -98,7 +125,7 @@ async def register(req: RegisterRequest):
 @router.post("/login", response_model=AuthResponse)
 async def login(req: LoginRequest):
     """Log in with existing credentials."""
-    user = user_repo.find_by_email(req.email)
+    user = await user_repo.find_by_email(req.email)
     if not user:
         raise HTTPException(status_code=401, detail="Invalid email or password.")
 
@@ -133,31 +160,33 @@ async def login(req: LoginRequest):
 
 @router.post("/guest", response_model=AuthResponse)
 async def guest_login():
-    """Create or authenticate as an instant guest user."""
-    demo_user = user_repo.find_by_email("demo@sastra.ai")
-    if not demo_user:
-        demo_user = user_repo.create_user(
-            email="demo@sastra.ai",
-            name="Sokha Pich (Demo)",
-            password="password123",
-        )
+    """Start an instant guest session.
 
-    token = create_access_token({
-        "sub": demo_user["id"],
-        "email": demo_user["email"],
-        "name": demo_user["name"],
+    Each guest gets their own random identity, so guests never share chats or
+    documents with each other, and no shared demo password exists.
+    """
+    import secrets
+    import time
+
+    guest_id = f"{GUEST_ID_PREFIX}{secrets.token_hex(8)}"
+    now = time.time()
+    claims = {
+        "sub": guest_id,
+        "email": f"{guest_id}@guest.sastra.ai",
+        "name": "Guest",
         "role": "guest",
-    })
+    }
+    token = create_access_token(claims, expires_in=GUEST_TOKEN_SECONDS)
 
     return AuthResponse(
         access_token=token,
         user=UserResponse(
-            id=demo_user["id"],
-            email=demo_user["email"],
-            name=demo_user["name"],
+            id=guest_id,
+            email=claims["email"],
+            name=claims["name"],
             role="guest",
-            avatar=demo_user.get("avatar"),
-            created_at=demo_user["created_at"],
+            avatar=None,
+            created_at=now,
         ),
     )
 
@@ -185,6 +214,8 @@ async def update_profile(
     """Update profile details (name, avatar/profile picture)."""
     if not user:
         raise HTTPException(status_code=401, detail="Not authenticated or token expired.")
+    if user.get("role") == "guest":
+        raise HTTPException(status_code=403, detail="Create an account to edit your profile.")
 
     updates = {}
     if req.name is not None:
@@ -192,7 +223,7 @@ async def update_profile(
     if req.avatar is not None:
         updates["avatar"] = req.avatar
 
-    updated = user_repo.update_user(user["id"], updates)
+    updated = await user_repo.update_user(user["id"], updates)
     if not updated:
         raise HTTPException(status_code=404, detail="User account not found.")
 

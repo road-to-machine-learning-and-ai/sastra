@@ -1,3 +1,5 @@
+import { authErrorMessage } from "./authErrors";
+import { PUBLIC_SITE_URL } from "../../config/links";
 import { useState, type FormEvent } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -192,7 +194,7 @@ export default function LoginPage() {
           : `Welcome to Sastra AI, ${res.user.name}!`
       );
     } catch (err: any) {
-      toast.error(err?.data?.detail || (language === "km" ? "ការចូលបរាជ័យ សូមព្យាយាមម្តងទៀត។" : "Guest login failed. Please try again."));
+      toast.error(authErrorMessage(err, language, language === "km" ? "ការចូលបរាជ័យ សូមព្យាយាមម្តងទៀត។" : "Guest login failed. Please try again."));
     }
   };
 
@@ -232,7 +234,7 @@ export default function LoginPage() {
             : `Account created! Welcome, ${res.user.name}`
         );
       } catch (err: any) {
-        toast.error(err?.data?.detail || (language === "km" ? "ការចុះឈ្មោះបរាជ័យ អ៊ីមែលប្រហែលជាត្រូវបានប្រើប្រាស់រួចហើយ។" : "Registration failed. Email may already be in use."));
+        toast.error(authErrorMessage(err, language, (language === "km" ? "ការចុះឈ្មោះបរាជ័យ។ សូមព្យាយាមម្តងទៀត។" : "Registration failed. Please try again.")));
       }
     } else {
       if (!email.trim() || !password) {
@@ -258,46 +260,46 @@ export default function LoginPage() {
             : `Welcome back, ${res.user.name}!`
         );
       } catch (err: any) {
-        toast.error(err?.data?.detail || (language === "km" ? "អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ" : "Invalid email or password"));
+        toast.error(authErrorMessage(err, language, language === "km" ? "អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ" : "Invalid email or password"));
       }
     }
   };
 
   return (
-    <div className="min-h-screen w-screen flex flex-col justify-between bg-[#080604] text-stone-200 font-sans selection:bg-gold/30 selection:text-gold p-3 sm:p-6 lg:p-8 select-none relative overflow-x-hidden">
+    <div className="min-h-screen w-screen flex flex-col justify-between bg-basalt text-stone-200 font-sans selection:bg-gold/30 selection:text-gold p-3 sm:p-6 lg:p-8 select-none relative overflow-x-hidden">
       {/* Master Outer Container Card */}
       <div className="relative mx-auto w-full max-w-6xl flex-1 flex flex-col justify-center my-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 rounded-[28px] border-2 border-[#4A381C] bg-[#0E0C09] shadow-2xl shadow-black overflow-hidden relative">
+        <div className="grid grid-cols-1 lg:grid-cols-2 rounded-[28px] border-2 border-line-strong bg-panel shadow-2xl shadow-black overflow-hidden relative">
           {/* Authentic Khmer Corner Filigree Decor (Asset 1) */}
           <img
-            src="/images/khmer-assets/khmer-corner-1.png"
+            src="/images/khmer-assets/khmer-corner-1.webp"
             alt="Khmer Corner Decor"
             className="absolute top-0 left-0 h-12 w-12 object-contain pointer-events-none z-20 opacity-85 drop-shadow-[0_0_8px_rgba(212,175,55,0.4)]"
           />
           <img
-            src="/images/khmer-assets/khmer-corner-1.png"
+            src="/images/khmer-assets/khmer-corner-1.webp"
             alt="Khmer Corner Decor"
             className="absolute top-0 right-0 h-12 w-12 object-contain pointer-events-none z-20 opacity-85 -scale-x-100 drop-shadow-[0_0_8px_rgba(212,175,55,0.4)]"
           />
           <img
-            src="/images/khmer-assets/khmer-corner-1.png"
+            src="/images/khmer-assets/khmer-corner-1.webp"
             alt="Khmer Corner Decor"
             className="absolute bottom-0 left-0 h-12 w-12 object-contain pointer-events-none z-20 opacity-85 -scale-y-100 drop-shadow-[0_0_8px_rgba(212,175,55,0.4)]"
           />
           <img
-            src="/images/khmer-assets/khmer-corner-1.png"
+            src="/images/khmer-assets/khmer-corner-1.webp"
             alt="Khmer Corner Decor"
             className="absolute bottom-0 right-0 h-12 w-12 object-contain pointer-events-none z-20 opacity-85 -scale-x-100 -scale-y-100 drop-shadow-[0_0_8px_rgba(212,175,55,0.4)]"
           />
           
           {/* ================= LEFT COLUMN: FORM ================= */}
-          <div className="relative flex flex-col justify-between p-6 sm:p-10 lg:p-12 z-10 bg-[#0E0C09] overflow-hidden">
+          <div className="relative flex flex-col justify-between p-6 sm:p-10 lg:p-12 z-10 bg-panel overflow-hidden">
             {/* Header / Brand */}
             <div className="text-center space-y-3 pt-2 relative z-10">
               {/* Grand Golden Angkor Wat Monument Silhouette (Asset 6) */}
               <div className="flex justify-center">
                 <img
-                  src="/images/khmer-assets/khmer-angkor-monument-6.png"
+                  src="/images/khmer-assets/khmer-angkor-monument-6.webp"
                   alt="Angkor Wat Monument"
                   className="h-14 sm:h-18 w-auto object-contain drop-shadow-[0_6px_20px_rgba(212,175,55,0.4)] hover:scale-105 transition-transform duration-500"
                 />
@@ -311,7 +313,7 @@ export default function LoginPage() {
                 {/* Khmer Royal Lotus Crest Divider (Asset 2) */}
                 <div className="flex justify-center py-1">
                   <img
-                    src="/images/khmer-assets/khmer-crest-lotus-2.png"
+                    src="/images/khmer-assets/khmer-crest-lotus-2.webp"
                     alt="Khmer Lotus Crest"
                     className="h-5 sm:h-6 w-auto object-contain drop-shadow-[0_2px_8px_rgba(212,175,55,0.35)]"
                   />
@@ -340,7 +342,7 @@ export default function LoginPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={t.fullNamePlaceholder}
-                    className="w-full rounded-xl border border-[#3C301D] bg-[#14100C] py-2.5 px-3.5 text-xs sm:text-sm text-stone-100 placeholder-stone-600 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold transition-all"
+                    className="w-full rounded-xl border border-line-strong bg-surface py-2.5 px-3.5 text-xs sm:text-sm text-stone-100 placeholder-stone-600 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold transition-all"
                   />
                 </div>
               )}
@@ -357,7 +359,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t.emailPlaceholder}
-                  className="w-full rounded-xl border border-[#3C301D] bg-[#14100C] py-2.5 px-3.5 text-xs sm:text-sm text-stone-100 placeholder-stone-600 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold transition-all"
+                  className="w-full rounded-xl border border-line-strong bg-surface py-2.5 px-3.5 text-xs sm:text-sm text-stone-100 placeholder-stone-600 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold transition-all"
                 />
               </div>
 
@@ -374,7 +376,7 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={t.passwordPlaceholder}
-                    className="w-full rounded-xl border border-[#3C301D] bg-[#14100C] py-2.5 pl-3.5 pr-10 text-xs sm:text-sm text-stone-100 placeholder-stone-600 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold transition-all"
+                    className="w-full rounded-xl border border-line-strong bg-surface py-2.5 pl-3.5 pr-10 text-xs sm:text-sm text-stone-100 placeholder-stone-600 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold transition-all"
                   />
                   <button
                     type="button"
@@ -399,7 +401,7 @@ export default function LoginPage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder={t.confirmPasswordPlaceholder}
-                    className="w-full rounded-xl border border-[#3C301D] bg-[#14100C] py-2.5 px-3.5 text-xs sm:text-sm text-stone-100 placeholder-stone-600 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold transition-all"
+                    className="w-full rounded-xl border border-line-strong bg-surface py-2.5 px-3.5 text-xs sm:text-sm text-stone-100 placeholder-stone-600 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold transition-all"
                   />
                 </div>
               )}
@@ -412,7 +414,7 @@ export default function LoginPage() {
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="rounded border-[#3C301D] bg-[#14100C] text-gold focus:ring-gold"
+                      className="rounded border-line-strong bg-surface text-gold focus:ring-gold"
                     />
                     <span>{t.rememberMe}</span>
                   </label>
@@ -449,13 +451,13 @@ export default function LoginPage() {
 
             {/* OR Divider with Diamond Filigree */}
             <div className="my-5 flex items-center gap-3">
-              <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[#3C301D] to-gold/40" />
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent via-line-strong to-gold/40" />
               <span className="text-[11px] font-semibold text-gold/70 flex items-center gap-1.5 font-mono">
                 <span>◇</span>
                 <span>{t.or}</span>
                 <span>◇</span>
               </span>
-              <div className="h-px flex-1 bg-gradient-to-l from-transparent via-[#3C301D] to-gold/40" />
+              <div className="h-px flex-1 bg-gradient-to-l from-transparent via-line-strong to-gold/40" />
             </div>
 
             {/* Google / Guest Access Buttons */}
@@ -464,7 +466,7 @@ export default function LoginPage() {
                 type="button"
                 onClick={handleGuestLogin}
                 disabled={isLoading}
-                className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-[#3C301D] bg-[#14100C] py-2.5 text-xs font-semibold text-stone-200 hover:border-gold/50 hover:bg-[#1A140F] transition-all cursor-pointer shadow-sm"
+                className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-line-strong bg-surface py-2.5 text-xs font-semibold text-stone-200 hover:border-gold/50 hover:bg-raised transition-all cursor-pointer shadow-sm"
               >
                 {/* Google Multi-Color G Icon */}
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -511,12 +513,12 @@ export default function LoginPage() {
           <div className="relative min-h-[380px] lg:min-h-full bg-stone-900 overflow-hidden flex flex-col justify-between p-6 sm:p-8">
             {/* Background Cinematic Artwork Image */}
             <img
-              src="/images/background-img.png"
+              src="/images/background-img.webp"
               alt="Sastra AI Sanctuary"
               className="absolute inset-0 h-full w-full object-cover object-center"
             />
             {/* Warm Sunset Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0E0C09] via-transparent to-black/30 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-panel via-transparent to-black/30 pointer-events-none" />
 
             {/* Top Right: Multi-Language Selector Switcher */}
             <div className="relative z-10 flex justify-end">
@@ -553,7 +555,7 @@ export default function LoginPage() {
               <div className="flex items-center gap-3.5">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/15 border border-gold/50 text-gold p-1 overflow-hidden">
                   <img
-                    src="/images/khmer-assets/khmer-medallion-lotus-4.png"
+                    src="/images/khmer-assets/khmer-medallion-lotus-4.webp"
                     alt="Khmer Lotus"
                     className="h-full w-full object-contain"
                   />
@@ -578,7 +580,7 @@ export default function LoginPage() {
         <div className="pt-6 pb-2 text-center text-xs text-stone-500 space-y-2 relative z-10">
           <p>{t.copyright}</p>
           <div className="flex items-center justify-center gap-4 text-[11px] text-stone-400">
-            <a href="http://localhost:5175" className="hover:text-gold transition-colors">{t.publicWebsite}</a>
+            <a href={PUBLIC_SITE_URL} className="hover:text-gold transition-colors">{t.publicWebsite}</a>
             <span>•</span>
             <a href="#privacy" onClick={(e) => { e.preventDefault(); toast("Privacy Policy: 100% Zero-Egress On-Premises Protection."); }} className="hover:text-gold transition-colors">{t.privacyPolicy}</a>
             <span>•</span>

@@ -51,9 +51,13 @@ function save(key: string, value: unknown) {
   }
 }
 
+/** Interface language (labels, menus). Historically named "response" language. */
 export type ResponseLanguage = "km" | "en" | "fr" | "zh";
+/** Language of the AI's replies: "auto" answers in the language the user writes in. */
+export type ReplyLanguage = "auto" | ResponseLanguage;
 
 const RESPONSE_LANG_KEY = "sastra_response_language";
+const REPLY_LANG_KEY = "sastra_reply_language";
 
 export interface ChatState {
   sessionId: string | null;
@@ -62,6 +66,7 @@ export interface ChatState {
   useTools: boolean;
   attachments: Attachment[];
   responseLanguage: ResponseLanguage;
+  replyLanguage: ReplyLanguage;
 }
 
 const initialState: ChatState = {
@@ -71,6 +76,7 @@ const initialState: ChatState = {
   useTools: load<boolean>(TOOLS_KEY, false),
   attachments: [],
   responseLanguage: load<ResponseLanguage>(RESPONSE_LANG_KEY, "km"),
+  replyLanguage: load<ReplyLanguage>(REPLY_LANG_KEY, "auto"),
 };
 
 const chatSlice = createSlice({
@@ -142,6 +148,10 @@ const chatSlice = createSlice({
       state.responseLanguage = action.payload;
       save(RESPONSE_LANG_KEY, action.payload);
     },
+    setReplyLanguage(state, action: PayloadAction<ReplyLanguage>) {
+      state.replyLanguage = action.payload;
+      save(REPLY_LANG_KEY, action.payload);
+    },
   },
 });
 
@@ -159,6 +169,7 @@ export const {
   setAssistantMeta,
   resetChat,
   setResponseLanguage,
+  setReplyLanguage,
 } = chatSlice.actions;
 
 export default chatSlice.reducer;

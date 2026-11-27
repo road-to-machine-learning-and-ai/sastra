@@ -1,3 +1,4 @@
+import { CHAT_LOGIN_URL } from "../config/links";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { KhmerLotusMedallion, KhmerLotusCrest, KhmerCardCorners } from "./KhmerOrnaments";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -38,7 +39,7 @@ export function CallToAction() {
           {/* Action CTA */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
             <a
-              href="http://localhost:5173/?auth=login"
+              href={CHAT_LOGIN_URL}
               className="w-full sm:w-auto flex items-center justify-center gap-2.5 rounded-2xl border-2 border-gold/80 bg-gradient-to-r from-gold via-amber-500 to-amber-700 px-10 py-4 text-base font-extrabold text-black shadow-2xl shadow-gold/30 hover:brightness-110 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer glow-gold-lg font-khmer"
             >
               <span>{t.cta.button}</span>

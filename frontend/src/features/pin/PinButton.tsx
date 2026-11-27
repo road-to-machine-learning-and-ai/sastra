@@ -20,7 +20,7 @@ export default function PinButton({ message }: PinButtonProps) {
       type="button"
       onClick={() => dispatch(togglePin(message))}
       className={cn(
-        "inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs transition-colors",
+        "inline-flex h-9 sm:h-7 min-w-9 sm:min-w-0 justify-center items-center gap-1 rounded-md px-2 text-xs transition-colors",
         "hover:bg-secondary hover:text-foreground",
         pinned && "text-primary",
       )}
@@ -28,7 +28,7 @@ export default function PinButton({ message }: PinButtonProps) {
       title={pinned ? "Unpin" : "Pin"}
     >
       {pinned ? <PinOff className="h-3 w-3" /> : <Pin className="h-3 w-3" />}
-      <span>{pinned ? "Pinned" : "Pin"}</span>
+      <span className="hidden sm:inline">{pinned ? "Pinned" : "Pin"}</span>
     </button>
   );
 }

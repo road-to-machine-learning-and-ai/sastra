@@ -15,3 +15,14 @@ backend/data/generated_docs/*.pdf
 backend/data/generated_docs/*.docx
 frontend/public/generated/
 
+
+# Runtime data written by the backend: user accounts, chats, logs, provider keys.
+# Never commit these — they contain personal data and secrets.
+backend/data/users.json
+backend/data/user_chat_history.json
+backend/data/activity_logs.json
+backend/data/custom_providers.json
+backend/data/generated_docs/metadata.json
+backend/data/generated_images/
+backend/data/.jwt_secret
+backend/data/.cache/
