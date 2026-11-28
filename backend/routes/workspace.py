@@ -412,6 +412,12 @@ async def upload_file(
 
 # ---------------------------------------------------------------- files
 
+@router.get("/files")
+async def list_all_files(user: dict = Depends(require_user)):
+    """Every file across all of the user's folders (newest first)."""
+    return await workspace_repo.list_all_files(user["id"])
+
+
 @router.get("/files/{file_id}")
 async def get_file(file_id: str, user: dict = Depends(require_user)):
     rec = await _owned_file(user, file_id)
@@ -502,6 +508,9 @@ async def export_file(file_id: str, body: ExportBody, user: dict = Depends(requi
     rec = await _owned_file(user, file_id)
     if not workspace_export.has_text(rec["content"]):
         raise HTTPException(status_code=409, detail="This file has no text to export yet.")
+    from services.request_context import current_user
+
+    current_user.set(user)
     title = _export_title(rec["file"]["name"])
     try:
         meta = await run_in_threadpool(workspace_export.export_content, rec["content"], title, body.format)

@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   LogOut,
   LogIn,
-  Calendar,
   BadgeCheck,
   Camera,
   Upload,
@@ -94,7 +93,7 @@ export function ProfileEditor({
   };
 
   return (
-    <div className="rounded-2xl border border-line-strong bg-raised p-5 shadow-lg space-y-4">
+    <div className="rounded-2xl border border-line bg-raised/50 p-4 sm:p-5 space-y-4">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-line">
         <div className="flex items-center gap-4">
           {/* Main Avatar with Khmer Art Halo & Edit Badge */}
@@ -116,19 +115,16 @@ export function ProfileEditor({
 
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-base font-bold text-stone-100 font-sans">
+              <span className="text-base font-bold text-stone-900 dark:text-stone-100 font-sans">
                 {user?.name || "Guest User"}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-gold/15 px-2.5 py-0.5 text-[10px] font-bold text-gold border border-gold/30">
+              <span className="inline-flex items-center gap-1 rounded-full bg-gold/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 dark:text-gold border border-gold/30">
                 <BadgeCheck className="h-3 w-3" />
                 {isGuest ? "Guest Access" : user?.role === "admin" ? "Administrator" : "Verified Member"}
               </span>
             </div>
-            <p className="text-xs text-stone-400 font-mono">
+            <p className="text-xs text-stone-500 dark:text-stone-400 font-mono">
               {user?.email || "guest@sastra.ai"}
-            </p>
-            <p className="text-[11px] text-stone-500 flex items-center gap-1 mt-0.5">
-              <Calendar className="h-3 w-3" /> Member since August 2026
             </p>
           </div>
         </div>
@@ -168,18 +164,19 @@ export function ProfileEditor({
       <div className="space-y-4 pt-1">
         {/* Name Input */}
         <div>
-          <label className="block text-xs font-bold text-stone-300 mb-1.5">
-            Display Name (ឈ្មោះអ្នកប្រើប្រាស់)
+          <label htmlFor="profile-display-name" className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
+            Display Name
           </label>
           <div className="relative">
             <input
+              id="profile-display-name"
               type="text"
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
               placeholder="Enter your full name"
-              className="w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2 text-xs text-stone-100 placeholder-stone-600 focus:border-gold focus:outline-none transition-all font-sans"
+              className="w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2 pr-9 text-xs text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 focus:border-gold focus:outline-none transition-all font-sans"
             />
-            <Edit3 className="absolute right-3 top-2.5 h-3.5 w-3.5 text-stone-500" />
+            <Edit3 className="pointer-events-none absolute right-3 top-2.5 h-3.5 w-3.5 text-stone-500" />
           </div>
         </div>
 
@@ -196,7 +193,7 @@ export function ProfileEditor({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-2 rounded-xl border border-gold/50 bg-gold/15 px-3.5 py-2 text-xs font-semibold text-gold hover:bg-gold/25 transition-all cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-2 rounded-xl border border-gold/50 bg-gold/15 px-3.5 py-2 text-xs font-semibold text-amber-800 dark:text-gold hover:bg-gold/25 transition-all cursor-pointer shadow-sm"
           >
             <Upload className="h-3.5 w-3.5" />
             <span>Upload Custom Photo (JPG / PNG)</span>
@@ -208,15 +205,17 @@ export function ProfileEditor({
 
         {/* Preset Avatars Selection */}
         <div className="pt-2">
-          <label className="block text-xs font-bold text-stone-300 mb-2">
-            Or Choose a Sacred Cambodian & AI Avatar Preset:
+          <label className="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-2">
+            Or Choose a Preset Avatar
           </label>
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
             {PRESET_AVATARS.map((preset) => {
               const isSelected = avatarPreview === preset.url;
               return (
-                <div
+                <button
                   key={preset.id}
+                  type="button"
+                  aria-pressed={isSelected}
                   onClick={() => {
                     setAvatarPreview(preset.url);
                     toast.success(`Selected ${preset.name}`);
@@ -224,24 +223,24 @@ export function ProfileEditor({
                   className={cn(
                     "relative flex flex-col items-center rounded-2xl border p-2 cursor-pointer transition-all",
                     isSelected
-                      ? "border-gold bg-gold/20 shadow-md shadow-gold/10 scale-105"
-                      : "border-line bg-surface hover:border-gold/50 hover:bg-surface",
+                      ? "border-gold bg-gold/15 shadow-md shadow-gold/10 ring-1 ring-gold/50"
+                      : "border-line bg-surface hover:border-gold/50 hover:bg-raised",
                   )}
                 >
                   <img
                     src={preset.url}
                     alt={preset.name}
-                    className="h-11 w-11 rounded-full object-cover bg-raised border border-gold/30"
+                    className="h-11 w-11 rounded-full object-cover bg-raised border border-gold/40"
                   />
-                  <span className="text-[10px] font-semibold text-stone-300 mt-1.5 text-center truncate w-full">
+                  <span className="text-[10px] font-semibold text-stone-700 dark:text-stone-300 mt-1.5 text-center truncate w-full">
                     {preset.name.split(" ")[0]}
                   </span>
                   {isSelected && (
-                    <div className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-gold text-black shadow-xs">
+                    <div className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-gold text-black shadow-sm">
                       <Check className="h-2.5 w-2.5 stroke-[3]" />
                     </div>
                   )}
-                </div>
+                </button>
               );
             })}
           </div>

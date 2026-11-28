@@ -8,8 +8,8 @@ import { SettingsSection } from "./SettingsSection";
 
 const OPTION =
   "flex flex-col items-center justify-center gap-0.5 rounded-xl border px-2 py-2.5 text-center transition-colors cursor-pointer";
-const OPTION_ON = "border-gold bg-gold/15 text-gold";
-const OPTION_OFF = "border-line bg-surface text-stone-300 hover:border-gold/50 hover:bg-raised";
+const OPTION_ON = "border-gold bg-gold/15 text-amber-800 dark:text-gold";
+const OPTION_OFF = "border-line bg-surface text-stone-700 dark:text-stone-300 hover:border-gold/50 hover:bg-raised";
 
 /** Language of menus, buttons and labels. */
 export function InterfaceLanguageSection() {
@@ -31,7 +31,7 @@ export function InterfaceLanguageSection() {
           >
             <span className="text-xl" aria-hidden="true">{lang.flag}</span>
             <span className="font-khmer text-[13px] font-semibold">{lang.name}</span>
-            <span className="text-xs text-stone-400">{lang.enName}</span>
+            {lang.enName !== lang.name && <span className="text-xs text-stone-500 dark:text-stone-400">{lang.enName}</span>}
           </button>
         ))}
       </div>
@@ -63,7 +63,7 @@ export function ReplyLanguageSection() {
           >
             <span className="text-xl" aria-hidden="true">{o.flag}</span>
             <span className="font-khmer text-[13px] font-semibold">{o.name}</span>
-            <span className="text-xs text-stone-400">{o.sub}</span>
+            {o.sub !== o.name && <span className="text-xs text-stone-500 dark:text-stone-400">{o.sub}</span>}
           </button>
         ))}
       </div>

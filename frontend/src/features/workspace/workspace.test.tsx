@@ -73,6 +73,108 @@ describe("routes", () => {
   });
 });
 
+describe("Generated documents", () => {
+  it("paginates documents and switches between list and cards", async () => {
+    mockFetch({
+      "GET /api/workspace/folders": () => json([]),
+      "GET /api/documents/generated/list": () => json({ documents: Array.from({ length: 13 }, (_, index) => ({
+        id: `doc_${index}`, title: `Document ${index + 1}`, filename: `Document_${index + 1}.pdf`,
+        format: "pdf", size_formatted: "1 KB", created_at: 13 - index,
+        download_url: `/api/documents/generated/doc_${index}`,
+      })) }),
+    });
+    render(<Provider store={setup()}><FilesView folderId="generated" /></Provider>);
+    await screen.findByText("Document 1");
+    expect(screen.queryByText("Document 13")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByText("Document 13")).toBeTruthy();
+    expect(screen.queryByText("Document 1")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Grid" }));
+    expect(screen.getByRole("button", { name: "Grid" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search documents" }), { target: { value: "Document 1" } });
+    expect(screen.getByText("Document 1")).toBeTruthy();
+  });
+
+  it("renames, opens, and deletes a saved document", async () => {
+    const document = { id: "a", title: "Original", filename: "Original.pdf", format: "pdf", size_formatted: "1 KB", created_at: 2, download_url: "/api/documents/generated/a" };
+    const calls = mockFetch({
+      "GET /api/workspace/folders": () => json([]),
+      "GET /api/documents/generated/list": () => json({ documents: [document] }),
+      "PATCH /api/documents/generated/a": () => json({ ...document, title: "Renamed", filename: "Renamed.pdf" }),
+      "POST /api/documents/generated/a/edit": () => json({ file_id: "draft_1" }),
+      "DELETE /api/documents/generated/a": () => json({ status: "ok" }),
+    });
+    render(<Provider store={setup()}><FilesView folderId="generated" /></Provider>);
+    await screen.findByText("Original");
+    fireEvent.click(screen.getByRole("button", { name: "More actions: Original" }));
+    fireEvent.click(screen.getByText("Rename"));
+    const input = screen.getByRole("textbox", { name: "Rename Original" });
+    fireEvent.change(input, { target: { value: "Renamed" } });
+    fireEvent.blur(input);
+    await screen.findByText("Renamed");
+    expect(calls.some((call) => call.method === "PATCH" && (call.body as { title: string }).title === "Renamed")).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit Renamed" }));
+    await waitFor(() => expect(window.location.hash).toBe("#/edit/draft_1"));
+    fireEvent.click(screen.getByRole("button", { name: "More actions: Renamed" }));
+    fireEvent.click(screen.getByText("Delete"));
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await screen.findByText("No generated documents yet.");
+    expect(calls.some((call) => call.method === "DELETE" && call.url === "/api/documents/generated/a")).toBe(true);
+  });
+
+  it("filters saved documents by title and format", async () => {
+    mockFetch({
+      "GET /api/workspace/folders": () => json([]),
+      "GET /api/documents/generated/list": () => json({ documents: [
+        { id: "a", title: "Scientists", filename: "Scientists.pdf", format: "pdf", size_formatted: "20 KB", created_at: 2, download_url: "/api/documents/generated/a" },
+        { id: "b", title: "Project plan", filename: "Plan.docx", format: "docx", size_formatted: "10 KB", created_at: 1, download_url: "/api/documents/generated/b" },
+      ] }),
+    });
+    render(<Provider store={setup()}><FilesView folderId="generated" /></Provider>);
+    await screen.findByText("Scientists");
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search documents" }), { target: { value: "project" } });
+    expect(screen.queryByText("Scientists")).toBeNull();
+    expect(screen.getByText("Project plan")).toBeTruthy();
+    fireEvent.change(screen.getByRole("combobox", { name: "Filter" }), { target: { value: "pdf" } });
+    expect(screen.getByText("No documents match your search.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(screen.getByText("Scientists")).toBeTruthy();
+  });
+
+  it("lists saved files and creates a document from a prompt", async () => {
+    const calls = mockFetch({
+      "GET /api/workspace/folders": () => json([]),
+      "GET /api/documents/generated/list": () => json({ documents: [] }),
+      "POST /api/documents/generate-from-prompt": () => json({
+        id: "doc_1", title: "Scientists", filename: "Scientists.pdf", format: "pdf",
+        size_formatted: "20 KB", created_at: 1764300000,
+        download_url: "/api/documents/generated/doc_1",
+      }),
+    });
+    render(<Provider store={setup()}><FilesView folderId="generated" /></Provider>);
+    await screen.findByText("No generated documents yet.");
+    fireEvent.click(screen.getByRole("button", { name: "Generate document" }));
+    fireEvent.change(await screen.findByLabelText("Instructions"), { target: { value: "Stories of four famous scientists" } });
+    fireEvent.click(screen.getByRole("button", { name: "Generate Document" }));
+    expect((await screen.findAllByText("Scientists")).length).toBeGreaterThan(0);
+    expect(calls.some((call) => call.url === "/api/documents/generate-from-prompt" && (call.body as { prompt: string }).prompt === "Stories of four famous scientists")).toBe(true);
+  });
+
+  it("navigates back to the folders view from Generated documents", async () => {
+    window.location.hash = "#/files/generated";
+    mockFetch({
+      "GET /api/workspace/folders": () => json([]),
+      "GET /api/documents/generated/list": () => json({ documents: [] }),
+    });
+    render(<Provider store={setup()}><FilesView folderId="generated" /></Provider>);
+    await screen.findByText("No generated documents yet.");
+    const nav = screen.getByRole("navigation", { name: "Breadcrumb" });
+    fireEvent.click(within(nav).getByRole("button", { name: "Documents" }));
+    expect(window.location.hash).toBe("#/files");
+  });
+});
+
 describe("block helpers", () => {
   it("keeps only the inline formatting the server allows", () => {
     const dirty = 'Hi <b>bold</b><script>alert(1)</script><img src=x onerror=alert(1)><span style="color: #ff0000; position: fixed" onclick="x()">red</span><a href="javascript:x">link</a>';

@@ -3,9 +3,15 @@ import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks";
 import { ExternalLink } from "lucide-react";
 import { cn } from "../../lib/utils";
-import { KbachCorner } from "../KhmerOrnaments";
 import { CodeBlock } from "./CodeBlock";
 import { contentNeedsMath, useMathPlugins } from "./useMathPlugins";
+
+function chatUrlTransform(url: string): string {
+  if (/^https?:/i.test(url) || /^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(url)) {
+    return url;
+  }
+  return "";
+}
 
 /**
  * Markdown body of an assistant message. KaTeX (remark-math + rehype-katex + its CSS) is
@@ -17,12 +23,13 @@ export function MarkdownContent({ content }: { content: string }) {
 
   return (
     <ReactMarkdown
+      urlTransform={chatUrlTransform}
       remarkPlugins={math ? [remarkGfm, math.remarkMath, remarkBreaks] : [remarkGfm, remarkBreaks]}
       rehypePlugins={math ? [[math.rehypeKatex, { throwOnError: false, strict: false }]] : []}
       components={{
         p({ children }) {
           return (
-            <p className="my-3.5 first:mt-0 last:mb-0 leading-[1.85] text-stone-900 dark:text-stone-100 text-[15.5px] sm:text-[16.5px] font-normal tracking-normal">
+            <p className="my-3.5 first:mt-0 last:mb-0 leading-[1.75] text-stone-900 dark:text-stone-100 text-[15.5px] sm:text-[16px] font-normal tracking-normal">
               {children}
             </p>
           );
@@ -42,7 +49,7 @@ export function MarkdownContent({ content }: { content: string }) {
           );
         },
         li({ children }) {
-          return <li className="leading-[1.8] text-stone-900 dark:text-stone-100 text-[15.5px] sm:text-[16.5px] font-normal">{children}</li>;
+          return <li className="leading-[1.75] text-stone-900 dark:text-stone-100 text-[15.5px] sm:text-[16px] font-normal">{children}</li>;
         },
         h1({ children }) {
           return (
@@ -65,6 +72,9 @@ export function MarkdownContent({ content }: { content: string }) {
             </h3>
           );
         },
+        h4({ children }) {
+          return <h4 className="mb-2 mt-4 text-[16px] font-semibold leading-[1.5] text-stone-900 dark:text-[#F5F3EA] first:mt-0">{children}</h4>;
+        },
         strong({ children }) {
           return (
             <strong className="font-bold text-black dark:text-white">
@@ -74,35 +84,7 @@ export function MarkdownContent({ content }: { content: string }) {
         },
         blockquote({ children }) {
           return (
-            <div className="relative my-4 rounded-2xl border border-amber-600/40 bg-gradient-to-r from-raised/40 via-raised/40 to-surface/40 p-4 sm:p-5 shadow-xl shadow-black/40 backdrop-blur-sm overflow-hidden">
-              {/* Corner Ornaments */}
-              <div className="absolute top-1.5 left-1.5 text-gold/70 pointer-events-none">
-                <KbachCorner className="h-4 w-4" />
-              </div>
-              <div className="absolute top-1.5 right-1.5 rotate-90 text-gold/70 pointer-events-none">
-                <KbachCorner className="h-4 w-4" />
-              </div>
-              <div className="absolute bottom-1.5 left-1.5 -rotate-90 text-gold/70 pointer-events-none">
-                <KbachCorner className="h-4 w-4" />
-              </div>
-              <div className="absolute bottom-1.5 right-1.5 rotate-180 text-gold/70 pointer-events-none">
-                <KbachCorner className="h-4 w-4" />
-              </div>
-
-              <div className="flex items-center justify-between gap-4">
-                <div className="text-center sm:text-left flex-1 font-khmer italic text-[#F5D77F] text-xs sm:text-sm leading-relaxed px-2">
-                  {children}
-                </div>
-                <div className="hidden sm:block shrink-0 h-16 w-16 opacity-80 filter drop-shadow">
-                  <img
-                    src="/src/assets/images/bayon-head.png"
-                    alt="Bayon Buddha Head"
-                    className="h-full w-full object-contain"
-                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                  />
-                </div>
-              </div>
-            </div>
+            <blockquote className="my-4 border-l-2 border-[#DFB646] pl-4 text-stone-600 dark:text-[#A3AA9E]">{children}</blockquote>
           );
         },
         hr() {
@@ -119,14 +101,14 @@ export function MarkdownContent({ content }: { content: string }) {
         },
         th({ children }) {
           return (
-            <th className="border-b border-line/80 bg-raised/70 px-4 py-2.5 font-bold text-[#E5C058]">
+            <th className="border-b border-line/80 bg-raised/70 px-4 py-2.5 font-bold text-amber-800 dark:text-[#E5C058]">
               {children}
             </th>
           );
         },
         td({ children }) {
           return (
-            <td className="border-b border-raised/60 px-4 py-2.5 text-stone-200 hover:bg-gold/5 transition-colors">
+            <td className="border-b border-raised/60 px-4 py-2.5 text-stone-800 dark:text-stone-200 hover:bg-gold/5 transition-colors">
               {children}
             </td>
           );
@@ -171,19 +153,7 @@ export function MarkdownContent({ content }: { content: string }) {
           );
         },
         img({ src, alt }) {
-          if (!src) return null;
-          return (
-            <span className="my-4 block overflow-hidden rounded-xl border border-line-strong/70 bg-basalt/40">
-              <a href={src} target="_blank" rel="noopener noreferrer" className="group block">
-                <img
-                  src={src}
-                  alt={alt || ""}
-                  loading="lazy"
-                  className="mx-auto max-h-[420px] w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
-                />
-              </a>
-            </span>
-          );
+          return src ? <img src={src} alt={alt || "Response image"} loading="lazy" className="my-4 max-h-[540px] max-w-full rounded-xl border border-line object-contain" /> : null;
         },
       }}
     >

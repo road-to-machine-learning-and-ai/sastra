@@ -152,6 +152,16 @@ class WorkspaceRepository:
             )).scalars().all()
         return [file_dict(f) for f in rows]
 
+    async def list_all_files(self, owner_id: str) -> List[Dict[str, Any]]:
+        """Every file the owner has, across all folders (newest first)."""
+        async with self.session_maker() as s:
+            rows = (await s.execute(
+                select(WorkspaceFileDB)
+                .where(WorkspaceFileDB.owner_id == owner_id)
+                .order_by(WorkspaceFileDB.created_at.desc())
+            )).scalars().all()
+        return [file_dict(f) for f in rows]
+
     async def create_file(
         self,
         *,

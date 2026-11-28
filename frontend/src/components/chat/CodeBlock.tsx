@@ -5,6 +5,7 @@ import { highlightTokens } from "./syntaxHighlight";
 /** Transparent Glassmorphic Code Block with Modern Real-Coding Platform Multi-Color Syntax */
 export function CodeBlock({ code, language }: { code: string; language: string }) {
   const [copied, setCopied] = useState(false);
+  const [lineNumbers, setLineNumbers] = useState(false);
 
   const handleCopy = useCallback(async () => {
     try {
@@ -26,24 +27,20 @@ export function CodeBlock({ code, language }: { code: string; language: string }
   }, [code]);
 
   return (
-    <div className="group/code relative my-4 overflow-hidden rounded-2xl border border-white/10 dark:border-white/15 bg-black/40 dark:bg-black/40 backdrop-blur-xl shadow-2xl shadow-black/40 first:mt-0 last:mb-0 transition-all hover:border-white/20">
+    <div className="group/code relative my-4 overflow-hidden rounded-xl border border-[#343D30] bg-[#111510] first:mt-0 last:mb-0">
       {/* Header Bar */}
-      <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.04] backdrop-blur-md px-4 py-2.5">
+      <div className="flex items-center justify-between border-b border-[#343D30] bg-[#1D241C] px-4 py-2">
         <div className="flex items-center gap-2.5">
-          {/* macOS 3-dot window controls for authentic IDE aesthetic */}
-          <div className="flex items-center gap-1.5 mr-1">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]/90 border border-[#E0443E]/60 shadow-sm" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]/90 border border-[#DEA123]/60 shadow-sm" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#27C93F]/90 border border-[#1AAB29]/60 shadow-sm" />
-          </div>
-          <span className="font-mono text-[11px] font-bold text-amber-300 uppercase tracking-wider pl-1">
+          <span className="font-mono text-[11px] font-medium text-[#A3AA9E] uppercase tracking-wide">
             {language || "code"}
           </span>
         </div>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => setLineNumbers((value) => !value)} aria-pressed={lineNumbers} className="rounded px-2 py-1 text-[11px] text-[#A3AA9E] hover:bg-[#252D23] hover:text-[#F5F3EA]" title="Toggle line numbers">Lines</button>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] hover:bg-white/[0.14] px-2.5 py-1 text-[11px] font-semibold text-stone-200 backdrop-blur-sm transition-all hover:text-white cursor-pointer active:scale-95"
+          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium text-[#A3AA9E] hover:bg-[#252D23] hover:text-[#F5F3EA] cursor-pointer"
           aria-label="Copy code snippet"
           title="Copy code"
         >
@@ -59,10 +56,12 @@ export function CodeBlock({ code, language }: { code: string; language: string }
             </>
           )}
         </button>
+        </div>
       </div>
 
       {/* Code Text with Transparent Glass & Multi-Color IDE Syntax */}
-      <pre className="!my-0 !border-0 !rounded-none overflow-x-auto p-4 sm:p-5 font-mono text-[13.5px] leading-relaxed bg-transparent text-[#E6EDF3] scrollbar-thin selection:bg-amber-500/30">
+      <pre className="!my-0 !border-0 !rounded-none overflow-x-auto p-4 font-mono text-[13px] leading-6 bg-transparent text-[#E6EDF3] scrollbar-thin">
+        {lineNumbers && <span aria-hidden="true" className="float-left mr-4 select-none border-r border-[#343D30] pr-3 text-right text-[#7E887A]">{code.split("\n").map((_, index) => index + 1).join("\n")}</span>}
         <code className="!bg-transparent !p-0 !text-[#E6EDF3] font-mono">
           {highlightTokens(code, language)}
         </code>

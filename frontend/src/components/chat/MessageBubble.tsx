@@ -1,18 +1,17 @@
 import { memo, useMemo } from "react";
-import { useSelector } from "react-redux";
-import { AlertTriangle, BookOpen, Sparkles } from "lucide-react";
+import { AlertTriangle, BookOpen, RotateCcw } from "lucide-react";
 import { cn, formatTime, preprocessLaTeX } from "../../lib/utils";
 import type { Message } from "../../types/chat";
 import type { AiProvider } from "../../features/provider/providerSlice";
-import type { RootState } from "../../store";
+import type { ChatState } from "../../features/chat/chatSlice";
 import PinButton from "../../features/pin/PinButton";
-import { parseGeneratedDoc, GeneratedDocCard } from "../GeneratedDocCard";
+import { GeneratedDocCard, parseGeneratedDoc } from "../GeneratedDocCard";
 import { ExportDocButton } from "../../features/documents/ExportDocButton";
 import { KhmerProfileAvatar } from "../KhmerProfileAvatar";
 import { MarkdownContent } from "./MarkdownContent";
 import { UserImageGallery } from "./UserImageGallery";
 import { formatToolName, getToolIcon } from "./toolCalls";
-import { CopyButton, FeedbackButtons } from "./MessageActions";
+import { CopyButton, DownloadTextButton, FeedbackButtons, ShareResponseButton } from "./MessageActions";
 import { SpeakButton } from "./SpeakButton";
 import { useTranslation } from "../../i18n/useTranslation";
 
@@ -20,17 +19,24 @@ export const MessageBubble = memo(function MessageBubble({
   message,
   isLast,
   isStreaming,
+  processingStage,
+  generationError,
+  generationStopped,
+  onRetry,
   messageIndex,
   onOpenImageGallery,
 }: {
   message: Message;
   isLast: boolean;
   isStreaming: boolean;
+  processingStage: ChatState["processingStage"];
+  generationError: string | null;
+  generationStopped: boolean;
+  onRetry: () => void;
   messageIndex: number;
   provider?: AiProvider;
   onOpenImageGallery: (images: string[], index: number) => void;
 }) {
-  const currentUser = useSelector((s: RootState) => s.auth.user);
   const { t } = useTranslation();
   const isUser = message.role === "user";
   const { cleanContent, docMeta } = parseGeneratedDoc(message.content || "");
@@ -39,15 +45,22 @@ export const MessageBubble = memo(function MessageBubble({
     [cleanContent],
   );
   const isEmpty = !cleanContent && !docMeta;
-  const isLoading = isLast && !isUser && isStreaming && !isEmpty;
+  const stageLabel = ({
+    thinking: t.message.thinking,
+    preparing: t.message.preparing,
+    reading_document: t.message.readingDocument,
+    searching: t.message.searching,
+    analyzing_document: t.message.analyzingDocument,
+    generating: t.message.generating,
+  } as const)[processingStage ?? "thinking"];
   const hasError =
     !isUser && cleanContent.includes("quota") && /⚠️|❌/.test(cleanContent);
 
   return (
     <div
       className={cn(
-        "group flex w-full gap-3 sm:gap-4",
-        isUser ? "justify-end animate-slide-in" : "justify-start",
+        "group flex w-full gap-2.5 sm:gap-3",
+        isUser ? "justify-end" : "justify-start",
       )}
       style={isUser ? { animationDelay: `${Math.min(messageIndex * 30, 300)}ms` } : undefined}
     >
@@ -56,8 +69,8 @@ export const MessageBubble = memo(function MessageBubble({
         <KhmerProfileAvatar
           isAi={true}
           size="sm"
-          glow={true}
-          className="mt-0.5"
+          glow={false}
+          className="mt-1 scale-75 origin-top-left"
         />
       )}
 
@@ -66,26 +79,26 @@ export const MessageBubble = memo(function MessageBubble({
         className={cn(
           "flex flex-col gap-1.5 min-w-0",
           isUser
-            ? "max-w-[85%] sm:max-w-[75%] md:max-w-[68%] items-end"
+            ? "max-w-[88%] sm:max-w-[75%] md:max-w-[68%] items-end"
             : "flex-1 w-full items-start",
         )}
       >
         {/* Header Metadata */}
         <div
           className={cn(
-            "flex items-center gap-2 text-xs text-stone-400 px-1 font-sans",
+            "flex items-center gap-2 text-[11px] text-[#A3AA9E] px-1 font-sans",
             isUser ? "flex-row-reverse" : "flex-row",
           )}
         >
           {!isUser && (
             <>
-              <span className="font-heading font-semibold text-[13px] text-stone-200">Sastra AI</span>
+              <span className="font-semibold text-xs text-stone-900 dark:text-[#F5F3EA]">Sastra AI</span>
               <span aria-hidden className="opacity-40">·</span>
             </>
           )}
           <time
             dateTime={message.timestamp}
-            className="tabular-nums text-xs text-stone-400 font-sans"
+            className="tabular-nums text-xs text-stone-500 dark:text-stone-400 font-sans"
           >
             {formatTime(message.timestamp)}
           </time>
@@ -94,12 +107,13 @@ export const MessageBubble = memo(function MessageBubble({
         {/* Message Body Card */}
         <div
           className={cn(
-            "relative text-[14.5px] sm:text-[15.5px] leading-[1.8] break-words [overflow-wrap:anywhere]",
+            "relative text-[15px] leading-[1.75] break-words [overflow-wrap:anywhere]",
             isUser
-              ? "w-fit rounded-2xl sm:rounded-3xl rounded-tr-sm sm:rounded-tr-md border border-amber-500/30 dark:border-gold/35 bg-gradient-to-br from-line/90 via-raised/85 to-surface/90 backdrop-blur-xl px-4 py-3 sm:px-5 sm:py-3.5 font-khmer text-left shadow-lg shadow-black/40 text-stone-100 transition-all"
-              : "w-full rounded-2xl rounded-tl-md border border-line/70 bg-surface/85 backdrop-blur-md px-4 py-3 sm:px-6 sm:py-4 shadow-lg shadow-black/20 text-stone-100",
+              ? "chat-copy w-fit rounded-2xl rounded-tr-md bg-[#EEF0EC] dark:bg-[#292F25] border border-line/70 dark:border-transparent px-4 py-2.5 text-left text-stone-900 dark:text-[#F5F3EA]"
+              : "w-full py-1 text-stone-900 dark:text-[#F5F3EA]",
             hasError &&
               "border border-destructive/40 bg-destructive/10 text-destructive p-3 rounded-xl",
+            !isUser && isEmpty && isStreaming && "!w-fit min-w-48 py-2",
           )}
         >
 
@@ -122,48 +136,39 @@ export const MessageBubble = memo(function MessageBubble({
 
           {isUser ? (
             message.content ? (
-              <p className="whitespace-pre-wrap leading-[1.8] text-stone-100 font-normal text-left text-[14.5px] sm:text-[15.5px] font-khmer select-text">
+              <p className="whitespace-pre-wrap leading-[1.75] text-stone-900 dark:text-stone-100 font-normal text-left text-[15px] sm:text-[16px] select-text">
                 {message.content}
               </p>
             ) : null
           ) : isEmpty && isStreaming ? (
-            <div className="space-y-3.5 py-2 animate-fade-in">
-              <div className="flex items-center gap-2.5 text-xs font-semibold text-amber-600 dark:text-gold">
-                <Sparkles
-                  className="h-4 w-4 animate-spin text-amber-600 dark:text-gold"
-                  style={{ animationDuration: "3s" }}
-                />
-                <span className="font-khmer font-medium text-stone-200 text-[13px]">
-                  {t.message.thinking}
-                </span>
-              </div>
-              <div className="space-y-2 pt-1">
-                <div className="h-3 w-11/12 rounded-full bg-gradient-to-r from-amber-500/20 via-amber-500/40 to-amber-500/10 dark:from-gold/20 dark:via-gold/40 dark:to-gold/10 animate-pulse" />
-                <div
-                  className="h-3 w-4/5 rounded-full bg-gradient-to-r from-amber-500/20 via-amber-500/40 to-amber-500/10 dark:from-gold/20 dark:via-gold/40 dark:to-gold/10 animate-pulse"
-                  style={{ animationDelay: "0.2s" }}
-                />
-                <div
-                  className="h-3 w-3/5 rounded-full bg-gradient-to-r from-amber-500/20 via-amber-500/40 to-amber-500/10 dark:from-gold/20 dark:via-gold/40 dark:to-gold/10 animate-pulse"
-                  style={{ animationDelay: "0.4s" }}
-                />
-              </div>
+            <div className="flex min-h-9 items-center gap-3" role="status" aria-live="polite">
+              <span className="flex items-center gap-1.5" aria-hidden="true">
+                <span className="sastra-thinking-dot" />
+                <span className="sastra-thinking-dot [animation-delay:160ms]" />
+                <span className="sastra-thinking-dot [animation-delay:320ms]" />
+              </span>
+              <span className="font-khmer text-[13px] text-stone-600 dark:text-[#A3AA9E]">{stageLabel}</span>
             </div>
           ) : (
-            <div className="markdown text-stone-900 dark:text-stone-100 leading-[1.85] font-khmer text-[15.5px] sm:text-[16.5px]">
-              {docMeta && <GeneratedDocCard doc={docMeta} />}
+            <div className="markdown text-stone-900 dark:text-stone-100 text-[15.5px] sm:text-[16px]">
               {cleanContent && (
                 <MarkdownContent content={formattedContent} />
               )}
+              {docMeta && <GeneratedDocCard doc={docMeta} />}
               {isLast && isStreaming && (
                 <span
-                  className="inline-block h-3.5 w-1.5 ml-1 translate-y-0.5 rounded-full bg-gold animate-blink"
+                  className="ml-1 inline-block h-2 w-2 rounded-full bg-[#DFB646] motion-safe:animate-pulse"
                   aria-hidden="true"
                 />
               )}
             </div>
           )}
         </div>
+
+        {!isUser && isLast && (generationError || generationStopped) && <div className="flex flex-wrap items-center gap-2 px-1 text-xs" role={generationError ? "alert" : "status"}>
+          <span className={generationError ? "text-[#EF6464]" : "text-[#A3AA9E]"}>{generationError || t.message.stopped}</span>
+          <button type="button" onClick={onRetry} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-amber-700 dark:text-[#DFB646] hover:bg-raised" title={t.message.retry}><RotateCcw className="h-3.5 w-3.5" />{t.message.retry}</button>
+        </div>}
 
         {/* Assistant Tool Calls */}
         {!isUser &&
@@ -181,10 +186,10 @@ export const MessageBubble = memo(function MessageBubble({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-stone-200">
+                      <span className="font-bold text-stone-800 dark:text-stone-200">
                         {formatToolName(tc.name)}
                       </span>
-                      <span className="text-[10px] text-stone-400 font-mono">
+                      <span className="text-[10px] text-stone-500 dark:text-stone-400 font-mono">
                         {Object.keys(tc.args || {}).length > 0
                           ? `(${Object.entries(tc.args)
                               .map(([k, v]) => `${k}=${JSON.stringify(v)}`)
@@ -193,7 +198,7 @@ export const MessageBubble = memo(function MessageBubble({
                       </span>
                     </div>
                     {tc.result_preview && (
-                      <p className="mt-1 text-[11px] text-stone-400 line-clamp-2 bg-black/60 rounded p-1.5 font-mono">
+                      <p className="mt-1 text-[11px] text-stone-600 dark:text-stone-400 line-clamp-2 bg-raised dark:bg-black/60 rounded p-1.5 font-mono">
                         {tc.result_preview}
                       </p>
                     )}
@@ -205,15 +210,15 @@ export const MessageBubble = memo(function MessageBubble({
             {/* Citations block */}
             {message.citations && message.citations.length > 0 && (
               <details className="group/cit rounded-xl border border-line-strong/80 bg-surface/60 px-3.5 py-2 text-xs shadow-xs">
-                <summary className="cursor-pointer font-semibold text-stone-200 hover:text-gold transition-colors list-none flex items-center justify-between">
+                <summary className="cursor-pointer font-semibold text-stone-800 dark:text-stone-200 hover:text-amber-700 dark:hover:text-gold transition-colors list-none flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
-                    <BookOpen className="h-3.5 w-3.5 text-gold" />
+                    <BookOpen className="h-3.5 w-3.5 text-amber-700 dark:text-gold" />
                     <span>
                       {message.citations.length} Grounded Source
                       {message.citations.length > 1 ? "s" : ""}
                     </span>
                   </span>
-                  <span className="text-[10px] text-stone-400">
+                  <span className="text-[10px] text-stone-500 dark:text-stone-400">
                     View details
                   </span>
                 </summary>
@@ -221,12 +226,12 @@ export const MessageBubble = memo(function MessageBubble({
                   {message.citations.map((c, i) => (
                     <div
                       key={c.chunk_id ?? i}
-                      className="rounded-lg bg-black/60 p-2 text-[11px] border border-line-strong/50"
+                      className="rounded-lg bg-raised/70 dark:bg-black/60 p-2 text-[11px] border border-line-strong/50"
                     >
-                      <span className="font-bold text-gold block mb-0.5">
+                      <span className="font-bold text-amber-700 dark:text-gold block mb-0.5">
                         {c.source}
                       </span>
-                      <p className="text-stone-300 leading-relaxed">
+                      <p className="text-stone-700 dark:text-stone-300 leading-relaxed">
                         {c.snippet}
                       </p>
                     </div>
@@ -238,19 +243,11 @@ export const MessageBubble = memo(function MessageBubble({
         ) : null}
 
         {/* Live streaming dots */}
-        {isLoading && (
-          <div className="flex items-center gap-1 px-2 py-1" aria-hidden="true">
-            <span className="h-1.5 w-1.5 rounded-full bg-gold animate-streaming-dot" />
-            <span className="h-1.5 w-1.5 rounded-full bg-gold animate-streaming-dot" />
-            <span className="h-1.5 w-1.5 rounded-full bg-gold animate-streaming-dot" />
-          </div>
-        )}
-
         {/* Message Action Toolbar */}
-        {!isEmpty && (
+        {!isEmpty && !(isLast && isStreaming) && (
           <div
             className={cn(
-              "flex items-center gap-1 text-stone-400 transition-opacity duration-200 opacity-80 sm:opacity-0 group-hover:opacity-100 focus-within:opacity-100 px-1",
+              "flex items-center gap-1 text-stone-500 dark:text-stone-400 transition-opacity duration-200 opacity-80 sm:opacity-0 group-hover:opacity-100 focus-within:opacity-100 px-1",
               isUser ? "flex-row-reverse" : "flex-row",
             )}
           >
@@ -259,25 +256,16 @@ export const MessageBubble = memo(function MessageBubble({
               <>
                 <SpeakButton messageId={message.timestamp || message.content.slice(0, 32)} text={message.content} />
                 <ExportDocButton content={cleanContent} />
+                <DownloadTextButton text={cleanContent} />
+                <ShareResponseButton text={cleanContent} />
                 <PinButton message={message} />
-                <FeedbackButtons />
+                <FeedbackButtons messageId={message.timestamp || message.content.slice(0, 32)} />
               </>
             )}
           </div>
         )}
       </div>
 
-      {isUser && (
-        <KhmerProfileAvatar
-          name={currentUser?.name || "You"}
-          avatar={currentUser?.avatar}
-          size="sm"
-          role={currentUser?.role as "admin" | "user"}
-          showCrown={currentUser?.role === "admin"}
-          glow={true}
-          className="mt-0.5"
-        />
-      )}
     </div>
   );
 });

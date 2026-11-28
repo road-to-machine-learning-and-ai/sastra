@@ -1,5 +1,6 @@
 """Document generation engine for creating publication-grade PDF, Word (.docx), Markdown, and CSV documents with full Khmer Unicode & LaTeX Math support."""
 import html as html_lib
+import base64
 import os
 import io
 import re
@@ -167,12 +168,27 @@ class DocumentGenerator:
         except Exception as e:
             logger.error("Failed to save doc metadata: %s", e)
 
+    def _record_meta(self, doc_id: str, meta: dict) -> None:
+        from services.request_context import current_user
+
+        user = current_user.get()
+        if user:
+            meta["owner_id"] = user["id"]
+        self._meta[doc_id] = meta
+        self._save_meta()
+
+    def list_documents(self, owner_id: str, include_unowned: bool = False) -> List[dict]:
+        return sorted(
+            (meta for meta in self._meta.values() if meta.get("owner_id") == owner_id or (include_unowned and not meta.get("owner_id"))),
+            key=lambda meta: meta.get("created_at", 0), reverse=True,
+        )
+
     @staticmethod
     def _clean_or_extract_title(title: str, content: str) -> str:
         """Derives a meaningful, professional document title instead of generic fallback names."""
         clean_title = (title or "").strip()
         if clean_title and clean_title not in ("Sastra_AI_Response", "document", "Untitled", "Export", "Response"):
-            return clean_title.replace("_", " ").strip()
+            return re.sub(r"[*`#]", "", clean_title.replace("_", " ")).strip()
 
         # Try to find primary markdown heading # Title or ## Title
         heading_match = re.search(r"^#+\s+([^\n]+)", content, re.MULTILINE)
@@ -225,8 +241,7 @@ class DocumentGenerator:
                         "created_at": time.time(),
                         "download_url": f"/api/documents/generated/{doc_id}",
                     }
-                    self._meta[doc_id] = meta
-                    self._save_meta()
+                    self._record_meta(doc_id, meta)
                     return meta
             except Exception as e:
                 logger.error("Headless Chrome PDF generation failed, falling back to ReportLab: %s", e)
@@ -251,8 +266,7 @@ class DocumentGenerator:
             "created_at": time.time(),
             "download_url": f"/api/documents/generated/{doc_id}",
         }
-        self._meta[doc_id] = meta
-        self._save_meta()
+        self._record_meta(doc_id, meta)
         return meta
 
     def _generate_pdf_chrome(
@@ -265,6 +279,7 @@ class DocumentGenerator:
     ):
         """Builds an HTML document with KaTeX and renders it to PDF via headless Google Chrome."""
         body_html = self._md_parser.render(content.strip())
+        khmer_font = base64.b64encode(KHMER_FONT_PATH.read_bytes()).decode("ascii") if KHMER_FONT_PATH.exists() else ""
         # Everything else interpolated into the page is escaped for the same reason.
         title, subtitle, author = (html_lib.escape(str(v or "")) for v in (title, subtitle, author))
 
@@ -293,6 +308,11 @@ class DocumentGenerator:
 <script src="{katex_js_uri}"></script>
 <script src="{auto_render_js_uri}"></script>
 <style>
+  @font-face {{
+    font-family: "Sastra Khmer";
+    src: url("data:font/ttf;base64,{khmer_font}") format("truetype");
+    font-weight: 100 900;
+  }}
   @page {{
     size: A4;
     margin: 22mm 18mm 22mm 18mm;
@@ -300,7 +320,7 @@ class DocumentGenerator:
       content: "Sastra AI Sovereign Assistant";
       font-size: 8pt;
       color: #78716c;
-      font-family: "Kantumruy Pro", "Noto Sans Khmer", "Inter", sans-serif;
+      font-family: "Sastra Khmer", sans-serif;
     }}
     @bottom-right {{
       content: "Page " counter(page) " of " counter(pages);
@@ -313,7 +333,7 @@ class DocumentGenerator:
     box-sizing: border-box;
   }}
   body {{
-    font-family: "Kantumruy Pro", "Noto Sans Khmer", "Inter", sans-serif;
+    font-family: "Sastra Khmer", sans-serif;
     font-size: 10.5pt;
     line-height: 1.85;
     color: #1c1917;
@@ -878,8 +898,7 @@ class DocumentGenerator:
             "created_at": time.time(),
             "download_url": f"/api/documents/generated/{doc_id}",
         }
-        self._meta[doc_id] = meta
-        self._save_meta()
+        self._record_meta(doc_id, meta)
         return meta
 
     @staticmethod
@@ -932,8 +951,7 @@ generator: "Sastra AI Sovereign Assistant"
             "created_at": time.time(),
             "download_url": f"/api/documents/generated/{doc_id}",
         }
-        self._meta[doc_id] = meta
-        self._save_meta()
+        self._record_meta(doc_id, meta)
         return meta
 
     def generate_csv(self, title: str, content: str) -> Dict[str, Any]:
@@ -957,8 +975,7 @@ generator: "Sastra AI Sovereign Assistant"
             "created_at": time.time(),
             "download_url": f"/api/documents/generated/{doc_id}",
         }
-        self._meta[doc_id] = meta
-        self._save_meta()
+        self._record_meta(doc_id, meta)
         return meta
 
     def save_generated(self, title: str, fmt: str, write: Callable[[Path], None]) -> Dict[str, Any]:
@@ -986,12 +1003,35 @@ generator: "Sastra AI Sovereign Assistant"
             "created_at": time.time(),
             "download_url": f"/api/documents/generated/{doc_id}",
         }
-        self._meta[doc_id] = meta
-        self._save_meta()
+        self._record_meta(doc_id, meta)
         return meta
 
     def get_document(self, doc_id: str) -> Optional[Dict[str, Any]]:
         return self._meta.get(doc_id)
+
+    def rename_document(self, doc_id: str, title: str) -> Optional[Dict[str, Any]]:
+        meta = self._meta.get(doc_id)
+        if not meta:
+            return None
+        title = self._clean_or_extract_title(title, "")[:200]
+        meta["title"] = title
+        meta["filename"] = f"{self._sanitize_filename(title)}.{meta['format']}"
+        self._save_meta()
+        return meta
+
+    def set_editor_file(self, doc_id: str, file_id: str) -> None:
+        self._meta[doc_id]["editor_file_id"] = file_id
+        self._save_meta()
+
+    def delete_document(self, doc_id: str) -> bool:
+        path = self.get_document_path(doc_id)
+        if doc_id not in self._meta:
+            return False
+        if path:
+            path.unlink(missing_ok=True)
+        del self._meta[doc_id]
+        self._save_meta()
+        return True
 
     def get_document_path(self, doc_id: str) -> Optional[Path]:
         meta = self._meta.get(doc_id)

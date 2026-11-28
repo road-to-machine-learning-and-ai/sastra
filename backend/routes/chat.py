@@ -132,20 +132,23 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
 
     # Identity comes from the verified token, never from the request body.
     user_email = user["email"]
-    workspace_text = await _workspace_context(req.workspace_file_ids, user)
-
     async def generate():
         current_user.set(user)  # lets model-invoked tools scope reads to this user
         try:
             session_id = req.session_id or str(uuid.uuid4())
+            yield f"data: {json.dumps({'session_id': session_id, 'stage': 'preparing'})}\n\n"
             history = await user_chat_store.session_history(session_id, user_email)
 
+            if req.workspace_file_ids:
+                yield f"data: {json.dumps({'stage': 'reading_document'})}\n\n"
+            workspace_text = await _workspace_context(req.workspace_file_ids, user)
             doc_ids = _visible_doc_ids(req.get_document_ids(), user)
+            if doc_ids:
+                yield f"data: {json.dumps({'stage': 'searching'})}\n\n"
             rag = _retrieve_rag(req, doc_ids)
             provider = req.provider or settings.default_provider
 
-            # Emit initial metadata frame with session_id
-            yield f"data: {json.dumps({'session_id': session_id})}\n\n"
+            yield f"data: {json.dumps({'stage': 'analyzing_document' if workspace_text or doc_ids else 'generating'})}\n\n"
 
             start_t = time.perf_counter()
             full_answer = []

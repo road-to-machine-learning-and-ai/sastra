@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { FileText, Download, Check, FileSpreadsheet, FileCode, Loader2 } from "lucide-react";
 import { cn } from "../lib/utils";
-import { API_BASE } from "../config/api";
+import { API_BASE, authHeaders } from "../config/api";
+import { navigate } from "../lib/route";
 
 interface GeneratedDocMeta {
   title: string;
@@ -49,14 +50,16 @@ export function GeneratedDocCard({ doc }: { doc: GeneratedDocMeta }) {
   const handleDownload = async () => {
     setDownloading(true);
     try {
-      // Direct browser download
+      const response = await fetch(`${API_BASE}${doc.downloadUrl}`, { headers: authHeaders() });
+      if (!response.ok) throw new Error(`Download failed (${response.status})`);
+      const url = URL.createObjectURL(await response.blob());
       const link = document.createElement("a");
-      link.href = `${API_BASE}${doc.downloadUrl}`;
+      link.href = url;
       link.setAttribute("download", doc.filename);
-      link.setAttribute("target", "_blank");
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
       setDownloaded(true);
       setTimeout(() => setDownloaded(false), 3000);
     } catch (err) {
@@ -71,19 +74,19 @@ export function GeneratedDocCard({ doc }: { doc: GeneratedDocMeta }) {
   const isCsv = doc.format.toUpperCase().includes("CSV");
 
   return (
-    <div className="my-4 overflow-hidden rounded-2xl border border-line-strong bg-gradient-to-br from-raised via-surface to-panel p-4 shadow-2xl transition-all hover:border-gold/60">
+    <div className="my-4 overflow-hidden rounded-2xl border border-line-strong bg-gradient-to-br from-raised via-surface to-panel p-4 shadow-lg dark:shadow-2xl transition-all hover:border-gold/60">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5 min-w-0">
           <div
             className={cn(
               "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border shadow-inner",
               isPdf
-                ? "border-rose-500/40 bg-rose-500/10 text-rose-400"
+                ? "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400"
                 : isDocx
-                ? "border-sky-500/40 bg-sky-500/10 text-sky-400"
+                ? "border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400"
                 : isCsv
-                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
-                : "border-gold/40 bg-gold/10 text-gold",
+                ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                : "border-gold/40 bg-gold/10 text-amber-700 dark:text-gold",
             )}
           >
             {isCsv ? (
@@ -103,20 +106,21 @@ export function GeneratedDocCard({ doc }: { doc: GeneratedDocMeta }) {
                 className={cn(
                   "rounded-md px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider",
                   isPdf
-                    ? "bg-rose-500/20 text-rose-300"
+                    ? "bg-rose-500/20 text-rose-700 dark:text-rose-300"
                     : isDocx
-                    ? "bg-sky-500/20 text-sky-300"
+                    ? "bg-sky-500/20 text-sky-700 dark:text-sky-300"
                     : isCsv
-                    ? "bg-emerald-500/20 text-emerald-300"
-                    : "bg-gold/20 text-gold",
+                    ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+                    : "bg-gold/20 text-amber-800 dark:text-gold",
                 )}
               >
                 {doc.format}
               </span>
-              <span className="text-[11px] font-mono text-stone-400">{doc.size}</span>
+              <span className="text-[11px] font-mono text-stone-600 dark:text-stone-400">{doc.size}</span>
             </div>
-            <h4 className="mt-1 font-bold text-sm text-stone-100 truncate">{doc.title}</h4>
-            <p className="text-xs font-mono text-stone-400 truncate">{doc.filename}</p>
+            <h4 className="mt-1 font-bold text-sm text-stone-900 dark:text-stone-100 truncate">{doc.title}</h4>
+            <p className="text-xs font-mono text-stone-600 dark:text-stone-400 truncate">{doc.filename}</p>
+            <button type="button" onClick={() => navigate({ name: "files", folderId: "generated" })} className="mt-1 text-xs font-medium text-amber-700 dark:text-gold underline underline-offset-2 hover:text-amber-800 dark:hover:text-amber-300">View in My files</button>
           </div>
         </div>
 

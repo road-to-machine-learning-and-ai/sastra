@@ -21,10 +21,10 @@ export function SpeakButton({ messageId, text }: { messageId: string; text: stri
       className={cn(
         "inline-flex h-9 sm:h-7 min-w-9 sm:min-w-0 justify-center items-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-all",
         isPlaying
-          ? "bg-gold/25 text-gold border border-gold/50 shadow-xs"
+          ? "bg-gold/25 text-amber-800 dark:text-gold border border-gold/50 shadow-xs"
           : isLoading
-            ? "bg-gold/10 text-gold border border-gold/30"
-            : "text-stone-400 hover:bg-raised hover:text-stone-100",
+            ? "bg-gold/10 text-amber-800 dark:text-gold border border-gold/30"
+            : "text-stone-600 dark:text-stone-400 hover:bg-raised hover:text-stone-900 dark:hover:text-stone-100",
       )}
       aria-label={isPlaying ? "Stop reading" : "Read aloud"}
       title={
@@ -35,13 +35,13 @@ export function SpeakButton({ messageId, text }: { messageId: string; text: stri
     >
       {isLoading ? (
         <>
-          <Loader2 className="h-3 w-3 animate-spin text-gold" />
-          <span className="hidden sm:inline text-gold">Audio...</span>
+          <Loader2 className="h-3 w-3 animate-spin text-amber-700 dark:text-gold" />
+          <span className="hidden sm:inline text-amber-800 dark:text-gold">Audio...</span>
         </>
       ) : isPlaying ? (
         <>
-          <Square className="h-3 w-3 fill-gold text-gold" />
-          <span className="hidden sm:inline text-gold font-bold">Stop</span>
+          <Square className="h-3 w-3 fill-amber-700 text-amber-700 dark:fill-gold dark:text-gold" />
+          <span className="hidden sm:inline text-amber-800 dark:text-gold font-bold">Stop</span>
           <span className="flex items-center gap-0.5 ml-0.5">
             <span
               className="h-1.5 w-0.5 bg-gold animate-bounce"
@@ -59,7 +59,7 @@ export function SpeakButton({ messageId, text }: { messageId: string; text: stri
         </>
       ) : (
         <>
-          <Volume2 className="h-3 w-3 text-gold" />
+          <Volume2 className="h-3 w-3 text-amber-700 dark:text-gold" />
           <span className="hidden sm:inline whitespace-nowrap">Read aloud</span>
         </>
       )}

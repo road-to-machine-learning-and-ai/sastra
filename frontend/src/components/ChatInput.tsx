@@ -6,10 +6,6 @@ import { cn } from "../lib/utils";
 import ModeDropdown from "../features/modes/ModeDropdown";
 import { useTranslation } from "../i18n/useTranslation";
 import {
-  KhmerInputCorner,
-  KhmerBorderPediment,
-} from "./KhmerOrnaments";
-import {
   addAttachment,
   removeAttachment,
   removeWorkspaceDoc,
@@ -73,6 +69,17 @@ export default function ChatInput({
     dispatch(setWorkspaceDocs([{ id: file.id, name: file.name }]));
     onSend(fmt(t.input.summarizeDoc, { name: file.name }), { workspaceFileIds: [file.id] });
   };
+
+  useEffect(() => {
+    const onAttachDoc = (e: Event) => {
+      const detail = (e as CustomEvent<{ id?: string; name?: string }>).detail;
+      if (!detail?.id || !detail?.name) return;
+      dispatch(setWorkspaceDocs([{ id: detail.id, name: detail.name }]));
+      ref.current?.focus();
+    };
+    window.addEventListener("cambo-attach-doc", onAttachDoc);
+    return () => window.removeEventListener("cambo-attach-doc", onAttachDoc);
+  }, [dispatch]);
 
   const handleTranscript = useCallback((transcript: string) => {
     const trimmed = transcript.trim();
@@ -208,8 +215,8 @@ export default function ChatInput({
   };
 
   return (
-    <div className="relative px-2 sm:px-6 pb-2.5 sm:pb-4 pt-1 max-w-full">
-      <div className="relative mx-auto max-w-3xl sm:max-w-3.5xl lg:max-w-4xl">
+    <div className="relative z-20 max-w-full bg-basalt/90 px-3 pb-3 pt-2 sm:px-6 sm:pb-4">
+      <div className="relative mx-auto max-w-[860px]">
         {pickerOpen && (
           <DocPicker
             ref={pickerRef}
@@ -226,37 +233,11 @@ export default function ChatInput({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            "group relative flex flex-col rounded-2xl border border-line-strong/90 bg-surface/95 px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_8px_30px_rgba(0,0,0,0.85)] backdrop-blur-2xl transition-all duration-300",
-            "focus-within:border-gold/75 focus-within:shadow-[0_8px_32px_rgba(212,175,55,0.16)] focus-within:ring-1 focus-within:ring-gold/30",
+            "group relative flex flex-col rounded-[24px] border border-line-strong bg-surface px-3 py-2.5 sm:px-4 sm:py-3 shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.22)] transition-colors",
+            "focus-within:border-[#DFB646]/80 focus-within:ring-1 focus-within:ring-[#DFB646]/30",
             dragOver && "border-gold ring-2 ring-gold/50 bg-gold/10",
           )}
         >
-          {/* Top Architectural Pediment Crest (ហោជាងលម្អកណ្តាល) */}
-          <div className="absolute -top-2 sm:-top-2.5 left-1/2 -translate-x-1/2 pointer-events-none z-20 transition-all duration-300 opacity-75 group-focus-within:opacity-100 group-focus-within:drop-shadow-[0_0_6px_rgba(212,175,55,0.4)]">
-            <KhmerBorderPediment className="h-2.5 sm:h-3 w-32 sm:w-40 text-gold" />
-          </div>
-
-          {/* Inner Golden Hairline Accent Frame */}
-          <div className="absolute inset-[2px] sm:inset-[2.5px] rounded-[13px] sm:rounded-[14px] border border-line-strong/40 pointer-events-none group-focus-within:border-[#D4AF37]/25 transition-colors duration-300" />
-
-          {/* Four Inset Traditional Khmer Kbach Corner Motifs (ក្បាច់កាច់ជ្រុងបន្ទាយស្រី) */}
-          <div className="absolute top-0.5 left-0.5 pointer-events-none z-20 transition-all duration-300 opacity-55 group-focus-within:opacity-85 group-focus-within:drop-shadow-[0_0_4px_rgba(212,175,55,0.35)]">
-            <KhmerInputCorner className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
-          </div>
-          <div className="absolute top-0.5 right-0.5 pointer-events-none z-20 transition-all duration-300 opacity-55 group-focus-within:opacity-85 group-focus-within:drop-shadow-[0_0_4px_rgba(212,175,55,0.35)] rotate-90">
-            <KhmerInputCorner className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
-          </div>
-          <div className="absolute bottom-0.5 left-0.5 pointer-events-none z-20 transition-all duration-300 opacity-55 group-focus-within:opacity-85 group-focus-within:drop-shadow-[0_0_4px_rgba(212,175,55,0.35)] -rotate-90">
-            <KhmerInputCorner className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
-          </div>
-          <div className="absolute bottom-0.5 right-0.5 pointer-events-none z-20 transition-all duration-300 opacity-55 group-focus-within:opacity-85 group-focus-within:drop-shadow-[0_0_4px_rgba(212,175,55,0.35)] rotate-180">
-            <KhmerInputCorner className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
-          </div>
-
-          {/* Subtle Horizontal Golden Rim Gleam */}
-          <div className="absolute top-0 left-16 right-16 h-[1px] bg-gradient-to-r from-transparent via-[#D4AF37]/30 to-transparent pointer-events-none" />
-          <div className="absolute bottom-0 left-16 right-16 h-[1px] bg-gradient-to-r from-transparent via-[#D4AF37]/20 to-transparent pointer-events-none" />
-
           {/* Files documents this conversation is about */}
           {workspaceDocs.length > 0 && (
             <div className="z-10 mb-2 flex flex-wrap items-center gap-2 px-1 pt-0.5">
@@ -324,7 +305,7 @@ export default function ChatInput({
               maxLength={MAX_LENGTH}
               aria-label={t.input.placeholder}
               style={{ minHeight: `${INPUT_MIN_HEIGHT}px`, overflowY: "hidden" }}
-              className="w-full resize-none bg-transparent font-khmer text-base sm:text-[15px] leading-relaxed text-stone-100 placeholder:text-stone-500 placeholder:font-khmer focus:outline-none scrollbar-thin py-0.5"
+              className="chat-copy w-full resize-none bg-transparent text-base leading-relaxed text-stone-900 dark:text-[#F5F3EA] placeholder:text-stone-500 dark:placeholder:text-[#A3AA9E] focus:outline-none scrollbar-thin py-0.5"
             />
             {value && (
               <button
@@ -337,7 +318,7 @@ export default function ChatInput({
                     ref.current.focus();
                   }
                 }}
-                className="shrink-0 mt-0.5 flex h-5 w-5 items-center justify-center rounded-full text-stone-400 hover:text-stone-200 hover:bg-white/10 transition-colors cursor-pointer"
+                className="shrink-0 mt-0.5 flex h-5 w-5 items-center justify-center rounded-full text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
                 title={t.input.clearInput}
                 aria-label={t.input.clearInput}
               >
@@ -376,7 +357,7 @@ export default function ChatInput({
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-stone-400 hover:text-gold hover:bg-raised transition-colors cursor-pointer"
+                className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-stone-600 dark:text-stone-400 hover:text-amber-700 dark:hover:text-gold hover:bg-raised transition-colors cursor-pointer"
                 title={t.input.attachImages}
                 aria-label={t.input.attachImages}
               >
@@ -391,8 +372,8 @@ export default function ChatInput({
                   className={cn(
                     "flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl transition-colors cursor-pointer",
                     speech.listening
-                      ? "bg-rose-500/20 text-rose-400 animate-pulse"
-                      : "text-stone-400 hover:text-gold hover:bg-raised",
+                      ? "bg-rose-500/20 text-rose-500 dark:text-rose-400 animate-pulse"
+                      : "text-stone-600 dark:text-stone-400 hover:text-amber-700 dark:hover:text-gold hover:bg-raised",
                   )}
                   title={speech.listening ? t.input.stopListening : t.input.voiceInput}
                   aria-label={speech.listening ? t.input.stopListening : t.input.voiceInput}
@@ -410,7 +391,7 @@ export default function ChatInput({
                 <button
                   type="button"
                   onClick={onStop}
-                  className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-amber-600 text-white shadow-md shadow-amber-600/30 hover:bg-amber-500 transition-all cursor-pointer"
+                  className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[#DFB646] text-[#111510] hover:brightness-110 transition-colors cursor-pointer"
                   title={t.input.stopGenerating}
                   aria-label={t.input.stopGenerating}
                 >
@@ -422,10 +403,10 @@ export default function ChatInput({
                   onClick={handleSubmit}
                   disabled={!value.trim() && attachments.length === 0}
                   className={cn(
-                    "flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full transition-all duration-200 shadow-md cursor-pointer",
+                    "flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full transition-colors cursor-pointer",
                     value.trim() || attachments.length > 0
-                      ? "bg-gradient-to-br from-[#F5D77F] via-[#D4AF37] to-[#996515] text-black font-bold shadow-gold/25 hover:scale-105 active:scale-95"
-                      : "bg-raised text-stone-500 cursor-not-allowed border border-line-strong",
+                      ? "bg-[#DFB646] text-[#111510] font-bold hover:brightness-110 active:scale-95"
+                      : "bg-raised text-stone-400 dark:text-stone-500 cursor-not-allowed border border-line-strong",
                   )}
                   title={t.input.sendMessage}
                   aria-label={t.input.sendMessage}
@@ -438,7 +419,7 @@ export default function ChatInput({
         </div>
 
         {/* Footer Hint */}
-        <p className="mt-1.5 hidden sm:block text-center font-khmer text-xs text-stone-400 select-none">
+        <p className="mt-2 hidden sm:block text-center font-khmer text-[11.5px] text-stone-500 dark:text-[#A3AA9E]/80 select-none">
           {t.input.shortcuts}
         </p>
       </div>

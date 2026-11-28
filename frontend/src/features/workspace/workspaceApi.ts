@@ -34,13 +34,17 @@ export const workspaceApi = createApi({
       query: (folderId) => `/folders/${folderId}/files`,
       providesTags: (_r, _e, folderId) => [{ type: "Files", id: folderId }],
     }),
+    listAllFiles: b.query<WorkspaceFile[], void>({
+      query: () => "/files",
+      providesTags: [{ type: "Files" }],
+    }),
     uploadFile: b.mutation<WorkspaceFile, { folderId: string; file: File }>({
       query: ({ folderId, file }) => {
         const body = new FormData();
         body.append("file", file);
         return { url: `/folders/${folderId}/files`, method: "POST", body };
       },
-      invalidatesTags: (_r, _e, { folderId }) => [{ type: "Files", id: folderId }, "Folders"],
+      invalidatesTags: (_r, _e, { folderId }) => [{ type: "Files", id: folderId }, { type: "Files" }, "Folders"],
     }),
     getFile: b.query<{ file: WorkspaceFile; content: WorkspaceContent | null }, string>({
       query: (id) => `/files/${id}`,
@@ -52,11 +56,11 @@ export const workspaceApi = createApi({
     }),
     deleteFile: b.mutation<{ status: string }, { id: string; folderId: string }>({
       query: ({ id }) => ({ url: `/files/${id}`, method: "DELETE" }),
-      invalidatesTags: (_r, _e, { folderId }) => [{ type: "Files", id: folderId }, "Folders"],
+      invalidatesTags: (_r, _e, { folderId }) => [{ type: "Files", id: folderId }, { type: "Files" }, "Folders"],
     }),
     retranscribe: b.mutation<WorkspaceFile, string>({
       query: (id) => ({ url: `/files/${id}/transcribe`, method: "POST" }),
-      invalidatesTags: (r, _e, id) => [{ type: "File", id }, ...(r ? [{ type: "Files" as const, id: r.folder_id }] : [])],
+      invalidatesTags: (r, _e, id) => [{ type: "File", id }, { type: "Files" }, ...(r ? [{ type: "Files" as const, id: r.folder_id }] : [])],
     }),
     saveContent: b.mutation<SaveResult, { id: string; content: WorkspaceContent; base_version: number }>({
       query: ({ id, ...body }) => ({ url: `/files/${id}/content`, method: "PUT", body }),
@@ -79,6 +83,7 @@ export const {
   useRenameFolderMutation,
   useDeleteFolderMutation,
   useListFilesQuery,
+  useListAllFilesQuery,
   useUploadFileMutation,
   useGetFileQuery,
   useUpdateFileMutation,

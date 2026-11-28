@@ -67,8 +67,8 @@ function ToolButton({ label, active, disabled, onClick, children, className }: {
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={cn(
-        "flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-1.5 text-stone-300 transition-colors hover:bg-raised hover:text-stone-100 disabled:pointer-events-none disabled:opacity-35 cursor-pointer",
-        active && "bg-gold/15 text-gold hover:bg-gold/20 hover:text-gold",
+        "flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-1.5 text-stone-700 dark:text-stone-200 transition-colors hover:bg-raised hover:text-stone-950 dark:hover:text-stone-50 disabled:pointer-events-none disabled:opacity-45 cursor-pointer",
+        active && "bg-gold/15 text-amber-800 dark:text-gold hover:bg-gold/20 hover:text-amber-800 dark:hover:text-gold",
         className,
       )}
     >
@@ -78,7 +78,7 @@ function ToolButton({ label, active, disabled, onClick, children, className }: {
 }
 
 const Sep = () => <span className="mx-1.5 h-6 w-px shrink-0 bg-line" aria-hidden="true" />;
-const SELECT = "h-8 shrink-0 rounded-lg border border-line bg-surface px-2 text-[13px] text-stone-200 hover:border-line-strong focus:border-gold/60 focus:outline-none disabled:opacity-35 cursor-pointer";
+const SELECT = "h-8 shrink-0 rounded-lg border border-line bg-surface px-2 text-[13px] text-stone-800 dark:text-stone-200 hover:border-line-strong focus:border-gold/60 focus:outline-none disabled:opacity-45 cursor-pointer";
 
 export function Toolbar(p: ToolbarProps) {
   const { t, block } = p;
@@ -139,7 +139,7 @@ export function Toolbar(p: ToolbarProps) {
             onClick={() => p.onMode(id)}
             className={cn(
               "flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-2 font-khmer text-[13px] transition-colors cursor-pointer",
-              p.mode === id ? "bg-gold text-black" : "text-stone-300 hover:bg-raised hover:text-stone-100",
+              p.mode === id ? "bg-gold text-black" : "text-stone-700 dark:text-stone-300 hover:bg-raised hover:text-stone-950 dark:hover:text-stone-100",
             )}
           >
             <Icon className="h-4 w-4" />
@@ -167,9 +167,9 @@ export function Toolbar(p: ToolbarProps) {
                   setInsertOpen(false);
                   p.onInsert(kind);
                 }}
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left font-khmer text-[13px] text-stone-200 hover:bg-raised cursor-pointer"
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left font-khmer text-[13px] text-stone-800 dark:text-stone-200 hover:bg-raised cursor-pointer"
               >
-                <Icon className="h-4 w-4 text-stone-400" />
+                <Icon className="h-4 w-4 text-stone-500 dark:text-stone-400" />
                 {label}
               </button>
             ))}
@@ -199,7 +199,7 @@ export function Toolbar(p: ToolbarProps) {
       </select>
       <div className={cn("ml-1.5 flex h-8 shrink-0 items-center rounded-lg border border-line bg-surface", none && "opacity-35")}>
         <ToolButton label={`${t.size} −`} disabled={none} onClick={() => style && p.onStyle({ fontSize: Math.max(8, (style.fontSize ?? 15) - 1) })} className="h-7 min-w-7"><Minus className="h-3.5 w-3.5" /></ToolButton>
-        <span className="w-7 text-center text-[13px] tabular-nums text-stone-200" aria-live="polite">{style?.fontSize ?? "–"}</span>
+        <span className="w-7 text-center text-[13px] tabular-nums text-stone-800 dark:text-stone-200" aria-live="polite">{style?.fontSize ?? "–"}</span>
         <ToolButton label={`${t.size} +`} disabled={none} onClick={() => style && p.onStyle({ fontSize: Math.min(96, (style.fontSize ?? 15) + 1) })} className="h-7 min-w-7"><Plus className="h-3.5 w-3.5" /></ToolButton>
       </div>
       <Sep />
@@ -207,7 +207,7 @@ export function Toolbar(p: ToolbarProps) {
       <ToolButton label={t.bold} disabled={none} active={(style?.fontWeight ?? 400) >= 600} onClick={() => p.onInline("bold")}><Bold className="h-4 w-4" /></ToolButton>
       <ToolButton label={t.italic} disabled={none} active={!!style?.italic} onClick={() => p.onInline("italic")}><Italic className="h-4 w-4" /></ToolButton>
       <ToolButton label={t.underline} disabled={none} active={!!style?.underline} onClick={() => p.onInline("underline")}><Underline className="h-4 w-4" /></ToolButton>
-      <label className={cn("relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-stone-300 hover:bg-raised cursor-pointer", none && "pointer-events-none opacity-35")} title={t.textColor} onMouseDown={(e) => e.preventDefault()}>
+      <label className={cn("relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-stone-700 dark:text-stone-300 hover:bg-raised cursor-pointer", none && "pointer-events-none opacity-35")} title={t.textColor} onMouseDown={(e) => e.preventDefault()}>
         <Baseline className="h-4 w-4" />
         <span className="absolute bottom-1 left-2 right-2 h-0.5 rounded-full" style={{ backgroundColor: style?.color || "#262624" }} aria-hidden="true" />
         <input
@@ -257,7 +257,7 @@ export function Toolbar(p: ToolbarProps) {
                   setTranslateOpen(false);
                   p.onTranslate(code);
                 }}
-                className="block w-full rounded-lg px-3 py-2 text-left font-khmer text-[13px] text-stone-200 hover:bg-raised cursor-pointer"
+                className="block w-full rounded-lg px-3 py-2 text-left font-khmer text-[13px] text-stone-800 dark:text-stone-200 hover:bg-raised cursor-pointer"
               >
                 {name}
               </button>
@@ -265,7 +265,7 @@ export function Toolbar(p: ToolbarProps) {
           </div>
         )}
       </div>
-      <ToolButton label={isTable ? t.tableNoAi : t.rewrite} disabled={none || isTable || !!p.busy} onClick={p.onRewrite} className="px-2.5 text-[13px] font-medium text-gold">
+      <ToolButton label={isTable ? t.tableNoAi : t.rewrite} disabled={none || isTable || !!p.busy} onClick={p.onRewrite} className="px-2.5 text-[13px] font-medium text-amber-700 dark:text-gold">
         {p.busy === "rewrite" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
         <span className="hidden lg:inline">{p.busy === "rewrite" ? t.rewriting : t.rewrite}</span>
       </ToolButton>

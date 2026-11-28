@@ -29,6 +29,7 @@ export interface SavedConversation {
   createdAt: string;
   updatedAt: string;
   messageCount: number;
+  renamed?: boolean;
 }
 
 function load(userEmail?: string): SavedConversation[] {
@@ -92,7 +93,8 @@ const conversationsSlice = createSlice({
 
       const entry: SavedConversation = {
         id: sessionId || Date.now().toString(),
-        title: generateTitle(messages),
+        title: existingIdx >= 0 && state.list[existingIdx].renamed ? state.list[existingIdx].title : generateTitle(messages),
+        renamed: existingIdx >= 0 ? state.list[existingIdx].renamed : false,
         messages: messages.slice(),
         sessionId,
         createdAt: existingIdx >= 0 ? state.list[existingIdx].createdAt : new Date().toISOString(),
@@ -116,6 +118,15 @@ const conversationsSlice = createSlice({
       save(state.list, userEmail);
     },
 
+    renameConversation(state, action: PayloadAction<{ id: string; title: string; userEmail?: string }>) {
+      const entry = state.list.find((conversation) => conversation.id === action.payload.id);
+      const title = action.payload.title.trim();
+      if (!entry || !title) return;
+      entry.title = title.slice(0, 120);
+      entry.renamed = true;
+      save(state.list, action.payload.userEmail);
+    },
+
     clearAllConversations(state, action: PayloadAction<string | undefined>) {
       state.list = [];
       try {
@@ -131,6 +142,7 @@ export const {
   switchUserConversations,
   saveConversation,
   deleteConversation,
+  renameConversation,
   clearAllConversations,
 } = conversationsSlice.actions;
 

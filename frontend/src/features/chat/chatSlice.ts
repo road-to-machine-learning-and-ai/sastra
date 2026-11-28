@@ -69,6 +69,9 @@ export interface ChatState {
   sessionId: string | null;
   messages: Message[];
   isStreaming: boolean;
+  processingStage: "thinking" | "preparing" | "reading_document" | "searching" | "analyzing_document" | "generating" | null;
+  generationError: string | null;
+  generationStopped: boolean;
   useTools: boolean;
   attachments: Attachment[];
   workspaceDocs: WorkspaceDocRef[];
@@ -80,6 +83,9 @@ const initialState: ChatState = {
   sessionId: load<string | null>(getSessionKey(), null),
   messages: load<Message[]>(getHistoryKey(), []),
   isStreaming: false,
+  processingStage: null,
+  generationError: null,
+  generationStopped: false,
   useTools: load<boolean>(TOOLS_KEY, true),
   attachments: [],
   workspaceDocs: [],
@@ -96,6 +102,9 @@ const chatSlice = createSlice({
       state.sessionId = load<string | null>(getSessionKey(email), null);
       state.messages = load<Message[]>(getHistoryKey(email), []);
       state.isStreaming = false;
+      state.processingStage = null;
+      state.generationError = null;
+      state.generationStopped = false;
       state.attachments = [];
       state.workspaceDocs = [];
     },
@@ -113,6 +122,24 @@ const chatSlice = createSlice({
     },
     setStreaming(state, action: PayloadAction<boolean>) {
       state.isStreaming = action.payload;
+      if (!action.payload) state.processingStage = null;
+    },
+    setProcessingStage(state, action: PayloadAction<ChatState["processingStage"]>) {
+      state.processingStage = action.payload;
+    },
+    setGenerationError(state, action: PayloadAction<string | null>) {
+      state.generationError = action.payload;
+    },
+    setGenerationStopped(state, action: PayloadAction<boolean>) {
+      state.generationStopped = action.payload;
+    },
+    clearLastAssistant(state) {
+      const last = state.messages[state.messages.length - 1];
+      if (last?.role === "assistant") {
+        last.content = "";
+        last.tool_calls = undefined;
+        last.citations = undefined;
+      }
     },
     setUseTools(state, action: PayloadAction<boolean>) {
       state.useTools = action.payload;
@@ -155,6 +182,9 @@ const chatSlice = createSlice({
       state.sessionId = null;
       state.messages = [];
       state.isStreaming = false;
+      state.processingStage = null;
+      state.generationError = null;
+      state.generationStopped = false;
       state.attachments = [];
       state.workspaceDocs = [];
       try {
@@ -181,6 +211,10 @@ export const {
   setMessages,
   setSessionId,
   setStreaming,
+  setProcessingStage,
+  setGenerationError,
+  setGenerationStopped,
+  clearLastAssistant,
   setUseTools,
   addAttachment,
   removeAttachment,

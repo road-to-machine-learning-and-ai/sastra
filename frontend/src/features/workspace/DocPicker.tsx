@@ -103,7 +103,7 @@ export default function DocPicker({ query, onPick, onResetQuery, onClose, ref }:
   const row = (i: number) =>
     cn(
       "flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left transition-colors",
-      i === active ? "border-gold/50 bg-gold/15 text-gold" : "border-transparent text-stone-300 hover:bg-raised",
+      i === active ? "border-gold/50 bg-gold/15 text-amber-800 dark:text-gold" : "border-transparent text-stone-700 dark:text-stone-300 hover:bg-raised",
     );
 
   return (
@@ -111,17 +111,17 @@ export default function DocPicker({ query, onPick, onResetQuery, onClose, ref }:
       ref={listRef}
       role="listbox"
       aria-label={folder ? folder.name : t.input.docsFolders}
-      className="absolute bottom-full left-0 right-0 z-40 mb-3 max-h-80 overflow-y-auto rounded-2xl border border-gold/50 bg-surface/98 p-2 shadow-2xl shadow-black/90 backdrop-blur-2xl scrollbar-thin animate-fade-in"
+      className="absolute bottom-full left-0 right-0 z-40 mb-3 max-h-80 overflow-y-auto rounded-2xl border border-gold/50 bg-surface/98 p-2 shadow-2xl shadow-black/20 dark:shadow-black/90 backdrop-blur-2xl scrollbar-thin animate-fade-in"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-line px-2.5 pb-1.5 pt-1 text-[11px] text-stone-400">
+      <div className="flex items-center justify-between gap-2 border-b border-line px-2.5 pb-1.5 pt-1 text-[11px] text-stone-600 dark:text-stone-400">
         {folder ? (
-          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={back} className="flex min-w-0 items-center gap-1 font-semibold text-gold hover:text-gold/80 cursor-pointer" title={t.input.docsBack}>
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={back} className="flex min-w-0 items-center gap-1 font-semibold text-amber-700 dark:text-gold hover:opacity-80 cursor-pointer" title={t.input.docsBack}>
             <ChevronLeft className="h-3.5 w-3.5 shrink-0" />
             <FolderOpen className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate font-khmer">{folder.name}</span>
           </button>
         ) : (
-          <span className="flex items-center gap-1.5 font-khmer font-semibold text-gold">
+          <span className="flex items-center gap-1.5 font-khmer font-semibold text-amber-700 dark:text-gold">
             <FolderOpen className="h-3.5 w-3.5" />
             {t.input.docsFolders}
           </span>
@@ -131,14 +131,14 @@ export default function DocPicker({ query, onPick, onResetQuery, onClose, ref }:
 
       <div className="mt-1 space-y-0.5">
         {loading && (
-          <div className="flex items-center gap-2 px-3 py-3 text-xs text-stone-400">
+          <div className="flex items-center gap-2 px-3 py-3 text-xs text-stone-600 dark:text-stone-400">
             <Loader2 className="h-4 w-4 animate-spin" />
           </div>
         )}
 
         {!loading && !folder && (folders.data?.length ?? 0) === 0 && (
           <div className="space-y-2 px-3 py-3">
-            <p className="font-khmer text-[13px] text-stone-300">{t.input.docsNoFolders}</p>
+            <p className="font-khmer text-[13px] text-stone-700 dark:text-stone-300">{t.input.docsNoFolders}</p>
             <button
               type="button"
               onMouseDown={(e) => e.preventDefault()}
@@ -146,15 +146,15 @@ export default function DocPicker({ query, onPick, onResetQuery, onClose, ref }:
                 onClose();
                 navigate({ name: "files" });
               }}
-              className="rounded-lg border border-gold/50 px-3 py-1.5 font-khmer text-[13px] text-gold hover:bg-gold/10 cursor-pointer"
+              className="rounded-lg border border-gold/50 px-3 py-1.5 font-khmer text-[13px] text-amber-700 dark:text-gold hover:bg-gold/10 cursor-pointer"
             >
               {t.input.docsOpenFiles}
             </button>
           </div>
         )}
-        {!loading && folder && (files.data?.length ?? 0) === 0 && <p className="px-3 py-3 font-khmer text-[13px] text-stone-400">{t.input.docsEmptyFolder}</p>}
+        {!loading && folder && (files.data?.length ?? 0) === 0 && <p className="px-3 py-3 font-khmer text-[13px] text-stone-600 dark:text-stone-400">{t.input.docsEmptyFolder}</p>}
         {!loading && q && count === 0 && ((folder ? files.data?.length : folders.data?.length) ?? 0) > 0 && (
-          <p className="px-3 py-3 font-khmer text-[13px] text-stone-400">{fmt(t.input.docsNoMatch, { q: query.trim() })}</p>
+          <p className="px-3 py-3 font-khmer text-[13px] text-stone-600 dark:text-stone-400">{fmt(t.input.docsNoMatch, { q: query.trim() })}</p>
         )}
 
         {!folder &&
@@ -201,8 +201,8 @@ export default function DocPicker({ query, onPick, onResetQuery, onClose, ref }:
                     {f.status === "processing" ? t.input.docsNotReady : f.status === "failed" ? t.input.docsFailed : fmt(t.files.wordsCount, { n: f.word_count })}
                   </span>
                 </span>
-                {f.status === "processing" && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-gold/70" />}
-                {f.status === "failed" && <AlertTriangle className="h-4 w-4 shrink-0 text-rose-300" />}
+                {f.status === "processing" && <Loader2 className="h-4 w-4 shrink-0 animate-spin text-amber-700/70 dark:text-gold/70" />}
+                {f.status === "failed" && <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-300" />}
               </button>
             );
           })}

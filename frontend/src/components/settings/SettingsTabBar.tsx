@@ -31,8 +31,8 @@ export function SettingsTabBar({
           className={cn(
             "flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] font-semibold transition-colors cursor-pointer shrink-0",
             activeTab === id
-              ? "bg-gold/15 text-gold ring-1 ring-inset ring-gold/40"
-              : "text-stone-400 hover:text-stone-100 hover:bg-raised",
+              ? "bg-gold/15 text-amber-800 dark:text-gold ring-1 ring-inset ring-gold/40"
+              : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-raised",
           )}
         >
           <Icon className="h-4 w-4" />

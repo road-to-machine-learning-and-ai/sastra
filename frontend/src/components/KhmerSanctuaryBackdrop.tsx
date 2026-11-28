@@ -27,12 +27,21 @@ export default memo(function KhmerSanctuaryBackdrop() {
   );
   const currentBg = getBackgroundById(backgroundId);
 
+  if (!currentBg) {
+    return (
+      <div
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none bg-white dark:bg-[#0B0D0A] transition-colors duration-300"
+        aria-hidden="true"
+      />
+    );
+  }
+
   // Compute responsive opacity based on theme & user preference
   const effectiveOpacity =
-    currentTheme === "dark" ? backgroundOpacity : backgroundOpacity * 0.6;
+    currentTheme === "dark" ? backgroundOpacity : backgroundOpacity * 0.42;
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none bg-[#FAF7F2] dark:bg-basalt transition-colors duration-500">
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none bg-white dark:bg-[#0B0D0A] transition-colors duration-500">
       {/* ── Keyframe Animations for Living Organic Sanctuary ── */}
       <style>{`
         @keyframes sanctuary-breathe {
@@ -184,11 +193,11 @@ export default memo(function KhmerSanctuaryBackdrop() {
 
       {/* 6. Balanced Ambient Scrim: Clear on Left/Right Edges with Readable Center */}
       <div
-        className="absolute inset-0 bg-gradient-to-r from-[#FAF7F2]/30 via-[#FAF7F2]/55 to-[#FAF7F2]/30 dark:from-basalt/10 via-basalt/30 dark:to-basalt/10 pointer-events-none transition-opacity duration-500"
+        className="absolute inset-0 bg-gradient-to-r from-white/55 via-white/75 to-white/55 dark:from-basalt/15 dark:via-basalt/35 dark:to-basalt/15 pointer-events-none transition-opacity duration-500"
         aria-hidden="true"
       />
       <div
-        className="absolute inset-0 bg-gradient-to-b from-[#FAF7F2]/55 via-transparent to-[#FAF7F2]/70 dark:from-basalt/25 dark:via-transparent dark:to-basalt/45 pointer-events-none"
+        className="absolute inset-0 bg-gradient-to-b from-white/70 via-white/30 to-white/80 dark:from-basalt/25 dark:via-transparent dark:to-basalt/45 pointer-events-none"
         aria-hidden="true"
       />
 

@@ -32,8 +32,18 @@ export interface AgentState {
   expandedPatch: string | null;
 }
 
+const NEWS_OPEN_KEY = "sastra_news_open";
+
+function loadNewsOpen(): boolean {
+  try {
+    return sessionStorage.getItem(NEWS_OPEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 const initialState: AgentState = {
-  open: false,
+  open: loadNewsOpen(),
   status: null,
   workspacePath: "",
   runId: null,
@@ -61,6 +71,11 @@ const agentSlice = createSlice({
   reducers: {
     setPanelOpen(state, action: PayloadAction<boolean>) {
       state.open = action.payload;
+      try {
+        sessionStorage.setItem(NEWS_OPEN_KEY, action.payload ? "1" : "0");
+      } catch {
+        /* storage unavailable */
+      }
     },
     setStatus(state, action: PayloadAction<AgentStatus>) {
       state.status = action.payload;

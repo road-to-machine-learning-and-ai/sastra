@@ -47,7 +47,7 @@ interface SidePanelProps {
   onPaper: (patch: Partial<Paper>) => void;
 }
 
-const ACTION = "inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-2.5 py-1.5 font-khmer text-[13px] text-stone-200 hover:border-gold/60 hover:text-gold disabled:opacity-40 cursor-pointer";
+const ACTION = "inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-2.5 py-1.5 font-khmer text-[13px] text-stone-800 dark:text-stone-200 hover:border-gold/60 hover:text-amber-700 dark:hover:text-gold disabled:opacity-40 cursor-pointer";
 
 function TableSection({ t, block, onTableOp }: { t: T; block: WorkspaceBlock; onTableOp: (op: TableOp) => void }) {
   const table = block.table;
@@ -62,7 +62,7 @@ function TableSection({ t, block, onTableOp }: { t: T; block: WorkspaceBlock; on
   ];
   return (
     <section className="space-y-2.5">
-      <h3 className="font-heading text-xs font-semibold text-stone-300">
+      <h3 className="font-heading text-xs font-semibold text-stone-700 dark:text-stone-300">
         {t.tableSection} · {rows} × {cols}
       </h3>
       <div className="grid grid-cols-2 gap-1.5">
@@ -92,7 +92,7 @@ function TableSection({ t, block, onTableOp }: { t: T; block: WorkspaceBlock; on
 function ShapeSection({ t, shape, onShape, onDeleteShape }: { t: T; shape: Shape; onShape: (patch: Partial<Shape>) => void; onDeleteShape: () => void }) {
   return (
     <div className="space-y-4">
-      <h3 className="font-heading text-sm font-semibold text-stone-200">
+      <h3 className="font-heading text-sm font-semibold text-stone-800 dark:text-stone-200">
         {t.shapeSection}: {({ rect: t.shapeRect, ellipse: t.shapeEllipse, line: t.shapeLine })[shape.kind]}
       </h3>
       <Row label={t.strokeColour}>
@@ -118,7 +118,7 @@ function ShapeSection({ t, shape, onShape, onDeleteShape }: { t: T; shape: Shape
             {t.flipLine}
           </button>
         )}
-        <button type="button" onClick={onDeleteShape} className={cn(ACTION, "border-rose-500/40 text-rose-300")}>
+        <button type="button" onClick={onDeleteShape} className={cn(ACTION, "border-rose-500/40 text-rose-600 dark:text-rose-300")}>
           <Trash2 className="h-4 w-4" />
           {t.deleteShape}
         </button>
@@ -130,9 +130,9 @@ function ShapeSection({ t, shape, onShape, onDeleteShape }: { t: T; shape: Shape
 function PageSection({ t, paper, onPaper }: { t: T; paper: Paper; onPaper: (patch: Partial<Paper>) => void }) {
   return (
     <section className="space-y-2.5 border-t border-line pt-4">
-      <h3 className="font-heading text-xs font-semibold text-stone-300">{t.pageSettings}</h3>
+      <h3 className="font-heading text-xs font-semibold text-stone-700 dark:text-stone-300">{t.pageSettings}</h3>
       <Row label={t.paper}>
-        <span className="text-[13px] text-stone-200">
+        <span className="text-[13px] text-stone-800 dark:text-stone-200">
           {paper.size} · {paper.orientation === "portrait" ? t.portrait : t.landscape}
         </span>
       </Row>
@@ -145,12 +145,12 @@ function PageSection({ t, paper, onPaper }: { t: T; paper: Paper; onPaper: (patc
 
 const Row = ({ label, children }: { label: string; children: ReactNode }) => (
   <div className="grid grid-cols-[6.5rem_1fr] items-center gap-2">
-    <span className="font-khmer text-[13px] text-stone-400">{label}</span>
+    <span className="font-khmer text-[13px] text-stone-600 dark:text-stone-400">{label}</span>
     <div className="min-w-0">{children}</div>
   </div>
 );
 
-const FIELD = "h-8 w-full rounded-lg border border-line bg-surface px-2 text-[13px] text-stone-100 focus:border-gold/60 focus:outline-none";
+const FIELD = "h-8 w-full rounded-lg border border-line bg-surface px-2 text-[13px] text-stone-900 dark:text-stone-100 focus:border-gold/60 focus:outline-none";
 
 function NumberField({ value, step, min, max, onChange, label }: { value: number; step: number; min: number; max: number; onChange: (n: number) => void; label: string }) {
   return (
@@ -172,7 +172,7 @@ function NumberField({ value, step, min, max, onChange, label }: { value: number
 
 /** − value + : quicker than typing for small changes. */
 function Stepper({ value, min, max, onChange, label }: { value: number; min: number; max: number; onChange: (n: number) => void; label: string }) {
-  const btn = "flex h-full w-8 items-center justify-center text-stone-300 hover:bg-raised hover:text-stone-100 disabled:opacity-30 cursor-pointer";
+  const btn = "flex h-full w-8 items-center justify-center text-stone-600 dark:text-stone-300 hover:bg-raised hover:text-stone-900 dark:hover:text-stone-100 disabled:opacity-30 cursor-pointer";
   return (
     <div className="flex h-8 items-center overflow-hidden rounded-lg border border-line bg-surface">
       <button type="button" className={btn} disabled={value <= min} onClick={() => onChange(Math.max(min, value - 1))} aria-label={`${label} −`}>
@@ -188,7 +188,7 @@ function Stepper({ value, min, max, onChange, label }: { value: number; min: num
           const n = Number(e.target.value);
           if (!Number.isNaN(n)) onChange(Math.min(max, Math.max(min, n)));
         }}
-        className="h-full min-w-0 flex-1 bg-transparent text-center text-[13px] tabular-nums text-stone-100 [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
+        className="h-full min-w-0 flex-1 bg-transparent text-center text-[13px] tabular-nums text-stone-900 dark:text-stone-100 [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
       />
       <button type="button" className={btn} disabled={value >= max} onClick={() => onChange(Math.min(max, value + 1))} aria-label={`${label} +`}>
         <Plus className="h-3.5 w-3.5" />
@@ -215,7 +215,7 @@ export function SidePanel(p: SidePanelProps) {
             onClick={() => setTab(id)}
             className={cn(
               "flex-1 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer",
-              tab === id ? "bg-gold/15 text-gold" : "text-stone-400 hover:bg-raised hover:text-stone-100",
+              tab === id ? "bg-gold/15 text-amber-800 dark:text-gold" : "text-stone-600 dark:text-stone-400 hover:bg-raised hover:text-stone-900 dark:hover:text-stone-100",
             )}
           >
             {id === "design" ? t.design : t.info}
@@ -237,8 +237,8 @@ export function SidePanel(p: SidePanelProps) {
               [t.infoUpdated, formatConversationDate(toIso(p.file.updated_at), p.locale)],
             ].map(([k, v]) => (
               <div key={k} className="grid grid-cols-[6.5rem_1fr] gap-2">
-                <dt className="font-khmer text-stone-400">{k}</dt>
-                <dd className="break-words text-stone-100">{v}</dd>
+                <dt className="font-khmer text-stone-500 dark:text-stone-400">{k}</dt>
+                <dd className="break-words text-stone-900 dark:text-stone-100">{v}</dd>
               </div>
             ))}
           </dl>
@@ -246,8 +246,8 @@ export function SidePanel(p: SidePanelProps) {
           <ShapeSection t={t} shape={p.shape} onShape={p.onShape} onDeleteShape={p.onDeleteShape} />
         ) : !block || !style ? (
           <div className="space-y-4">
-            <p className="font-khmer text-[13px] leading-relaxed text-stone-400">{t.selectBlock}</p>
-            <button type="button" onClick={p.onAddBlock} className="inline-flex items-center gap-2 rounded-lg border border-line-strong px-3 py-2 text-[13px] text-stone-200 hover:border-gold/60 hover:text-gold cursor-pointer">
+            <p className="font-khmer text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{t.selectBlock}</p>
+            <button type="button" onClick={p.onAddBlock} className="inline-flex items-center gap-2 rounded-lg border border-line-strong px-3 py-2 text-[13px] text-stone-800 dark:text-stone-200 hover:border-gold/60 hover:text-amber-700 dark:hover:text-gold cursor-pointer">
               <Plus className="h-4 w-4" />
               {t.addBlock}
             </button>
@@ -273,7 +273,7 @@ export function SidePanel(p: SidePanelProps) {
                       role="radio"
                       aria-checked={block.script === id}
                       onClick={() => p.onScript(id)}
-                      className={cn("flex-1 rounded-md px-1.5 py-1 font-khmer text-xs transition-colors cursor-pointer", block.script === id ? "bg-raised text-gold" : "text-stone-400 hover:text-stone-100")}
+                      className={cn("flex-1 rounded-md px-1.5 py-1 font-khmer text-xs transition-colors cursor-pointer", block.script === id ? "bg-raised text-amber-700 dark:text-gold" : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100")}
                     >
                       {label}
                     </button>
@@ -284,7 +284,7 @@ export function SidePanel(p: SidePanelProps) {
             )}
 
             <section className="space-y-2.5 border-t border-line pt-4">
-              <h3 className="font-heading text-xs font-semibold text-stone-300">{t.font}</h3>
+              <h3 className="font-heading text-xs font-semibold text-stone-700 dark:text-stone-300">{t.font}</h3>
               <select aria-label={t.font} value={style.fontFamily || ""} onChange={(e) => p.onStyle({ fontFamily: e.target.value || undefined })} className={FIELD}>
                 <option value="">{FONT_OPTIONS[0].label}</option>
                 {FONT_OPTIONS.slice(1).map((f) => <option key={f.label} value={f.css}>{f.label}</option>)}
@@ -313,7 +313,7 @@ export function SidePanel(p: SidePanelProps) {
                       aria-label={label}
                       title={label}
                       onClick={() => p.onStyle({ align })}
-                      className={cn("flex h-7 flex-1 items-center justify-center rounded-md transition-colors cursor-pointer", (style.align ?? "left") === align ? "bg-raised text-gold" : "text-stone-400 hover:text-stone-100")}
+                      className={cn("flex h-7 flex-1 items-center justify-center rounded-md transition-colors cursor-pointer", (style.align ?? "left") === align ? "bg-raised text-amber-700 dark:text-gold" : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100")}
                     >
                       <Icon className="h-4 w-4" />
                     </button>
@@ -332,11 +332,11 @@ export function SidePanel(p: SidePanelProps) {
             </section>
 
             <section className="space-y-2.5 border-t border-line pt-4">
-              <h3 className="font-heading text-xs font-semibold text-stone-300">{t.colour}</h3>
+              <h3 className="font-heading text-xs font-semibold text-stone-700 dark:text-stone-300">{t.colour}</h3>
               <Row label={t.textColor}>
                 <div className="flex items-center gap-2">
                   <input type="color" aria-label={t.textColor} value={style.color || "#262624"} onChange={(e) => p.onStyle({ color: e.target.value })} className="h-8 w-10 cursor-pointer rounded border border-line bg-surface" />
-                  <span className="font-mono text-xs uppercase text-stone-300">{(style.color || "#262624").replace("#", "")}</span>
+                  <span className="font-mono text-xs uppercase text-stone-700 dark:text-stone-300">{(style.color || "#262624").replace("#", "")}</span>
                 </div>
               </Row>
               <Row label={t.highlight}>
@@ -352,11 +352,11 @@ export function SidePanel(p: SidePanelProps) {
             </section>
 
             <section className="flex flex-wrap gap-2 border-t border-line pt-4">
-              <button type="button" onClick={p.onAddBlock} className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-3 py-1.5 text-[13px] text-stone-200 hover:border-gold/60 hover:text-gold cursor-pointer">
+              <button type="button" onClick={p.onAddBlock} className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-3 py-1.5 text-[13px] text-stone-800 dark:text-stone-200 hover:border-gold/60 hover:text-amber-700 dark:hover:text-gold cursor-pointer">
                 <Plus className="h-4 w-4" />
                 {t.addBlock}
               </button>
-              <button type="button" onClick={p.onDeleteBlock} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 px-3 py-1.5 text-[13px] text-rose-300 hover:bg-rose-500/10 cursor-pointer">
+              <button type="button" onClick={p.onDeleteBlock} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 px-3 py-1.5 text-[13px] text-rose-600 dark:text-rose-300 hover:bg-rose-500/10 cursor-pointer">
                 <Trash2 className="h-4 w-4" />
                 {t.deleteBlock}
               </button>

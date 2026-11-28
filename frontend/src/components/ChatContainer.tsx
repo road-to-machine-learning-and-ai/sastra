@@ -1,18 +1,27 @@
 import { useState, useEffect } from "react";
 import type { Message } from "../types/chat";
 import type { AiProvider } from "../features/provider/providerSlice";
+import type { ChatState } from "../features/chat/chatSlice";
 import { ImageLightbox, type LightboxState } from "./chat/ImageLightbox";
 import { MessageBubble } from "./chat/MessageBubble";
 
 interface ChatContainerProps {
   messages: Message[];
   isStreaming: boolean;
+  processingStage: ChatState["processingStage"];
+  generationError: string | null;
+  generationStopped: boolean;
+  onRetry: () => void;
   provider: AiProvider;
 }
 
 export default function ChatContainer({
   messages,
   isStreaming,
+  processingStage,
+  generationError,
+  generationStopped,
+  onRetry,
   provider,
 }: ChatContainerProps) {
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
@@ -53,13 +62,17 @@ export default function ChatContainer({
       {lightbox && <ImageLightbox lightbox={lightbox} setLightbox={setLightbox} />}
 
       {/* Centered reading container */}
-      <div className="mx-auto w-full max-w-3xl sm:max-w-3.5xl lg:max-w-4xl space-y-5 pb-6 pt-2">
+      <div className="mx-auto w-full max-w-[860px] space-y-5 pb-10 pt-3 sm:space-y-6">
         {messages.map((m, i) => (
           <MessageBubble
             key={`${m.role}-${m.timestamp || i}-${i}`}
             message={m}
             isLast={i === messages.length - 1}
             isStreaming={isStreaming}
+            processingStage={i === messages.length - 1 ? processingStage : null}
+            generationError={i === messages.length - 1 ? generationError : null}
+            generationStopped={i === messages.length - 1 && generationStopped}
+            onRetry={onRetry}
             messageIndex={i}
             provider={provider}
             onOpenImageGallery={(images, index) =>

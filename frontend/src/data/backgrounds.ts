@@ -91,8 +91,10 @@ export const BACKGROUND_PRESETS: BackgroundItem[] = [
 ];
 
 export const DEFAULT_BACKGROUND_ID = "bg-1";
+export const NO_BACKGROUND_ID = "none";
 
-export function getBackgroundById(id?: string): BackgroundItem {
+export function getBackgroundById(id?: string): BackgroundItem | null {
+  if (id === NO_BACKGROUND_ID) return null;
   if (!id) return BACKGROUND_PRESETS[0];
   const found = BACKGROUND_PRESETS.find((b) => b.id === id);
   return found || BACKGROUND_PRESETS[0];

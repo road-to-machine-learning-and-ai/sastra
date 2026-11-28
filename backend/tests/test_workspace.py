@@ -7,6 +7,7 @@ throwaway one from conftest.db.
 """
 import asyncio
 import io
+import json
 import time
 
 import pytest
@@ -130,6 +131,37 @@ def _ready_file(client, headers, folder_id, data=None, filename="scan.png", cont
     got = client.get(f"{API}/files/{r.json()['id']}", headers=headers).json()
     assert got["file"]["status"] == "ready", got["file"]
     return got
+
+
+def test_generated_document_actions(client):
+    from services.doc_generator import doc_generator
+
+    alice, alice_headers = _user("generated-alice@example.com")
+    _, bob_headers = _user("generated-bob@example.com")
+    doc_id = "doc_actions"
+    (client.gen_dir / f"{doc_id}.pdf").write_bytes(_pdf(1))
+    doc_generator._meta[doc_id] = {
+        "id": doc_id, "owner_id": alice["id"], "title": "Original",
+        "filename": "Original.pdf", "format": "pdf", "created_at": 1,
+        "size_formatted": "1 KB", "download_url": f"/api/documents/generated/{doc_id}",
+    }
+
+    assert client.patch(f"/api/documents/generated/{doc_id}", json={"title": "Renamed"}, headers=bob_headers).status_code == 404
+    renamed = client.patch(f"/api/documents/generated/{doc_id}", json={"title": "Renamed"}, headers=alice_headers)
+    assert renamed.status_code == 200, renamed.text
+    assert renamed.json()["filename"] == "Renamed.pdf"
+
+    assert client.post(f"/api/documents/generated/{doc_id}/edit", headers=bob_headers).status_code == 404
+    opened = client.post(f"/api/documents/generated/{doc_id}/edit", headers=alice_headers)
+    assert opened.status_code == 200, opened.text
+    file_id = opened.json()["file_id"]
+    assert client.get(f"{API}/files/{file_id}", headers=alice_headers).status_code == 200
+    assert client.post(f"/api/documents/generated/{doc_id}/edit", headers=alice_headers).json()["file_id"] == file_id
+
+    assert client.delete(f"/api/documents/generated/{doc_id}", headers=bob_headers).status_code == 404
+    assert client.delete(f"/api/documents/generated/{doc_id}", headers=alice_headers).status_code == 200
+    assert not (client.gen_dir / f"{doc_id}.pdf").exists()
+    assert client.get(f"/api/documents/generated/{doc_id}/meta", headers=alice_headers).status_code == 404
 
 
 # ---------------------------------------------------------------- folders
@@ -551,8 +583,8 @@ def test_export_formats(client):
         assert set(body) == {"download_url", "filename"}
         assert body["download_url"].startswith("/api/documents/generated/")
         assert body["filename"].endswith(f".{fmt}")
-        # The download link is public, like other generated documents.
-        dl = client.get(body["download_url"])
+        # Generated documents belong to the user who exported them.
+        dl = client.get(body["download_url"], headers=h)
         assert dl.status_code == 200 and len(dl.content) > 0
 
     md_files = list(client.gen_dir.glob("*.md"))
@@ -843,3 +875,42 @@ def test_chat_reads_the_whole_document_only_for_its_owner(client, monkeypatch):
     # Ids are checked: no paths or other junk, at most five.
     assert client.post("/api/chat", json={"message": "x", "workspace_file_ids": ["../etc"]}, headers=headers).status_code == 422
     assert client.post("/api/chat", json={"message": "x", "workspace_file_ids": ["a"] * 6}, headers=headers).status_code == 422
+
+
+def test_chat_stream_reports_only_real_processing_stages(monkeypatch):
+    from routes import chat as chat_routes
+    from models.schemas import ChatRequest
+    from services.telemetry_service import telemetry_service
+
+    async def fake_stream(*_args, **_kwargs):
+        yield "Hello"
+
+    async def fake_history(*_args):
+        return []
+
+    async def fake_record(**_kwargs):
+        return None
+
+    async def fake_workspace(ids, _user):
+        return "Document text" if ids else ""
+
+    monkeypatch.setattr(chat_routes.provider_manager, "ask_stream", fake_stream)
+    monkeypatch.setattr(chat_routes.user_chat_store, "session_history", fake_history)
+    monkeypatch.setattr(chat_routes.user_chat_store, "record_turn", fake_record)
+    monkeypatch.setattr(chat_routes, "_workspace_context", fake_workspace)
+    monkeypatch.setattr(chat_routes, "_visible_doc_ids", lambda _ids, _user: [])
+    monkeypatch.setattr(telemetry_service, "record_activity", lambda **_kwargs: None)
+    user = {"id": "test", "email": "stream@example.com", "role": "member"}
+
+    async def frames(body):
+        response = await chat_routes.chat_stream(ChatRequest(**body), user)
+        chunks = [chunk async for chunk in response.body_iterator]
+        return [json.loads(line[6:]) for line in "".join(chunks).splitlines() if line.startswith("data: ")]
+
+    plain = asyncio.run(frames({"message": "Hello"}))
+    assert [item["stage"] for item in plain if "stage" in item] == ["preparing", "generating"]
+    assert any(item.get("content") == "Hello" for item in plain)
+
+    document = asyncio.run(frames({"message": "Summarize", "workspace_file_ids": ["file-one"]}))
+    assert [item["stage"] for item in document if "stage" in item] == ["preparing", "reading_document", "analyzing_document"]
+    assert not any(item.get("stage") == "searching" for item in document)

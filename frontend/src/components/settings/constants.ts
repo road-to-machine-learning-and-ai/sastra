@@ -1,10 +1,10 @@
 export const PRESET_AVATARS = [
-  { id: "apsara", name: "Apsara Celestial", url: "https://api.dicebear.com/7.x/bottts/svg?seed=Apsara" },
-  { id: "bayon", name: "Bayon Sage", url: "https://api.dicebear.com/7.x/bottts/svg?seed=Bayon" },
-  { id: "angkor", name: "Angkor Guardian", url: "https://api.dicebear.com/7.x/bottts/svg?seed=Angkor" },
-  { id: "lotus", name: "Lotus Blossom", url: "https://api.dicebear.com/7.x/bottts/svg?seed=Lotus" },
-  { id: "cybermonk", name: "Cyber Monk", url: "https://api.dicebear.com/7.x/bottts/svg?seed=CyberMonk" },
-  { id: "pioneer", name: "Tech Pioneer", url: "https://api.dicebear.com/7.x/bottts/svg?seed=Sokha" },
+  { id: "apsara", name: "Angkor Sanctuary", url: "/images/cards/card-angkor.webp" },
+  { id: "bayon", name: "Bayon Heritage", url: "/images/cards/card-history.webp" },
+  { id: "script", name: "Palm Manuscript", url: "/images/cards/card-language.webp" },
+  { id: "lotus", name: "Lotus Medallion", url: "/images/khmer-assets/khmer-medallion-lotus-4.webp" },
+  { id: "horizon", name: "Phnom Penh Horizon", url: "/images/cards/card-economy.webp" },
+  { id: "tech", name: "Digital Horizon", url: "/images/cards/card-tech.webp" },
 ];
 
 export interface VoicePersona {

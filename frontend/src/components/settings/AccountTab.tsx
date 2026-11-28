@@ -43,7 +43,7 @@ export function AccountTab(props: AccountTabProps) {
             <button
               type="button"
               onClick={() => openAuth("signin")}
-              className="rounded-xl border border-line-strong px-4 py-2 text-[13px] font-semibold text-stone-200 hover:border-gold/60 hover:text-gold transition cursor-pointer"
+              className="rounded-xl border border-line-strong px-4 py-2 text-[13px] font-semibold text-stone-800 dark:text-stone-200 hover:border-gold/60 hover:text-amber-700 dark:hover:text-gold transition cursor-pointer"
             >
               {t.topbar.signIn}
             </button>

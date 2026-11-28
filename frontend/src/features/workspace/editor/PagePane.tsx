@@ -39,7 +39,7 @@ export interface PagePaneProps {
  */
 export function PagePane(props: PagePaneProps) {
   return (
-    <div className="mx-auto w-full max-w-[860px] space-y-6 px-4 py-5" style={{ zoom: props.zoom }}>
+    <div className="mx-auto w-full max-w-[860px] space-y-8 px-4 pt-5 pb-10" style={{ zoom: props.zoom }}>
       {props.content.pages.map((page) => (
         <Sheet key={page.index} page={page} {...props} />
       ))}
@@ -73,7 +73,7 @@ function Sheet({ page, ...props }: PagePaneProps & { page: WorkspacePage }) {
         props.pageRef(page.index, el);
       }}
       aria-label={labels.page(page.index + 1)}
-      className="relative bg-white text-[#262624] shadow-xl shadow-black/40"
+      className="relative bg-[#FAF8F2] text-[#20241E] shadow-xl shadow-black/40"
       style={{ aspectRatio: `${width} / ${height}`, containerType: "inline-size", ["--u" as string]: `calc(100cqw / ${width})` } as CSSProperties}
     >
       <div style={{ padding: paperLen(margin) }}>
@@ -94,8 +94,8 @@ function Sheet({ page, ...props }: PagePaneProps & { page: WorkspacePage }) {
       <div className="pointer-events-none absolute inset-x-0 top-0" style={{ aspectRatio: `${width} / ${height}` }}>
         <ShapeLayer page={page} {...props} />
         {overflow && (
-          <div className="absolute inset-x-0 bottom-0 border-b-2 border-dashed border-rose-400" role="note">
-            <span className="absolute bottom-1 right-2 max-w-[80%] rounded bg-rose-50 px-2 py-0.5 text-right font-khmer text-[11px] text-rose-700 shadow">
+          <div className="absolute inset-x-0 bottom-0 border-b-2 border-dashed border-amber-500/80" role="note">
+            <span className="absolute top-1.5 right-2 max-w-[85%] rounded-md border border-amber-600/40 bg-panel/95 px-2.5 py-1 text-right font-khmer text-[11px] text-amber-800 dark:border-amber-500/40 dark:bg-[#1D241C]/95 dark:text-amber-200 shadow-lg">
               {labels.overflow}
             </span>
           </div>

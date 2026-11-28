@@ -1,11 +1,15 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Toaster, toast } from "react-hot-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, PanelLeft } from "lucide-react";
 import {
   addMessage,
   setSessionId,
   setStreaming,
+  setProcessingStage,
+  setGenerationError,
+  setGenerationStopped,
+  clearLastAssistant,
   appendToLastAssistant,
   setAssistantMeta,
   persistChat,
@@ -54,7 +58,7 @@ const EditorView = lazy(() => import("./features/workspace/editor/EditorView"));
 export default function App() {
   const dispatch = useDispatch();
   const route = useRoute();
-  const { sessionId, messages, isStreaming } = useSelector(
+  const { sessionId, messages, isStreaming, processingStage, generationError, generationStopped } = useSelector(
     (state: { chat: ChatState }) => state.chat,
   );
   const attachments = useSelector((s: RootState) => s.chat.attachments);
@@ -93,7 +97,9 @@ export default function App() {
   };
 
   const abortRef = useRef<AbortController | null>(null);
+  const lastRequestRef = useRef<{ images: string[]; workspaceFileIds: string[] } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const nearBottomRef = useRef(true);
 
   // Check URL query parameters for direct login/signup modal triggers (e.g. from public website)
   useEffect(() => {
@@ -139,13 +145,14 @@ export default function App() {
   }, [restored, sessionId, dispatch]);
 
   const fontFamilyId = useSelector((s: RootState) => s.theme.fontFamilyId);
+  const currentTheme = useSelector((s: RootState) => s.theme.current);
 
-  // Ensure dark obsidian sanctuary theme is always active
+  // Sync white (light) / black (dark) background theme class on <html>
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.remove("light");
-    root.classList.add("dark");
-  }, []);
+    root.classList.toggle("dark", currentTheme === "dark");
+    root.classList.toggle("light", currentTheme === "light");
+  }, [currentTheme]);
 
   // Synchronize dynamic Khmer typography across root and chat responses
   useEffect(() => {
@@ -166,11 +173,11 @@ export default function App() {
     if (!el) return;
     if (messages.length === 0) {
       el.scrollTop = 0; // the welcome screen starts at the top
+      nearBottomRef.current = true;
       return;
     }
     const raf = requestAnimationFrame(() => {
-      const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-      if (distanceFromBottom < 350) {
+      if (nearBottomRef.current) {
         el.scrollTop = el.scrollHeight;
       }
     });
@@ -196,6 +203,7 @@ export default function App() {
       if (!ticking) {
         requestAnimationFrame(() => {
           const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+          nearBottomRef.current = distanceFromBottom < 160;
           setShowScrollBtn(distanceFromBottom > 300);
           ticking = false;
         });
@@ -208,18 +216,20 @@ export default function App() {
 
   const handleSend = useCallback(
     /** `workspaceFileIds` overrides the attached Files documents (picking one sends at once, before state updates). */
-    async (text: string, opts?: { workspaceFileIds?: string[] }) => {
+    async (text: string, opts?: { workspaceFileIds?: string[]; retry?: boolean }) => {
       const trimmed = text.trim();
-      const currentAttachments = attachments.map((a) => a.dataUrl);
+      const currentAttachments = opts?.retry ? lastRequestRef.current?.images ?? [] : attachments.map((a) => a.dataUrl);
+      const workspaceFileIds = opts?.retry ? lastRequestRef.current?.workspaceFileIds ?? [] : opts?.workspaceFileIds ?? workspaceDocs.map((d) => d.id);
 
       if (!trimmed && currentAttachments.length === 0) return;
+      if (!opts?.retry) lastRequestRef.current = { images: currentAttachments, workspaceFileIds };
 
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
 
       const now = Date.now();
-      dispatch(
+      if (!opts?.retry) dispatch(
         addMessage({
           role: "user",
           content: trimmed,
@@ -230,14 +240,18 @@ export default function App() {
 
       dispatch(clearAttachments());
 
-      dispatch(
+      if (!opts?.retry) dispatch(
         addMessage({
           role: "assistant",
           content: "",
           timestamp: new Date(now + 1).toISOString(),
         }),
       );
+      else dispatch(clearLastAssistant());
 
+      dispatch(setGenerationError(null));
+      dispatch(setGenerationStopped(false));
+      dispatch(setProcessingStage("thinking"));
       dispatch(setStreaming(true));
 
       try {
@@ -255,7 +269,7 @@ export default function App() {
             use_tools: useTools,
             selected_document_ids: selectedDocs,
             document_ids: selectedDocs,
-            workspace_file_ids: opts?.workspaceFileIds ?? workspaceDocs.map((d) => d.id),
+            workspace_file_ids: workspaceFileIds,
             mode: currentMode,
             // "auto" = reply in the language the user wrote in (the backend matches it).
             response_language: replyLanguage,
@@ -284,14 +298,14 @@ export default function App() {
               errMsg = JSON.stringify(errBody.detail);
             }
           }
-          dispatch(appendToLastAssistant(`\n\n❌ ${errMsg}`));
+          dispatch(setGenerationError(errMsg));
           dispatch(setStreaming(false));
           return;
         }
 
         const reader = res.body?.getReader();
         if (!reader) {
-          dispatch(appendToLastAssistant("\n\n❌ Stream unavailable"));
+          dispatch(setGenerationError("Stream unavailable"));
           dispatch(setStreaming(false));
           return;
         }
@@ -301,6 +315,7 @@ export default function App() {
 
         const decoder = new TextDecoder();
         let buffer = "";
+        let receivedText = false;
 
         while (true) {
           const { done, value } = await reader.read();
@@ -320,13 +335,18 @@ export default function App() {
               if (data.session_id && !sessionId) {
                 dispatch(setSessionId(data.session_id));
               }
+              if (["preparing", "reading_document", "searching", "analyzing_document", "generating"].includes(data.stage)) {
+                dispatch(setProcessingStage(data.stage));
+              }
               if (data.error) {
-                dispatch(appendToLastAssistant(`\n\n❌ ${data.error}`));
+                dispatch(setGenerationError(String(data.error)));
                 dispatch(setStreaming(false));
                 return;
               }
               const incomingText = data.content ?? data.token ?? data.text;
               if (typeof incomingText === "string" && incomingText.length > 0) {
+                receivedText = true;
+                dispatch(setProcessingStage(null));
                 dispatch(appendToLastAssistant(incomingText));
               }
               if (data.tool_calls || data.citations) {
@@ -338,6 +358,7 @@ export default function App() {
                 );
               }
               if (data.done) {
+                if (!receivedText) dispatch(setGenerationError("No response was returned. Please try again."));
                 dispatch(setStreaming(false));
               }
             } catch {
@@ -347,11 +368,7 @@ export default function App() {
         }
       } catch (err: unknown) {
         if ((err as { name?: string }).name !== "AbortError") {
-          dispatch(
-            appendToLastAssistant(
-              "\n\n❌ Connection error. Please check backend server.",
-            ),
-          );
+          dispatch(setGenerationError("Connection error. Please check backend server."));
         }
       } finally {
         dispatch(setStreaming(false));
@@ -363,8 +380,15 @@ export default function App() {
 
   const handleStop = useCallback(() => {
     abortRef.current?.abort();
+    dispatch(setGenerationStopped(true));
     dispatch(setStreaming(false));
   }, [dispatch]);
+
+  const handleRetry = useCallback(() => {
+    if (isStreaming || (!generationError && !generationStopped) || messages.at(-1)?.role !== "assistant") return;
+    const lastUser = [...messages].reverse().find((message) => message.role === "user");
+    if (lastUser) void handleSend(lastUser.content, { retry: true });
+  }, [isStreaming, generationError, generationStopped, messages, handleSend]);
 
   const handleNewChat = useCallback(async () => {
     abortRef.current?.abort();
@@ -422,6 +446,7 @@ export default function App() {
   }, []);
 
   const scrollToBottom = () => {
+    nearBottomRef.current = true;
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   };
 
@@ -435,12 +460,12 @@ export default function App() {
             duration: 3000,
             style: {
               background: "rgb(var(--sa-surface))",
-              color: "#F3EFE6",
+              color: "rgb(var(--sa-ink))",
               border: "1px solid rgb(var(--sa-line-strong))",
               borderRadius: "14px",
               fontSize: "13px",
               padding: "12px 16px",
-              boxShadow: "0 8px 32px rgba(0,0,0,0.6)",
+              boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
             },
             success: {
               iconTheme: { primary: "#D4AF37", secondary: "#16120C" },
@@ -464,7 +489,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-dvh max-h-dvh w-full max-w-full overflow-hidden bg-basalt text-[#F3EFE6] relative">
+    <div className="flex h-dvh max-h-dvh w-full max-w-full overflow-hidden bg-basalt text-foreground relative">
       <Toaster
         position="bottom-right"
         gutter={12}
@@ -473,12 +498,12 @@ export default function App() {
           duration: 3000,
           style: {
             background: "rgb(var(--sa-surface))",
-            color: "#F3EFE6",
+            color: "rgb(var(--sa-ink))",
             border: "1px solid rgb(var(--sa-line-strong))",
             borderRadius: "14px",
             fontSize: "13px",
             padding: "12px 16px",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.6)",
+            boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
           },
           success: {
             iconTheme: { primary: "#D4AF37", secondary: "#16120C" },
@@ -508,20 +533,43 @@ export default function App() {
 
       {/* Main Chat Workspace */}
       <main className="flex flex-1 flex-col min-w-0 max-w-full h-full relative z-10 bg-transparent overflow-hidden">
-        {/* Sticky Top Header Bar */}
-        <Topbar
-          onToggleMobileSidebar={() => setSidebarOpen((o) => !o)}
-          onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
-          sidebarCollapsed={sidebarCollapsed}
-          onOpenDocs={() => setDocsOpen(true)}
-          onOpenPins={() => setPinsOpen(true)}
-          onOpenSettings={(tab) => handleOpenSettings(tab || "general")}
-          onNewChat={handleNewChat}
-        />
+        <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0 bg-basalt transition-opacity duration-500", route.name === "chat" && messages.length > 0 ? "opacity-95" : "opacity-0")} />
+        {/* Sticky Top Header Bar (hidden on the Documents page) */}
+        {route.name !== "files" && route.name !== "edit" && (
+          <Topbar
+            onToggleMobileSidebar={() => setSidebarOpen((o) => !o)}
+            onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+            sidebarCollapsed={sidebarCollapsed}
+            onOpenDocs={() => setDocsOpen(true)}
+            onOpenPins={() => setPinsOpen(true)}
+            onOpenSettings={(tab) => handleOpenSettings(tab || "general")}
+            onNewChat={handleNewChat}
+          />
+        )}
+
+        {/* Mobile-only nav toggle while the Topbar is hidden on Documents */}
+        {(route.name === "files" || route.name === "edit") && (
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Open navigation"
+            className="fixed bottom-4 left-4 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-gold shadow-lg transition-colors hover:border-gold/60 md:hidden"
+          >
+            <PanelLeft className="h-5 w-5" />
+          </button>
+        )}
+
+        {route.name === "edit" && (
+          <div className="relative z-10 min-h-0 flex-1">
+            <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>}>
+              <EditorView key={route.fileId} fileId={route.fileId} />
+            </Suspense>
+          </div>
+        )}
 
         {/* My files (the chat stays mounted underneath, so its scroll state survives) */}
         {route.name === "files" && (
-          <div className="relative z-10 min-h-0 flex-1 bg-basalt/70 backdrop-blur-sm">
+          <div className="relative z-10 min-h-0 flex-1 bg-transparent">
             <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>}>
               <FilesView folderId={route.folderId} />
             </Suspense>
@@ -531,7 +579,7 @@ export default function App() {
         {/* Chat Stream / Message Feed */}
         <div
           ref={scrollRef}
-          className={cn("relative z-10 flex-1 overflow-y-auto scrollbar-thin px-3 sm:px-6 py-4 sm:py-6", route.name !== "chat" && "hidden")}
+          className={cn("relative z-10 flex-1 overflow-y-auto scrollbar-thin px-3 sm:px-6 py-5 sm:py-8", route.name !== "chat" && "hidden")}
         >
           {messages.length === 0 ? (
             <WelcomeScreen onPick={(q) => handleSend(q)} />
@@ -539,6 +587,10 @@ export default function App() {
             <ChatContainer
               messages={messages}
               isStreaming={isStreaming}
+              processingStage={processingStage}
+              generationError={generationError}
+              generationStopped={generationStopped}
+              onRetry={handleRetry}
               provider={currentProvider}
             />
           )}
@@ -549,7 +601,7 @@ export default function App() {
           <button
             type="button"
             onClick={scrollToBottom}
-            className="absolute bottom-28 left-1/2 z-20 -translate-x-1/2 animate-fade-in rounded-full border border-gold/40 bg-surface/90 px-4 py-2 text-xs font-semibold text-gold shadow-xl backdrop-blur transition-all hover:border-gold hover:scale-105"
+            className="absolute bottom-32 left-1/2 z-20 -translate-x-1/2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-stone-900 dark:text-[#F5F3EA] shadow-lg transition-colors hover:border-[#DFB646]"
             title="Scroll to bottom"
           >
             ↓ Scroll to bottom
@@ -568,17 +620,10 @@ export default function App() {
         </div>
       </main>
 
-      {/* Document editor: full screen over the app */}
-      {route.name === "edit" && (
-        <Suspense fallback={<div className="fixed inset-0 z-[60] flex items-center justify-center bg-basalt"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>}>
-          <EditorView key={route.fileId} fileId={route.fileId} />
-        </Suspense>
-      )}
-
       {/* Modals & Drawers */}
       <LazyDocumentsPanel open={docsOpen} onClose={() => setDocsOpen(false)} />
       <LazyPinnedMessagesDrawer open={pinsOpen} onClose={() => setPinsOpen(false)} />
-      <LazyAgentPanel />
+      <LazyAgentPanel sidebarCollapsed={sidebarCollapsed} />
       <LazySettingsModal open={settingsOpen} initialTab={settingsTab} onClose={() => setSettingsOpen(false)} />
       <LazyAuthModal />
     </div>

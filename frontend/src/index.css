@@ -8,50 +8,51 @@
      (Tailwind: bg-basalt, bg-panel, bg-surface, bg-raised, border-line,
      border-line-strong), so the whole UI can be lightened or darkened here. */
   :root {
-    --sa-basalt: 24 14% 6%;      /* #0F0D0B page */
-    --sa-panel: 24 12% 8%;       /* #161310 sidebar, top bar */
-    --sa-surface: 24 11% 11%;    /* #1E1A16 cards, inputs, menus */
-    --sa-raised: 28 12% 16%;     /* #2C2620 hover, selected */
-    --sa-line: 30 10% 22%;       /* #3B342C borders */
-    --sa-line-strong: 36 14% 38%;/* #6B5F4F emphasised borders */
+    --sa-basalt: 255 255 255;    /* #FFFFFF white page */
+    --sa-panel: 247 248 246;     /* #F7F8F6 sidebar, top bar */
+    --sa-surface: 255 255 255;   /* #FFFFFF cards, inputs, menus */
+    --sa-raised: 239 241 237;    /* #EFF1ED hover, selected */
+    --sa-line: 223 227 220;      /* #DFE3DC borders */
+    --sa-line-strong: 194 200 190;/* #C2C8BE emphasised borders */
+    --sa-ink: 20 24 19;          /* #141813 primary text */
   }
 
-  /* ═══════════════ LIGHT THEME (Royal Sandstone & Angkor Gold) ═══════════════ */
+  /* ═══════════════ LIGHT THEME (Clean White & Angkor Gold) ═══════════════ */
   :root {
-    --background: 40 30% 98%;
-    --foreground: 24 20% 12%;
+    --background: 0 0% 100%;
+    --foreground: 108 15% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 24 20% 12%;
-    --primary: 40 82% 42%;
+    --card-foreground: 108 15% 11%;
+    --primary: 40 84% 39%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 38 22% 94%;
-    --secondary-foreground: 24 20% 12%;
-    --muted: 38 22% 94%;
-    --muted-foreground: 26 12% 38%;
-    --accent: 40 82% 42%;
+    --secondary: 96 14% 94%;
+    --secondary-foreground: 108 15% 11%;
+    --muted: 96 14% 94%;
+    --muted-foreground: 105 8% 40%;
+    --accent: 40 84% 39%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 74% 48%;
     --destructive-foreground: 0 0% 100%;
-    --border: 36 18% 84%;
-    --input: 36 18% 84%;
-    --ring: 40 82% 42%;
+    --border: 100 12% 87%;
+    --input: 100 12% 85%;
+    --ring: 40 84% 39%;
     --radius: 0.95rem;
 
     /* Chat-specific colors */
-    --chat-user: 40 82% 42%;
+    --chat-user: 40 84% 39%;
     --chat-user-foreground: 0 0% 100%;
     --chat-assistant: 0 0% 100%;
-    --chat-assistant-foreground: 24 20% 12%;
+    --chat-assistant-foreground: 108 15% 11%;
     --chat-ai-accent: 160 60% 35%;
 
     /* Code block */
-    --code-bg: 40 24% 97%;
-    --code-header: 38 20% 92%;
-    --code-border: 36 18% 82%;
+    --code-bg: 96 18% 97%;
+    --code-header: 96 14% 93%;
+    --code-border: 100 12% 86%;
 
     /* Sidebar */
-    --sidebar-bg: 40 28% 97%;
-    --sidebar-border: 36 18% 84%;
+    --sidebar-bg: 96 16% 97%;
+    --sidebar-border: 100 12% 87%;
 
     /* ═══════════════ GLOBAL TYPOGRAPHY TOKENS ═══════════════ */
     --font-ui: "Inter", "Kantumruy Pro", "Noto Sans Khmer", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -60,48 +61,56 @@
     --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
     /* Scrollbar */
-    --scrollbar-thumb: 36 20% 72%;
+    --scrollbar-thumb: 100 10% 78%;
   }
 
-  /* ═══════════════ DARK THEME (Obsidian Sanctuary & Radiant Gold) ═══════════════ */
+  /* ═══════════════ DARK THEME (Obsidian Black & Radiant Gold) ═══════════════ */
   .dark {
-    --background: 24 14% 6%;
-    --foreground: 40 20% 94%;
-    --card: 24 12% 9%;
-    --card-foreground: 40 20% 94%;
+    --sa-basalt: 11 13 10;       /* #0B0D0A black page */
+    --sa-panel: 17 20 16;        /* #111410 sidebar, top bar */
+    --sa-surface: 25 30 23;      /* #191E17 cards, inputs, menus */
+    --sa-raised: 35 42 32;       /* #232A20 hover, selected */
+    --sa-line: 50 58 46;         /* #323A2E borders */
+    --sa-line-strong: 76 88 70;  /* #4C5846 emphasised borders */
+    --sa-ink: 245 243 234;       /* #F5F3EA primary text */
+
+    --background: 108 14% 5%;
+    --foreground: 48 33% 94%;
+    --card: 108 13% 9%;
+    --card-foreground: 48 33% 94%;
     --primary: 43 88% 56%;
-    --primary-foreground: 24 20% 8%;
-    --secondary: 24 10% 14%;
-    --secondary-foreground: 40 20% 94%;
-    --muted: 24 10% 14%;
-    --muted-foreground: 38 12% 68%;
+    --primary-foreground: 108 14% 7%;
+    --secondary: 108 12% 15%;
+    --secondary-foreground: 48 33% 94%;
+    --muted: 108 12% 14%;
+    --muted-foreground: 96 7% 65%;
     --accent: 43 88% 56%;
-    --accent-foreground: 24 20% 8%;
+    --accent-foreground: 108 14% 7%;
     --destructive: 0 72% 58%;
     --destructive-foreground: 0 0% 100%;
-    --border: 30 12% 20%;
-    --input: 30 12% 18%;
+    --border: 102 12% 20%;
+    --input: 102 12% 19%;
     --ring: 43 88% 56%;
     --radius: 0.95rem;
 
     /* Chat-specific colors */
     --chat-user: 43 88% 56%;
-    --chat-user-foreground: 24 20% 8%;
-    --chat-assistant: 24 12% 9%;
-    --chat-assistant-foreground: 40 20% 94%;
+    --chat-user-foreground: 108 14% 7%;
+    --chat-assistant: 108 13% 9%;
+    --chat-assistant-foreground: 48 33% 94%;
     --chat-ai-accent: 160 70% 45%;
 
     /* Code block */
-    --code-bg: 24 14% 7%;
-    --code-header: 24 12% 11%;
-    --code-border: 30 12% 20%;
+    --code-bg: 108 14% 7%;
+    --code-header: 108 13% 11%;
+    --code-border: 102 12% 20%;
 
     /* Sidebar */
-    --sidebar-bg: 24 14% 5.5%;
-    --sidebar-border: 30 12% 16%;
+    --sidebar-bg: 108 13% 8%;
+    --sidebar-border: 102 12% 18%;
 
     /* Scrollbar */
-    --scrollbar-thumb: 30 10% 28%;
+    --scrollbar-thumb: 102 12% 24%;
   }
 
   /* ═══════════════ LOCAL AUTHENTIC KHMER FONTS ═══════════════ */
@@ -295,20 +304,24 @@
   }
 
   /* ── Scrollbar ── */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--scrollbar-thumb)) transparent;
+  }
   .scrollbar-thin::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 5px;
+    height: 5px;
   }
   .scrollbar-thin::-webkit-scrollbar-track {
     background: transparent;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
     background: hsl(var(--scrollbar-thumb));
-    border-radius: 3px;
+    border-radius: 9999px;
     transition: background 0.2s;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--muted-foreground));
+    background: hsl(var(--muted-foreground) / 0.6);
   }
   .scrollbar-thin::-webkit-scrollbar-corner {
     background: transparent;
@@ -376,20 +389,29 @@
   }
   .animate-scale-in { animation: scale-in 0.2s ease-out; }
 
-  /* ── High Contrast Markdown Content with Kantumruy Pro Headings & Noto Sans Khmer Body ── */
+  /* Chat responses use a neutral UI sans with a Khmer-capable fallback. */
   .markdown {
-    font-family: var(--font-khmer);
-    font-size: 1.05rem;
-    line-height: 1.85;
+    font-family: "Inter", "Noto Sans Khmer", system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.75;
     color: hsl(var(--foreground));
     max-width: 920px;
     letter-spacing: normal;
   }
+  .markdown:lang(km),
+  .markdown:lang(km) p,
+  .markdown:lang(km) li {
+    line-height: 1.9;
+  }
+  .chat-copy {
+    font-family: "Inter", "Noto Sans Khmer", system-ui, sans-serif;
+  }
+  .chat-copy:lang(km) { line-height: 1.9; }
   .markdown p {
     margin-top: 0.85rem;
     margin-bottom: 0.85rem;
     color: hsl(var(--foreground));
-    line-height: 1.85;
+    line-height: 1.75;
   }
   .markdown p:first-child { margin-top: 0; }
   .markdown p:last-child { margin-bottom: 0; }
@@ -411,50 +433,50 @@
   .markdown li {
     margin-top: 0.4rem;
     margin-bottom: 0.4rem;
-    line-height: 1.8;
+    line-height: 1.75;
     color: hsl(var(--foreground));
   }
   
   .markdown h1 {
-    font-family: var(--font-khmer-heading);
+    font-family: "Inter", "Noto Sans Khmer", system-ui, sans-serif;
     margin-top: 1.75rem;
     margin-bottom: 0.85rem;
     font-size: 1.65rem;
     font-weight: 700;
     line-height: 1.35;
-    color: #B45309;
+    color: #171C15;
     letter-spacing: normal;
   }
   .dark .markdown h1 {
-    color: #FCD34D;
+    color: #F5F3EA;
   }
   
   .markdown h2 {
-    font-family: var(--font-khmer-heading);
+    font-family: "Inter", "Noto Sans Khmer", system-ui, sans-serif;
     margin-top: 1.5rem;
     margin-bottom: 0.75rem;
     font-size: 1.35rem;
     font-weight: 600;
     line-height: 1.4;
-    color: #B45309;
+    color: #171C15;
     letter-spacing: normal;
   }
   .dark .markdown h2 {
-    color: #FCD34D;
+    color: #F5F3EA;
   }
   
   .markdown h3 {
-    font-family: var(--font-khmer-heading);
+    font-family: "Inter", "Noto Sans Khmer", system-ui, sans-serif;
     margin-top: 1.25rem;
     margin-bottom: 0.6rem;
     font-size: 1.15rem;
     font-weight: 600;
     line-height: 1.45;
-    color: #B45309;
+    color: #171C15;
     letter-spacing: normal;
   }
   .dark .markdown h3 {
-    color: #FCD34D;
+    color: #F5F3EA;
   }
 
   .markdown strong {
@@ -619,4 +641,23 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+/* Document Studio: keep page geometry while offering a low glare canvas. */
+.editor-dark-canvas article { background: #1D241C; color: #F5F3EA; }
+.editor-dark-canvas article [contenteditable] { color: #F5F3EA !important; }
+
+@keyframes sastra-thinking {
+  0%, 60%, 100% { opacity: 0.4; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-2px); }
+}
+.sastra-thinking-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #DFB646;
+  animation: sastra-thinking 1.25s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sastra-thinking-dot { animation: none; opacity: 0.75; }
 }

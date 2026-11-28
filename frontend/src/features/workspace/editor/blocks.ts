@@ -7,9 +7,9 @@ import { cellHtmls } from "./table";
 export const TYPE_DEFAULTS: Record<BlockType, BlockStyle> = {
   title: { fontSize: 26, fontWeight: 700, italic: false, lineHeight: 1.4 },
   heading: { fontSize: 20, fontWeight: 600, italic: false, lineHeight: 1.5 },
-  body: { fontSize: 15, fontWeight: 400, italic: false, lineHeight: 1.65 },
+  body: { fontSize: 17, fontWeight: 400, italic: false, lineHeight: 1.85 },
   caption: { fontSize: 13, fontWeight: 400, italic: true, lineHeight: 1.6 },
-  list_item: { fontSize: 15, fontWeight: 400, italic: false, lineHeight: 1.65 },
+  list_item: { fontSize: 17, fontWeight: 400, italic: false, lineHeight: 1.85 },
   table: { fontSize: 14, fontWeight: 400, italic: false, lineHeight: 1.45 },
 };
 
@@ -57,13 +57,13 @@ export const HIGHLIGHTS = ["#FDE68A", "#BBF7D0", "#FBCFE8", "#BFDBFE"];
 export function blockCss(block: WorkspaceBlock): CSSProperties {
   const s = { ...TYPE_DEFAULTS[block.type], ...block.style };
   return {
-    fontFamily: s.fontFamily || "var(--font-khmer)",
+    fontFamily: s.fontFamily || '"Noto Serif Khmer", "Inter", serif',
     fontSize: paperLen(s.fontSize ?? 15),
     fontWeight: s.fontWeight,
     fontStyle: s.italic ? "italic" : undefined,
     textDecoration: s.underline ? "underline" : undefined,
     textAlign: s.align,
-    color: s.color || "#262624",
+    color: s.color || "#20241E",
     backgroundColor: s.highlight || undefined,
     lineHeight: s.lineHeight,
     letterSpacing: s.letterSpacing ? `${s.letterSpacing / 100}em` : undefined,
@@ -132,11 +132,15 @@ export function htmlToText(html: string): string {
   return doc.body.textContent || "";
 }
 
-/** Words: whitespace-separated runs (Khmer separates phrases with spaces). */
+/** Use Khmer dictionary segmentation when available; keep a whitespace fallback. */
 export function countWords(content: WorkspaceContent | null): number {
   if (!content) return 0;
+  const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("km", { granularity: "word" }) : null;
   let n = 0;
-  for (const p of content.pages) for (const b of p.blocks) n += htmlToText(blockHtml(b)).split(/\s+/).filter(Boolean).length;
+  for (const p of content.pages) for (const b of p.blocks) {
+    const value = htmlToText(blockHtml(b));
+    n += segmenter ? Array.from(segmenter.segment(value)).filter((part) => part.isWordLike).length : value.split(/\s+/).filter(Boolean).length;
+  }
   return n;
 }
 

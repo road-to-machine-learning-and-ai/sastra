@@ -97,26 +97,26 @@ export default memo(function SettingsModal({ open, onClose, initialTab = "genera
       />
 
       {/* Main Settings Modal Card (Solid Basalt Background) */}
-      <div className="relative z-10 flex h-[88vh] max-h-[760px] w-full max-w-3xl flex-col rounded-3xl border-2 border-line-strong bg-surface shadow-2xl shadow-black overflow-hidden">
+      <div className="relative z-10 flex h-[88vh] max-h-[760px] w-full max-w-3xl flex-col rounded-3xl border-2 border-line-strong bg-surface shadow-2xl shadow-black/25 dark:shadow-black overflow-hidden">
         {/* Ornate Corner Elements */}
-        <div className="absolute top-2 left-2 text-gold/30 pointer-events-none">
+        <div className="absolute top-2 left-2 text-amber-700/30 dark:text-gold/30 pointer-events-none">
           <KbachCorner className="h-5 w-5" />
         </div>
-        <div className="absolute top-2 right-2 rotate-90 text-gold/30 pointer-events-none">
+        <div className="absolute top-2 right-2 rotate-90 text-amber-700/30 dark:text-gold/30 pointer-events-none">
           <KbachCorner className="h-5 w-5" />
         </div>
 
         {/* ── Modal Header ── */}
         <div className="flex items-center justify-between border-b border-line p-4 sm:p-5 bg-gradient-to-b from-raised to-surface shrink-0">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-line to-surface border border-gold/50 text-gold shadow-md">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-raised to-surface border border-gold/50 text-amber-700 dark:text-gold shadow-md">
               <Sliders className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="font-heading text-base sm:text-lg font-bold text-[#E5C058] tracking-tight flex items-center gap-2">
+              <h2 className="font-heading text-base sm:text-lg font-bold text-amber-800 dark:text-gold tracking-tight flex items-center gap-2">
                 <span>{t.settings.title}</span>
               </h2>
-              <p className="font-khmer text-[13px] text-stone-400 mt-0.5">
+              <p className="font-khmer text-[13px] text-stone-600 dark:text-stone-400 mt-0.5">
                 {
                   {
                     general: t.settings.prefs.descGeneral,
@@ -132,11 +132,11 @@ export default memo(function SettingsModal({ open, onClose, initialTab = "genera
 
           <button
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-xl border border-line-strong bg-surface text-stone-400 hover:text-gold hover:border-gold/60 transition-all cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-xl border border-line-strong bg-surface text-stone-500 dark:text-stone-400 hover:text-amber-700 dark:hover:text-gold hover:border-gold/60 transition-all cursor-pointer"
             aria-label={t.settings.close}
             title={t.settings.close}
           >
-            <X className="h-4.5 w-4.5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 

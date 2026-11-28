@@ -27,6 +27,21 @@ describe("preprocessLaTeX", () => {
 });
 
 describe("MarkdownContent", () => {
+  it("renders safe markdown images in chat", () => {
+    const { container } = render(<MarkdownContent content="Before ![Galileo portrait](https://example.com/portrait.jpg) after" />);
+    expect(container.querySelector("img")?.getAttribute("alt")).toBe("Galileo portrait");
+    expect(container.textContent).toContain("Before");
+    expect(container.textContent).toContain("after");
+    expect(container.textContent).not.toContain("Open image");
+  });
+
+  it("rejects script URLs and raw HTML", () => {
+    const { container } = render(<MarkdownContent content={'[bad](javascript:alert(1)) <script>alert(1)</script> ![bad](data:image/svg+xml;base64,PHN2Zy8+)'} />);
+    expect(container.querySelector("script")).toBeNull();
+    expect(container.querySelector('a[href^="javascript:"]')).toBeNull();
+    expect(container.querySelector('img[src^="data:image/svg"]')).toBeNull();
+  });
+
   it("renders markdown tables and code blocks", () => {
     const md = "| Province | Capital |\n| --- | --- |\n| Siem Reap | Siem Reap |\n\n```js\nconst a = 1;\n```";
     const { container } = render(<MarkdownContent content={md} />);

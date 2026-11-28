@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from fastapi import APIRouter, UploadFile, File, HTTPException, Form, Depends
 from fastapi.background import BackgroundTasks
+from fastapi.concurrency import run_in_threadpool
 
 from models.schemas import DocumentList, IngestTextRequest, IngestUrlRequest
 from services import rag_service
@@ -18,6 +19,7 @@ from services.rag_store import DocumentMetadata
 from config import settings
 from routes.auth import require_user
 from services.request_context import can_access_document
+from services.request_context import current_user
 from services.url_guard import BlockedURLError
 
 logger = logging.getLogger(__name__)
@@ -38,6 +40,15 @@ def _get_visible(doc_id: str, user: dict) -> DocumentMetadata:
     # 404 (not 403) for other users' documents, so ids can't be probed.
     if not meta or not can_access_document(user, meta.metadata):
         raise HTTPException(status_code=404, detail="Document not found")
+    return meta
+
+
+def _get_owned_generated(doc_id: str, user: dict) -> dict:
+    from services.doc_generator import doc_generator
+
+    meta = doc_generator.get_document(doc_id)
+    if not meta or (meta.get("owner_id") != user["id"] and not (user.get("role") == "admin" and not meta.get("owner_id"))):
+        raise HTTPException(status_code=404, detail="Generated document not found")
     return meta
 
 
@@ -129,10 +140,161 @@ class GenerateDocRequest(BaseModel):
     subtitle: Optional[str] = None
 
 
+class GenerateFromPromptRequest(BaseModel):
+    prompt: str = Field(..., min_length=10, max_length=2000)
+    format: str = Field("pdf")
+    response_language: str = Field("auto")
+
+
+class RenameGeneratedRequest(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200)
+
+
+@router.get("/generated/list")
+async def list_generated_documents(user: dict = Depends(require_user)):
+    from services.doc_generator import doc_generator
+
+    return {"documents": doc_generator.list_documents(user["id"], include_unowned=user.get("role") == "admin")}
+
+
+@router.post("/generate-from-prompt")
+async def generate_document_from_prompt(payload: GenerateFromPromptRequest, user: dict = Depends(require_user)):
+    from services.document_creation import create_from_prompt
+
+    current_user.set(user)
+    try:
+        return await create_from_prompt(payload.prompt, format=payload.format, response_language=payload.response_language)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+
+
+@router.patch("/generated/{doc_id}")
+async def rename_generated_document(doc_id: str, payload: RenameGeneratedRequest, user: dict = Depends(require_user)):
+    from services.doc_generator import doc_generator
+
+    _get_owned_generated(doc_id, user)
+    if not payload.title.strip():
+        raise HTTPException(status_code=400, detail="The title cannot be empty.")
+    return doc_generator.rename_document(doc_id, payload.title.strip())
+
+
+@router.delete("/generated/{doc_id}")
+async def delete_generated_document(doc_id: str, user: dict = Depends(require_user)):
+    from services.doc_generator import doc_generator
+
+    _get_owned_generated(doc_id, user)
+    await run_in_threadpool(doc_generator.delete_document, doc_id)
+    return {"status": "ok"}
+
+
+class CopyToFolderRequest(BaseModel):
+    folder_id: str = Field(..., max_length=64)
+
+
+@router.post("/generated/{doc_id}/copy-to-folder")
+async def copy_generated_to_folder(doc_id: str, payload: CopyToFolderRequest, user: dict = Depends(require_user)):
+    """Copy a generated document into a Files workspace folder as a real file.
+
+    Generated documents live in their own store; this materialises a copy inside
+    a workspace folder so it can be dragged/organised with the other files.
+    """
+    from services.doc_generator import doc_generator
+    from services.workspace_store import workspace_repo, new_id
+    from services.workspace_files import (
+        storage_path_for,
+        write_original,
+        delete_stored,
+    )
+
+    meta = _get_owned_generated(doc_id, user)
+    owner = user["id"]
+    if await workspace_repo.get_folder(owner, payload.folder_id) is None:
+        raise HTTPException(status_code=404, detail="Folder not found")
+
+    src = await run_in_threadpool(doc_generator.get_document_path, doc_id)
+    if not src:
+        raise HTTPException(status_code=404, detail="Generated document file is missing")
+    data = await run_in_threadpool(src.read_bytes)
+    if not data:
+        raise HTTPException(status_code=400, detail="The generated document is empty.")
+
+    fmt = (meta.get("format") or "pdf").lower()
+    mime = {"pdf": "application/pdf", "docx": "application/msword"}.get(fmt, "text/markdown")
+    ext = {"pdf": "pdf", "docx": "docx"}.get(fmt, "md")
+    name = meta.get("title") or "document"
+    filename = f"{name}.{ext}"
+
+    file_id = new_id()
+    storage_path = storage_path_for(owner, file_id, mime)
+    await run_in_threadpool(write_original, storage_path, data)
+    try:
+        record = await workspace_repo.create_file(
+            file_id=file_id,
+            owner_id=owner,
+            folder_id=payload.folder_id,
+            name=filename,
+            mime_type=mime,
+            size_bytes=len(data),
+            storage_path=storage_path,
+            page_count=None,
+        )
+    except Exception:
+        await run_in_threadpool(delete_stored, storage_path)
+        raise
+    return record
+
+
+@router.post("/generated/{doc_id}/edit")
+async def edit_generated_document(doc_id: str, background_tasks: BackgroundTasks, user: dict = Depends(require_user)):
+    from services.doc_generator import doc_generator
+    from services.generated_editor import editable_pdf_bytes
+    from services.workspace_files import UploadRejected, inspect_upload, storage_path_for, write_original, delete_stored
+    from services.workspace_store import new_id, workspace_repo
+    from services import workspace_ai
+
+    meta = _get_owned_generated(doc_id, user)
+    existing_id = meta.get("editor_file_id")
+    if existing_id and await workspace_repo.get_file(user["id"], existing_id):
+        return {"file_id": existing_id}
+    source = doc_generator.get_document_path(doc_id)
+    if not source:
+        raise HTTPException(status_code=404, detail="Document file missing on disk")
+    try:
+        data = await run_in_threadpool(editable_pdf_bytes, source, meta["format"], meta["title"])
+        if len(data) > settings.max_document_bytes:
+            raise HTTPException(status_code=413, detail="This document is too large for the editor.")
+        info = await run_in_threadpool(inspect_upload, data)
+    except UploadRejected as error:
+        raise HTTPException(status_code=error.status_code, detail=error.detail) from error
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+    folders = await workspace_repo.list_folders(user["id"])
+    folder = next((item for item in folders if item["name"] == "Generated drafts"), None)
+    if folder is None:
+        folder = await workspace_repo.create_folder(user["id"], "Generated drafts")
+    file_id = new_id()
+    storage_path = storage_path_for(user["id"], file_id, "application/pdf")
+    await run_in_threadpool(write_original, storage_path, data)
+    try:
+        await workspace_repo.create_file(
+            file_id=file_id, owner_id=user["id"], folder_id=folder["id"],
+            name=f"{meta['title'][:190]}.pdf", mime_type="application/pdf",
+            size_bytes=len(data), storage_path=storage_path, page_count=info.page_count,
+        )
+    except Exception:
+        await run_in_threadpool(delete_stored, storage_path)
+        raise
+    doc_generator.set_editor_file(doc_id, file_id)
+    background_tasks.add_task(workspace_ai.run_transcription, file_id)
+    return {"file_id": file_id}
+
+
 @router.post("/generate")
-async def generate_document_endpoint(payload: GenerateDocRequest, _: dict = Depends(require_user)):
+async def generate_document_endpoint(payload: GenerateDocRequest, user: dict = Depends(require_user)):
     """Generate a document (PDF, Word, Markdown, CSV) directly via REST API."""
     from services.doc_generator import doc_generator
+    current_user.set(user)
 
     fmt = payload.format.lower().strip()
     try:
@@ -164,14 +326,12 @@ async def generate_document_endpoint(payload: GenerateDocRequest, _: dict = Depe
 
 
 @router.get("/generated/{doc_id}")
-async def download_generated_document(doc_id: str):
+async def download_generated_document(doc_id: str, user: dict = Depends(require_user)):
     """Download a generated document file."""
     from fastapi.responses import FileResponse
     from services.doc_generator import doc_generator
 
-    meta = doc_generator.get_document(doc_id)
-    if not meta:
-        raise HTTPException(status_code=404, detail="Generated document not found")
+    meta = _get_owned_generated(doc_id, user)
 
     file_path = doc_generator.get_document_path(doc_id)
     if not file_path or not file_path.exists():
@@ -194,13 +354,11 @@ async def download_generated_document(doc_id: str):
 
 
 @router.get("/generated/{doc_id}/meta")
-async def get_generated_document_meta(doc_id: str):
+async def get_generated_document_meta(doc_id: str, user: dict = Depends(require_user)):
     """Get metadata for a generated document."""
     from services.doc_generator import doc_generator
 
-    meta = doc_generator.get_document(doc_id)
-    if not meta:
-        raise HTTPException(status_code=404, detail="Generated document not found")
+    meta = _get_owned_generated(doc_id, user)
     return meta
 
 

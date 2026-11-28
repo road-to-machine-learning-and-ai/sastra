@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { DEFAULT_BACKGROUND_ID } from "../../data/backgrounds";
+import { DEFAULT_BACKGROUND_ID, NO_BACKGROUND_ID } from "../../data/backgrounds";
 import { DEFAULT_FONT_ID, type KhmerFontId, KHMER_FONT_PRESETS } from "../../data/fonts";
 
 export type Theme = "dark" | "light";
@@ -14,17 +14,13 @@ function loadTheme(): Theme {
     const val = localStorage.getItem(STORAGE_THEME_KEY);
     if (val === "dark" || val === "light") return val;
   } catch { /* noop */ }
-  // Default to dark if system doesn't prefer light
-  if (window.matchMedia?.("(prefers-color-scheme: light)").matches) {
-    return "light";
-  }
   return "dark";
 }
 
 function loadBackgroundId(): string {
   try {
     const val = localStorage.getItem(STORAGE_BG_KEY);
-    if (val) return val;
+    if (val === NO_BACKGROUND_ID || val) return val;
   } catch { /* noop */ }
   return DEFAULT_BACKGROUND_ID;
 }

@@ -21,7 +21,8 @@ x-app-links: &app-links
 x-web: &web
   restart: unless-stopped
   depends_on:
-    - backend
+    backend:
+      condition: service_healthy
 
 services:
   postgres:

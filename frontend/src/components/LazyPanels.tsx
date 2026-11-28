@@ -23,11 +23,11 @@ function MountOnceOpened({ open, children }: { open: boolean; children: ReactNod
   return <Suspense fallback={null}>{children}</Suspense>;
 }
 
-export function LazyAgentPanel() {
+export function LazyAgentPanel({ sidebarCollapsed }: { sidebarCollapsed: boolean }) {
   const open = useSelector((s: RootState) => s.agent.open);
   return (
     <MountOnceOpened open={open}>
-      <AgentPanel />
+      <AgentPanel sidebarCollapsed={sidebarCollapsed} />
     </MountOnceOpened>
   );
 }

@@ -9,6 +9,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  Search,
+  ShieldCheck,
   Loader2,
   Maximize2,
   Minimize2,
@@ -27,7 +29,7 @@ import type { Locale } from "../../../i18n/translations";
 import { useTranslation } from "../../../i18n/useTranslation";
 import { cn } from "../../../lib/utils";
 import { fmt, navigate } from "../../../lib/route";
-import { API_BASE } from "../../../config/api";
+import { API_BASE, authHeaders } from "../../../config/api";
 import {
   apiErrorMessage,
   useExportFileMutation,
@@ -37,6 +39,7 @@ import {
   useRewriteMutation,
   useSaveContentMutation,
   useTranslateMutation,
+  useUpdateFileMutation,
 } from "../workspaceApi";
 import type { BlockStyle, BlockType, Paper, PaperSize, Script, Shape, TableData, WorkspaceBlock, WorkspaceContent } from "../types";
 import {
@@ -61,7 +64,7 @@ import { usePdfDocument } from "./pdfDoc";
 import { PagePane } from "./PagePane";
 import { deleteColumn, deleteRow, emptyTable, insertColumn, insertRow, setCellHtml, toggleHeaderRow } from "./table";
 import { Toolbar, type InlineCommand, type InsertKind } from "./Toolbar";
-import { typeLabel } from "../format";
+import { formatBytes, typeLabel } from "../format";
 import { SidePanel, type TableOp } from "./SidePanel";
 
 type SaveState = "saved" | "unsaved" | "saving" | "error" | "conflict";
@@ -192,6 +195,14 @@ export default function EditorView({ fileId }: { fileId: string }) {
   const [version, setVersion] = useState(0);
   const [busy, setBusy] = useState<"rewrite" | "translate" | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
+  const [darkCanvas, setDarkCanvas] = useState(false);
+  const [split, setSplit] = useState(45);
+  const [findOpen, setFindOpen] = useState(false);
+  const [findText, setFindText] = useState("");
+  const [replaceWith, setReplaceWith] = useState("");
+  const [suggestion, setSuggestion] = useState<{ id: string; source: string; proposed: string } | null>(null);
   const [mode, setMode] = useState<ToolMode>("select");
   const [railOpen, setRailOpenState] = useState(() => readPref("sastra_editor_rail", window.innerWidth >= 1024));
   const setRailOpen = (open: boolean) => {
@@ -224,6 +235,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
   const [exportFile, { isLoading: exporting }] = useExportFileMutation();
   const [rewrite] = useRewriteMutation();
   const [translate] = useTranslateMutation();
+  const [updateFile] = useUpdateFileMutation();
 
   // Poll while the AI is transcribing; load the document once it's ready.
   useEffect(() => {
@@ -245,7 +257,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
   /* ───────── Saving ───────── */
 
   const doSave = useCallback(async () => {
-    if (saving.current || !contentRef.current) return;
+    if (saving.current || !contentRef.current) return false;
     saving.current = true;
     setSaveState("saving");
     const startedAt = editCount.current;
@@ -254,8 +266,10 @@ export default function EditorView({ fileId }: { fileId: string }) {
       versionRef.current = r.version;
       setVersion(r.version);
       setSaveState(editCount.current === startedAt ? "saved" : "unsaved");
+      return true;
     } catch (err) {
       setSaveState((err as { status?: unknown })?.status === 409 ? "conflict" : "error");
+      return false;
     } finally {
       saving.current = false;
     }
@@ -311,6 +325,8 @@ export default function EditorView({ fileId }: { fileId: string }) {
   const selected = content ? locate(content, selectedId) : null;
   const block = selected?.block ?? null;
   const wordCount = useMemo(() => countWords(content), [content]);
+  const plainText = useMemo(() => content?.pages.map((p) => p.blocks.map((b) => htmlToText(blockHtml(b))).join("\n")).join("\n\n") ?? "", [content]);
+  const characterCount = Array.from(plainText).length;
 
   // Height ÷ width of the original's first page: picks the paper for files transcribed before papers existed.
   const firstPage = content?.pages[0];
@@ -536,6 +552,30 @@ export default function EditorView({ fileId }: { fileId: string }) {
     commit(updateBlock(c, id, (b) => ({ ...b, html: textToHtml(text), script: detectScript(text) })), { remount: true });
   };
 
+  const replaceMatches = () => {
+    const c = contentRef.current;
+    if (!c || !findText) return;
+    let changed = false;
+    const pages = c.pages.map((page) => ({ ...page, blocks: page.blocks.map((b) => {
+      if (b.type === "table") return b;
+      const holder = document.createElement("div");
+      holder.innerHTML = b.html;
+      const walker = document.createTreeWalker(holder, NodeFilter.SHOW_TEXT);
+      let node: Node | null;
+      let blockChanged = false;
+      while ((node = walker.nextNode())) {
+        const value = node.textContent || "";
+        if (!value.includes(findText)) continue;
+        node.textContent = value.split(findText).join(replaceWith);
+        blockChanged = true;
+      }
+      if (!blockChanged) return b;
+      changed = true;
+      return { ...b, html: sanitizeHtml(holder.innerHTML), script: detectScript(holder.textContent || "") };
+    }) }));
+    if (changed) commit({ ...c, pages }, { remount: true });
+  };
+
   const runAi = async (kind: "rewrite" | "translate", target?: "km" | "en" | "fr" | "zh") => {
     if (!block || busy || block.type === "table") return;
     const text = htmlToText(blockHtml(block)).trim();
@@ -544,7 +584,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
     setBusy(kind);
     try {
       const r = kind === "rewrite" ? await rewrite({ text }).unwrap() : await translate({ text, target: target ?? "en" }).unwrap();
-      replaceText(id, r.text);
+      setSuggestion({ id, source: text, proposed: r.text });
     } catch (err) {
       toast.error(apiErrorMessage(err, t.failed));
     } finally {
@@ -642,9 +682,21 @@ export default function EditorView({ fileId }: { fileId: string }) {
     if (first) setSelectedId(first.id);
   };
 
-  const doExport = async (format: "docx" | "pdf" | "md") => {
+  const doExport = async (format: "docx" | "pdf" | "md" | "txt") => {
     setExportOpen(false);
-    if (saveState === "unsaved" || saveState === "error") await doSave();
+    if (format === "txt") {
+      const url = URL.createObjectURL(new Blob([plainText], { type: "text/plain;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${file?.name.replace(/\.[^.]+$/, "") || "document"}.txt`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return;
+    }
+    if ((saveState === "unsaved" || saveState === "error") && !(await doSave())) {
+      toast.error(t.saveFailed);
+      return;
+    }
     try {
       const r = await exportFile({ id: fileId, format }).unwrap();
       const a = document.createElement("a");
@@ -658,7 +710,35 @@ export default function EditorView({ fileId }: { fileId: string }) {
     }
   };
 
-  const close = () => navigate(file ? { name: "files", folderId: file.folder_id } : { name: "files" });
+  const close = () => {
+    if (["unsaved", "saving", "error", "conflict"].includes(saveState) && !window.confirm("Changes have not been saved. Leave the document?")) return;
+    navigate(file ? { name: "files", folderId: file.folder_id } : { name: "files" });
+  };
+  const attach = () => {
+    if (!file) return;
+    navigate({ name: "chat" });
+    window.setTimeout(() => window.dispatchEvent(new CustomEvent("cambo-attach-doc", { detail: { id: file.id, name: file.name } })), 30);
+  };
+  const rename = async () => {
+    if (!file) return;
+    const name = window.prompt("Document filename", file.name)?.trim();
+    if (!name || name === file.name) return;
+    try { await updateFile({ id: file.id, name }).unwrap(); }
+    catch (err) { toast.error(apiErrorMessage(err, t.failed)); }
+  };
+  const downloadOriginal = async () => {
+    if (!file) return;
+    try {
+      const response = await fetch(`${API_BASE}/api/workspace/files/${file.id}/original`, { headers: authHeaders() });
+      if (!response.ok) throw new Error(String(response.status));
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = file.name;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch { toast.error(t.originalUnavailable); }
+  };
 
   useEffect(() => {
     const onChange = () => setIsFull(!!document.fullscreenElement);
@@ -682,27 +762,34 @@ export default function EditorView({ fileId }: { fileId: string }) {
   }[saveState];
 
   const header = (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-panel px-2 sm:px-3">
-      <button type="button" onClick={close} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-stone-300 hover:bg-raised hover:text-gold cursor-pointer" title={t.back} aria-label={t.back}>
+    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-panel px-2.5 sm:px-4">
+      <button type="button" onClick={close} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-stone-700 dark:text-stone-300 hover:bg-raised hover:text-amber-700 dark:hover:text-gold cursor-pointer" title={t.back} aria-label={t.back}>
         <ArrowLeft className="h-4 w-4" />
       </button>
       <nav className="flex min-w-0 items-center gap-1.5 text-sm" aria-label="Breadcrumb">
+        <button type="button" onClick={close} className="hidden whitespace-nowrap text-stone-600 dark:text-[#A3AA9E] hover:text-amber-700 dark:hover:text-[#DFB646] sm:inline cursor-pointer">Documents</button>
+        <span className="hidden text-stone-400 dark:text-[#A3AA9E] sm:inline">/</span>
         {folder && (
           <>
-            <button type="button" onClick={close} className="hidden max-w-[12rem] truncate font-khmer text-stone-400 hover:text-gold sm:block cursor-pointer">
+            <button type="button" onClick={close} className="hidden max-w-[10rem] truncate font-khmer text-stone-600 dark:text-stone-400 hover:text-amber-700 dark:hover:text-gold sm:block cursor-pointer">
               {folder.name}
             </button>
-            <span className="hidden text-stone-600 sm:inline">/</span>
+            <span className="hidden text-stone-400 dark:text-stone-600 sm:inline">/</span>
           </>
         )}
-        <span className="truncate font-semibold text-stone-100">{file?.name ?? t.loading}</span>
+        <span className="max-w-[12rem] truncate font-semibold text-stone-900 dark:text-[#F5F3EA]" title={file?.name}>{file?.name ?? t.loading}</span>
       </nav>
+      {file && (
+        <span className="hidden shrink-0 whitespace-nowrap text-[11px] text-stone-600 dark:text-[#A3AA9E] 2xl:inline">
+          {file.mime_type === "application/pdf" ? "PDF" : file.mime_type.split("/")[1].toUpperCase()} · {formatBytes(file.size_bytes)} · {file.page_count === 1 ? t.onePage : file.page_count ? fmt(t.pagesCount, { n: file.page_count }) : "—"}
+        </span>
+      )}
       {file?.status === "ready" && (
-        <span className={cn("hidden shrink-0 items-center gap-1.5 text-xs md:inline-flex", saveState === "error" || saveState === "conflict" ? "text-rose-300" : "text-stone-400")} role="status">
-          <span className="rounded bg-raised px-1.5 py-0.5 font-mono text-[11px] text-stone-300">v{version}</span>
+        <span className={cn("hidden shrink-0 whitespace-nowrap items-center gap-1.5 text-xs md:inline-flex", saveState === "error" || saveState === "conflict" ? "text-rose-600 dark:text-rose-300" : "text-stone-600 dark:text-stone-400")} role="status">
+          <span className="rounded bg-raised px-1.5 py-0.5 font-mono text-[11px] text-stone-700 dark:text-stone-300">v{version}</span>
           {saveState === "saving" && <Loader2 className="h-3 w-3 animate-spin" />}
           {saveState === "saved" && <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />}
-          <span className="max-w-[16rem] truncate">{saveLabel}</span>
+          <span className="max-w-[12rem] truncate">{saveLabel}</span>
           {saveState === "conflict" && (
             <button type="button" onClick={reloadLatest} className="rounded-md border border-rose-400/50 px-2 py-0.5 text-rose-200 hover:bg-rose-500/10 cursor-pointer">
               {t.reload}
@@ -713,8 +800,10 @@ export default function EditorView({ fileId }: { fileId: string }) {
       <span className="flex-1" />
 
       {file?.status === "ready" && (
-        <>
-          <div className="hidden items-center rounded-xl border border-line bg-surface p-0.5 sm:flex" role="radiogroup" aria-label={t.viewSide}>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button type="button" onClick={() => void doSave()} disabled={saveState === "saved" || saveState === "saving"} className="hidden shrink-0 whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-stone-900 dark:text-[#F5F3EA] hover:border-gold disabled:opacity-45 sm:inline-flex cursor-pointer">Save</button>
+          <button type="button" onClick={attach} className="hidden shrink-0 whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-stone-900 dark:text-[#F5F3EA] hover:border-gold xl:inline-flex cursor-pointer">Ask AI</button>
+          <div className="hidden shrink-0 items-center rounded-xl border border-line bg-surface p-0.5 sm:flex" role="radiogroup" aria-label={t.viewSide}>
             {([["original", t.viewOriginal], ["edited", t.viewEdited], ["side", t.viewSide]] as const).map(([id, label]) => (
               <button
                 key={id}
@@ -722,7 +811,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
                 role="radio"
                 aria-checked={view === id}
                 onClick={() => setView(id)}
-                className={cn("rounded-lg px-2.5 py-1 font-khmer text-[13px] transition-colors cursor-pointer", view === id ? "bg-raised text-gold" : "text-stone-400 hover:text-stone-100", id === "side" && "hidden lg:block")}
+                className={cn("whitespace-nowrap rounded-lg px-2.5 py-1 font-khmer text-xs transition-colors cursor-pointer", view === id ? "bg-raised text-amber-700 dark:text-gold" : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100", id === "side" && "hidden lg:block")}
               >
                 {label}
               </button>
@@ -732,18 +821,21 @@ export default function EditorView({ fileId }: { fileId: string }) {
             type="button"
             onClick={() => setShowBoxes((s) => !s)}
             aria-pressed={showBoxes}
-            className="hidden items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] text-stone-300 hover:bg-raised md:inline-flex cursor-pointer"
+            className={cn(
+              "hidden shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition-colors md:inline-flex cursor-pointer",
+              showBoxes ? "border-gold/40 bg-gold/10 text-amber-800 dark:text-gold" : "border-line bg-surface text-stone-700 dark:text-stone-300 hover:bg-raised",
+            )}
           >
-            <ScanText className="h-4 w-4" />
-            {showBoxes ? t.hideBoxes : t.showBoxes}
+            <ScanText className="h-3.5 w-3.5" />
+            <span>{showBoxes ? t.hideBoxes : t.showBoxes}</span>
           </button>
-          <div className="hidden items-center gap-0.5 rounded-xl border border-line bg-surface p-0.5 sm:flex" role="group" aria-label={t.paper}>
+          <div className="hidden shrink-0 items-center gap-0.5 rounded-xl border border-line bg-surface p-0.5 sm:flex" role="group" aria-label={t.paper}>
             <select
               value={paper.size}
               onChange={(e) => setPaper({ size: e.target.value as PaperSize })}
               aria-label={t.paper}
               title={t.paper}
-              className="h-7 rounded-lg bg-transparent px-1.5 text-[13px] text-stone-200 hover:bg-raised focus:outline-none cursor-pointer"
+              className="h-7 rounded-lg bg-transparent px-1.5 text-xs text-stone-800 dark:text-stone-200 hover:bg-raised focus:outline-none cursor-pointer"
             >
               {PAPER_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
             </select>
@@ -752,59 +844,75 @@ export default function EditorView({ fileId }: { fileId: string }) {
               onClick={() => setPaper({ orientation: paper.orientation === "portrait" ? "landscape" : "portrait" })}
               aria-label={paper.orientation === "portrait" ? t.portrait : t.landscape}
               title={paper.orientation === "portrait" ? t.portrait : t.landscape}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-stone-300 hover:bg-raised hover:text-gold cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-stone-700 dark:text-stone-300 hover:bg-raised hover:text-amber-700 dark:hover:text-gold cursor-pointer"
             >
               {paper.orientation === "portrait" ? <RectangleVertical className="h-4 w-4" /> : <RectangleHorizontal className="h-4 w-4" />}
             </button>
           </div>
-          <select
-            value={locale}
-            onChange={(e) => appDispatch(setResponseLanguage(e.target.value as Locale))}
-            aria-label={all.settings.prefs.interfaceLanguage}
-            title={all.settings.prefs.interfaceLanguage}
-            className="hidden h-8 rounded-lg border border-line bg-surface px-1.5 font-khmer text-[13px] text-stone-200 hover:border-line-strong md:block cursor-pointer"
-          >
-            {LANGS.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-          </select>
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               type="button"
               onClick={() => setExportOpen((o) => !o)}
               aria-expanded={exportOpen}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gold px-3 py-1.5 text-[13px] font-semibold text-black hover:brightness-110 cursor-pointer"
+              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl bg-gold px-3 py-1.5 text-xs font-semibold text-black hover:brightness-110 cursor-pointer"
             >
-              {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+              {exporting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
               <span className="hidden sm:inline">{exporting ? t.exporting : t.export}</span>
               <ChevronDown className="h-3.5 w-3.5" />
             </button>
             {exportOpen && (
               <div className="absolute right-0 top-full z-50 mt-1 w-44 rounded-xl border border-line-strong bg-surface p-1 shadow-2xl" role="menu">
-                {([["docx", t.exportDocx], ["pdf", t.exportPdf], ["md", t.exportMd]] as const).map(([f, label]) => (
-                  <button key={f} type="button" role="menuitem" onClick={() => doExport(f)} className="block w-full rounded-lg px-3 py-2 text-left text-[13px] text-stone-200 hover:bg-raised cursor-pointer">
+                {([["docx", t.exportDocx], ["pdf", t.exportPdf], ["md", t.exportMd], ["txt", "Plain text (.txt)"]] as const).map(([f, label]) => (
+                  <button key={f} type="button" role="menuitem" onClick={() => doExport(f)} className="block w-full rounded-lg px-3 py-2 text-left text-[13px] text-stone-800 dark:text-stone-200 hover:bg-raised cursor-pointer">
                     {label}
                   </button>
                 ))}
               </div>
             )}
           </div>
+          <div className="relative shrink-0">
+            <button type="button" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} className="whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-stone-900 dark:text-[#F5F3EA] hover:border-gold cursor-pointer">More <ChevronDown className="inline h-3 w-3" /></button>
+            {moreOpen && <div className="absolute right-0 top-full z-50 mt-1 w-56 rounded-xl border border-line-strong bg-surface p-1.5 shadow-2xl">
+              <button type="button" onClick={() => { setMoreOpen(false); void rename(); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">Rename</button>
+              <button type="button" onClick={() => { setMoreOpen(false); void downloadOriginal(); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">Download original</button>
+              <button type="button" onClick={() => { setMoreOpen(false); if (window.confirm("Re-transcribing will replace this document's corrected text. Continue?")) void retranscribe(file.id).unwrap().catch((err) => toast.error(apiErrorMessage(err, t.failed))); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">Re-transcribe</button>
+              <button type="button" onClick={() => { setMoreOpen(false); setFindOpen(true); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">Find and replace</button>
+              <button type="button" onClick={() => { setMoreOpen(false); setDarkCanvas((v) => !v); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">{darkCanvas ? "Light canvas" : "Dark canvas"}</button>
+              <button type="button" onClick={() => { setMoreOpen(false); setFocusMode((v) => !v); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">{focusMode ? "Exit focus mode" : "Focus mode"}</button>
+              <button type="button" onClick={() => { setMoreOpen(false); void navigator.clipboard.writeText(plainText).catch(() => toast.error(t.failed)); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">Copy all text</button>
+              <button type="button" onClick={() => { setMoreOpen(false); attach(); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised xl:hidden cursor-pointer">Attach to Ask AI</button>
+              <div className="mt-1 border-t border-line px-3 py-2 flex items-center justify-between gap-2">
+                <span className="text-[11px] text-stone-600 dark:text-[#A3AA9E]">{all.settings.prefs.interfaceLanguage}</span>
+                <select
+                  value={locale}
+                  onChange={(e) => appDispatch(setResponseLanguage(e.target.value as Locale))}
+                  aria-label={all.settings.prefs.interfaceLanguage}
+                  className="h-7 rounded-md border border-line bg-panel px-1.5 font-khmer text-xs text-stone-800 dark:text-stone-200 focus:outline-none cursor-pointer"
+                >
+                  {LANGS.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                </select>
+              </div>
+              <div className="border-t border-line px-3 py-2 text-[11px] text-stone-600 dark:text-[#A3AA9E]">OCR review and version history require backend support.</div>
+            </div>}
+          </div>
           <button
             type="button"
             onClick={() => setPanelOpen((o) => !o)}
             aria-pressed={panelOpen}
-            className={cn("flex h-9 w-9 items-center justify-center rounded-lg hover:bg-raised cursor-pointer", panelOpen ? "text-gold" : "text-stone-300")}
+            className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-raised cursor-pointer", panelOpen ? "text-amber-700 dark:text-gold bg-gold/10" : "text-stone-700 dark:text-stone-300")}
             title={t.design}
             aria-label={t.design}
           >
             <SlidersHorizontal className="h-4 w-4" />
           </button>
-        </>
+        </div>
       )}
     </header>
   );
 
   if (isLoading || (!file && !error)) {
     return (
-      <div className="fixed inset-0 z-[60] flex flex-col bg-basalt">
+      <div className="flex h-full min-h-0 flex-col bg-basalt">
         {header}
         <div className="flex flex-1 items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>
       </div>
@@ -813,12 +921,12 @@ export default function EditorView({ fileId }: { fileId: string }) {
 
   if (!file) {
     return (
-      <div className="fixed inset-0 z-[60] flex flex-col bg-basalt">
+      <div className="flex h-full min-h-0 flex-col bg-basalt">
         {header}
         <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
           <AlertTriangle className="h-8 w-8 text-rose-300" />
-          <p className="font-khmer text-stone-200">{t.notFound}</p>
-          <button type="button" onClick={() => navigate({ name: "files" })} className="rounded-lg border border-line-strong px-3 py-1.5 text-sm text-stone-200 hover:text-gold cursor-pointer">{t.back}</button>
+          <p className="font-khmer text-stone-800 dark:text-stone-200">{t.notFound}</p>
+          <button type="button" onClick={() => navigate({ name: "files" })} className="rounded-lg border border-line-strong px-3 py-1.5 text-sm text-stone-800 dark:text-stone-200 hover:text-amber-700 dark:hover:text-gold cursor-pointer">{t.back}</button>
         </div>
       </div>
     );
@@ -826,13 +934,13 @@ export default function EditorView({ fileId }: { fileId: string }) {
 
   if (file.status !== "ready" || !content) {
     return (
-      <div className="fixed inset-0 z-[60] flex flex-col bg-basalt">
+      <div className="flex h-full min-h-0 flex-col bg-basalt">
         {header}
         <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
           {file.status === "failed" ? (
             <>
               <AlertTriangle className="h-8 w-8 text-rose-300" />
-              <p className="max-w-md font-khmer text-stone-200">{fmt(t.failedHere, { error: file.error ?? "" })}</p>
+              <p className="max-w-md font-khmer text-stone-800 dark:text-stone-200">{fmt(t.failedHere, { error: file.error ?? "" })}</p>
               <button type="button" onClick={() => retranscribe(file.id)} className="inline-flex items-center gap-2 rounded-xl bg-gold px-4 py-2 text-sm font-semibold text-black cursor-pointer">
                 <RotateCcw className="h-4 w-4" />
                 {t.retry}
@@ -841,7 +949,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
           ) : (
             <>
               <Loader2 className="h-8 w-8 animate-spin text-gold" />
-              <p className="font-khmer text-stone-200">
+              <p className="font-khmer text-stone-800 dark:text-stone-200">
                 {file.progress && file.progress.total > 1 ? fmt(t.processingPages, file.progress) : t.stillProcessing}
               </p>
             </>
@@ -854,9 +962,9 @@ export default function EditorView({ fileId }: { fileId: string }) {
   const zoomIndex = ZOOMS.indexOf(zoom);
 
   return (
-    <div ref={rootRef} className="fixed inset-0 z-[60] flex flex-col bg-basalt">
-      {header}
-      <Toolbar
+    <div ref={rootRef} className="flex h-full min-h-0 flex-col overflow-hidden bg-basalt">
+      {!focusMode && header}
+      {!focusMode && <Toolbar
         t={t}
         block={block}
         mode={mode}
@@ -872,10 +980,31 @@ export default function EditorView({ fileId }: { fileId: string }) {
         onRewrite={() => runAi("rewrite")}
         onTranslate={(target) => runAi("translate", target)}
         onInsert={onInsert}
-      />
+      />}
+
+      {findOpen && <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2 text-sm">
+        <Search className="h-4 w-4 text-amber-700 dark:text-[#DFB646]" />
+        <input value={findText} onChange={(e) => setFindText(e.target.value)} placeholder="Find text" aria-label="Find text" className="rounded border border-line bg-basalt px-2 py-1 text-stone-900 dark:text-[#F5F3EA]" />
+        <input value={replaceWith} onChange={(e) => setReplaceWith(e.target.value)} placeholder="Replace with" aria-label="Replace with" className="rounded border border-line bg-basalt px-2 py-1 text-stone-900 dark:text-[#F5F3EA]" />
+        <span className="text-xs text-stone-600 dark:text-[#A3AA9E]">{findText ? plainText.split(findText).length - 1 : 0} matches</span>
+        <button type="button" onClick={replaceMatches} disabled={!findText} className="rounded bg-[#DFB646] px-3 py-1 font-semibold text-[#111510] disabled:opacity-40">Replace all</button>
+        <button type="button" onClick={() => setFindOpen(false)} aria-label="Close find and replace" title="Close find and replace"><X className="h-4 w-4 text-stone-600 dark:text-[#A3AA9E]" /></button>
+      </div>}
+      {suggestion && <div className="flex shrink-0 items-start gap-3 border-b border-line bg-raised px-4 py-3 text-sm">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-[#DFB646]" />
+        <div className="min-w-0 flex-1"><strong className="text-stone-900 dark:text-[#F5F3EA]">AI suggestion</strong><p className="mt-1 max-h-28 overflow-y-auto whitespace-pre-wrap font-['Noto_Serif_Khmer'] text-stone-900 dark:text-[#F5F3EA]">{suggestion.proposed}</p></div>
+        <button type="button" onClick={() => {
+          const current = contentRef.current && locate(contentRef.current, suggestion.id)?.block;
+          if (!current || htmlToText(blockHtml(current)).trim() !== suggestion.source) {
+            toast.error("This text changed after the suggestion was created. Review it again before applying.");
+          } else replaceText(suggestion.id, suggestion.proposed);
+          setSuggestion(null);
+        }} className="rounded bg-[#DFB646] px-3 py-1 font-semibold text-[#111510]">Accept</button>
+        <button type="button" onClick={() => setSuggestion(null)} className="rounded border border-line px-3 py-1 text-stone-900 dark:text-[#F5F3EA]">Reject</button>
+      </div>}
 
       <div className="relative flex min-h-0 flex-1">
-        {railOpen && (
+        {railOpen && totalPages > 1 && !focusMode && (
           <div className="hidden md:flex">
             <PageRail
               t={t}
@@ -891,7 +1020,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
           </div>
         )}
         {view !== "edited" && (
-          <div ref={originalScroller} className={cn("min-h-0 overflow-y-auto scrollbar-thin bg-[#1E1913]", view === "side" ? "hidden flex-1 border-r border-line lg:block" : "flex-1")} aria-label={t.original}>
+          <div ref={originalScroller} style={view === "side" ? { width: `${split}%` } : undefined} className={cn("min-h-0 overflow-auto scrollbar-thin bg-panel", view === "side" ? "hidden shrink-0 lg:block" : "flex-1")} aria-label={t.original}>
             <OriginalPane
               mimeType={file.mime_type}
               url={original.url}
@@ -910,8 +1039,9 @@ export default function EditorView({ fileId }: { fileId: string }) {
             />
           </div>
         )}
+        {view === "side" && <div role="separator" aria-label="Resize original and text panels" aria-orientation="vertical" aria-valuenow={split} tabIndex={0} onKeyDown={(e) => { if (e.key === "ArrowLeft") setSplit((n) => Math.max(25, n - 5)); if (e.key === "ArrowRight") setSplit((n) => Math.min(70, n + 5)); }} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={(e) => { if (e.buttons !== 1) return; const area = e.currentTarget.parentElement; if (!area) return; setSplit(Math.max(25, Math.min(70, ((e.clientX - area.getBoundingClientRect().left) / area.clientWidth) * 100))); }} className="hidden w-1.5 shrink-0 cursor-col-resize bg-line hover:bg-[#DFB646] focus:bg-[#DFB646] lg:block" />}
         {view !== "original" && (
-          <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin" aria-label={t.edited}>
+          <div className={cn("min-h-0 min-w-0 flex-1 overflow-y-auto scrollbar-thin", darkCanvas ? "editor-dark-canvas bg-[#111510]" : "bg-surface dark:bg-[#252D23]")} aria-label={t.edited}>
             <PagePane
               content={content}
               paper={paper}
@@ -941,9 +1071,9 @@ export default function EditorView({ fileId }: { fileId: string }) {
           </div>
         )}
 
-        {panelOpen && (
+        {panelOpen && !focusMode && (
           <aside className="absolute inset-y-0 right-0 z-30 w-80 max-w-[90vw] border-l border-line bg-panel shadow-2xl xl:static xl:shadow-none" aria-label={t.design}>
-            <button type="button" onClick={() => setPanelOpen(false)} className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 hover:bg-raised xl:hidden" aria-label={t.cancel}>
+            <button type="button" onClick={() => setPanelOpen(false)} className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-lg text-stone-600 dark:text-stone-400 hover:bg-raised xl:hidden" aria-label={t.cancel}>
               <X className="h-4 w-4" />
             </button>
             <SidePanel
@@ -969,30 +1099,33 @@ export default function EditorView({ fileId }: { fileId: string }) {
         )}
       </div>
 
-      <footer className="flex h-9 shrink-0 items-center gap-3 border-t border-line bg-panel px-3 text-xs text-stone-400">
+      <footer className="flex h-10 shrink-0 items-center gap-3 border-t border-line bg-panel px-3 text-xs text-stone-600 dark:text-[#A3AA9E]">
+        {totalPages === 1 && <button type="button" onClick={addPage} disabled={content.pages.length >= MAX_PAGES} className="whitespace-nowrap rounded-md px-2 py-1 text-amber-700 dark:text-gold hover:bg-raised disabled:opacity-45 cursor-pointer">{t.addPage}</button>}
         <button
           type="button"
           onClick={() => setRailOpen(!railOpen)}
           aria-pressed={railOpen}
-          className={cn("hidden h-6 w-6 items-center justify-center rounded hover:bg-raised md:flex cursor-pointer", railOpen ? "text-gold" : "text-stone-400")}
+          className={cn("hidden h-7 w-7 items-center justify-center rounded hover:bg-raised md:flex cursor-pointer", railOpen ? "text-amber-700 dark:text-gold" : "text-stone-600 dark:text-stone-400", totalPages <= 1 && "hidden")}
           title={railOpen ? t.hidePages : t.showPages}
           aria-label={railOpen ? t.hidePages : t.showPages}
         >
           <PanelLeftOpen className="h-3.5 w-3.5" />
         </button>
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 0} className="flex h-6 w-6 items-center justify-center rounded hover:bg-raised disabled:opacity-30 cursor-pointer" aria-label={t.prevPage}>
+        <div className="flex shrink-0 items-center gap-1 whitespace-nowrap">
+          <button type="button" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 0} className="flex h-7 w-7 items-center justify-center rounded hover:bg-raised disabled:opacity-35 cursor-pointer" aria-label={t.prevPage}>
             <ChevronLeft className="h-3.5 w-3.5" />
           </button>
           <span className="tabular-nums">{fmt(t.pageOf, { n: currentPage + 1, total: totalPages })}</span>
-          <button type="button" onClick={() => goToPage(currentPage + 1)} disabled={currentPage >= totalPages - 1} className="flex h-6 w-6 items-center justify-center rounded hover:bg-raised disabled:opacity-30 cursor-pointer" aria-label={t.nextPage}>
+          <button type="button" onClick={() => goToPage(currentPage + 1)} disabled={currentPage >= totalPages - 1} className="flex h-7 w-7 items-center justify-center rounded hover:bg-raised disabled:opacity-35 cursor-pointer" aria-label={t.nextPage}>
             <ChevronRight className="h-3.5 w-3.5" />
           </button>
         </div>
-        <span>{fmt(t.wordsCount, { n: wordCount })}</span>
-        {block && <span className="hidden font-khmer sm:inline">{{ khmer: t.scriptKhmer, latin: t.scriptLatin, mixed: t.scriptMixed }[block.script]}</span>}
-        <span className="hidden max-w-[14rem] truncate text-stone-500 lg:inline" title={file.name}>{file.name}</span>
-        <span className="hidden min-w-0 flex-1 truncate text-center font-khmer text-stone-500 xl:inline">
+        <span className="shrink-0 whitespace-nowrap">{fmt(t.wordsCount, { n: wordCount })}</span>
+        <span className="hidden shrink-0 whitespace-nowrap sm:inline">{characterCount.toLocaleString()} characters</span>
+        <span className="hidden shrink-0 whitespace-nowrap lg:inline" title="The OCR service does not supply confidence or verification data">OCR review unavailable</span>
+        {block && <span className="hidden shrink-0 font-khmer sm:inline">{{ khmer: t.scriptKhmer, latin: t.scriptLatin, mixed: t.scriptMixed }[block.script]}</span>}
+        <span className="hidden max-w-[14rem] truncate text-stone-600 dark:text-stone-500 lg:inline" title={file.name}>{file.name}</span>
+        <span className="hidden min-w-0 flex-1 truncate text-center font-khmer text-stone-600 dark:text-stone-500 xl:inline">
           {{ select: t.toolSelectHint, region: t.toolRegionHint, text: t.toolTextHint }[mode]}
         </span>
         <span className="flex-1 xl:hidden" />
@@ -1001,7 +1134,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
           <button type="button" onClick={() => setZoom(ZOOMS[Math.max(0, zoomIndex - 1)])} disabled={zoomIndex <= 0} className="flex h-6 w-6 items-center justify-center rounded hover:bg-raised disabled:opacity-30 cursor-pointer" aria-label={t.zoomOut}>
             <ZoomOut className="h-3.5 w-3.5" />
           </button>
-          <button type="button" onClick={() => setZoom(1)} className="w-11 text-center tabular-nums hover:text-stone-100 cursor-pointer">{Math.round(zoom * 100)}%</button>
+          <button type="button" onClick={() => setZoom(1)} className="w-11 text-center tabular-nums hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer">{Math.round(zoom * 100)}%</button>
           <button type="button" onClick={() => setZoom(ZOOMS[Math.min(ZOOMS.length - 1, zoomIndex + 1)])} disabled={zoomIndex >= ZOOMS.length - 1} className="flex h-6 w-6 items-center justify-center rounded hover:bg-raised disabled:opacity-30 cursor-pointer" aria-label={t.zoomIn}>
             <ZoomIn className="h-3.5 w-3.5" />
           </button>
@@ -1010,7 +1143,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="flex h-6 w-6 items-center justify-center rounded hover:bg-raised hover:text-stone-100 cursor-pointer"
+            className="flex h-6 w-6 items-center justify-center rounded hover:bg-raised hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer"
             title={isFull ? t.exitFullscreen : t.fullscreen}
             aria-label={isFull ? t.exitFullscreen : t.fullscreen}
           >

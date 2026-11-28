@@ -460,6 +460,7 @@ async def image_search(query: str, max_results: int = 3) -> str:
         "and", "with", "please", "tell", "give", "example", "examples", "in",
     }
     keywords = [w for w in re.findall(r"[\w'-]+", query.lower()) if w not in stop and len(w) > 1]
+    subject_keywords = [w for w in keywords if w not in diagram_terms and w not in ("image", "images", "picture", "pictures", "photo", "photos")]
 
     # Fetch a wider candidate pool, then rank and keep the best.
     params = {
@@ -491,9 +492,16 @@ async def image_search(query: str, max_results: int = 3) -> str:
         t = title.lower()
         s = 0.0
         # Reward title overlap with the query keywords.
+        matches = 0
         for kw in keywords:
             if kw in t:
                 s += 2.0
+                if kw in subject_keywords:
+                    matches += 1
+        # A generic "diagram" match cannot establish that the pictured subject
+        # matches the request (for example, Cambodia versus Japan).
+        if subject_keywords and matches == 0:
+            return 0.0
         # Prefer diagram/illustration-type visuals for lessons.
         if any(d in t for d in diagram_terms):
             s += 1.5
@@ -514,9 +522,6 @@ async def image_search(query: str, max_results: int = 3) -> str:
 
     # Keep only relevant results (positive score), best first.
     relevant = [c for c in candidates if c[0] > 0]
-    if not relevant:
-        # Fall back to the best-scored candidates rather than returning nothing.
-        relevant = sorted(candidates, key=lambda c: c[0], reverse=True)[:limit]
     relevant.sort(key=lambda c: c[0], reverse=True)
 
     out = [f"# Images for '{query}'"]
@@ -633,14 +638,9 @@ def generate_document(title: str, format: str, content: str, subtitle: str | Non
     else:
         meta = doc_generator.generate_markdown(title=title, content=content)
 
-    return (
-        f"[DOCUMENT_GENERATED]\n"
-        f"Title: {meta['title']}\n"
-        f"Format: {meta['format'].upper()}\n"
-        f"Filename: {meta['filename']}\n"
-        f"Size: {meta['size_formatted']}\n"
-        f"The document '{meta['filename']}' ({meta['size_formatted']}) has been generated successfully and is ready for download."
-    )
+    from services.document_creation import document_block
+
+    return f"The document is ready and saved in My files.\n\n{document_block(meta)}"
 
 
 @register_tool(

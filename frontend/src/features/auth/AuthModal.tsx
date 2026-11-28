@@ -209,7 +209,7 @@ export default function AuthModal() {
       />
 
       {/* Main Modal Card */}
-      <div className="relative z-10 flex w-full max-w-md flex-col rounded-3xl border border-line-strong bg-surface/98 shadow-2xl shadow-black/95 backdrop-blur-2xl overflow-hidden">
+      <div className="relative z-10 flex w-full max-w-md flex-col rounded-3xl border border-line-strong bg-surface/98 shadow-2xl shadow-black/20 dark:shadow-black/95 backdrop-blur-2xl overflow-hidden">
         {/* Ornate Corner Elements */}
         <div className="absolute top-2 left-2 text-gold/30 pointer-events-none">
           <KbachCorner className="h-5 w-5" />
@@ -221,14 +221,14 @@ export default function AuthModal() {
         {/* ── Modal Header with Crest ── */}
         <div className="relative flex flex-col items-center border-b border-line p-5 pb-4 bg-gradient-to-b from-surface to-surface text-center">
           {/* Top Row: Language Toggle & Close */}
-          <div className="absolute top-3 left-3 flex items-center gap-1 rounded-full border border-gold/30 bg-black/60 p-0.5 backdrop-blur-md">
+          <div className="absolute top-3 left-3 flex items-center gap-1 rounded-full border border-gold/30 bg-basalt/80 dark:bg-black/60 p-0.5 backdrop-blur-md">
             <button
               type="button"
               onClick={() => handleToggleLanguage("km")}
               className={`rounded-full px-2 py-0.5 text-[10px] font-bold transition-all cursor-pointer ${
                 language === "km"
                   ? "bg-gold text-black shadow-xs"
-                  : "text-stone-400 hover:text-gold"
+                  : "text-stone-600 dark:text-stone-400 hover:text-amber-700 dark:hover:text-gold"
               }`}
             >
               🇰🇭 ខ្មែរ
@@ -239,7 +239,7 @@ export default function AuthModal() {
               className={`rounded-full px-2 py-0.5 text-[10px] font-bold transition-all cursor-pointer ${
                 language === "en"
                   ? "bg-gold text-black shadow-xs"
-                  : "text-stone-400 hover:text-gold"
+                  : "text-stone-600 dark:text-stone-400 hover:text-amber-700 dark:hover:text-gold"
               }`}
             >
               🇬🇧 EN
@@ -248,21 +248,21 @@ export default function AuthModal() {
 
           <button
             onClick={handleClose}
-            className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-xl border border-line-strong bg-surface text-stone-400 hover:text-gold hover:border-gold/60 transition-all cursor-pointer"
+            className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-xl border border-line-strong bg-surface text-stone-600 dark:text-stone-400 hover:text-amber-700 dark:hover:text-gold hover:border-gold/60 transition-all cursor-pointer"
             aria-label="Close auth modal"
           >
             <X className="h-4.5 w-4.5" />
           </button>
 
           {/* Sastra Crest */}
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-line via-raised to-panel border border-gold/50 text-gold shadow-lg shadow-black/60 p-2 mb-2 mt-2">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-line via-raised to-panel border border-gold/50 text-amber-700 dark:text-gold shadow-lg shadow-black/15 dark:shadow-black/60 p-2 mb-2 mt-2">
             <KhmerLotusMedallion className="h-full w-full drop-shadow" />
           </div>
 
-          <h2 className="font-khmer text-lg font-bold text-[#E5C058] tracking-tight flex items-center gap-1.5">
+          <h2 className="font-khmer text-lg font-bold text-amber-700 dark:text-[#E5C058] tracking-tight flex items-center gap-1.5">
             <span>{t.portalTitle}</span>
           </h2>
-          <p className="text-xs text-stone-400 font-sans mt-0.5">
+          <p className="text-xs text-stone-600 dark:text-stone-400 font-sans mt-0.5">
             {t.portalSubtitle}
           </p>
         </div>
@@ -275,8 +275,8 @@ export default function AuthModal() {
             className={cn(
               "flex-1 flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer",
               authMode === "signin"
-                ? "bg-gold/20 text-gold border border-gold/50 shadow-xs font-bold"
-                : "text-stone-400 hover:text-stone-200",
+                ? "bg-gold/20 text-amber-800 dark:text-gold border border-gold/50 shadow-xs font-bold"
+                : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200",
             )}
           >
             <LogIn className="h-3.5 w-3.5" />
@@ -288,8 +288,8 @@ export default function AuthModal() {
             className={cn(
               "flex-1 flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer",
               authMode === "signup"
-                ? "bg-gold/20 text-gold border border-gold/50 shadow-xs font-bold"
-                : "text-stone-400 hover:text-stone-200",
+                ? "bg-gold/20 text-amber-800 dark:text-gold border border-gold/50 shadow-xs font-bold"
+                : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200",
             )}
           >
             <UserPlus className="h-3.5 w-3.5" />
@@ -301,29 +301,29 @@ export default function AuthModal() {
         <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
           {authMode === "signup" && (
             <div>
-              <label className="block text-[11px] font-semibold text-stone-300 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 uppercase tracking-wider mb-1">
                 {t.fullName}
               </label>
               <div className="relative flex items-center">
-                <User className="absolute left-3 h-4 w-4 text-stone-400" />
+                <User className="absolute left-3 h-4 w-4 text-stone-500 dark:text-stone-400" />
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={t.fullNamePlaceholder}
                   required
-                  className="w-full rounded-xl border border-line-strong bg-basalt pl-9 pr-3 py-2 text-xs text-stone-100 placeholder:text-stone-600 focus:border-gold/70 focus:outline-none focus:ring-1 focus:ring-gold/40 transition-all font-sans"
+                  className="w-full rounded-xl border border-line-strong bg-basalt pl-9 pr-3 py-2 text-xs text-stone-900 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-stone-600 focus:border-gold/70 focus:outline-none focus:ring-1 focus:ring-gold/40 transition-all font-sans"
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-[11px] font-semibold text-stone-300 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 uppercase tracking-wider mb-1">
               {t.email}
             </label>
             <div className="relative flex items-center">
-              <Mail className="absolute left-3 h-4 w-4 text-stone-400" />
+              <Mail className="absolute left-3 h-4 w-4 text-stone-500 dark:text-stone-400" />
               <input
                 type="email"
                 value={email}
@@ -331,17 +331,17 @@ export default function AuthModal() {
                 placeholder={t.emailPlaceholder}
                 autoComplete="username"
                 required
-                className="w-full rounded-xl border border-line-strong bg-basalt pl-9 pr-3 py-2 text-xs text-stone-100 placeholder:text-stone-600 focus:border-gold/70 focus:outline-none focus:ring-1 focus:ring-gold/40 transition-all font-sans"
+                className="w-full rounded-xl border border-line-strong bg-basalt pl-9 pr-3 py-2 text-xs text-stone-900 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-stone-600 focus:border-gold/70 focus:outline-none focus:ring-1 focus:ring-gold/40 transition-all font-sans"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-stone-300 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 uppercase tracking-wider mb-1">
               {t.password}
             </label>
             <div className="relative flex items-center">
-              <Lock className="absolute left-3 h-4 w-4 text-stone-400" />
+              <Lock className="absolute left-3 h-4 w-4 text-stone-500 dark:text-stone-400" />
               <input
                 type={showPassword ? "text" : "password"}
                 value={password}
@@ -349,12 +349,12 @@ export default function AuthModal() {
                 placeholder="••••••••"
                 autoComplete={authMode === "signup" ? "new-password" : "current-password"}
                 required
-                className="w-full rounded-xl border border-line-strong bg-basalt pl-9 pr-9 py-2 text-xs text-stone-100 placeholder:text-stone-600 focus:border-gold/70 focus:outline-none focus:ring-1 focus:ring-gold/40 transition-all font-sans"
+                className="w-full rounded-xl border border-line-strong bg-basalt pl-9 pr-9 py-2 text-xs text-stone-900 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-stone-600 focus:border-gold/70 focus:outline-none focus:ring-1 focus:ring-gold/40 transition-all font-sans"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-2.5 text-stone-400 hover:text-stone-200 cursor-pointer"
+                className="absolute right-2.5 text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="h-3.5 w-3.5" />
@@ -367,11 +367,11 @@ export default function AuthModal() {
 
           {authMode === "signup" && (
             <div>
-              <label className="block text-[11px] font-semibold text-stone-300 uppercase tracking-wider mb-1">
+              <label className="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 uppercase tracking-wider mb-1">
                 {t.confirmPassword}
               </label>
               <div className="relative flex items-center">
-                <Lock className="absolute left-3 h-4 w-4 text-stone-400" />
+                <Lock className="absolute left-3 h-4 w-4 text-stone-500 dark:text-stone-400" />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={confirmPassword}
@@ -379,7 +379,7 @@ export default function AuthModal() {
                   placeholder="••••••••"
                   autoComplete="new-password"
                   required
-                  className="w-full rounded-xl border border-line-strong bg-basalt pl-9 pr-3 py-2 text-xs text-stone-100 placeholder:text-stone-600 focus:border-gold/70 focus:outline-none focus:ring-1 focus:ring-gold/40 transition-all font-sans"
+                  className="w-full rounded-xl border border-line-strong bg-basalt pl-9 pr-3 py-2 text-xs text-stone-900 dark:text-stone-100 placeholder:text-stone-400 dark:placeholder:text-stone-600 focus:border-gold/70 focus:outline-none focus:ring-1 focus:ring-gold/40 transition-all font-sans"
                 />
               </div>
             </div>
@@ -408,7 +408,7 @@ export default function AuthModal() {
           {/* Divider */}
           <div className="relative flex items-center justify-center my-3">
             <div className="border-t border-line w-full" />
-            <span className="bg-surface px-3 text-[10.5px] font-mono uppercase text-stone-400 absolute">
+            <span className="bg-surface px-3 text-[10.5px] font-mono uppercase text-stone-600 dark:text-stone-400 absolute">
               {t.orInstant}
             </span>
           </div>
@@ -418,15 +418,15 @@ export default function AuthModal() {
             type="button"
             onClick={handleGuestLogin}
             disabled={isLoading}
-            className="w-full flex items-center justify-center gap-2 rounded-xl border border-line-strong bg-raised py-2 text-xs font-semibold text-gold hover:border-gold/60 hover:bg-raised transition-all cursor-pointer shadow-xs"
+            className="w-full flex items-center justify-center gap-2 rounded-xl border border-line-strong bg-raised py-2 text-xs font-semibold text-amber-800 dark:text-gold hover:border-gold/60 hover:bg-raised transition-all cursor-pointer shadow-xs"
           >
-            <Sparkles className="h-3.5 w-3.5 text-gold" />
+            <Sparkles className="h-3.5 w-3.5 text-amber-700 dark:text-gold" />
             <span>{t.demoGuestMode}</span>
           </button>
 
           {/* Security Note */}
-          <p className="text-center text-[10.5px] text-stone-400 font-sans flex items-center justify-center gap-1.5 pt-1">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+          <p className="text-center text-[10.5px] text-stone-600 dark:text-stone-400 font-sans flex items-center justify-center gap-1.5 pt-1">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>{t.securityNote}</span>
           </p>
         </form>

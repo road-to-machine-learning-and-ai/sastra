@@ -33,6 +33,12 @@ class ProviderManager:
         use_tools: bool = False,
         response_language: Optional[str] = "km",
     ) -> dict:
+        if self.chat.is_doc_query(message) or mode == "document":
+            return await self.chat.execute_turn(
+                message=message, history=history, mode=mode, provider=provider,
+                model=model, image_data=image_data, image_urls=image_urls,
+                use_tools=use_tools, response_language=response_language,
+            )
         news_context = await self.chat.build_news_context(message)
         if news_context:
             rag_context = "\n".join(part for part in (rag_context, news_context) if part)

@@ -33,10 +33,10 @@ export function PageRail({ t, content, current, imageUrl, pdf, canAdd, onGo, onA
   }, [current]);
 
   return (
-    <nav className="flex w-36 shrink-0 flex-col border-r border-line bg-panel" aria-label={t.pagesPanel}>
+    <nav className="flex w-32 shrink-0 flex-col border-r border-line bg-panel" aria-label={t.pagesPanel}>
       <div className="flex h-10 shrink-0 items-center justify-between border-b border-line pl-3 pr-1.5">
-        <span className="font-khmer text-[13px] font-semibold text-stone-200">{t.pagesPanel}</span>
-        <button type="button" onClick={onHide} className="flex h-7 w-7 items-center justify-center rounded-md text-stone-400 hover:bg-raised hover:text-stone-100 cursor-pointer" title={t.hidePages} aria-label={t.hidePages}>
+        <span className="font-khmer text-[13px] font-semibold text-stone-800 dark:text-stone-200">{t.pagesPanel}</span>
+        <button type="button" onClick={onHide} className="flex h-7 w-7 items-center justify-center rounded-md text-stone-500 dark:text-stone-400 hover:bg-raised hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer" title={t.hidePages} aria-label={t.hidePages}>
           <PanelLeftClose className="h-4 w-4" />
         </button>
       </div>
@@ -51,10 +51,10 @@ export function PageRail({ t, content, current, imageUrl, pdf, canAdd, onGo, onA
               aria-label={fmt(t.page, { n: i + 1 })}
               className="group block w-full cursor-pointer"
             >
-              <span className={cn("block overflow-hidden rounded-md border-2 bg-white transition-colors", i === current ? "border-gold" : "border-transparent group-hover:border-line-strong")}>
+              <span className={cn("block overflow-hidden rounded-md border-2 bg-white transition-colors", i === current ? "border-gold" : "border-line group-hover:border-line-strong")}>
                 <Thumb index={i} page={page} imageUrl={imageUrl} pdf={pdf} />
               </span>
-              <span className={cn("mt-1 block text-center text-xs tabular-nums", i === current ? "font-semibold text-gold" : "text-stone-400")}>{i + 1}</span>
+              <span className={cn("mt-1 block text-center text-xs tabular-nums", i === current ? "font-semibold text-amber-700 dark:text-gold" : "text-stone-500 dark:text-stone-400")}>{i + 1}</span>
             </button>
           </li>
         ))}
@@ -64,7 +64,7 @@ export function PageRail({ t, content, current, imageUrl, pdf, canAdd, onGo, onA
           type="button"
           onClick={onAdd}
           disabled={!canAdd}
-          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-line-strong py-2 font-khmer text-[13px] text-stone-300 hover:border-gold/60 hover:text-gold disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-line-strong py-2 font-khmer text-[13px] text-stone-700 dark:text-stone-300 hover:border-gold/60 hover:text-amber-700 dark:hover:text-gold disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           {t.addPage}

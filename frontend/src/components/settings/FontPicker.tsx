@@ -37,26 +37,26 @@ export function FontPicker() {
                 {/* Font Header */}
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className="text-sm font-bold text-gold truncate"
+                    className="text-sm font-bold text-amber-800 dark:text-gold truncate"
                     style={{ fontFamily: item.cssFamily }}
                   >
                     {item.nameKhmer}
                   </span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-raised border border-gold/30 text-amber-300 shrink-0 font-medium">
+                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-raised border border-gold/30 text-amber-700 dark:text-amber-300 shrink-0 font-medium">
                     {item.categoryKhmer}
                   </span>
                 </div>
 
                 {/* English Subtitle & Role */}
-                <div className="flex items-center justify-between text-[11px] text-stone-400 mt-1">
+                <div className="flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400 mt-1">
                   <span className="font-mono">{item.nameEn}</span>
-                  <span className="text-stone-400 text-[10.5px] italic">{item.bestFor}</span>
+                  <span className="text-stone-500 dark:text-stone-400 text-[10.5px] italic">{item.bestFor}</span>
                 </div>
 
                 {/* Live Render Preview in the Exact Font */}
-                <div className="mt-2.5 p-2.5 rounded-lg bg-panel border border-raised">
+                <div className="mt-2.5 p-2.5 rounded-lg bg-panel border border-line">
                   <p
-                    className="text-stone-100 text-sm sm:text-[14.5px] leading-relaxed font-normal"
+                    className="text-stone-900 dark:text-stone-100 text-sm sm:text-[14.5px] leading-relaxed font-normal"
                     style={{ fontFamily: item.cssFamily }}
                   >
                     «{item.sampleKhmer}»
@@ -65,23 +65,23 @@ export function FontPicker() {
               </div>
 
               {/* Status Footer */}
-              <div className="mt-2.5 pt-2 border-t border-raised flex items-center justify-between text-[11px]">
+              <div className="mt-2.5 pt-2 border-t border-line/60 flex items-center justify-between text-[11px]">
                 <span
                   className={cn(
                     "font-semibold flex items-center gap-1.5",
-                    isSelected ? "text-gold font-bold" : "text-stone-500 group-hover:text-stone-300"
+                    isSelected ? "text-amber-800 dark:text-gold font-bold" : "text-stone-500 group-hover:text-stone-700 dark:group-hover:text-stone-300"
                   )}
                 >
                   {isSelected ? (
                     <>
-                      <CheckCircle2 className="w-3.5 h-3.5 text-gold" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-amber-700 dark:text-gold" />
                       <span>កំពុងប្រើប្រាស់ (Currently Active)</span>
                     </>
                   ) : (
                     <span>ចុចដើម្បីជ្រើសរើស (Click to Apply)</span>
                   )}
                 </span>
-                <span className="text-stone-400 text-[10px] font-mono">
+                <span className="text-stone-500 dark:text-stone-400 text-[10px] font-mono">
                   OFL Khmer Font
                 </span>
               </div>

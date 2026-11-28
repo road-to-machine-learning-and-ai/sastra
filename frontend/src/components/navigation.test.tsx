@@ -3,7 +3,7 @@ import { Provider } from "react-redux";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeStore } from "../store";
 import { setAuthCredentials, type UserProfile } from "../features/auth/authSlice";
-import { saveConversation } from "../features/conversations/conversationsSlice";
+import { renameConversation, saveConversation } from "../features/conversations/conversationsSlice";
 import { setResponseLanguage } from "../features/chat/chatSlice";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
@@ -32,8 +32,8 @@ describe("WelcomeScreen", () => {
         <WelcomeScreen onPick={onPick} />
       </Provider>,
     );
-    const angkor = screen.getByRole("button", { name: /Angkor Wat.*World Heritage/ });
-    fireEvent.click(angkor);
+    const chatCard = screen.getByRole("button", { name: /Chat with AI.*AI Assistant/ });
+    fireEvent.click(chatCard);
     expect(onPick).toHaveBeenCalledTimes(1);
     expect(onPick.mock.calls[0][0]).toEqual(expect.any(String));
     // Five topic cards plus six quick prompts, all reachable by keyboard.
@@ -79,12 +79,28 @@ describe("Sidebar", () => {
 
     renderSidebar(store);
     const list = screen.getByRole("list");
-    const titles = within(list).getAllByRole("button", { name: /^(?!Delete)/ }).map((b) => b.textContent);
+    const titles = within(list).getAllByTestId("conversation-entry").map((b) => b.textContent);
     expect(titles[0]).toContain("About Angkor again");
     expect(titles[1]).toContain("Khmer grammar");
 
     fireEvent.click(screen.getByRole("button", { name: /Delete conversation: Khmer grammar/ }));
     expect(store.getState().conversations.list.map((c) => c.sessionId)).toEqual(["s1"]);
+  });
+
+  it("searches and renames conversations without losing the title on save", () => {
+    const store = setup();
+    const messages = [
+      { role: "user" as const, content: "Khmer document", timestamp: new Date().toISOString() },
+      { role: "assistant" as const, content: "Response", timestamp: new Date().toISOString() },
+    ];
+    store.dispatch(saveConversation({ messages, sessionId: "search-1" }));
+    store.dispatch(renameConversation({ id: "search-1", title: "My research" }));
+    store.dispatch(saveConversation({ messages, sessionId: "search-1" }));
+    renderSidebar(store);
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search conversations" }), { target: { value: "research" } });
+    expect(screen.getByTestId("conversation-entry").textContent).toContain("My research");
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search conversations" }), { target: { value: "missing" } });
+    expect(screen.queryByTestId("conversation-entry")).toBeNull();
   });
 });
 
@@ -102,12 +118,14 @@ describe("Topbar", () => {
     expect(menu.className).not.toMatch(/(^|\s)(opacity-0|pointer-events-none)(\s|$)/);
   });
 
-  it("shows the coding agent only to admins", () => {
+  it("shows the admin console link only to admins", () => {
     renderTopbar(setup());
-    expect(screen.queryByText("Agent")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "User Account" }));
+    expect(screen.queryByRole("link", { name: /Admin Console/ })).toBeNull();
     cleanup();
     renderTopbar(setup({ ...member, role: "admin" }));
-    expect(screen.getByText("Agent")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "User Account" }));
+    expect(screen.getByRole("link", { name: /Admin Console/ })).toBeTruthy();
   });
 
   it("offers guests an account instead of a profile they can't edit", () => {

@@ -226,6 +226,13 @@ class ChatService:
         response_language: Optional[str] = "km",
     ) -> Dict[str, Any]:
         """Processes a single conversational turn."""
+        if self.is_doc_query(message) or mode == "document":
+            from services.document_creation import create_from_prompt, document_block
+
+            fmt = "docx" if re.search(r"\b(word|docx)\b", message, re.I) else "md" if re.search(r"\bmarkdown\b", message, re.I) else "pdf"
+            meta = await create_from_prompt(message, format=fmt, provider=provider, model=model, response_language=response_language)
+            return {"answer": f"Your {meta['format'].upper()} document is ready and saved in My files.\n\n{document_block(meta)}", "model": model or provider, "tokens_used": 0, "tool_calls": [], "citations": []}
+
         # 1. Image Generation Intent
         if self.is_image_query(message, image_data) or mode == "image":
             ref_image = image_data[0] if (image_data and len(image_data) > 0) else None
@@ -294,6 +301,11 @@ class ChatService:
         response_language: Optional[str] = "km",
     ) -> AsyncGenerator[str, None]:
         """Streams turn chunks incrementally with live grounding."""
+        if self.is_doc_query(message) or mode == "document":
+            result = await self.execute_turn(message=message, mode=mode, provider=provider, model=model, response_language=response_language)
+            yield result["answer"]
+            return
+
         # 1. Image Generation Intent
         if self.is_image_query(message, image_data) or mode == "image":
             ref_image = image_data[0] if (image_data and len(image_data) > 0) else None

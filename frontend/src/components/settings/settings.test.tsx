@@ -1,10 +1,13 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { NO_BACKGROUND_ID } from "../../data/backgrounds";
 import { makeStore } from "../../store";
 import { setAuthCredentials, type UserProfile } from "../../features/auth/authSlice";
 import { setResponseLanguage } from "../../features/chat/chatSlice";
+import KhmerSanctuaryBackdrop from "../KhmerSanctuaryBackdrop";
 import SettingsModal from "../SettingsModal";
+import Topbar from "../Topbar";
 import ChatInput from "../ChatInput";
 
 const guest: UserProfile = { id: "guest-1", email: "guest-1@guest.sastra.ai", name: "Guest", role: "guest", createdAt: 0 };
@@ -91,5 +94,53 @@ describe("ChatInput", () => {
     const box = screen.getByRole("textbox");
     expect(box.style.minHeight).toBe("32px");
     expect(box.style.overflowY).toBe("hidden");
+  });
+});
+
+describe("Appearance background and wallpaper", () => {
+  it("switches between White and Black backgrounds in Settings and Topbar", () => {
+    const store = setup();
+    render(
+      <Provider store={store}>
+        <Topbar onToggleMobileSidebar={noop} onToggleCollapse={noop} sidebarCollapsed={false} onOpenDocs={noop} onOpenPins={noop} />
+        <SettingsModal open onClose={noop} initialTab="appearance" />
+      </Provider>,
+    );
+
+    const group = screen.getByRole("radiogroup", { name: "Background" });
+    const whiteBtn = within(group).getByRole("radio", { name: /White/i });
+    const blackBtn = within(group).getByRole("radio", { name: /Black/i });
+
+    expect(store.getState().theme.current).toBe("dark");
+    expect(blackBtn.getAttribute("aria-checked")).toBe("true");
+
+    fireEvent.click(whiteBtn);
+    expect(store.getState().theme.current).toBe("light");
+    expect(whiteBtn.getAttribute("aria-checked")).toBe("true");
+    expect(blackBtn.getAttribute("aria-checked")).toBe("false");
+
+    fireEvent.click(screen.getByRole("button", { name: "Switch to black background" }));
+    expect(store.getState().theme.current).toBe("dark");
+    expect(blackBtn.getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("supports choosing No Wallpaper, disabling brightness and removing the backdrop image", () => {
+    const store = setup();
+    const { container } = render(
+      <Provider store={store}>
+        <KhmerSanctuaryBackdrop />
+        <SettingsModal open onClose={noop} initialTab="appearance" />
+      </Provider>,
+    );
+
+    expect(container.querySelector('[style*="background-image"]')).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /No Wallpaper/i }));
+    expect(store.getState().theme.backgroundId).toBe(NO_BACKGROUND_ID);
+    expect(container.querySelector('[style*="background-image"]')).toBeNull();
+
+    const brightnessGroup = screen.getByRole("radiogroup", { name: "Wallpaper brightness" });
+    const brightnessOptions = within(brightnessGroup).getAllByRole("radio");
+    expect(brightnessOptions.every((el) => (el as HTMLButtonElement).disabled)).toBe(true);
   });
 });

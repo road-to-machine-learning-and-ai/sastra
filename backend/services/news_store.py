@@ -67,6 +67,27 @@ async def latest_stories(limit_per_region: int = 50) -> tuple[list[dict], float 
     return stories, last_fetch
 
 
+async def stories_between(start: datetime, end: datetime, limit: int = 500) -> tuple[list[dict], float | None]:
+    """Return stored headlines published within a selected calendar period."""
+    async with async_session_maker() as session:
+        last_fetch = (await session.execute(select(func.max(NewsStoryDB.last_seen_at)))).scalar_one()
+        rows = (await session.execute(
+            select(NewsStoryDB)
+            .where(NewsStoryDB.published_at >= start.timestamp(), NewsStoryDB.published_at < end.timestamp())
+            .order_by(NewsStoryDB.published_at.desc())
+            .limit(limit)
+        )).scalars().all()
+        stories = [{
+            "title": row.title,
+            "url": row.url,
+            "source": row.source,
+            "region": row.region,
+            "sector": row.sector,
+            "published_at": datetime.fromtimestamp(row.published_at, timezone.utc).isoformat(),
+        } for row in rows]
+    return stories, last_fetch
+
+
 NEWS_TERMS = ("news", "headline", "latest", "recent", "today", "yesterday", "current events", "what happened", "release date", "out yet", "ព័ត៌មាន", "ដំណឹង", "ថ្មីៗ", "ថ្ងៃនេះ")
 SECTOR_TERMS = {
     "sports": ("sport", "football", "កីឡា"),

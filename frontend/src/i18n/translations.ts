@@ -36,8 +36,10 @@ export interface TranslationSchema {
     history: string;
     bookmarks: string;
     documents: string;
+    news: string;
     settings: string;
     newChat: string;
+    startNewChat: string;
     collapseSidebar: string;
     expandSidebar: string;
     suggestedTopics: string;
@@ -67,6 +69,25 @@ export interface TranslationSchema {
     createAccount: string;
     allSystemsNormal: string;
     docsReferenced: string;
+  };
+  docGen: {
+    button: string;
+    title: string;
+    subtitle: string;
+    prompt: string;
+    promptPlaceholder: string;
+    format: string;
+    generate: string;
+    generating: string;
+    drafting: string;
+    download: string;
+    again: string;
+    close: string;
+    error: string;
+    examples: string;
+    example1: string;
+    example2: string;
+    viewInFiles: string;
   };
   input: {
     placeholder: string;
@@ -110,6 +131,7 @@ export interface TranslationSchema {
     dropHere: string;
     acceptedTypes: string;
     uploading: string;
+    uploaded: string;
     processing: string;
     processingPages: string;
     ready: string;
@@ -204,6 +226,30 @@ export interface TranslationSchema {
     edited: string;
     folders: string;
     moveTo: string;
+    movedToFolder: string;
+    genDocs: {
+      title: string;
+      subtitle: string;
+      saved: string;
+      generate: string;
+      sectionTitle: string;
+      showing: string;
+      noneShown: string;
+      searchPlaceholder: string;
+      allFormats: string;
+      newest: string;
+      oldest: string;
+      empty: string;
+      noMatches: string;
+      clearFilters: string;
+      edit: string;
+      download: string;
+      rename: string;
+      delete: string;
+      deleteConfirm: string;
+      cancel: string;
+      loading: string;
+    };
     originalUnavailable: string;
     onePage: string;
     oneFile: string;
@@ -291,6 +337,13 @@ export interface TranslationSchema {
   };
   message: {
     thinking: string;
+    preparing: string;
+    readingDocument: string;
+    searching: string;
+    analyzingDocument: string;
+    generating: string;
+    stopped: string;
+    retry: string;
     serviceNotice: string;
   };
   modes: {
@@ -435,8 +488,10 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       history: "ប្រវត្តិសន្ទនា",
       bookmarks: "ចំណាំទុក",
       documents: "ឯកសារយោង",
+      news: "ព័ត៌មាន",
       settings: "ការកំណត់",
-      newChat: "ការសន្ទនាថ្មី",
+      newChat: "ជជែក",
+      startNewChat: "ចាប់ផ្តើមការសន្ទនាថ្មី",
       collapseSidebar: "បង្រួមរបារចំហៀង (Ctrl+B)",
       expandSidebar: "ពង្រីករបារចំហៀង",
       suggestedTopics: "ប្រធានបទណែនាំ",
@@ -487,6 +542,25 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       allSystemsNormal: "ប្រព័ន្ធដំណើរការរលូន ១០០% ដោយគ្មានបញ្ហា។",
       docsReferenced: "ឯកសារយោងត្រូវបានជ្រើសរើស",
     },
+    docGen: {
+      button: "បង្កើតឯកសារ",
+      title: "បង្កើតឯកសារថ្មី",
+      subtitle: "សរសេរអ្វីដែលអ្នកចង់បង្កើត ហើយ Sastra AI នឹងសរសេរឯកសារពេញលេញសម្រាប់អ្នក។",
+      prompt: "ការណែនាំ",
+      promptPlaceholder: "ឧ. សរសេររបាយការណ៍វិភាគទីផ្សារអំពី AI នៅកម្ពុជា...",
+      format: "ទម្រង់",
+      generate: "បង្កើតឯកសារ",
+      generating: "កំពុងបង្កើត...",
+      drafting: "កំពុងសរសេរឯកសារ សូមរង់ចាំបន្តិច...",
+      download: "ទាញយក",
+      again: "បង្កើតម្តងទៀត",
+      close: "បិទ",
+      error: "មានបញ្ហាកើតឡើង។ សូមព្យាយាមម្តងទៀត។",
+      examples: "ឧទាហរណ៍៖",
+      example1: "សរសេររបាយការណ៍វិភាគទីផ្សារ AI នៅកម្ពុជា",
+      example2: "បង្កើតផែនការគម្រោងអាជីពជាមួយសេចក្តីសង្ខេប និងថវិកា",
+      viewInFiles: "មើលក្នុងឯកសាររបស់ខ្ញុំ",
+    },
     input: {
       placeholder: "សួរ Sastra AI អ្វីក៏បាន…",
       shortcuts: "ចុច Enter ដើម្បីផ្ញើ · Shift + Enter ដើម្បីចុះបន្ទាត់ · វាយ / សម្រាប់ផ្លូវកាត់",
@@ -512,8 +586,8 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       docsHint: "វាយ / ដើម្បីជ្រើសឯកសារពីថតរបស់អ្នក",
     },
     files: {
-      navMyFiles: "ឯកសាររបស់ខ្ញុំ",
-      title: "ឯកសាររបស់ខ្ញុំ",
+      navMyFiles: "ឯកសារ",
+      title: "ថតឯកសាររបស់ខ្ញុំ",
       subtitle: "ផ្ទុកឡើង PDF និងរូបភាព — Sastra AI នឹងចម្លងជាអត្ថបទដែលអ្នកអាចកែសម្រួលបាន។",
       newFolder: "ថតឯកសារថ្មី",
       folderNamePlaceholder: "ឈ្មោះថតឯកសារ",
@@ -529,6 +603,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       dropHere: "ទម្លាក់ឯកសារដើម្បីផ្ទុកឡើង",
       acceptedTypes: "PDF, PNG, JPEG ឬ WebP · មិនលើស 25 MB · មិនលើស ៣០ ទំព័រ",
       uploading: "កំពុងផ្ទុកឡើង…",
+      uploaded: "បានផ្ទុកឡើង {n} ឯកសារ",
       processing: "កំពុងចម្លងអត្ថបទ…",
       processingPages: "កំពុងចម្លងទំព័រ {done} នៃ {total}…",
       ready: "រួចរាល់",
@@ -623,6 +698,30 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       edited: "កែសម្រួល",
       folders: "ថតឯកសារ",
       moveTo: "ផ្លាស់ទីទៅ",
+      movedToFolder: "ផ្លាស់ទីឯកសារទៅថតដោយជោគជ័យ",
+      genDocs: {
+        title: "ឯកសារដែលបានបង្កើត",
+        subtitle: "បង្កើតឯកសារថ្មី និងរកឯកសារដែលបានរក្សាទុកពីការសន្ទនា។",
+        saved: "បានរក្សាទុក",
+        generate: "បង្កើតឯកសារ",
+        sectionTitle: "ឯកសារដែលបានរក្សាទុក",
+        showing: "កំពុងបង្ហាញ",
+        noneShown: "មិនមានឯកសារបង្ហាញទេ",
+        searchPlaceholder: "ស្វែងរកឯកសារ",
+        allFormats: "ទម្រង់ទាំងអស់",
+        newest: "ថ្មីបំផុតមុន",
+        oldest: "ចាស់បំផុតមុន",
+        empty: "មិនទាន់មានឯកសារបង្កើតនៅឡើយទេ។",
+        noMatches: "គ្មានឯកសារត្រូវនឹងការស្វែងរករបស់អ្នកទេ។",
+        clearFilters: "សម្អាតតម្រង",
+        edit: "កែសម្រួល",
+        download: "ទាញយក",
+        rename: "ប្តូរឈ្មោះ",
+        delete: "លុប",
+        deleteConfirm: "លុបឯកសារបង្កើតនេះ?",
+        cancel: "បោះបង់",
+        loading: "កំពុងផ្ទុក...",
+      },
       originalUnavailable: "មិនអាចបង្ហាញឯកសារដើមបានទេ។",
       onePage: "១ ទំព័រ",
       oneFile: "១ ឯកសារ",
@@ -710,6 +809,13 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     },
     message: {
       thinking: "កំពុងគិត…",
+      preparing: "កំពុងរៀបចំចម្លើយ…",
+      readingDocument: "កំពុងអានអត្ថបទពីឯកសារ…",
+      searching: "កំពុងស្វែងរកព័ត៌មាន…",
+      analyzingDocument: "កំពុងវិភាគឯកសារ…",
+      generating: "កំពុងបង្កើតចម្លើយ…",
+      stopped: "បានបញ្ឈប់ការបង្កើតចម្លើយ",
+      retry: "ព្យាយាមម្តងទៀត",
       serviceNotice: "សេចក្តីជូនដំណឹង",
     },
     modes: {
@@ -916,8 +1022,10 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       history: "History",
       bookmarks: "Bookmarks",
       documents: "Documents",
+      news: "News",
       settings: "Settings",
-      newChat: "New Chat",
+      newChat: "Chat",
+      startNewChat: "New chat",
       collapseSidebar: "Collapse sidebar (Ctrl+B)",
       expandSidebar: "Expand sidebar",
       suggestedTopics: "Suggested Topics",
@@ -968,6 +1076,25 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       allSystemsNormal: "All systems operating smoothly at 100% health.",
       docsReferenced: "Documents Referenced",
     },
+    docGen: {
+      button: "Generate Document",
+      title: "Create a New Document",
+      subtitle: "Describe what you want and Sastra AI will write a complete document for you.",
+      prompt: "Instructions",
+      promptPlaceholder: "e.g. Write a market analysis report on AI in Cambodia...",
+      format: "Format",
+      generate: "Generate Document",
+      generating: "Generating...",
+      drafting: "Writing your document, please wait...",
+      download: "Download",
+      again: "Create Another",
+      close: "Close",
+      error: "Something went wrong. Please try again.",
+      examples: "Try an example:",
+      example1: "Write a market analysis report on AI in Cambodia",
+      example2: "Create a professional project proposal with budget and timeline",
+      viewInFiles: "View in My files",
+    },
     input: {
       placeholder: "Ask Sastra AI anything…",
       shortcuts: "Enter to send · Shift + Enter for new line · Type / for shortcuts",
@@ -993,8 +1120,8 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       docsHint: "Type / to pick a document from your folders",
     },
     files: {
-      navMyFiles: "My files",
-      title: "My files",
+      navMyFiles: "Documents",
+      title: "My folder",
       subtitle: "Upload PDFs and images — Sastra AI transcribes them into text you can edit.",
       newFolder: "New folder",
       folderNamePlaceholder: "Folder name",
@@ -1010,6 +1137,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       dropHere: "Drop files to upload",
       acceptedTypes: "PDF, PNG, JPEG or WebP · up to 25 MB · up to 30 pages",
       uploading: "Uploading…",
+      uploaded: "Uploaded {n} file(s)",
       processing: "Transcribing…",
       processingPages: "Transcribing page {done} of {total}…",
       ready: "Ready",
@@ -1104,6 +1232,30 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       edited: "Edited",
       folders: "Folders",
       moveTo: "Move to",
+      movedToFolder: "Moved to folder",
+      genDocs: {
+        title: "Generated documents",
+        subtitle: "Create new documents and find the ones saved from chat.",
+        saved: "saved",
+        generate: "Generate document",
+        sectionTitle: "Saved documents",
+        showing: "Showing",
+        noneShown: "0 shown",
+        searchPlaceholder: "Search documents",
+        allFormats: "All formats",
+        newest: "Newest first",
+        oldest: "Oldest first",
+        empty: "No generated documents yet.",
+        noMatches: "No documents match your search.",
+        clearFilters: "Clear filters",
+        edit: "Edit",
+        download: "Download",
+        rename: "Rename",
+        delete: "Delete",
+        deleteConfirm: "Delete this generated file?",
+        cancel: "Cancel",
+        loading: "Loading…",
+      },
       originalUnavailable: "The original file couldn't be shown.",
       onePage: "1 page",
       oneFile: "1 file",
@@ -1191,6 +1343,13 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     },
     message: {
       thinking: "Thinking…",
+      preparing: "Preparing your response…",
+      readingDocument: "Reading extracted text…",
+      searching: "Searching for information…",
+      analyzingDocument: "Analyzing your document…",
+      generating: "Generating response…",
+      stopped: "Generation stopped",
+      retry: "Try again",
       serviceNotice: "Something went wrong",
     },
     modes: {
@@ -1226,35 +1385,35 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
           badge: "Chat",
           title: "Chat with AI",
           subtitle: "AI Assistant",
-          desc: "Ask questions and talk with your Khmer AI assistant",
+          desc: "Ask questions in Khmer or English",
           prompt: "Hello! What can you help me with today?",
         },
         language: {
           badge: "Translation",
           title: "Language Translation",
           subtitle: "Khmer & World Languages",
-          desc: "Translate and understand Khmer and international languages",
+          desc: "Translate Khmer and global languages",
           prompt: "Please translate the following text into Khmer and explain its meaning.",
         },
         history: {
           badge: "News",
           title: "Real-time News",
           subtitle: "Today's Headlines",
-          desc: "Get the latest news and announcements from today",
+          desc: "Catch Cambodia and world headlines",
           prompt: "What are the most important news and announcements today?",
         },
         tech: {
           badge: "Documents",
           title: "Create Documents",
           subtitle: "PDF & Word",
-          desc: "Automatically generate professional PDF and Word documents",
+          desc: "Export polished PDF and Word files",
           prompt: "Please help me draft a professional document in Khmer.",
         },
         economy: {
           badge: "History",
           title: "Khmer History",
           subtitle: "Civilization & Eras",
-          desc: "Discover the history and civilization of the Khmer people",
+          desc: "Explore Cambodia's eras and heritage",
           prompt: "Please describe the history of Cambodia and Khmer civilization across the major eras.",
         },
       },
@@ -1264,20 +1423,20 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
           prompt: "Recommend the most popular questions and capabilities available in Sastra AI.",
         },
         angkor: {
-          label: "Chat with AI",
-          prompt: "Hello! What can you help me with today?",
+          label: "Khmer Culture",
+          prompt: "Tell me about Angkor Wat and traditional Khmer architecture.",
         },
         laws: {
-          label: "Translate Text",
-          prompt: "Please translate and explain a Khmer text into English.",
+          label: "Khmer Grammar",
+          prompt: "Help me review and polish a formal Khmer letter.",
         },
         policies: {
-          label: "Latest News",
-          prompt: "What are the most important news and announcements today?",
+          label: "Cambodia Economy",
+          prompt: "Explain Cambodia's digital economy and Bakong payment system.",
         },
         startup: {
-          label: "Create a Document",
-          prompt: "Please help me create a professional PDF document.",
+          label: "Tech & Startups",
+          prompt: "What are the key technology startups and digital trends in Cambodia?",
         },
         python: {
           label: "Entertainment",
@@ -1397,8 +1556,10 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       history: "Historique",
       bookmarks: "Signets",
       documents: "Documents",
+      news: "Actualités",
       settings: "Paramètres",
-      newChat: "Nouvelle discussion",
+      newChat: "Discussion",
+      startNewChat: "Nouvelle discussion",
       collapseSidebar: "Réduire la barre latérale (Ctrl+B)",
       expandSidebar: "Agrandir la barre latérale",
       suggestedTopics: "Sujets suggérés",
@@ -1449,6 +1610,25 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       allSystemsNormal: "Tous les systèmes fonctionnent de manière optimale à 100%.",
       docsReferenced: "Documents référencés",
     },
+    docGen: {
+      button: "Créer un document",
+      title: "Créer un nouveau document",
+      subtitle: "Décrivez ce que vous souhaitez et Sastra AI rédigera un document complet pour vous.",
+      prompt: "Instructions",
+      promptPlaceholder: "ex. Rédigez un rapport d'analyse du marché de l'IA au Cambodge...",
+      format: "Format",
+      generate: "Générer le document",
+      generating: "Génération...",
+      drafting: "Rédaction de votre document, veuillez patienter...",
+      download: "Télécharger",
+      again: "Créer un autre",
+      close: "Fermer",
+      error: "Une erreur est survenue. Veuillez réessayer.",
+      examples: "Essayez un exemple :",
+      example1: "Rédigez un rapport d'analyse du marché de l'IA au Cambodge",
+      example2: "Créez une proposition de projet avec budget et calendrier",
+      viewInFiles: "Voir dans mes fichiers",
+    },
     input: {
       placeholder: "Demandez n'importe quoi à Sastra AI…",
       shortcuts: "Entrée pour envoyer · Maj + Entrée pour un saut de ligne · Tapez / pour les raccourcis",
@@ -1474,8 +1654,8 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       docsHint: "Tapez / pour choisir un document dans vos dossiers",
     },
     files: {
-      navMyFiles: "Mes fichiers",
-      title: "Mes fichiers",
+      navMyFiles: "Document",
+      title: "Mon dossier",
       subtitle: "Importez des PDF et des images — Sastra AI les transcrit en texte modifiable.",
       newFolder: "Nouveau dossier",
       folderNamePlaceholder: "Nom du dossier",
@@ -1491,6 +1671,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       dropHere: "Déposez les fichiers pour les importer",
       acceptedTypes: "PDF, PNG, JPEG ou WebP · 25 Mo max · 30 pages max",
       uploading: "Importation…",
+      uploaded: "{n} fichier(s) importé(s)",
       processing: "Transcription…",
       processingPages: "Transcription de la page {done} sur {total}…",
       ready: "Prêt",
@@ -1585,6 +1766,30 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       edited: "Modifié",
       folders: "Dossiers",
       moveTo: "Déplacer vers",
+      movedToFolder: "Déplacé dans le dossier",
+      genDocs: {
+        title: "Documents générés",
+        subtitle: "Créez de nouveaux documents et retrouvez ceux enregistrés depuis le chat.",
+        saved: "enregistrés",
+        generate: "Générer un document",
+        sectionTitle: "Documents enregistrés",
+        showing: "Affichage de",
+        noneShown: "0 affiché",
+        searchPlaceholder: "Rechercher des documents",
+        allFormats: "Tous les formats",
+        newest: "Plus récents d'abord",
+        oldest: "Plus anciens d'abord",
+        empty: "Aucun document généré pour l'instant.",
+        noMatches: "Aucun document ne correspond à votre recherche.",
+        clearFilters: "Effacer les filtres",
+        edit: "Modifier",
+        download: "Télécharger",
+        rename: "Renommer",
+        delete: "Supprimer",
+        deleteConfirm: "Supprimer ce fichier généré ?",
+        cancel: "Annuler",
+        loading: "Chargement…",
+      },
       originalUnavailable: "Impossible d'afficher le fichier original.",
       onePage: "1 page",
       oneFile: "1 fichier",
@@ -1672,6 +1877,13 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     },
     message: {
       thinking: "Réflexion…",
+      preparing: "Préparation de la réponse…",
+      readingDocument: "Lecture du texte extrait…",
+      searching: "Recherche d’informations…",
+      analyzingDocument: "Analyse du document…",
+      generating: "Génération de la réponse…",
+      stopped: "Génération arrêtée",
+      retry: "Réessayer",
       serviceNotice: "Un problème est survenu",
     },
     modes: {
@@ -1878,8 +2090,10 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       history: "历史记录",
       bookmarks: "我的书签",
       documents: "知识库文档",
+      news: "新闻",
       settings: "系统设置",
-      newChat: "新建对话",
+      newChat: "聊天",
+      startNewChat: "新建对话",
       collapseSidebar: "收起侧边栏 (Ctrl+B)",
       expandSidebar: "展开侧边栏",
       suggestedTopics: "推荐探索主题",
@@ -1930,6 +2144,25 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       allSystemsNormal: "系统所有服务均运行平稳，健康度 100%。",
       docsReferenced: "篇参考文档已选用",
     },
+    docGen: {
+      button: "生成文档",
+      title: "创建新文档",
+      subtitle: "描述您想要的内容，Sastra AI 将为您撰写完整的文档。",
+      prompt: "说明",
+      promptPlaceholder: "例如：撰写一份关于柬埔寨 AI 市场的分析报告...",
+      format: "格式",
+      generate: "生成文档",
+      generating: "生成中...",
+      drafting: "正在为您撰写文档，请稍候...",
+      download: "下载",
+      again: "再创建一个",
+      close: "关闭",
+      error: "出现错误，请重试。",
+      examples: "试试示例：",
+      example1: "撰写一份关于柬埔寨 AI 市场的分析报告",
+      example2: "创建一份包含预算和时间表的专业项目提案",
+      viewInFiles: "在“我的文件”中查看",
+    },
     input: {
       placeholder: "向 Sastra AI 提问…",
       shortcuts: "按 Enter 发送 · Shift + Enter 换行 · 输入 / 触发快捷菜单",
@@ -1955,8 +2188,8 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       docsHint: "输入 / 从文件夹中选择文档",
     },
     files: {
-      navMyFiles: "我的文件",
-      title: "我的文件",
+      navMyFiles: "文档",
+      title: "我的文件夹",
       subtitle: "上传 PDF 和图片 —— Sastra AI 会将其转写为可编辑的文本。",
       newFolder: "新建文件夹",
       folderNamePlaceholder: "文件夹名称",
@@ -1972,6 +2205,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       dropHere: "松开以上传文件",
       acceptedTypes: "PDF、PNG、JPEG 或 WebP · 最大 25 MB · 最多 30 页",
       uploading: "正在上传…",
+      uploaded: "已上传 {n} 个文件",
       processing: "正在转写…",
       processingPages: "正在转写第 {done} 页，共 {total} 页…",
       ready: "就绪",
@@ -2066,6 +2300,30 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       edited: "编辑稿",
       folders: "文件夹",
       moveTo: "移动到",
+      movedToFolder: "已移动到文件夹",
+      genDocs: {
+        title: "已生成的文档",
+        subtitle: "创建新文档，并找到从聊天中保存的文档。",
+        saved: "已保存",
+        generate: "生成文档",
+        sectionTitle: "已保存的文档",
+        showing: "显示",
+        noneShown: "显示 0 个",
+        searchPlaceholder: "搜索文档",
+        allFormats: "所有格式",
+        newest: "最新优先",
+        oldest: "最早优先",
+        empty: "还没有生成的文档。",
+        noMatches: "没有符合您搜索的文档。",
+        clearFilters: "清除筛选",
+        edit: "编辑",
+        download: "下载",
+        rename: "重命名",
+        delete: "删除",
+        deleteConfirm: "删除此生成的文件？",
+        cancel: "取消",
+        loading: "加载中…",
+      },
       originalUnavailable: "无法显示原始文件。",
       onePage: "1 页",
       oneFile: "1 个文件",
@@ -2153,6 +2411,13 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     },
     message: {
       thinking: "正在思考…",
+      preparing: "正在准备回复…",
+      readingDocument: "正在读取提取的文本…",
+      searching: "正在搜索信息…",
+      analyzingDocument: "正在分析您的文档…",
+      generating: "正在生成回复…",
+      stopped: "已停止生成",
+      retry: "重试",
       serviceNotice: "出现问题",
     },
     modes: {
