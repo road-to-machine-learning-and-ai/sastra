@@ -59,12 +59,19 @@ export type ReplyLanguage = "auto" | ResponseLanguage;
 const RESPONSE_LANG_KEY = "sastra_response_language";
 const REPLY_LANG_KEY = "sastra_reply_language";
 
+/** A Files document the conversation is about: its full text goes to the AI with each message. */
+export interface WorkspaceDocRef {
+  id: string;
+  name: string;
+}
+
 export interface ChatState {
   sessionId: string | null;
   messages: Message[];
   isStreaming: boolean;
   useTools: boolean;
   attachments: Attachment[];
+  workspaceDocs: WorkspaceDocRef[];
   responseLanguage: ResponseLanguage;
   replyLanguage: ReplyLanguage;
 }
@@ -73,8 +80,9 @@ const initialState: ChatState = {
   sessionId: load<string | null>(getSessionKey(), null),
   messages: load<Message[]>(getHistoryKey(), []),
   isStreaming: false,
-  useTools: load<boolean>(TOOLS_KEY, false),
+  useTools: load<boolean>(TOOLS_KEY, true),
   attachments: [],
+  workspaceDocs: [],
   responseLanguage: load<ResponseLanguage>(RESPONSE_LANG_KEY, "km"),
   replyLanguage: load<ReplyLanguage>(REPLY_LANG_KEY, "auto"),
 };
@@ -89,9 +97,14 @@ const chatSlice = createSlice({
       state.messages = load<Message[]>(getHistoryKey(email), []);
       state.isStreaming = false;
       state.attachments = [];
+      state.workspaceDocs = [];
     },
     addMessage(state, action: PayloadAction<Message>) {
       state.messages.push(action.payload);
+      save(getHistoryKey(), state.messages);
+    },
+    setMessages(state, action: PayloadAction<Message[]>) {
+      state.messages = action.payload;
       save(getHistoryKey(), state.messages);
     },
     setSessionId(state, action: PayloadAction<string>) {
@@ -113,6 +126,12 @@ const chatSlice = createSlice({
     },
     clearAttachments(state) {
       state.attachments = [];
+    },
+    setWorkspaceDocs(state, action: PayloadAction<WorkspaceDocRef[]>) {
+      state.workspaceDocs = action.payload.slice(0, 5);
+    },
+    removeWorkspaceDoc(state, action: PayloadAction<string>) {
+      state.workspaceDocs = state.workspaceDocs.filter((d) => d.id !== action.payload);
     },
     appendToLastAssistant(state, action: PayloadAction<string>) {
       const last = state.messages[state.messages.length - 1];
@@ -137,6 +156,7 @@ const chatSlice = createSlice({
       state.messages = [];
       state.isStreaming = false;
       state.attachments = [];
+      state.workspaceDocs = [];
       try {
         localStorage.removeItem(getHistoryKey(email));
         localStorage.removeItem(getSessionKey(email));
@@ -158,12 +178,15 @@ const chatSlice = createSlice({
 export const {
   switchUserChat,
   addMessage,
+  setMessages,
   setSessionId,
   setStreaming,
   setUseTools,
   addAttachment,
   removeAttachment,
   clearAttachments,
+  setWorkspaceDocs,
+  removeWorkspaceDoc,
   appendToLastAssistant,
   persistChat,
   setAssistantMeta,

@@ -1,12 +1,13 @@
-import { CHAT_LOGIN_URL } from "../config/links";
 import { ArrowRight, Play, Shield, Cpu, FileCheck } from "lucide-react";
 import { KhmerLotusCrest, KhmerCardCorners, KhmerLotusMedallion } from "./KhmerOrnaments";
 import { useLanguage } from "../i18n/LanguageContext";
 import { HeroVisual } from "./HeroVisual";
 import { useScrollReveal } from "../hooks/useScrollReveal";
+import { useBookDemo } from "./BookDemoModal";
 
 export function Hero() {
   const { t } = useLanguage();
+  const { open: openDemo } = useBookDemo();
 
   return (
     <section className="relative pt-28 pb-20 sm:pt-36 sm:pb-28 overflow-hidden select-none">
@@ -53,13 +54,14 @@ export function Hero() {
 
             {/* Primary CTA Buttons */}
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2 font-khmer animate-fade-in-up" style={{ animationDelay: "0.3s" }}>
-              <a
-                href={CHAT_LOGIN_URL}
+              <button
+                type="button"
+                onClick={openDemo}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-gold via-amber-500 to-amber-700 px-7 py-3.5 text-sm font-bold text-black shadow-lg shadow-gold/20 hover:shadow-gold/30 hover:brightness-110 hover:translate-y-[-1px] active:translate-y-[0px] transition-all cursor-pointer"
               >
                 <span>{t.hero.getStartedBtn}</span>
                 <ArrowRight className="h-4 w-4 stroke-[3]" />
-              </a>
+              </button>
 
               <a
                 href="#demo"

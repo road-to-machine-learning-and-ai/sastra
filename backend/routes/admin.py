@@ -147,6 +147,11 @@ async def update_user_role(user_id: str, req: UpdateUserRoleRequest, _: dict = D
     """Update a user's role (admin, member, guest)."""
     if req.role not in VALID_ROLES:
         raise HTTPException(status_code=400, detail=f"Role must be one of: {', '.join(VALID_ROLES)}")
+    target = await user_repo.find_by_id(user_id)
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found")
+    if target["role"] == "admin":
+        raise HTTPException(status_code=403, detail="Administrator roles cannot be changed.")
     updated = await user_repo.update_user(user_id, {"role": req.role})
     if not updated:
         raise HTTPException(status_code=404, detail="User not found")
@@ -165,6 +170,11 @@ async def update_user_status(user_id: str, req: UpdateUserStatusRequest, _: dict
     new_status = req.status.lower().strip()
     if new_status not in ["active", "locked"]:
         raise HTTPException(status_code=400, detail="Status must be 'active' or 'locked'")
+    target = await user_repo.find_by_id(user_id)
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found")
+    if target["role"] == "admin":
+        raise HTTPException(status_code=403, detail="Administrator accounts cannot be locked.")
 
     updated = await user_repo.update_user(user_id, {"status": new_status})
     if not updated:
@@ -181,6 +191,11 @@ async def update_user_status(user_id: str, req: UpdateUserStatusRequest, _: dict
 @router.delete("/users/{user_id}")
 async def delete_user(user_id: str, _: dict = Depends(_require_admin)):
     """Delete a user account together with its chat transcripts."""
+    target = await user_repo.find_by_id(user_id)
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found")
+    if target["role"] == "admin":
+        raise HTTPException(status_code=403, detail="Administrator accounts cannot be deleted.")
     deleted = await user_repo.delete_user(user_id)
     if not deleted:
         raise HTTPException(status_code=404, detail="User not found")

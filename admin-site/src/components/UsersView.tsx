@@ -108,6 +108,7 @@ export function UsersView({ users, onRefresh }: UsersViewProps) {
   };
 
   const handleRoleChange = async (userId: string, newRole: string) => {
+    if (users.find((user) => user.id === userId)?.role === "admin") return;
     try {
       await AdminApi.updateUserRole(userId, newRole);
       toast.success("User role updated");
@@ -121,6 +122,7 @@ export function UsersView({ users, onRefresh }: UsersViewProps) {
   };
 
   const handleToggleLock = async (user: UserItem) => {
+    if (user.role === "admin") return;
     const nextStatus = (user.status || "active") === "active" ? "locked" : "active";
     try {
       await AdminApi.updateUserStatus(user.id, nextStatus);
@@ -135,6 +137,7 @@ export function UsersView({ users, onRefresh }: UsersViewProps) {
   };
 
   const handleDeleteUser = async (userId: string, userEmail: string) => {
+    if (users.find((user) => user.id === userId)?.role === "admin") return;
     if (window.confirm(`Are you sure you want to permanently delete user ${userEmail}? All session records will be purged.`)) {
       try {
         await AdminApi.deleteUser(userId);
@@ -283,9 +286,11 @@ export function UsersView({ users, onRefresh }: UsersViewProps) {
                       <td className="py-3.5 px-4">
                         <select
                           value={u.role}
+                          disabled={u.role === "admin"}
+                          title={u.role === "admin" ? "Administrator role is protected" : "Change user role"}
                           onChange={(e) => handleRoleChange(u.id, e.target.value)}
                           className={cn(
-                            "rounded-xl border px-2.5 py-1 text-[11px] font-semibold bg-[#16120C] focus:outline-none transition-all cursor-pointer",
+                            "rounded-xl border px-2.5 py-1 text-[11px] font-semibold bg-[#16120C] focus:outline-none transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-70",
                             u.role === "admin"
                               ? "border-rose-500/40 text-rose-400"
                               : u.role === "member"
@@ -303,14 +308,15 @@ export function UsersView({ users, onRefresh }: UsersViewProps) {
                       <td className="py-3.5 px-4">
                         <button
                           type="button"
+                          disabled={u.role === "admin"}
                           onClick={() => handleToggleLock(u)}
                           className={cn(
-                            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold border transition-all cursor-pointer shadow-xs",
+                            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold border transition-all cursor-pointer shadow-xs disabled:cursor-not-allowed disabled:opacity-70",
                             isLocked
                               ? "border-rose-500/50 bg-rose-500/15 text-rose-400 hover:bg-rose-500/25"
                               : "border-emerald-500/50 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25"
                           )}
-                          title={isLocked ? "Click to Unlock user account" : "Click to Lock user account"}
+                          title={u.role === "admin" ? "Administrator account cannot be locked" : isLocked ? "Click to Unlock user account" : "Click to Lock user account"}
                         >
                           {isLocked ? (
                             <>
@@ -359,23 +365,25 @@ export function UsersView({ users, onRefresh }: UsersViewProps) {
 
                           {/* Quick Lock Button */}
                           <button
+                            disabled={u.role === "admin"}
                             onClick={() => handleToggleLock(u)}
                             className={cn(
-                              "p-1.5 rounded-xl border transition-all cursor-pointer",
+                              "p-1.5 rounded-xl border transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-40",
                               isLocked
                                 ? "border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/20"
                                 : "border-amber-500/40 text-amber-400 hover:bg-amber-500/20"
                             )}
-                            title={isLocked ? "Unlock Account" : "Lock Account"}
+                            title={u.role === "admin" ? "Administrator account cannot be locked" : isLocked ? "Unlock Account" : "Lock Account"}
                           >
                             {isLocked ? <Unlock className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
                           </button>
 
                           {/* Delete Button */}
                           <button
+                            disabled={u.role === "admin"}
                             onClick={() => handleDeleteUser(u.id, u.email)}
-                            className="p-1.5 rounded-xl border border-rose-500/30 text-rose-400 hover:bg-rose-500/20 transition-all cursor-pointer"
-                            title="Delete User"
+                            className="p-1.5 rounded-xl border border-rose-500/30 text-rose-400 hover:bg-rose-500/20 transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                            title={u.role === "admin" ? "Administrator account cannot be deleted" : "Delete User"}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -426,9 +434,10 @@ export function UsersView({ users, onRefresh }: UsersViewProps) {
 
               <div className="flex items-center gap-2">
                 <button
+                  disabled={inspectUser.role === "admin"}
                   onClick={() => handleToggleLock(inspectUser)}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer",
+                    "flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-40",
                     inspectUser.status === "locked"
                       ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-300"
                       : "border-rose-500/50 bg-rose-500/20 text-rose-300"

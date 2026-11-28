@@ -9,9 +9,8 @@ import type { RootState } from "../store";
  * so internal state such as form inputs, a running agent stream or an audio preview
  * survives closing and re-opening exactly as it did.
  */
-const AgentPanel = lazy(() => import("../features/agent/AgentPanel"));
+const AgentPanel = lazy(() => import("../features/news/NewsPanel"));
 const AuthModal = lazy(() => import("../features/auth/AuthModal"));
-const DirectoryPanel = lazy(() => import("../features/directory/DirectoryPanel"));
 const DocumentsPanel = lazy(() => import("../features/documents/DocumentsPanel"));
 const PinnedMessagesDrawer = lazy(() => import("../features/pin/PinnedMessagesDrawer"));
 const SettingsModal = lazy(() => import("./SettingsModal"));
@@ -38,15 +37,6 @@ export function LazyAuthModal() {
   return (
     <MountOnceOpened open={open}>
       <AuthModal />
-    </MountOnceOpened>
-  );
-}
-
-export function LazyDirectoryPanel() {
-  const open = useSelector((s: RootState) => s.directory.open);
-  return (
-    <MountOnceOpened open={open}>
-      <DirectoryPanel />
     </MountOnceOpened>
   );
 }

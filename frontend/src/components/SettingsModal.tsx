@@ -1,7 +1,7 @@
 import { memo, useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { X, Sliders } from "lucide-react";
-import { updateUserProfile } from "../features/auth/authSlice";
+import { setAuthModalOpen, updateUserProfile } from "../features/auth/authSlice";
 import { useUpdateProfileMutation } from "../features/auth/authApi";
 import { KbachCorner } from "./KhmerOrnaments";
 import { toast } from "react-hot-toast";
@@ -56,30 +56,34 @@ export default memo(function SettingsModal({ open, onClose, initialTab = "genera
   if (!open) return null;
 
   const handleSaveProfile = async () => {
-    if (!nameInput.trim()) {
-      toast.error("Name cannot be empty");
+    const name = nameInput.trim();
+    if (name.length < 2 || name.length > 60) {
+      toast.error("Display name must be between 2 and 60 characters.");
+      return;
+    }
+
+    if (!isAuthenticated || isGuest) {
+      toast.error("Sign in with an account to update your profile.");
+      onClose();
+      dispatch(setAuthModalOpen(true));
       return;
     }
 
     try {
-      if (isAuthenticated && !isGuest) {
-        await updateProfileApi({
-          name: nameInput.trim(),
-          avatar: avatarPreview,
-        }).unwrap();
-      }
-      dispatch(updateUserProfile({
-        name: nameInput.trim(),
+      const updated = await updateProfileApi({
+        name,
         avatar: avatarPreview,
-      }));
-      toast.success("Profile picture and name updated successfully!");
-    } catch {
-      // Fallback local update for offline/demo mode
+      }).unwrap();
       dispatch(updateUserProfile({
-        name: nameInput.trim(),
-        avatar: avatarPreview,
+        name: updated.name,
+        avatar: updated.avatar || "",
       }));
-      toast.success("Profile updated locally!");
+      toast.success("Profile updated successfully.");
+    } catch (error) {
+      const apiError = error as { status?: number; data?: { detail?: string } };
+      const message = apiError.data?.detail
+        || (apiError.status === 401 ? "Session expired. Please sign in again." : "Could not save your profile. Please try again.");
+      toast.error(message);
     }
   };
 

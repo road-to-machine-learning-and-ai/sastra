@@ -1,7 +1,7 @@
 """Shared fixtures.
 
-`db` gives each test a fresh, empty database and points the user and chat
-repositories at it. By default that's a throwaway SQLite file; set
+`db` gives each test a fresh, empty database and points the user, chat and
+workspace repositories at it. By default that's a throwaway SQLite file; set
 TEST_DATABASE_URL to run the same tests against a real Postgres, e.g.
 
     TEST_DATABASE_URL=postgresql+asyncpg://postgres:pw@localhost:5434/sastra_test pytest
@@ -36,8 +36,10 @@ def db(tmp_path, monkeypatch):
 
     from services.auth_service import user_repo
     from services.user_chat_store import user_chat_store
+    from services.workspace_store import workspace_repo
     monkeypatch.setattr(user_repo, "_session_maker", session_maker)
     monkeypatch.setattr(user_chat_store, "_session_maker", session_maker)
+    monkeypatch.setattr(workspace_repo, "_session_maker", session_maker)
 
     yield session_maker, engine
     asyncio.run(engine.dispose())

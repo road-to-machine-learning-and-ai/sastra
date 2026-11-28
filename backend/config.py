@@ -7,6 +7,9 @@ from pathlib import Path
 class Settings(BaseSettings):
     # --- Gemini ---
     gemini_api_key: str = ""
+    # Extra Gemini keys for rotation when one is rate-limited (comma-separated).
+    # The primary gemini_api_key is always tried first, then these in order.
+    gemini_api_keys: str = ""
     gemini_model: str = "gemini-3.5-flash-lite"
     gemini_temperature: float = 0.3
     gemini_max_tokens: int = 8192
@@ -97,9 +100,27 @@ class Settings(BaseSettings):
     # Empty = frontend/public/generated (so the Vite dev server can serve them too).
     generated_images_dir: str = ""
 
+    # --- Files workspace ---
+    # Where uploaded originals are stored (<dir>/<owner>/<file>/original.<ext>).
+    # Empty = backend/data/workspace.
+    workspace_dir: str = ""
+    # Gemini model that transcribes pages. Empty = GEMINI_MODEL.
+    transcription_model: str = ""
+
     @property
     def origins_list(self) -> List[str]:
         return [o.strip().rstrip("/") for o in self.allowed_origins.split(",") if o.strip()]
+
+    @property
+    def gemini_key_list(self) -> List[str]:
+        """All Gemini API keys to try, primary first, then extras, de-duplicated."""
+        keys: List[str] = []
+        for raw in (self.gemini_api_key, self.gemini_api_keys):
+            for k in (raw or "").split(","):
+                k = k.strip()
+                if k and k not in keys:
+                    keys.append(k)
+        return keys
 
     @property
     def generated_images_path(self) -> Path:
@@ -115,6 +136,16 @@ class Settings(BaseSettings):
         p = Path(self.rag_dir)
         p.mkdir(parents=True, exist_ok=True)
         return p
+
+    @property
+    def workspace_path(self) -> Path:
+        if self.workspace_dir:
+            return Path(self.workspace_dir).resolve()
+        return Path(__file__).resolve().parent / "data" / "workspace"
+
+    @property
+    def transcription_model_name(self) -> str:
+        return self.transcription_model or self.gemini_model
 
     @property
     def max_image_bytes(self) -> int:

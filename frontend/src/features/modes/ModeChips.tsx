@@ -1,14 +1,12 @@
 import { useDispatch, useSelector } from "react-redux";
-import { MessageSquare, Languages, Search, Code2 } from "lucide-react";
+import { MessageSquare, Languages } from "lucide-react";
 import { setMode, type AiMode } from "./modesSlice";
 import { cn } from "../../lib/utils";
 import type { RootState } from "../../store";
 
 const MODES: { id: AiMode; label: string; icon: typeof MessageSquare; shortcut: string }[] = [
-  { id: "chat", label: "Chat", icon: MessageSquare, shortcut: "/chat" },
-  { id: "translate", label: "Translate", icon: Languages, shortcut: "/translate" },
-  { id: "search", label: "Search", icon: Search, shortcut: "/search" },
-  { id: "code", label: "Code", icon: Code2, shortcut: "/code" },
+  { id: "chat", label: "Khmer Chat & Documents", icon: MessageSquare, shortcut: "/chat" },
+  { id: "translate", label: "Khmer ↔ English", icon: Languages, shortcut: "/translate" },
 ];
 
 export default function ModeChips() {

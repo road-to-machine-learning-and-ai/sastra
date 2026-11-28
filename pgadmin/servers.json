@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Sastra PostgreSQL",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "cambo_ai",
+      "Username": "postgres",
+      "SSLMode": "prefer"
+    }
+  }
+}

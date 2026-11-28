@@ -1,0 +1,542 @@
+"""Files workspace: folders, uploads, transcription, editor saves, export, AI helpers.
+
+The contract (paths, bodies, JSON shapes) is
+frontend/src/features/workspace/types.ts. Everything is private to its owner:
+another user's ids return 404, like routes/documents.py.
+"""
+import logging
+import math
+import re
+from pathlib import Path
+from typing import Annotated, List, Literal, Optional, Union
+
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator, model_validator
+
+from config import settings
+from routes.auth import require_user
+from services import workspace_ai, workspace_export
+from services.workspace_content import (
+    MAX_TABLE_COLS,
+    MAX_TABLE_ROWS,
+    SAFE_COLOR,
+    TableError,
+    count_words,
+    normalize_table_grid,
+    sanitize_html,
+)
+from services.workspace_files import (
+    UploadRejected,
+    clean_display_name,
+    delete_stored,
+    inspect_upload,
+    resolve_storage_path,
+    storage_path_for,
+    write_original,
+)
+from services.workspace_store import VersionConflict, new_id, workspace_repo
+
+logger = logging.getLogger("cambo.routes.workspace")
+router = APIRouter(prefix="/api/workspace", tags=["workspace"])
+
+MAX_PAGES = 30
+MAX_BLOCKS_PER_PAGE = 2000
+MAX_BLOCK_HTML = 20_000
+MAX_TOTAL_HTML = 4_000_000  # block html + table cell html, whole document
+MAX_CELL_HTML = 10_000
+MAX_TOTAL_CELLS = 50_000
+MAX_SHAPES_PER_PAGE = 200
+MAX_AI_TEXT = 8000
+MAX_AI_INSTRUCTION = 500
+
+
+# ---------------------------------------------------------------- request models
+
+def _clean_name(value: str, max_len: int) -> str:
+    value = re.sub(r"[\x00-\x1f\x7f]", "", value or "").strip()
+    if not value:
+        raise ValueError("Name can't be empty.")
+    if len(value) > max_len:
+        raise ValueError(f"Name is too long (max {max_len} characters).")
+    return value
+
+
+class FolderBody(BaseModel):
+    name: str
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        return _clean_name(v, 120)
+
+
+class FilePatch(BaseModel):
+    name: Optional[str] = None
+    folder_id: Optional[str] = Field(None, max_length=64)
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: Optional[str]) -> Optional[str]:
+        return None if v is None else _clean_name(v, 200)
+
+
+def _num(lo: float, hi: float):
+    """A number in [lo, hi] that keeps its JSON form (15 stays 15, 1.65 stays 1.65)."""
+    return Union[
+        Annotated[int, Field(ge=math.ceil(lo), le=math.floor(hi))],
+        Annotated[float, Field(ge=lo, le=hi, allow_inf_nan=False)],
+    ]
+
+
+Color = Annotated[str, Field(max_length=64, pattern=SAFE_COLOR.pattern)]
+PaperSize = Literal["A3", "A4", "A5", "B5", "Letter", "Legal"]  # = workspace_content.PAPER_SIZES_MM
+
+
+def _unit_box(v: Optional[List[float]]) -> Optional[List[float]]:
+    """[x, y, width, height] with finite numbers, each clamped to 0..1."""
+    if v is None:
+        return None
+    if len(v) != 4 or not all(math.isfinite(n) for n in v):
+        raise ValueError("box must be [x, y, width, height] with numbers from 0 to 1.")
+    return [min(max(float(n), 0.0), 1.0) for n in v]
+
+
+class BlockStyleIn(BaseModel):
+    # Unknown keys are dropped rather than rejected.
+    model_config = ConfigDict(extra="ignore")
+
+    fontFamily: Optional[str] = Field(None, max_length=200, pattern=r"^[\w\s,\"'.-]*$")
+    fontSize: Optional[_num(1, 400)] = None
+    fontWeight: Optional[_num(1, 1000)] = None
+    italic: Optional[bool] = None
+    underline: Optional[bool] = None
+    align: Optional[Literal["left", "center", "right", "justify"]] = None
+    color: Optional[Color] = None
+    highlight: Optional[Color] = None
+    lineHeight: Optional[_num(0.1, 10)] = None
+    letterSpacing: Optional[_num(-100, 1000)] = None
+    spacingAfter: Optional[_num(-500, 2000)] = None
+    spacingBefore: Optional[_num(0, 200)] = None
+    indent: Optional[_num(0, 400)] = None
+
+
+class TableCellIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    html: str = Field("", max_length=MAX_CELL_HTML)
+    colspan: Optional[int] = Field(None, ge=1, le=MAX_TABLE_COLS)
+    rowspan: Optional[int] = Field(None, ge=1, le=MAX_TABLE_ROWS)
+    covered: Optional[bool] = None
+    header: Optional[bool] = None
+
+
+class TableIn(BaseModel):
+    """A full grid (covered positions included), checked and normalised by
+    services.workspace_content.normalize_table_grid."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    rows: List[Annotated[List[TableCellIn], Field(max_length=MAX_TABLE_COLS)]] = Field(..., max_length=MAX_TABLE_ROWS)
+    colWidths: Optional[List[_num(1e-6, 1e6)]] = Field(None, max_length=1000)
+    _grid: List[List[dict]] = PrivateAttr(default_factory=list)
+
+    @model_validator(mode="after")
+    def _check_grid(self):
+        try:
+            self._grid = normalize_table_grid([[c.model_dump() for c in row] for row in self.rows])
+        except TableError as e:
+            raise ValueError(str(e))
+        if self.colWidths is not None and len(self.colWidths) != len(self._grid[0]):
+            self.colWidths = None  # wrong length = equal widths
+        return self
+
+    def stored(self) -> dict:
+        out: dict = {"rows": self._grid}
+        if self.colWidths is not None:
+            out["colWidths"] = list(self.colWidths)
+        return out
+
+    def html_size(self) -> int:
+        return sum(len(c.html) for row in self.rows for c in row)
+
+    def cell_count(self) -> int:
+        return sum(len(row) for row in self.rows)
+
+
+class BlockIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    id: str = Field(..., min_length=1, max_length=64, pattern=r"^[\w.:-]+$")
+    type: Literal["title", "heading", "body", "caption", "list_item", "table"]
+    html: str = Field("", max_length=MAX_BLOCK_HTML)
+    box: Optional[List[float]] = None
+    script: Literal["khmer", "latin", "mixed"]
+    style: BlockStyleIn = Field(default_factory=BlockStyleIn)
+    table: Optional[TableIn] = None
+
+    @field_validator("box")
+    @classmethod
+    def _box(cls, v: Optional[List[float]]) -> Optional[List[float]]:
+        return _unit_box(v)
+
+    @model_validator(mode="after")
+    def _table_only_for_tables(self):
+        if self.type == "table":
+            if self.table is None:
+                raise ValueError('A block of type "table" needs a table: {rows: [[cell, ...], ...]}.')
+            self.html = ""
+        else:
+            self.table = None  # only table blocks carry a table
+        return self
+
+
+class ShapeIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    id: str = Field(..., min_length=1, max_length=64, pattern=r"^[\w.:-]+$")
+    kind: Literal["rect", "ellipse", "line"]
+    box: List[float]
+    stroke: Color
+    fill: Optional[Color] = None
+    strokeWidth: _num(0, 20)
+    flip: Optional[bool] = None
+
+    @field_validator("box")
+    @classmethod
+    def _box(cls, v: List[float]) -> List[float]:
+        return _unit_box(v)
+
+
+class PageIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    index: int = Field(..., ge=0, le=999)
+    width: Optional[_num(1, 100_000)] = None
+    height: Optional[_num(1, 100_000)] = None
+    blocks: List[BlockIn] = Field(default_factory=list, max_length=MAX_BLOCKS_PER_PAGE)
+    shapes: Optional[List[ShapeIn]] = Field(None, max_length=MAX_SHAPES_PER_PAGE)
+
+
+class PaperIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    size: PaperSize
+    orientation: Literal["portrait", "landscape"]
+    margin: _num(5, 40)
+
+
+class ContentIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    pages: List[PageIn] = Field(..., max_length=MAX_PAGES)
+    paper: Optional[PaperIn] = None
+
+    @model_validator(mode="after")
+    def _total_size(self):
+        blocks = [b for p in self.pages for b in p.blocks]
+        total = sum(len(b.html) + (b.table.html_size() if b.table else 0) for b in blocks)
+        cells = sum(b.table.cell_count() for b in blocks if b.table)
+        if total > MAX_TOTAL_HTML or cells > MAX_TOTAL_CELLS:
+            raise ValueError("The document is too large to save.")
+        return self
+
+
+class SaveBody(BaseModel):
+    content: ContentIn
+    base_version: int = Field(..., ge=0)
+
+
+class ExportBody(BaseModel):
+    format: Literal["docx", "pdf", "md"]
+
+
+class RewriteBody(BaseModel):
+    text: str
+    instruction: Optional[str] = None
+
+
+class TranslateBody(BaseModel):
+    text: str
+    target: Literal["km", "en", "fr", "zh"]
+
+
+def _stored_block(b: BlockIn) -> dict:
+    out = {
+        "id": b.id,
+        "type": b.type,
+        "html": sanitize_html(b.html),
+        "box": b.box,
+        "script": b.script,
+        "style": b.style.model_dump(exclude_unset=True),
+    }
+    if b.table is not None:
+        out["table"] = b.table.stored()
+    return out
+
+
+def _stored_shape(s: ShapeIn) -> dict:
+    out = {"id": s.id, "kind": s.kind, "box": s.box, "stroke": s.stroke, "fill": s.fill, "strokeWidth": s.strokeWidth}
+    if s.flip is not None:
+        out["flip"] = s.flip
+    return out
+
+
+def _stored_content(content: ContentIn) -> dict:
+    """Validated content -> stored JSON, with every block's and table cell's html sanitised.
+    Optional parts (shapes, paper) are stored only when sent."""
+    pages = []
+    for p in content.pages:
+        page = {"index": p.index, "width": p.width, "height": p.height, "blocks": [_stored_block(b) for b in p.blocks]}
+        if p.shapes is not None:
+            page["shapes"] = [_stored_shape(s) for s in p.shapes]
+        pages.append(page)
+    out: dict = {"pages": pages}
+    if content.paper is not None:
+        out["paper"] = content.paper.model_dump()
+    return out
+
+
+# ---------------------------------------------------------------- helpers
+
+def _not_found(what: str = "File") -> HTTPException:
+    return HTTPException(status_code=404, detail=f"{what} not found")
+
+
+async def _owned_file(user: dict, file_id: str) -> dict:
+    rec = await workspace_repo.get_file(user["id"], file_id)
+    if rec is None:
+        raise _not_found()
+    return rec
+
+
+def _check_ai_text(text: str) -> str:
+    if not text or not text.strip():
+        raise HTTPException(status_code=400, detail="There is no text to process.")
+    if len(text) > MAX_AI_TEXT:
+        raise HTTPException(
+            status_code=400,
+            detail=f"The text is too long ({len(text)} characters); the limit is {MAX_AI_TEXT}. Select a shorter passage.",
+        )
+    return text
+
+
+def _export_title(name: str) -> str:
+    """The file name without extension, minus characters that are markup in the PDF template."""
+    stem = Path(name).stem if "." in name else name
+    stem = re.sub(r"[<>&\"'`\\]", "", stem)
+    stem = re.sub(r"\s+", " ", stem).strip()
+    return stem[:120] or "Transcription"
+
+
+# ---------------------------------------------------------------- folders
+
+@router.get("/folders")
+async def list_folders(user: dict = Depends(require_user)):
+    return await workspace_repo.list_folders(user["id"])
+
+
+@router.post("/folders")
+async def create_folder(body: FolderBody, user: dict = Depends(require_user)):
+    return await workspace_repo.create_folder(user["id"], body.name)
+
+
+@router.patch("/folders/{folder_id}")
+async def rename_folder(folder_id: str, body: FolderBody, user: dict = Depends(require_user)):
+    folder = await workspace_repo.rename_folder(user["id"], folder_id, body.name)
+    if folder is None:
+        raise _not_found("Folder")
+    return folder
+
+
+@router.delete("/folders/{folder_id}")
+async def delete_folder(folder_id: str, user: dict = Depends(require_user)):
+    paths = await workspace_repo.delete_folder(user["id"], folder_id)
+    if paths is None:
+        raise _not_found("Folder")
+    for p in paths:
+        await run_in_threadpool(delete_stored, p)
+    return {"status": "ok"}
+
+
+@router.get("/folders/{folder_id}/files")
+async def list_files(folder_id: str, user: dict = Depends(require_user)):
+    if await workspace_repo.get_folder(user["id"], folder_id) is None:
+        raise _not_found("Folder")
+    return await workspace_repo.list_files(user["id"], folder_id)
+
+
+@router.post("/folders/{folder_id}/files")
+async def upload_file(
+    folder_id: str,
+    background_tasks: BackgroundTasks,
+    file: UploadFile = File(...),
+    user: dict = Depends(require_user),
+):
+    owner = user["id"]
+    if await workspace_repo.get_folder(owner, folder_id) is None:
+        raise _not_found("Folder")
+
+    limit = settings.max_document_bytes
+    data = await file.read(limit + 1)
+    if not data:
+        raise HTTPException(status_code=400, detail="The file is empty.")
+    if len(data) > limit:
+        raise HTTPException(status_code=413, detail=f"The file is too large; the limit is {settings.max_document_mb} MB.")
+    try:
+        info = await run_in_threadpool(inspect_upload, data)
+    except UploadRejected as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+
+    file_id = new_id()
+    storage_path = storage_path_for(owner, file_id, info.mime_type)
+    await run_in_threadpool(write_original, storage_path, data)
+    try:
+        record = await workspace_repo.create_file(
+            file_id=file_id,
+            owner_id=owner,
+            folder_id=folder_id,
+            name=clean_display_name(file.filename, info.mime_type),
+            mime_type=info.mime_type,
+            size_bytes=len(data),
+            storage_path=storage_path,
+            page_count=info.page_count,
+        )
+    except Exception:
+        await run_in_threadpool(delete_stored, storage_path)
+        raise
+    background_tasks.add_task(workspace_ai.run_transcription, file_id)
+    return record
+
+
+# ---------------------------------------------------------------- files
+
+@router.get("/files/{file_id}")
+async def get_file(file_id: str, user: dict = Depends(require_user)):
+    rec = await _owned_file(user, file_id)
+    return {"file": rec["file"], "content": rec["content"]}
+
+
+@router.get("/files/{file_id}/original")
+async def get_original(file_id: str, user: dict = Depends(require_user)):
+    rec = await _owned_file(user, file_id)
+    try:
+        path = resolve_storage_path(rec["storage_path"])
+    except ValueError:
+        raise _not_found("Original file")
+    if not path.is_file():
+        raise _not_found("Original file")
+    return FileResponse(
+        path,
+        media_type=rec["file"]["mime_type"],
+        filename=rec["file"]["name"],
+        content_disposition_type="inline",
+        headers={
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "sandbox",
+        },
+    )
+
+
+@router.get("/files/{file_id}/thumbnail")
+async def get_thumbnail(file_id: str, user: dict = Depends(require_user)):
+    """Small WebP preview of an image file for the file list (404 for PDFs)."""
+    from fastapi.concurrency import run_in_threadpool
+    from services.workspace_files import thumbnail_for
+
+    rec = await _owned_file(user, file_id)
+    try:
+        path = await run_in_threadpool(thumbnail_for, rec["storage_path"], rec["file"]["mime_type"])
+    except (ValueError, OSError):
+        path = None
+    if not path:
+        raise _not_found("Thumbnail")
+    return FileResponse(
+        path,
+        media_type="image/webp",
+        headers={"Cache-Control": "private, max-age=86400", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@router.patch("/files/{file_id}")
+async def update_file(file_id: str, body: FilePatch, user: dict = Depends(require_user)):
+    owner = user["id"]
+    if body.folder_id is not None and await workspace_repo.get_folder(owner, body.folder_id) is None:
+        raise _not_found("Folder")
+    updated = await workspace_repo.update_file(owner, file_id, name=body.name, folder_id=body.folder_id)
+    if updated is None:
+        raise _not_found()
+    return updated
+
+
+@router.put("/files/{file_id}/content")
+async def save_content(file_id: str, body: SaveBody, user: dict = Depends(require_user)):
+    content = _stored_content(body.content)
+    try:
+        result = await workspace_repo.save_content(
+            user["id"], file_id, content, body.base_version, count_words(content)
+        )
+    except VersionConflict as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    if result is None:
+        raise _not_found()
+    return result
+
+
+@router.post("/files/{file_id}/transcribe")
+async def retranscribe(file_id: str, background_tasks: BackgroundTasks, user: dict = Depends(require_user)):
+    res = await workspace_repo.restart_transcription(user["id"], file_id, workspace_ai.STALE_PROCESSING_SECONDS)
+    if res is None:
+        raise _not_found()
+    if res["started"]:
+        background_tasks.add_task(workspace_ai.run_transcription, file_id)
+    return res["file"]
+
+
+@router.post("/files/{file_id}/export")
+async def export_file(file_id: str, body: ExportBody, user: dict = Depends(require_user)):
+    """Word and PDF reproduce the new paper (services/workspace_export.py);
+    Markdown is the text with tables."""
+    rec = await _owned_file(user, file_id)
+    if not workspace_export.has_text(rec["content"]):
+        raise HTTPException(status_code=409, detail="This file has no text to export yet.")
+    title = _export_title(rec["file"]["name"])
+    try:
+        meta = await run_in_threadpool(workspace_export.export_content, rec["content"], title, body.format)
+    except Exception as e:
+        logger.exception("Workspace export failed: %s", e)
+        raise HTTPException(status_code=500, detail="The export failed. Try again or choose another format.")
+    return {"download_url": meta["download_url"], "filename": meta["filename"]}
+
+
+@router.delete("/files/{file_id}")
+async def delete_file(file_id: str, user: dict = Depends(require_user)):
+    path = await workspace_repo.delete_file(user["id"], file_id)
+    if path is None:
+        raise _not_found()
+    await run_in_threadpool(delete_stored, path)
+    return {"status": "ok"}
+
+
+# ---------------------------------------------------------------- AI helpers
+
+@router.post("/ai/rewrite")
+async def ai_rewrite(body: RewriteBody, user: dict = Depends(require_user)):
+    text = _check_ai_text(body.text)
+    if body.instruction and len(body.instruction) > MAX_AI_INSTRUCTION:
+        raise HTTPException(status_code=400, detail=f"The instruction is too long (max {MAX_AI_INSTRUCTION} characters).")
+    try:
+        return {"text": await workspace_ai.rewrite_text(text, body.instruction)}
+    except workspace_ai.AIError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)
+
+
+@router.post("/ai/translate")
+async def ai_translate(body: TranslateBody, user: dict = Depends(require_user)):
+    text = _check_ai_text(body.text)
+    try:
+        return {"text": await workspace_ai.translate_text(text, body.target)}
+    except workspace_ai.AIError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.message)

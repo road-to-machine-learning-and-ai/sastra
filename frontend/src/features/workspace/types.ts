@@ -12,6 +12,7 @@
  *                                           -> WorkspaceFile (status "processing"; transcription runs in the background)
  *   GET    /files/{id}                      -> {file: WorkspaceFile, content: WorkspaceContent | null}
  *   GET    /files/{id}/original             -> the uploaded bytes (fetched with the auth header, shown via a blob URL)
+ *   GET    /files/{id}/thumbnail            -> 320px WebP preview of an image file (404 for PDFs)
  *   PATCH  /files/{id}         {name?, folder_id?}            -> WorkspaceFile   (rename / move)
  *   PUT    /files/{id}/content {content, base_version}        -> SaveResult, or 409 if base_version is stale
  *   POST   /files/{id}/transcribe                             -> WorkspaceFile (re-run; status "processing")
@@ -47,12 +48,16 @@ export interface WorkspaceFile {
   updated_at: number;
 }
 
-export type BlockType = "title" | "heading" | "body" | "caption" | "list_item";
+export type BlockType = "title" | "heading" | "body" | "caption" | "list_item" | "table";
 export type Script = "khmer" | "latin" | "mixed";
 
+/**
+ * Sizes are CSS px on the printed paper at 96 dpi (1 pt = 4/3 px; A4 is 794 × 1123 px).
+ * The editor scales them with the sheet, so the page looks the same at any zoom.
+ */
 export interface BlockStyle {
   fontFamily?: string; // CSS font-family
-  fontSize?: number; // px
+  fontSize?: number; // px on paper
   fontWeight?: number; // 400 | 600 | 700
   italic?: boolean;
   underline?: boolean;
@@ -61,29 +66,76 @@ export interface BlockStyle {
   highlight?: string | null; // "#rrggbb" or null
   lineHeight?: number; // unitless, e.g. 1.65
   letterSpacing?: number; // percent, e.g. 0
-  spacingAfter?: number; // px
+  spacingAfter?: number; // px on paper
+  spacingBefore?: number; // px on paper, 0..200
+  indent?: number; // left indent, px on paper, 0..400
+}
+
+export interface TableCell {
+  /** Same inline whitelist as a block's html. "" for covered cells. */
+  html: string;
+  colspan?: number; // >= 1 (default 1)
+  rowspan?: number; // >= 1 (default 1)
+  /** A position covered by another cell's colspan/rowspan: not drawn. */
+  covered?: boolean;
+  /** A header cell: bold on a light shade. */
+  header?: boolean;
+}
+
+export interface TableData {
+  /** A full grid: every row has the same number of cells, covered positions included. Max 100 rows × 20 columns. */
+  rows: TableCell[][];
+  /** Relative column widths (positive numbers, normalised when drawn). Missing or wrong length = equal widths. */
+  colWidths?: number[];
 }
 
 export interface WorkspaceBlock {
   id: string;
   type: BlockType;
-  /** Inline HTML. Allowed: b strong i em u br, span with style color / background-color. Sanitised on save. */
+  /** Inline HTML. Allowed: b strong i em u br, span with style color / background-color. Sanitised on save. "" for tables. */
   html: string;
   /** Position on the original page, normalised 0..1: [x, y, width, height]. null for blocks added by hand. */
   box: [number, number, number, number] | null;
   script: Script;
   style: BlockStyle;
+  /** Present when type is "table". */
+  table?: TableData;
+}
+
+/** A drawing on the new paper (not in the original): floats over the text. */
+export interface Shape {
+  id: string;
+  kind: "rect" | "ellipse" | "line";
+  /** On the paper, normalised 0..1 of its width / height: [x, y, width, height]. */
+  box: [number, number, number, number];
+  stroke: string; // "#rrggbb"
+  fill: string | null; // "#rrggbb" or null (none)
+  strokeWidth: number; // px on paper, 0..20
+  /** Lines only: draw from bottom-left to top-right instead of top-left to bottom-right. */
+  flip?: boolean;
 }
 
 export interface WorkspacePage {
   index: number; // 0-based
-  width: number | null; // original pixel size when known (images); null for PDF pages
+  width: number | null; // original size when known (image pixels, or PDF points); null otherwise
   height: number | null;
   blocks: WorkspaceBlock[];
+  shapes?: Shape[]; // max 200 per page
+}
+
+export type PaperSize = "A3" | "A4" | "A5" | "B5" | "Letter" | "Legal";
+
+/** The new paper the document is laid out on. Each original page starts a new sheet. */
+export interface Paper {
+  size: PaperSize;
+  orientation: "portrait" | "landscape";
+  margin: number; // mm on every side, 5..40
 }
 
 export interface WorkspaceContent {
   pages: WorkspacePage[];
+  /** Chosen by the AI to fit the original. Missing on files transcribed earlier: the editor picks one from the original's proportions. */
+  paper?: Paper;
 }
 
 export interface SaveResult {

@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Bookmark, Building2, FileText, Settings, PanelLeftClose, Plus, X, Trash2, MessageSquare } from "lucide-react";
-import { setDirectoryOpen } from "../features/directory/directorySlice";
+import { Bookmark, FileText, FolderOpen, Settings, PanelLeftClose, Plus, X, Trash2, MessageSquare } from "lucide-react";
+import { navigate, useRoute } from "../lib/route";
 import { KbachLotus } from "./KhmerOrnaments";
 import {
   deleteConversation,
@@ -45,6 +45,7 @@ export default memo(function Sidebar({
 }: SidebarProps) {
   const { t, locale } = useTranslation();
   const dispatch = useDispatch();
+  const route = useRoute();
   const conversations = useSelector((s: RootState) => s.conversations.list);
   const activeSessionId = useSelector((s: { chat: ChatState }) => s.chat.sessionId);
   const pinnedCount = useSelector((s: RootState) => s.pin.pinned.length);
@@ -56,6 +57,7 @@ export default memo(function Sidebar({
       dispatch(setSessionId(conv.sessionId));
     }
     conv.messages.forEach((m) => dispatch(addMessage(m)));
+    navigate({ name: "chat" });
     onClose();
   };
 
@@ -145,14 +147,15 @@ export default memo(function Sidebar({
             <button
               type="button"
               onClick={() => {
-                dispatch(setDirectoryOpen(true));
+                navigate({ name: "files" });
                 onClose();
               }}
-              className={NAV_ITEM}
+              aria-current={route.name === "files" ? "page" : undefined}
+              className={cn(NAV_ITEM, route.name === "files" && "bg-gold/10 text-gold ring-1 ring-inset ring-gold/40")}
             >
               <span className="flex items-center gap-3">
-                <Building2 className="h-4 w-4 text-stone-400 shrink-0" />
-                <span>{t.topbar.directory}</span>
+                <FolderOpen className={cn("h-4 w-4 shrink-0", route.name === "files" ? "text-gold" : "text-stone-400")} />
+                <span>{t.files.navMyFiles}</span>
               </span>
             </button>
 

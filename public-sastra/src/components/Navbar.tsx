@@ -56,6 +56,7 @@ export function Navbar() {
               { href: "#models", label: t.nav.aiEngine },
               { href: "#demo", label: t.nav.interactiveDemo },
               { href: "#use-cases", label: t.nav.useCases },
+              { href: "#about", label: t.nav.about },
               { href: "#architecture", label: t.nav.architecture },
               { href: "#faq", label: t.nav.faq },
             ].map((item, idx) => (
@@ -116,7 +117,7 @@ export function Navbar() {
               )}
             </div>
 
-            {/* MAIN GET STARTED BUTTON */}
+            {/* MAIN TRY FREE TRIAL BUTTON */}
             <a
               href={CHAT_LOGIN_URL}
               className="flex items-center gap-2 rounded-2xl border border-gold/60 bg-gradient-to-r from-gold via-amber-500 to-amber-700 px-5 py-2.5 text-xs font-bold text-black shadow-lg shadow-gold/20 hover:shadow-gold/30 hover:brightness-110 hover:translate-y-[-1px] active:translate-y-[0px] transition-all cursor-pointer animate-fade-in-up"
@@ -163,6 +164,9 @@ export function Navbar() {
             </a>
             <a href="#use-cases" onClick={() => setMobileOpen(false)} className="hover:text-gold py-1">
               {t.nav.useCases}
+            </a>
+            <a href="#about" onClick={() => setMobileOpen(false)} className="hover:text-gold py-1">
+              {t.nav.about}
             </a>
             <a href="#architecture" onClick={() => setMobileOpen(false)} className="hover:text-gold py-1">
               {t.nav.architecture}

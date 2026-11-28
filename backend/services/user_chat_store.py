@@ -62,6 +62,7 @@ class UserChatStore:
         model: str = "",
         tokens_used: Optional[int] = None,
         tool_calls: Optional[List[dict]] = None,
+        images: Optional[List[str]] = None,
     ) -> None:
         """Store a completed turn. Never raises: the user already has their answer."""
         if not user_message and not ai_response:
@@ -73,6 +74,7 @@ class UserChatStore:
             session_id=session_id,
             user_message=user_message,
             ai_response=ai_response,
+            images=images or [],
             provider=provider,
             model=model or "",
             tokens_used=tokens_used or (len(user_message.split()) + len(ai_response.split())),
@@ -109,6 +111,41 @@ class UserChatStore:
             history.append({"role": "user", "content": t.user_message})
             history.append({"role": "assistant", "content": t.ai_response})
         return history
+
+    async def session_messages(self, session_id: str, user_email: str) -> List[Dict[str, Any]]:
+        """Earlier turns of a session as display messages (oldest first), with images.
+
+        Unlike session_history (model context, text only), this keeps the attached
+        image data URLs so the transcript can re-render previews after re-login.
+        Scoped to the user, so another user's session id reveals nothing.
+        """
+        if not session_id:
+            return []
+        async with self.session_maker() as s:
+            rows = (await s.execute(
+                select(ChatTurnDB)
+                .where(
+                    ChatTurnDB.session_id == session_id,
+                    ChatTurnDB.user_email == user_email.strip().lower(),
+                )
+                .order_by(ChatTurnDB.timestamp.asc())
+            )).scalars().all()
+        messages: List[Dict[str, Any]] = []
+        for t in rows:
+            user_msg: Dict[str, Any] = {
+                "role": "user",
+                "content": t.user_message,
+                "timestamp": t.timestamp,
+            }
+            if t.images:
+                user_msg["images"] = t.images
+            messages.append(user_msg)
+            messages.append({
+                "role": "assistant",
+                "content": t.ai_response,
+                "timestamp": t.timestamp,
+            })
+        return messages
 
     async def clear_session_context(self, session_id: str, user_email: str) -> None:
         """Stop sending a session's turns to the model; the admin transcript keeps them."""

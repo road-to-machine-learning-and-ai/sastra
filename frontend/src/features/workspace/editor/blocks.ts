@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { KHMER_FONT_PRESETS } from "../../../data/fonts";
-import type { BlockStyle, BlockType, Script, WorkspaceBlock, WorkspaceContent } from "../types";
+import type { BlockStyle, BlockType, Paper, PaperSize, Script, WorkspaceBlock, WorkspaceContent } from "../types";
+import { cellHtmls } from "./table";
 
 /** Style each block type starts with (mirrors the backend's transcription defaults). */
 export const TYPE_DEFAULTS: Record<BlockType, BlockStyle> = {
@@ -9,7 +10,38 @@ export const TYPE_DEFAULTS: Record<BlockType, BlockStyle> = {
   body: { fontSize: 15, fontWeight: 400, italic: false, lineHeight: 1.65 },
   caption: { fontSize: 13, fontWeight: 400, italic: true, lineHeight: 1.6 },
   list_item: { fontSize: 15, fontWeight: 400, italic: false, lineHeight: 1.65 },
+  table: { fontSize: 14, fontWeight: 400, italic: false, lineHeight: 1.45 },
 };
+
+/* ───────── Paper ───────── */
+
+/** Paper sizes in mm, portrait. */
+export const PAPER_MM: Record<PaperSize, [number, number]> = {
+  A4: [210, 297],
+  A5: [148, 210],
+  A3: [297, 420],
+  B5: [176, 250],
+  Letter: [215.9, 279.4],
+  Legal: [215.9, 355.6],
+};
+export const PAPER_SIZES = Object.keys(PAPER_MM) as PaperSize[];
+export const DEFAULT_MARGIN_MM = 18;
+export const mmToPx = (mm: number) => (mm * 96) / 25.4;
+
+/** The sheet's size in CSS px at 96 dpi (A4 portrait = 794 × 1123). */
+export function paperPx(paper: Paper): { width: number; height: number } {
+  const [w, h] = PAPER_MM[paper.size] ?? PAPER_MM.A4;
+  const [pw, ph] = paper.orientation === "landscape" ? [h, w] : [w, h];
+  return { width: mmToPx(pw), height: mmToPx(ph) };
+}
+
+/** Files transcribed before papers existed: A4, turned to match the original. */
+export function defaultPaper(originalAspect: number | null): Paper {
+  return { size: "A4", orientation: originalAspect !== null && originalAspect < 0.95 ? "landscape" : "portrait", margin: DEFAULT_MARGIN_MM };
+}
+
+/** A length in px on paper, as CSS that scales with the sheet (`--u` is one paper px, set on each sheet). */
+export const paperLen = (px: number) => `calc(${Math.round(px * 100) / 100} * var(--u))`;
 
 export const BLOCK_TYPES: BlockType[] = ["title", "heading", "body", "caption", "list_item"];
 
@@ -21,12 +53,12 @@ export const FONT_OPTIONS: { label: string; css: string }[] = [
 
 export const HIGHLIGHTS = ["#FDE68A", "#BBF7D0", "#FBCFE8", "#BFDBFE"];
 
-/** The block's look on the edited page. `zoom` is applied by the page container. */
+/** The block's look on the sheet; sizes scale with the sheet (see paperLen). */
 export function blockCss(block: WorkspaceBlock): CSSProperties {
   const s = { ...TYPE_DEFAULTS[block.type], ...block.style };
   return {
     fontFamily: s.fontFamily || "var(--font-khmer)",
-    fontSize: s.fontSize,
+    fontSize: paperLen(s.fontSize ?? 15),
     fontWeight: s.fontWeight,
     fontStyle: s.italic ? "italic" : undefined,
     textDecoration: s.underline ? "underline" : undefined,
@@ -35,7 +67,9 @@ export function blockCss(block: WorkspaceBlock): CSSProperties {
     backgroundColor: s.highlight || undefined,
     lineHeight: s.lineHeight,
     letterSpacing: s.letterSpacing ? `${s.letterSpacing / 100}em` : undefined,
-    marginBottom: s.spacingAfter ?? (block.type === "title" ? 10 : 8),
+    marginTop: s.spacingBefore ? paperLen(s.spacingBefore) : undefined,
+    marginBottom: paperLen(s.spacingAfter ?? (block.type === "title" ? 10 : 8)),
+    marginLeft: s.indent ? paperLen(s.indent) : undefined,
   };
 }
 
@@ -102,9 +136,12 @@ export function htmlToText(html: string): string {
 export function countWords(content: WorkspaceContent | null): number {
   if (!content) return 0;
   let n = 0;
-  for (const p of content.pages) for (const b of p.blocks) n += htmlToText(b.html).split(/\s+/).filter(Boolean).length;
+  for (const p of content.pages) for (const b of p.blocks) n += htmlToText(blockHtml(b)).split(/\s+/).filter(Boolean).length;
   return n;
 }
+
+/** A block's text as one html string (a table's cells joined by spaces). */
+export const blockHtml = (b: WorkspaceBlock) => (b.type === "table" ? cellHtmls(b.table).join(" ") : b.html);
 
 export function detectScript(text: string): Script {
   const khmer = (text.match(/[ក-៿]/g) || []).length;
@@ -126,6 +163,7 @@ export function locate(content: WorkspaceContent, blockId: string | null) {
 /** Immutable update of one block. */
 export function updateBlock(content: WorkspaceContent, blockId: string, fn: (b: WorkspaceBlock) => WorkspaceBlock): WorkspaceContent {
   return {
+    ...content,
     pages: content.pages.map((p) =>
       p.blocks.some((b) => b.id === blockId) ? { ...p, blocks: p.blocks.map((b) => (b.id === blockId ? fn(b) : b)) } : p,
     ),

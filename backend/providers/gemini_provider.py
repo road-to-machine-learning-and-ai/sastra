@@ -20,6 +20,19 @@ logger = logging.getLogger("cambo.providers.gemini")
 # the next candidate rather than blocking the request forever.
 MODEL_TIMEOUT_SECONDS = 20.0
 
+# Substrings that mean "this key/model is rate-limited or unavailable" — when a
+# whole key is exhausted we rotate to the next key rather than failing.
+_RATE_LIMIT_MARKERS = (
+    "429", "resource_exhausted", "quota", "rate limit", "ratelimit",
+    "too many requests", "overloaded", "high demand", "unavailable",
+    "503", "servererror", "404",
+)
+
+
+def _is_rate_limited(exc: BaseException) -> bool:
+    s = str(exc).lower()
+    return any(m in s for m in _RATE_LIMIT_MARKERS)
+
 
 async def _iter_with_timeout(stream, timeout: float):
     """Wrap an async iterator so a stalled upstream stream raises TimeoutError
@@ -56,8 +69,17 @@ class GeminiProvider(BaseProvider):
     def default_model(self) -> str:
         return self._model
 
-    def _get_client(self) -> genai.Client:
-        return genai.Client(api_key=self._api_key)
+    def _keys(self) -> List[str]:
+        """API keys to try in order: the instance key first, then the configured
+        rotation list (so a rate-limited key auto-switches to the next)."""
+        keys: List[str] = []
+        for k in [self._api_key, *settings.gemini_key_list]:
+            if k and k not in keys:
+                keys.append(k)
+        return keys or [""]
+
+    def _get_client(self, api_key: Optional[str] = None) -> genai.Client:
+        return genai.Client(api_key=api_key or self._api_key)
 
     async def ask(
         self,
@@ -70,7 +92,6 @@ class GeminiProvider(BaseProvider):
         use_tools: bool = False,
         response_language: Optional[str] = "km",
     ) -> Dict[str, Any]:
-        client = self._get_client()
         system_instruction = prompt_builder.get_system_prompt(
             mode=mode, rag_context=rag_context, response_language=response_language
         )
@@ -93,14 +114,6 @@ class GeminiProvider(BaseProvider):
 
         contents.append(types.Content(role="user", parts=current_parts))
 
-        if use_tools:
-            return await run_with_tools(
-                client=client,
-                model=self._model,
-                system_instruction=system_instruction,
-                contents=contents,
-            )
-
         # Dynamic vision vs text model selection and temperature
         temp = 0.1 if image_data else settings.gemini_temperature
         config = types.GenerateContentConfig(
@@ -115,40 +128,63 @@ class GeminiProvider(BaseProvider):
             models_to_try = [self._model, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it", "gemini-3.5-flash", "gemini-3.6-flash", "gemini-3.7-flash"]
         unique_models = list(dict.fromkeys(models_to_try))
 
-        last_err = None
-        for m in unique_models:
-            try:
-                resp = await asyncio.wait_for(
-                    client.aio.models.generate_content(
-                        model=m,
+        # Try each API key in turn (rate-limited key -> next key), and within a
+        # key each candidate model.
+        last_err: Optional[BaseException] = None
+        keys = self._keys()
+        for ki, key in enumerate(keys):
+            client = self._get_client(key)
+            if use_tools:
+                try:
+                    return await run_with_tools(
+                        client=client,
+                        model=self._model,
+                        system_instruction=system_instruction,
                         contents=contents,
-                        config=config,
-                    ),
-                    timeout=MODEL_TIMEOUT_SECONDS,
-                )
+                    )
+                except Exception as e:
+                    last_err = e
+                    if _is_rate_limited(e) and ki < len(keys) - 1:
+                        logger.warning("Gemini key #%d rate-limited, rotating to next key", ki + 1)
+                        continue
+                    raise
+            for m in unique_models:
+                try:
+                    resp = await asyncio.wait_for(
+                        client.aio.models.generate_content(
+                            model=m,
+                            contents=contents,
+                            config=config,
+                        ),
+                        timeout=MODEL_TIMEOUT_SECONDS,
+                    )
 
-                tokens = None
-                if resp.usage_metadata and resp.usage_metadata.total_token_count:
-                    tokens = resp.usage_metadata.total_token_count
+                    tokens = None
+                    if resp.usage_metadata and resp.usage_metadata.total_token_count:
+                        tokens = resp.usage_metadata.total_token_count
 
-                return {
-                    "answer": resp.text or "",
-                    "model": m,
-                    "tokens_used": tokens,
-                    "tool_calls": [],
-                    "citations": [],
-                }
-            except asyncio.TimeoutError as e:
-                last_err = e
-                logger.warning("Model %s timed out after %ss, falling back", m, MODEL_TIMEOUT_SECONDS)
-                continue
-            except Exception as e:
-                last_err = e
-                err_str = str(e).lower()
-                if any(k in err_str for k in ["503", "429", "404", "resource_exhausted", "quota", "unavailable", "high demand", "overloaded", "servererror"]):
-                    logger.warning("Model %s hit error/high-demand, falling back: %s", m, e)
+                    return {
+                        "answer": resp.text or "",
+                        "model": m,
+                        "tokens_used": tokens,
+                        "tool_calls": [],
+                        "citations": [],
+                    }
+                except asyncio.TimeoutError as e:
+                    last_err = e
+                    logger.warning("Model %s timed out after %ss, falling back", m, MODEL_TIMEOUT_SECONDS)
                     continue
-                raise e
+                except Exception as e:
+                    last_err = e
+                    if _is_rate_limited(e):
+                        logger.warning("Model %s hit error/high-demand, falling back: %s", m, e)
+                        # If this was the last model for this key, try the next key.
+                        break
+                    raise e
+            # If every model for this key was rate-limited and another key exists, rotate.
+            if ki < len(keys) - 1 and last_err is not None and _is_rate_limited(last_err):
+                logger.warning("Gemini key #%d exhausted, rotating to next key", ki + 1)
+                continue
         raise last_err
 
     async def ask_stream(
@@ -161,7 +197,6 @@ class GeminiProvider(BaseProvider):
         rag_context: Optional[str] = None,
         response_language: Optional[str] = "km",
     ) -> AsyncGenerator[str, None]:
-        client = self._get_client()
         system_instruction = prompt_builder.get_system_prompt(
             mode=mode, rag_context=rag_context, response_language=response_language
         )
@@ -198,41 +233,53 @@ class GeminiProvider(BaseProvider):
         unique_models = list(dict.fromkeys(models_to_try))
 
         success = False
-        last_err = None
-        for m in unique_models:
-            got_any_chunk = False
-            try:
-                response_stream = await asyncio.wait_for(
-                    client.aio.models.generate_content_stream(
-                        model=m,
-                        contents=contents,
-                        config=config,
-                    ),
-                    timeout=MODEL_TIMEOUT_SECONDS,
-                )
+        last_err: Optional[BaseException] = None
+        keys = self._keys()
+        for ki, key in enumerate(keys):
+            client = self._get_client(key)
+            for m in unique_models:
+                got_any_chunk = False
+                try:
+                    response_stream = await asyncio.wait_for(
+                        client.aio.models.generate_content_stream(
+                            model=m,
+                            contents=contents,
+                            config=config,
+                        ),
+                        timeout=MODEL_TIMEOUT_SECONDS,
+                    )
 
-                async for chunk in _iter_with_timeout(response_stream, MODEL_TIMEOUT_SECONDS):
-                    if chunk.text:
-                        got_any_chunk = True
-                        yield chunk.text
-                success = True
-                break
-            except asyncio.TimeoutError as e:
-                last_err = e
-                if got_any_chunk:
-                    # Already streamed partial content to the client; treat as done
-                    # rather than retrying (which would duplicate/confuse output).
+                    async for chunk in _iter_with_timeout(response_stream, MODEL_TIMEOUT_SECONDS):
+                        if chunk.text:
+                            got_any_chunk = True
+                            yield chunk.text
                     success = True
                     break
-                logger.warning("Stream model %s timed out after %ss with no output, falling back", m, MODEL_TIMEOUT_SECONDS)
-                continue
-            except Exception as e:
-                last_err = e
-                err_str = str(e).lower()
-                if any(k in err_str for k in ["503", "429", "404", "resource_exhausted", "quota", "unavailable", "high demand", "overloaded", "servererror"]):
-                    logger.warning("Stream model %s unavailable/overloaded, falling back: %s", m, e)
+                except asyncio.TimeoutError as e:
+                    last_err = e
+                    if got_any_chunk:
+                        # Already streamed partial content to the client; treat as done
+                        # rather than retrying (which would duplicate/confuse output).
+                        success = True
+                        break
+                    logger.warning("Stream model %s timed out after %ss with no output, falling back", m, MODEL_TIMEOUT_SECONDS)
                     continue
-                raise e
+                except Exception as e:
+                    last_err = e
+                    if got_any_chunk:
+                        # Partial output already sent; don't retry (would duplicate).
+                        success = True
+                        break
+                    if _is_rate_limited(e):
+                        logger.warning("Stream model %s unavailable/overloaded, falling back: %s", m, e)
+                        break  # try next key (or give up if last)
+                    raise e
+            if success:
+                break
+            # Every model for this key was rate-limited; rotate to the next key.
+            if ki < len(keys) - 1 and last_err is not None and _is_rate_limited(last_err):
+                logger.warning("Gemini stream key #%d exhausted, rotating to next key", ki + 1)
+                continue
 
         if not success and last_err:
             raise last_err

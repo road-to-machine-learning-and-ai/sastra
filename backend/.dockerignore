@@ -19,6 +19,7 @@ data/generated_images/
 data/rag/
 data/.jwt_secret
 data/.cache/
+data/workspace/
 
 # Not needed at runtime
 tests/

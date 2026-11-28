@@ -11,7 +11,9 @@ import {
   persistChat,
   resetChat,
   clearAttachments,
+  setWorkspaceDocs,
   switchUserChat,
+  setMessages,
   type ChatState,
 } from "./features/chat/chatSlice";
 import { setMode } from "./features/modes/modesSlice";
@@ -20,8 +22,11 @@ import { switchUserPins } from "./features/pin/pinSlice";
 import {
   useClearSessionMutation,
   useCheckHealthQuery,
+  useGetMessagesQuery,
 } from "./features/chat/chatApi";
 import { API_BASE, authHeaders } from "./config/api";
+import { navigate, useRoute } from "./lib/route";
+import { cn } from "./lib/utils";
 import Sidebar from "./components/Sidebar";
 import Topbar from "./components/Topbar";
 import ChatContainer from "./components/ChatContainer";
@@ -30,7 +35,6 @@ import WelcomeScreen from "./components/WelcomeScreen";
 import {
   LazyAgentPanel,
   LazyAuthModal,
-  LazyDirectoryPanel,
   LazyDocumentsPanel,
   LazyPinnedMessagesDrawer,
   LazySettingsModal,
@@ -43,15 +47,20 @@ import type { RootState } from "./store";
 
 // Only signed-out visitors need the login screen, so it ships as its own chunk.
 const LoginPage = lazy(() => import("./features/auth/LoginPage"));
+// The Files workspace and its editor (with pdf.js) load only when opened.
+const FilesView = lazy(() => import("./features/workspace/FilesView"));
+const EditorView = lazy(() => import("./features/workspace/editor/EditorView"));
 
 export default function App() {
   const dispatch = useDispatch();
+  const route = useRoute();
   const { sessionId, messages, isStreaming } = useSelector(
     (state: { chat: ChatState }) => state.chat,
   );
   const attachments = useSelector((s: RootState) => s.chat.attachments);
   const useTools = useSelector((s: RootState) => s.chat.useTools);
   const selectedDocs = useSelector((s: RootState) => s.documents.selected);
+  const workspaceDocs = useSelector((s: RootState) => s.chat.workspaceDocs);
   const currentMode = useSelector((s: RootState) => s.modes.current);
   const currentProvider = useSelector((s: RootState) => s.provider.current);
   const currentModel = useSelector((s: RootState) => s.provider.currentModel);
@@ -110,6 +119,24 @@ export default function App() {
     dispatch(switchUserConversations(userEmail));
     dispatch(switchUserPins(userEmail));
   }, [currentUser?.email, dispatch]);
+
+  // After login (or switching user), restore the transcript from the server so
+  // image attachments — stripped from the localStorage cache — reappear. Fetch
+  // once per session; skip while streaming so a live reply isn't clobbered.
+  const hydratedSessionRef = useRef<string | null>(null);
+  const shouldHydrate = !!sessionId && !isStreaming && isAuthenticated;
+  const { data: restored } = useGetMessagesQuery(sessionId ?? "", {
+    skip: !shouldHydrate || hydratedSessionRef.current === sessionId,
+  });
+  useEffect(() => {
+    if (restored && restored.session_id === sessionId && hydratedSessionRef.current !== sessionId) {
+      hydratedSessionRef.current = sessionId;
+      // Only replace when the server actually has turns (don't wipe a newer local cache).
+      if (restored.messages.length > 0) {
+        dispatch(setMessages(restored.messages));
+      }
+    }
+  }, [restored, sessionId, dispatch]);
 
   const fontFamilyId = useSelector((s: RootState) => s.theme.fontFamilyId);
 
@@ -180,7 +207,8 @@ export default function App() {
   }, []);
 
   const handleSend = useCallback(
-    async (text: string) => {
+    /** `workspaceFileIds` overrides the attached Files documents (picking one sends at once, before state updates). */
+    async (text: string, opts?: { workspaceFileIds?: string[] }) => {
       const trimmed = text.trim();
       const currentAttachments = attachments.map((a) => a.dataUrl);
 
@@ -227,6 +255,7 @@ export default function App() {
             use_tools: useTools,
             selected_document_ids: selectedDocs,
             document_ids: selectedDocs,
+            workspace_file_ids: opts?.workspaceFileIds ?? workspaceDocs.map((d) => d.id),
             mode: currentMode,
             // "auto" = reply in the language the user wrote in (the backend matches it).
             response_language: replyLanguage,
@@ -266,6 +295,9 @@ export default function App() {
           dispatch(setStreaming(false));
           return;
         }
+
+        // The selected workspace document belongs to this send, not the next prompt.
+        dispatch(setWorkspaceDocs([]));
 
         const decoder = new TextDecoder();
         let buffer = "";
@@ -326,7 +358,7 @@ export default function App() {
         dispatch(persistChat());
       }
     },
-    [dispatch, sessionId, attachments, currentProvider, currentModel, useTools, selectedDocs, currentMode, replyLanguage],
+    [dispatch, sessionId, attachments, currentProvider, currentModel, useTools, selectedDocs, workspaceDocs, currentMode, replyLanguage],
   );
 
   const handleStop = useCallback(() => {
@@ -350,6 +382,7 @@ export default function App() {
     }
     dispatch(resetChat(currentUser?.email));
     dispatch(setMode("chat"));
+    navigate({ name: "chat" });
     toast.success("New chat started", { duration: 2000 });
   }, [dispatch, sessionId, clearSession, messages, currentUser?.email]);
 
@@ -486,10 +519,19 @@ export default function App() {
           onNewChat={handleNewChat}
         />
 
+        {/* My files (the chat stays mounted underneath, so its scroll state survives) */}
+        {route.name === "files" && (
+          <div className="relative z-10 min-h-0 flex-1 bg-basalt/70 backdrop-blur-sm">
+            <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>}>
+              <FilesView folderId={route.folderId} />
+            </Suspense>
+          </div>
+        )}
+
         {/* Chat Stream / Message Feed */}
         <div
           ref={scrollRef}
-          className="relative z-10 flex-1 overflow-y-auto scrollbar-thin px-3 sm:px-6 py-4 sm:py-6"
+          className={cn("relative z-10 flex-1 overflow-y-auto scrollbar-thin px-3 sm:px-6 py-4 sm:py-6", route.name !== "chat" && "hidden")}
         >
           {messages.length === 0 ? (
             <WelcomeScreen onPick={(q) => handleSend(q)} />
@@ -503,7 +545,7 @@ export default function App() {
         </div>
 
         {/* Floating Scroll to bottom button */}
-        {showScrollBtn && messages.length > 0 && (
+        {showScrollBtn && messages.length > 0 && route.name === "chat" && (
           <button
             type="button"
             onClick={scrollToBottom}
@@ -515,7 +557,7 @@ export default function App() {
         )}
 
         {/* Bottom Chat Input */}
-        <div className="relative z-10">
+        <div className={cn("relative z-10", route.name !== "chat" && "hidden")}>
           <ChatInput
             onSend={handleSend}
             onStop={handleStop}
@@ -526,8 +568,14 @@ export default function App() {
         </div>
       </main>
 
+      {/* Document editor: full screen over the app */}
+      {route.name === "edit" && (
+        <Suspense fallback={<div className="fixed inset-0 z-[60] flex items-center justify-center bg-basalt"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>}>
+          <EditorView key={route.fileId} fileId={route.fileId} />
+        </Suspense>
+      )}
+
       {/* Modals & Drawers */}
-      <LazyDirectoryPanel />
       <LazyDocumentsPanel open={docsOpen} onClose={() => setDocsOpen(false)} />
       <LazyPinnedMessagesDrawer open={pinsOpen} onClose={() => setPinsOpen(false)} />
       <LazyAgentPanel />

@@ -5,7 +5,6 @@ import { makeStore } from "../../store";
 import { setAuthCredentials, type UserProfile } from "../../features/auth/authSlice";
 import { setResponseLanguage } from "../../features/chat/chatSlice";
 import SettingsModal from "../SettingsModal";
-import Sidebar from "../Sidebar";
 import ChatInput from "../ChatInput";
 
 const guest: UserProfile = { id: "guest-1", email: "guest-1@guest.sastra.ai", name: "Guest", role: "guest", createdAt: 0 };
@@ -79,19 +78,6 @@ describe("SettingsModal", () => {
     expect(store.getState().conversations.list).toHaveLength(1); // nothing deleted yet
     fireEvent.click(screen.getByRole("button", { name: "Delete all" }));
     expect(store.getState().conversations.list).toHaveLength(0);
-  });
-});
-
-describe("Directory", () => {
-  it("opens from the sidebar", () => {
-    const store = setup();
-    render(
-      <Provider store={store}>
-        <Sidebar open collapsed={false} onClose={noop} onToggleCollapse={noop} onOpenDocs={noop} onOpenPins={noop} />
-      </Provider>,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Directory" }));
-    expect(store.getState().directory.open).toBe(true);
   });
 });
 

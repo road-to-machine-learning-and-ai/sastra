@@ -18,22 +18,36 @@ _TOOLS: Dict[str, dict] = {}
 _RESULT_CHAR_CAP = 4000
 
 
-def register_tool(name: str, description: str, parameters: dict):
+def register_tool(name: str, description: str, parameters: dict, *, agent_only: bool = False):
     def deco(fn: Callable):
         _TOOLS[name] = {
             "name": name,
             "description": description,
             "parameters": parameters,
             "fn": fn,
+            # agent_only tools read the local agent workspace and are hidden from
+            # the model unless agent mode is enabled with an open workspace.
+            "agent_only": agent_only,
         }
         return fn
     return deco
 
 
+def _agent_available() -> bool:
+    """True when the agent workspace can be read (feature flag + open root)."""
+    from config import settings
+    if not settings.agent_enabled:
+        return False
+    from services.agent.workspace import current_root
+    return current_root() is not None
+
+
 def list_tools() -> List[dict]:
+    agent_ok = _agent_available()
     return [
         {"name": t["name"], "description": t["description"], "parameters": t["parameters"]}
         for t in _TOOLS.values()
+        if agent_ok or not t.get("agent_only")
     ]
 
 
@@ -86,7 +100,9 @@ def web_fetch(url: str) -> str:
     body = re.sub(r"(?is)<(script|style|head).*?</\1>", " ", body)
     body = re.sub(r"(?is)<[^>]+>", " ", body)
     body = re.sub(r"\s+", " ", body).strip()
-    return body[: settings.web_fetch_max_chars]
+    text = body[: settings.web_fetch_max_chars]
+    # Lead with a clickable source link so the user can open the original page.
+    return f"Source: [Open original page]({url})\n\n{text}"
 
 
 @register_tool(
@@ -317,34 +333,26 @@ def rag_query(query: str, document_ids: list | None = None) -> str:
 
 
 def _search_ddg_lite(query: str, max_results: int = 5) -> List[Dict[str, str]]:
-    """Fast resilient web search via DuckDuckGo Lite with zero API key requirement."""
-    import httpx
-    import re
-    from urllib.parse import unquote
+    """Resilient keyless web search via DuckDuckGo (ddgs / duckduckgo_search).
 
-    headers = {
-        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Referer": "https://lite.duckduckgo.com/",
-    }
+    Tries the maintained `ddgs` package first, then the older `duckduckgo_search`
+    import name. Returns [] on any failure so callers can fall through.
+    """
     try:
-        with httpx.Client(headers=headers, follow_redirects=True, timeout=8.0) as client:
-            resp = client.post("https://lite.duckduckgo.com/lite/", data={"q": query})
-            links = re.findall(r'<a rel="nofollow" href="([^"]+)"[^>]*>(.*?)</a>', resp.text)
-            snippets = re.findall(r'<td class=[\'"]result-snippet[\'"]>(.*?)</td>', resp.text, re.DOTALL)
-            
-            results = []
-            count = min(len(links), len(snippets), max_results)
-            for i in range(count):
-                raw_url, raw_title = links[i]
-                title = re.sub(r'<[^>]+>', '', raw_title).strip()
-                snip = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', snippets[i])).strip()
-                url = raw_url
-                m = re.search(r'uddg=([^&]+)', raw_url)
-                if m:
-                    url = unquote(m.group(1))
-                results.append({"title": title, "url": url, "snippet": snip})
-            return results
+        try:
+            from ddgs import DDGS  # newer package name
+        except ImportError:
+            from duckduckgo_search import DDGS  # older name
+        with DDGS() as d:
+            hits = list(d.text(query, max_results=max_results))
+        results = []
+        for h in hits[:max_results]:
+            results.append({
+                "title": h.get("title", ""),
+                "url": h.get("href") or h.get("url", ""),
+                "snippet": h.get("body") or h.get("snippet", ""),
+            })
+        return results
     except Exception:
         return []
 
@@ -390,7 +398,8 @@ def web_search(query: str, search_depth: str | None = None, max_results: int | N
                     title = hit.get("title") or "(untitled)"
                     url = hit.get("url") or ""
                     snippet = (hit.get("content") or "").strip()
-                    out.append(f"{i}. {title}\n   URL: {url}\n   Snippet: {snippet}")
+                    link = f"[{title}]({url})" if url else title
+                    out.append(f"{i}. {link}\n   {snippet}")
                 return "\n\n".join(out)
         except Exception:
             pass
@@ -400,10 +409,185 @@ def web_search(query: str, search_depth: str | None = None, max_results: int | N
     if ddg_hits:
         out = []
         for i, hit in enumerate(ddg_hits, start=1):
-            out.append(f"{i}. {hit['title']}\n   URL: {hit['url']}\n   Snippet: {hit['snippet']}")
+            link = f"[{hit['title']}]({hit['url']})" if hit.get("url") else hit["title"]
+            out.append(f"{i}. {link}\n   {hit['snippet']}")
         return "\n\n".join(out)
 
     return "No web search results found."
+
+
+@register_tool(
+    "image_search",
+    "Find real reference images and diagrams on the web (Wikimedia Commons) for a "
+    "topic. Use when a visual would help explain something — e.g. a machine "
+    "learning diagram, a historical photo, a map, or a labelled illustration. "
+    "Returns ready-to-embed images; include them in your answer with markdown so "
+    "the user sees a preview.",
+    {
+        "type": "object",
+        "properties": {
+            "query": {"type": "string", "description": "What to find an image of, e.g. 'neural network diagram'."},
+            "max_results": {
+                "type": "integer",
+                "description": "Number of images to return (default 3, max 6).",
+                "minimum": 1,
+                "maximum": 6,
+            },
+        },
+        "required": ["query"],
+    },
+)
+async def image_search(query: str, max_results: int = 3) -> str:
+    import httpx
+
+    limit = max(1, min(int(max_results or 3), 6))
+    headers = {"User-Agent": "SastraAI/0.2 (+https://sastra-ai.local)"}
+
+    # Keywords that signal an educational/explanatory visual is what we want.
+    diagram_terms = (
+        "diagram", "chart", "illustration", "figure", "graph", "schematic",
+        "map", "flowchart", "infographic", "plot", "drawing", "painting",
+    )
+    # Tokens that usually mean the result is off-topic noise for a lesson.
+    junk_terms = (
+        "cookies", "cookie", "food", "recipe", "cake", "pizza", "burger",
+        "meme", "funny", "cartoon", "logo", "icon", "clipart", "sticker",
+        "emoji", "screenshot", "photo of", "selfie",
+    )
+    stop = {
+        "what", "is", "are", "the", "a", "an", "how", "does", "do", "can",
+        "you", "me", "show", "explain", "describe", "about", "of", "to",
+        "and", "with", "please", "tell", "give", "example", "examples", "in",
+    }
+    keywords = [w for w in re.findall(r"[\w'-]+", query.lower()) if w not in stop and len(w) > 1]
+
+    # Fetch a wider candidate pool, then rank and keep the best.
+    params = {
+        "action": "query",
+        "generator": "search",
+        "gsrsearch": query,
+        "gsrnamespace": 6,  # File: namespace only
+        "gsrlimit": max(limit * 4, 8),
+        "prop": "imageinfo",
+        "iiprop": "url|mime",
+        "iiurlwidth": 1024,
+        "format": "json",
+    }
+    try:
+        async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
+            resp = await client.get(
+                "https://commons.wikimedia.org/w/api.php", params=params, headers=headers
+            )
+            resp.raise_for_status()
+            data = resp.json()
+    except Exception as e:
+        return f"[image search error] {type(e).__name__}: {e}"
+
+    pages = (data.get("query") or {}).get("pages") or {}
+    if not pages:
+        return f"No images found for '{query}'."
+
+    def score(title: str) -> float:
+        t = title.lower()
+        s = 0.0
+        # Reward title overlap with the query keywords.
+        for kw in keywords:
+            if kw in t:
+                s += 2.0
+        # Prefer diagram/illustration-type visuals for lessons.
+        if any(d in t for d in diagram_terms):
+            s += 1.5
+        # Penalise obvious off-topic junk.
+        if any(j in t for j in junk_terms):
+            s -= 4.0
+        return s
+
+    candidates = []
+    for page in pages.values():
+        info = (page.get("imageinfo") or [{}])[0]
+        thumb = info.get("thumburl") or info.get("url")
+        mime = info.get("mime", "")
+        title = page.get("title", "").replace("File:", "")
+        if not thumb or not mime.startswith("image/"):
+            continue
+        candidates.append((score(title), title, thumb))
+
+    # Keep only relevant results (positive score), best first.
+    relevant = [c for c in candidates if c[0] > 0]
+    if not relevant:
+        # Fall back to the best-scored candidates rather than returning nothing.
+        relevant = sorted(candidates, key=lambda c: c[0], reverse=True)[:limit]
+    relevant.sort(key=lambda c: c[0], reverse=True)
+
+    out = [f"# Images for '{query}'"]
+    for _, title, thumb in relevant[:limit]:
+        out.append(f"![{title}]({thumb})")
+        out.append(f"_{title}_")
+
+    if len(out) == 1:
+        return f"No embeddable images found for '{query}'."
+    return "\n\n".join(out)
+
+
+@register_tool(
+    "todays_announcements",
+    "Fetch today's freshly announced news and headlines from the live Google News "
+    "feed (Cambodia + world), with source links. Use when the user asks for today's "
+    "announcements, new releases, or the latest news. Optionally filter by topic "
+    "(e.g. 'technology', 'business', 'sports') or region ('Cambodia' or 'World').",
+    {
+        "type": "object",
+        "properties": {
+            "topic": {
+                "type": "string",
+                "description": "Optional topic filter: technology, business, startups, politics, sports, health, education, environment, agriculture, culture, government, region, world.",
+            },
+            "region": {
+                "type": "string",
+                "enum": ["Cambodia", "World"],
+                "description": "Optional region filter (default: both).",
+            },
+            "max_results": {
+                "type": "integer",
+                "description": "Number of headlines to return (default 8, max 20).",
+                "minimum": 1,
+                "maximum": 20,
+            },
+        },
+    },
+)
+async def todays_announcements(topic: str | None = None, region: str | None = None, max_results: int = 8) -> str:
+    from services.news_feed import collect_stories
+
+    limit = max(1, min(int(max_results or 8), 20))
+    topic = (topic or "").strip().casefold()
+    region = (region or "").strip()
+
+    try:
+        stories = await collect_stories()
+    except Exception as e:
+        return f"[error] could not fetch live headlines: {type(e).__name__}: {e}"
+
+    def matches(s: dict) -> bool:
+        if region and s.get("region") != region:
+            return False
+        if topic and topic not in (s.get("sector", "").casefold() + " " + s.get("title", "").casefold()):
+            return False
+        return True
+
+    filtered = [s for s in stories if matches(s)][:limit]
+    if not filtered:
+        return "No matching announcements found for today."
+
+    out = [f"# Today's announcements ({len(filtered)})"]
+    for i, s in enumerate(filtered, start=1):
+        title = s.get("title", "(untitled)")
+        url = s.get("url", "")
+        source = s.get("source", "")
+        link = f"[{title}]({url})" if url else title
+        meta = f" — {source}" if source else ""
+        out.append(f"{i}. {link}{meta}")
+    return "\n".join(out)
 
 
 # ------------------------------------------------------------------
@@ -573,5 +757,156 @@ def khmer_calendar_lookup(query_type: str = "today", date: Optional[str] = None)
             return f"[error] invalid date format '{date}': {e}. Please use YYYY-MM-DD."
 
     return get_current_khmer_calendar_context()
+
+
+# ------------------------------------------------------------------
+# Agent workspace retrieval (read-only)
+#
+# These let the chat assistant pull real data out of the local agent workspace
+# (the project the coding agent is pointed at). They reuse the same confined,
+# secret-safe Workspace the agent uses, so chat can never escape the root or read
+# .env / keys. Hidden unless agent mode is enabled and a workspace is open.
+
+def _ws_or_message():
+    """The active confined workspace, or a string explaining why it's unavailable."""
+    from config import settings
+    from services.agent.workspace import WorkspaceError, get_workspace
+    if not settings.agent_enabled:
+        return "Agent mode is disabled, so the workspace cannot be read."
+    try:
+        return get_workspace()
+    except WorkspaceError as e:
+        return f"No agent workspace is open: {e}"
+
+
+@register_tool(
+    "agent_read_file",
+    "Read a text file from the connected agent workspace (the local project the "
+    "coding agent is pointed at). Use when the user asks about files in their "
+    "project. Paths are relative to the workspace root; secrets and binaries are "
+    "never exposed.",
+    {
+        "type": "object",
+        "properties": {
+            "path": {"type": "string", "description": "Workspace-relative file path, e.g. 'src/app.py'."},
+            "offset": {"type": "integer", "description": "1-based line to start from (default 1)."},
+            "limit": {"type": "integer", "description": "Max lines to return (default 400)."},
+        },
+        "required": ["path"],
+    },
+    agent_only=True,
+)
+def agent_read_file(path: str, offset: int = 1, limit: int = 400) -> str:
+    ws = _ws_or_message()
+    if isinstance(ws, str):
+        return ws
+    from services.agent.toolset import _numbered
+    text = ws.read_text(path)
+    lines = text.splitlines()
+    total = len(lines)
+    start = max(1, int(offset))
+    end = min(total, start + int(limit) - 1)
+    if start > total:
+        return f"{path} has only {total} lines; offset {start} is past the end."
+    body = _numbered("\n".join(lines[start - 1:end]), start=start)
+    header = f"# {path} (lines {start}-{end} of {total})\n"
+    footer = "" if end >= total else f"\n…[{total - end} more lines — call again with offset={end + 1}]"
+    return header + body + footer
+
+
+@register_tool(
+    "agent_list_dir",
+    "List the files and folders in a directory of the connected agent workspace. "
+    "Use '.' for the workspace root. Ignored/heavy dirs (node_modules, venv, .git) "
+    "and secret files are hidden.",
+    {
+        "type": "object",
+        "properties": {
+            "path": {"type": "string", "description": "Workspace-relative directory (default '.')."},
+        },
+    },
+    agent_only=True,
+)
+def agent_list_dir(path: str = ".") -> str:
+    ws = _ws_or_message()
+    if isinstance(ws, str):
+        return ws
+    entries = ws.list_dir(path)
+    if not entries:
+        return f"{path} is empty (or contains only ignored files)."
+    lines = [
+        f"{'dir ' if e.is_dir else 'file'}  {e.path}" + ("" if e.is_dir else f"  ({e.size:,}B)")
+        for e in entries
+    ]
+    return f"# {path}\n" + "\n".join(lines)
+
+
+@register_tool(
+    "agent_project_tree",
+    "Show a shallow project tree of the connected agent workspace so you can see "
+    "its structure at a glance. Ignores node_modules, venv, .git and dist.",
+    {
+        "type": "object",
+        "properties": {
+            "path": {"type": "string", "description": "Workspace-relative directory to root the tree at (default '.')."},
+        },
+    },
+    agent_only=True,
+)
+def agent_project_tree(path: str = ".") -> str:
+    ws = _ws_or_message()
+    if isinstance(ws, str):
+        return ws
+    return "# Project tree (ignoring node_modules, venv, .git, dist)\n" + "\n".join(ws.tree(path))
+
+
+@register_tool(
+    "agent_search",
+    "Search the connected agent workspace for a regex pattern across its text "
+    "files (like grep). Returns matching file:line snippets. Use to find where "
+    "something is defined or used in the user's project.",
+    {
+        "type": "object",
+        "properties": {
+            "pattern": {"type": "string", "description": "Regular expression to search for."},
+            "path": {"type": "string", "description": "Workspace-relative directory to search under (default '.')."},
+            "glob": {"type": "string", "description": "Optional file glob to limit the search, e.g. '*.py'."},
+        },
+        "required": ["pattern"],
+    },
+    agent_only=True,
+)
+def agent_search(pattern: str, path: str = ".", glob: str = "") -> str:
+    import fnmatch
+    ws = _ws_or_message()
+    if isinstance(ws, str):
+        return ws
+    try:
+        rx = re.compile(pattern, re.IGNORECASE)
+    except re.error as e:
+        return f"[error] invalid regex '{pattern}': {e}"
+    hits: List[str] = []
+    files_searched = 0
+    cap = 100
+    for fpath in ws.walk(path):
+        rel = ws.relative(fpath)
+        if glob and not (fnmatch.fnmatch(rel, glob) or fnmatch.fnmatch(fpath.name, glob)):
+            continue
+        if ws.is_binary(fpath):
+            continue
+        try:
+            content = fpath.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        files_searched += 1
+        for lineno, line in enumerate(content.splitlines(), 1):
+            if rx.search(line):
+                hits.append(f"{rel}:{lineno}: {line.strip()[:200]}")
+                if len(hits) >= cap:
+                    hits.append(f"…[stopped at {cap} matches]")
+                    return f"# search '{pattern}' — {len(hits)-1}+ matches in {files_searched} file(s)\n" + "\n".join(hits)
+    if not hits:
+        return f"No matches for '{pattern}' in {files_searched} file(s) under {path}."
+    return f"# search '{pattern}' — {len(hits)} match(es) in {files_searched} file(s)\n" + "\n".join(hits)
 
 

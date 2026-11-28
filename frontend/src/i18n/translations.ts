@@ -79,6 +79,18 @@ export interface TranslationSchema {
     stopGenerating: string;
     clearInput: string;
     slashTitle: string;
+    docsFolders: string;
+    docsBack: string;
+    docsNoFolders: string;
+    docsOpenFiles: string;
+    docsEmptyFolder: string;
+    docsNotReady: string;
+    docsFailed: string;
+    docsNoMatch: string;
+    summarizeDoc: string;
+    askingAbout: string;
+    removeDoc: string;
+    docsHint: string;
   };
   files: {
     navMyFiles: string;
@@ -139,6 +151,7 @@ export interface TranslationSchema {
     underline: string;
     textColor: string;
     highlight: string;
+    align: string;
     alignLeft: string;
     alignCenter: string;
     alignRight: string;
@@ -191,6 +204,90 @@ export interface TranslationSchema {
     edited: string;
     folders: string;
     moveTo: string;
+    originalUnavailable: string;
+    onePage: string;
+    oneFile: string;
+    searchPlaceholder: string;
+    statFiles: string;
+    statSize: string;
+    statUpdated: string;
+    selectAll: string;
+    selected: string;
+    deleteSelected: string;
+    deleteSelectedConfirm: string;
+    viewGrid: string;
+    viewList: string;
+    sortBy: string;
+    sortNameAsc: string;
+    sortNameDesc: string;
+    sortNewest: string;
+    sortOldest: string;
+    sortSize: string;
+    filter: string;
+    filterAll: string;
+    filterReady: string;
+    filterProcessing: string;
+    filterFailed: string;
+    filterImages: string;
+    filterPdfs: string;
+    showingRange: string;
+    perPage: string;
+    prevPage: string;
+    nextPage: string;
+    uploadFolder: string;
+    skippedFiles: string;
+    moreActions: string;
+    downloadOriginal: string;
+    retranscribe: string;
+    retranscribeConfirm: string;
+    noMatches: string;
+    toolSelect: string;
+    toolRegion: string;
+    toolText: string;
+    toolSelectHint: string;
+    toolRegionHint: string;
+    toolTextHint: string;
+    pagesPanel: string;
+    addPage: string;
+    hidePages: string;
+    showPages: string;
+    fullscreen: string;
+    exitFullscreen: string;
+    bulletList: string;
+    typeTable: string;
+    insert: string;
+    insertText: string;
+    insertTable: string;
+    insertRect: string;
+    insertEllipse: string;
+    insertLine: string;
+    paper: string;
+    portrait: string;
+    landscape: string;
+    marginMm: string;
+    pageSettings: string;
+    pageOverflow: string;
+    tableSection: string;
+    rowAbove: string;
+    rowBelow: string;
+    colLeft: string;
+    colRight: string;
+    deleteRow: string;
+    deleteColumn: string;
+    headerRow: string;
+    cellLabel: string;
+    shapeSection: string;
+    shapeRect: string;
+    shapeEllipse: string;
+    shapeLine: string;
+    strokeColour: string;
+    fillColour: string;
+    noFill: string;
+    strokeWidth: string;
+    flipLine: string;
+    deleteShape: string;
+    tableNoAi: string;
+    folderActions: string;
   };
   message: {
     thinking: string;
@@ -400,7 +497,19 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       sendMessage: "ផ្ញើសារ (Enter)",
       stopGenerating: "បញ្ឈប់ការបង្កើត",
       clearInput: "សម្អាតប្រអប់អក្សរ",
-      slashTitle: "Directory & ផ្លូវកាត់បញ្ជា",
+      slashTitle: "ឯកសាររបស់ខ្ញុំ",
+      docsFolders: "ថតឯកសាររបស់អ្នក — ជ្រើសឯកសារមួយដើម្បីសង្ខេប",
+      docsBack: "ត្រឡប់ទៅថត",
+      docsNoFolders: "មិនទាន់មានថតទេ។ សូមផ្ទុកឯកសារឡើងក្នុង «ឯកសាររបស់ខ្ញុំ» ជាមុនសិន។",
+      docsOpenFiles: "បើកឯកសាររបស់ខ្ញុំ",
+      docsEmptyFolder: "ថតនេះមិនទាន់មានឯកសារទេ។",
+      docsNotReady: "កំពុងចម្លងអត្ថបទ…",
+      docsFailed: "ការចម្លងបរាជ័យ",
+      docsNoMatch: "រកមិនឃើញ «{q}» ទេ។",
+      summarizeDoc: "សូមសង្ខេបឯកសារ «{name}»៖ ចំណុចសំខាន់ៗ ព័ត៌មានគន្លឹះ (ឈ្មោះ កាលបរិច្ឆេទ លេខ) និងគោលបំណងរបស់ឯកសារ។",
+      askingAbout: "កំពុងសួរអំពី",
+      removeDoc: "ដកឯកសារចេញ",
+      docsHint: "វាយ / ដើម្បីជ្រើសឯកសារពីថតរបស់អ្នក",
     },
     files: {
       navMyFiles: "ឯកសាររបស់ខ្ញុំ",
@@ -461,6 +570,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       underline: "គូសបន្ទាត់ក្រោម",
       textColor: "ពណ៌អក្សរ",
       highlight: "ពណ៌បន្លិច",
+      align: "ការតម្រឹម",
       alignLeft: "តម្រឹមឆ្វេង",
       alignCenter: "តម្រឹមកណ្តាល",
       alignRight: "តម្រឹមស្តាំ",
@@ -513,6 +623,90 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       edited: "កែសម្រួល",
       folders: "ថតឯកសារ",
       moveTo: "ផ្លាស់ទីទៅ",
+      originalUnavailable: "មិនអាចបង្ហាញឯកសារដើមបានទេ។",
+      onePage: "១ ទំព័រ",
+      oneFile: "១ ឯកសារ",
+      searchPlaceholder: "ស្វែងរកឯកសារ… (ឧ. 1.jpg)",
+      statFiles: "ឯកសារ",
+      statSize: "ទំហំសរុប",
+      statUpdated: "ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ",
+      selectAll: "ជ្រើសរើសទាំងអស់",
+      selected: "បានជ្រើសរើស {n}",
+      deleteSelected: "លុបដែលបានជ្រើសរើស",
+      deleteSelectedConfirm: "លុបឯកសារ {n}? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។",
+      viewGrid: "ក្រឡា",
+      viewList: "បញ្ជី",
+      sortBy: "តម្រៀប",
+      sortNameAsc: "ឈ្មោះ (A–Z)",
+      sortNameDesc: "ឈ្មោះ (Z–A)",
+      sortNewest: "ថ្មីបំផុតមុន",
+      sortOldest: "ចាស់បំផុតមុន",
+      sortSize: "ធំបំផុតមុន",
+      filter: "តម្រង",
+      filterAll: "ឯកសារទាំងអស់",
+      filterReady: "រួចរាល់",
+      filterProcessing: "កំពុងចម្លង",
+      filterFailed: "បរាជ័យ",
+      filterImages: "រូបភាព",
+      filterPdfs: "PDF",
+      showingRange: "បង្ហាញ {from}–{to} នៃ {total}",
+      perPage: "{n} / ទំព័រ",
+      prevPage: "ទំព័រមុន",
+      nextPage: "ទំព័របន្ទាប់",
+      uploadFolder: "ផ្ទុកឡើងថតឯកសារ",
+      skippedFiles: "បានរំលងឯកសារ {n} ដែលមិនមែនជា PDF ឬរូបភាព។",
+      moreActions: "សកម្មភាពផ្សេងទៀត",
+      downloadOriginal: "ទាញយកឯកសារដើម",
+      retranscribe: "ចម្លងអត្ថបទម្តងទៀត",
+      retranscribeConfirm: "ចម្លងអត្ថបទពីឯកសារនេះម្តងទៀត? ការកែសម្រួលរបស់អ្នកនឹងត្រូវជំនួស។",
+      noMatches: "គ្មានឯកសារត្រូវនឹងការស្វែងរក ឬតម្រងរបស់អ្នកទេ។",
+      toolSelect: "ជ្រើសរើស",
+      toolRegion: "កំណត់តំបន់",
+      toolText: "អត្ថបទ",
+      toolSelectHint: "ចុចលើប្រអប់ ឬប្លុកដើម្បីជ្រើសរើស និងកែអត្ថបទ។",
+      toolRegionHint: "អូសលើឯកសារដើមដើម្បីគូសតំបន់ · អូសប្រអប់ដើម្បីផ្លាស់ទី · អូសជ្រុងដើម្បីប្តូរទំហំ",
+      toolTextHint: "ចុចលើប្រអប់ដើម្បីកែអត្ថបទ ឬចុចកន្លែងទំនេរលើឯកសារដើមដើម្បីបន្ថែមអត្ថបទនៅទីនោះ។",
+      pagesPanel: "ទំព័រ",
+      addPage: "បន្ថែមទំព័រ",
+      hidePages: "លាក់ទំព័រ",
+      showPages: "បង្ហាញទំព័រ",
+      fullscreen: "ពេញអេក្រង់",
+      exitFullscreen: "ចាកចេញពីពេញអេក្រង់",
+      bulletList: "បញ្ជីចំណុច",
+      typeTable: "តារាង",
+      insert: "បញ្ចូល",
+      insertText: "ប្លុកអត្ថបទ",
+      insertTable: "តារាង",
+      insertRect: "ចតុកោណ",
+      insertEllipse: "រាងពងក្រពើ",
+      insertLine: "បន្ទាត់",
+      paper: "ក្រដាស",
+      portrait: "បញ្ឈរ",
+      landscape: "ផ្តេក",
+      marginMm: "រឹម (mm)",
+      pageSettings: "ទំព័រ",
+      pageOverflow: "អត្ថបទលើសចុងក្រដាស {size} — សូមបន្ថយទំហំអក្សរ ឬជ្រើសក្រដាសធំជាងនេះ។",
+      tableSection: "តារាង",
+      rowAbove: "បន្ថែមជួរខាងលើ",
+      rowBelow: "បន្ថែមជួរខាងក្រោម",
+      colLeft: "បន្ថែមជួរឈរខាងឆ្វេង",
+      colRight: "បន្ថែមជួរឈរខាងស្តាំ",
+      deleteRow: "លុបជួរ",
+      deleteColumn: "លុបជួរឈរ",
+      headerRow: "ជួរក្បាលតារាង",
+      cellLabel: "ក្រឡា {r}, {c}",
+      shapeSection: "រូបរាង",
+      shapeRect: "ចតុកោណ",
+      shapeEllipse: "រាងពងក្រពើ",
+      shapeLine: "បន្ទាត់",
+      strokeColour: "ពណ៌បន្ទាត់",
+      fillColour: "ពណ៌បំពេញ",
+      noFill: "គ្មានពណ៌បំពេញ",
+      strokeWidth: "កម្រាស់បន្ទាត់",
+      flipLine: "ប្តូរទិសបន្ទាត់",
+      deleteShape: "លុបរូបរាង",
+      tableNoAi: "ការបកប្រែ និងសរសេរឡើងវិញ មិនទាន់ប្រើបានលើតារាងទេ។",
+      folderActions: "សកម្មភាពថតឯកសារ",
     },
     message: {
       thinking: "កំពុងគិត…",
@@ -520,12 +714,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     },
     modes: {
       chat: {
-        name: "សន្ទនាទូទៅ",
-        desc: "ឆ្លើយសំណួរ ទូទៅ និងការសន្ទនា",
+        name: "សន្ទនា និងឯកសារ",
+        desc: "សួរជាភាសាខ្មែរ ឬអង់គ្លេស និងវិភាគឯកសារភ្ជាប់",
       },
       translate: {
-        name: "បកប្រែភាសា",
-        desc: "បកប្រែភាសាខ្មែរ ↔ អន្តរជាតិ",
+        name: "បកប្រែខ្មែរ ↔ អង់គ្លេស",
+        desc: "បកប្រែអត្ថបទរវាងភាសាខ្មែរ និងអង់គ្លេស",
       },
       search: {
         name: "ស្រាវជ្រាវ",
@@ -548,65 +742,65 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       quickPromptsLabel: "សំណួរគំរូពេញនិយម",
       cards: {
         angkor: {
-          badge: "បេតិកភណ្ឌ",
-          title: "អង្គរវត្ត",
-          subtitle: "Angkor Wat",
-          desc: "ស្វែងយល់ពីប្រវត្តិសាស្ត្រ សំណង់ និងវប្បធម៌",
-          prompt: "សូមរៀបរាប់ និងស្វែងយល់ពីប្រវត្តិសាស្ត្រ បច្ចេកទេសសាងសង់ស្ថាបត្យកម្ម និងតម្លៃវប្បធម៌ដ៏មហិមានៃប្រាសាទអង្គរវត្ត។",
+          badge: "សន្ទនា",
+          title: "សន្ទនាជាមួយ AI",
+          subtitle: "AI Chat",
+          desc: "សួរសំណួរ និងនិយាយជាមួយជំនួយករ AI ភាសាខ្មែរ",
+          prompt: "សួស្តី! តើអ្នកអាចជួយខ្ញុំបានអ្វីខ្លះនៅថ្ងៃនេះ?",
         },
         language: {
-          badge: "ភាសាខ្មែរ",
-          title: "ភាសាខ្មែរ",
-          subtitle: "Khmer Language",
-          desc: "រៀនភាសា និងរបៀបប្រើប្រាស់ពាក្យពេចន៍សន្ទនា",
-          prompt: "សូមបង្រៀនភាសាខ្មែរ និងរបៀបប្រើប្រាស់ពាក្យពេចន៍សន្ទនាឱ្យបានត្រឹមត្រូវ រួមទាំងពាក្យគួរសម និងការសន្ទនាប្រចាំថ្ងៃ។",
+          badge: "ការបកប្រែ",
+          title: "បកប្រែភាសា",
+          subtitle: "Khmer Translation",
+          desc: "បកប្រែ និងយល់ភាសាខ្មែរ និងភាសាជាតិអន្តរជាតិ",
+          prompt: "សូមបកប្រែអត្ថបទខាងក្រោមជាភាសាខ្មែរ និងពន្យល់អត្ថន័យរបស់វា។",
         },
         history: {
+          badge: "ព័ត៌មានថ្មីៗ",
+          title: "ព័ត៌មានបច្ចុប្បន្ន",
+          subtitle: "Real-time News",
+          desc: "ទទួលបានព័ត៌មាន និងការប្រកាសថ្មីៗថ្ងៃនេះ",
+          prompt: "តើព័ត៌មាន និងការប្រកាសសំខាន់ៗថ្ងៃនេះមានអ្វីខ្លះ?",
+        },
+        tech: {
+          badge: "ឯកសារ",
+          title: "បង្កើតឯកសារ",
+          subtitle: "Documents & PDF",
+          desc: "បង្កើតឯកសារ PDF និង Word ដោយស្វ័យប្រវត្តិ",
+          prompt: "សូមជួយខ្ញុំព្រាងឯកសារអាជីពមួយជាភាសាខ្មែរ។",
+        },
+        economy: {
           badge: "ប្រវត្តិសាស្ត្រ",
           title: "ប្រវត្តិសាស្ត្រខ្មែរ",
           subtitle: "Khmer History",
-          desc: "ស្វែងយល់ពីប្រវត្តិសាស្ត្រ និងអរិយធម៌",
-          prompt: "សូមរៀបរាប់ និងស្វែងយល់ពីប្រវត្តិសាស្ត្រខ្មែរ និងការរីកចម្រើននៃអរិយធម៌ខ្មែរ តាមសម័យកាលសំខាន់ៗពីអតីតកាលរហូតដល់បច្ចុប្បន្ន។",
-        },
-        tech: {
-          badge: "បច្ចេកវិទ្យា",
-          title: "បច្ចេកវិទ្យា",
-          subtitle: "Technology",
-          desc: "សិក្សា និងស្វែងរកគំនិត បច្ចេកវិទ្យាទំនើប",
-          prompt: "សូមណែនាំ និងពន្យល់ពីគំនិតបច្ចេកវិទ្យាទំនើបៗនាពេលបច្ចុប្បន្ន ដូចជា AI, Cloud Computing និងការបង្កើតកម្មវិធីឌីជីថលថ្មីៗ។",
-        },
-        economy: {
-          badge: "សេដ្ឋកិច្ច",
-          title: "សេដ្ឋកិច្ច",
-          subtitle: "Economy",
-          desc: "វិភាគ និងស្វែងយល់ពី សេដ្ឋកិច្ចកម្ពុជា",
-          prompt: "សូមវិភាគ និងពន្យល់ពីស្ថានភាពសេដ្ឋកិច្ចកម្ពុជា វិស័យសក្តានុពលសំខាន់ៗ និងការអភិវឌ្ឍសេដ្ឋកិច្ចឌីជីថលនាពេលបច្ចុប្បន្ន។",
+          desc: "ស្វែងយល់ពីប្រវត្តិសាស្ត្រ និងអរិយធម៌ខ្មែរ",
+          prompt: "សូមរៀបរាប់ពីប្រវត្តិសាស្ត្រខ្មែរ និងអរិយធម៌ខ្មែរ តាមសម័យកាលសំខាន់ៗ។",
         },
       },
       pills: {
         popular: {
-          label: "ផ្តល់សំណូមពរនិយម",
+          label: "មុខងារពេញនិយម",
           prompt: "សូមណែនាំមុខងារ និងគន្លឹះសំខាន់ៗដែលអ្នកប្រើប្រាស់និយមសួរច្រើនជាងគេក្នុង Sastra AI។",
         },
         angkor: {
-          label: "ប្រាសាទអង្គរវត្ត",
-          prompt: "សូមរៀបរាប់អំពីប្រវត្តិប្រាសាទអង្គរវត្ត និងបច្ចេកទេសស្ថាបត្យកម្មដ៏អស្ចារ្យ។",
+          label: "សន្ទនាជាមួយ AI",
+          prompt: "សួស្តី! តើអ្នកអាចជួយខ្ញុំបានអ្វីខ្លះនៅថ្ងៃនេះ?",
         },
         laws: {
-          label: "ច្បាប់សំខាន់ៗ",
-          prompt: "សូមសង្ខេបច្បាប់ស្តីពីការវិនិយោគ និងក្រមការងារនៃព្រះរាជាណាចក្រកម្ពុជា។",
+          label: "បកប្រែភាសា",
+          prompt: "សូមបកប្រែ និងពន្យល់អត្ថបទខ្មែរទៅជាភាសាអង់គ្លេស។",
         },
         policies: {
-          label: "ច្បាប់ និងគោលនយោបាយ",
-          prompt: "តើក្របខ័ណ្ឌគោលនយោបាយសេដ្ឋកិច្ច និងសង្គមឌីជីថលកម្ពុជា ២០២១-២០៣៥ មានទិសដៅសំខាន់អ្វីខ្លះ?",
+          label: "ព័ត៌មានថ្មីៗ",
+          prompt: "តើព័ត៌មាន និងការប្រកាសសំខាន់ៗថ្ងៃនេះមានអ្វីខ្លះ?",
         },
         startup: {
-          label: "Startup នៅកម្ពុជា",
-          prompt: "តើប្រព័ន្ធអេកូឡូស៊ី Tech Startup នៅភ្នំពេញបច្ចុប្បន្នមានឱកាស និងបញ្ហាប្រឈមអ្វីខ្លះ?",
+          label: "បង្កើតឯកសារ",
+          prompt: "សូមជួយខ្ញុំបង្កើតឯកសារ PDF អាជីពមួយ។",
         },
         python: {
-          label: "Python & FastAPI",
-          prompt: "សូមបង្ហាញកូដគំរូ FastAPI សម្រាប់បង្កើត Streaming Chatbot API ជាមួយ Python Asyncio។",
+          label: "កម្សាន្ត",
+          prompt: "សូមរៀបរាប់រឿងកំប្លែង ឬរឿងខ្លីៗដើម្បីកម្សាន្ត។",
         },
       },
     },
@@ -784,7 +978,19 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       sendMessage: "Send message (Enter)",
       stopGenerating: "Stop generating",
       clearInput: "Clear input",
-      slashTitle: "Directory & Slash Shortcuts",
+      slashTitle: "My files",
+      docsFolders: "Your folders: pick a document to summarise",
+      docsBack: "Back to folders",
+      docsNoFolders: "No folders yet. Upload documents in My files first.",
+      docsOpenFiles: "Open My files",
+      docsEmptyFolder: "This folder has no documents yet.",
+      docsNotReady: "Still transcribing…",
+      docsFailed: "Transcription failed",
+      docsNoMatch: "Nothing matches “{q}”.",
+      summarizeDoc: "Summarise the document “{name}”: its main points, key facts (names, dates, numbers) and what it is for.",
+      askingAbout: "Asking about",
+      removeDoc: "Remove document",
+      docsHint: "Type / to pick a document from your folders",
     },
     files: {
       navMyFiles: "My files",
@@ -845,6 +1051,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       underline: "Underline",
       textColor: "Text colour",
       highlight: "Highlight",
+      align: "Alignment",
       alignLeft: "Align left",
       alignCenter: "Centre",
       alignRight: "Align right",
@@ -897,6 +1104,90 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       edited: "Edited",
       folders: "Folders",
       moveTo: "Move to",
+      originalUnavailable: "The original file couldn't be shown.",
+      onePage: "1 page",
+      oneFile: "1 file",
+      searchPlaceholder: "Search files… (e.g. 1.jpg)",
+      statFiles: "Files",
+      statSize: "Total size",
+      statUpdated: "Last updated",
+      selectAll: "Select all",
+      selected: "{n} selected",
+      deleteSelected: "Delete selected",
+      deleteSelectedConfirm: "Delete {n} files? This can't be undone.",
+      viewGrid: "Grid",
+      viewList: "List",
+      sortBy: "Sort",
+      sortNameAsc: "Name (A–Z)",
+      sortNameDesc: "Name (Z–A)",
+      sortNewest: "Newest first",
+      sortOldest: "Oldest first",
+      sortSize: "Largest first",
+      filter: "Filter",
+      filterAll: "All files",
+      filterReady: "Ready",
+      filterProcessing: "Transcribing",
+      filterFailed: "Failed",
+      filterImages: "Images",
+      filterPdfs: "PDFs",
+      showingRange: "Showing {from}–{to} of {total}",
+      perPage: "{n} / page",
+      prevPage: "Previous page",
+      nextPage: "Next page",
+      uploadFolder: "Upload a folder",
+      skippedFiles: "Skipped {n} files that aren't PDFs or images.",
+      moreActions: "More actions",
+      downloadOriginal: "Download original",
+      retranscribe: "Transcribe again",
+      retranscribeConfirm: "Transcribe this file again? Your edits to it will be replaced.",
+      noMatches: "No files match your search or filter.",
+      toolSelect: "Select",
+      toolRegion: "Region",
+      toolText: "Text",
+      toolSelectHint: "Click a box or a block to select it and edit its text.",
+      toolRegionHint: "Drag on the original to draw a region · drag a box to move it · drag its corner to resize",
+      toolTextHint: "Click a box to edit its text, or an empty spot on the original to add text there.",
+      pagesPanel: "Pages",
+      addPage: "Add page",
+      hidePages: "Hide pages",
+      showPages: "Show pages",
+      fullscreen: "Full screen",
+      exitFullscreen: "Exit full screen",
+      bulletList: "Bulleted list",
+      typeTable: "Table",
+      insert: "Insert",
+      insertText: "Text block",
+      insertTable: "Table",
+      insertRect: "Rectangle",
+      insertEllipse: "Ellipse",
+      insertLine: "Line",
+      paper: "Paper",
+      portrait: "Portrait",
+      landscape: "Landscape",
+      marginMm: "Margins (mm)",
+      pageSettings: "Page",
+      pageOverflow: "The text runs past the end of the {size} page. Make the text smaller or choose a bigger paper.",
+      tableSection: "Table",
+      rowAbove: "Add row above",
+      rowBelow: "Add row below",
+      colLeft: "Add column left",
+      colRight: "Add column right",
+      deleteRow: "Delete row",
+      deleteColumn: "Delete column",
+      headerRow: "Header row",
+      cellLabel: "Cell {r}, {c}",
+      shapeSection: "Shape",
+      shapeRect: "Rectangle",
+      shapeEllipse: "Ellipse",
+      shapeLine: "Line",
+      strokeColour: "Line colour",
+      fillColour: "Fill",
+      noFill: "No fill",
+      strokeWidth: "Line width",
+      flipLine: "Flip direction",
+      deleteShape: "Delete shape",
+      tableNoAi: "Translate and Rewrite don't work on tables yet.",
+      folderActions: "Folder actions",
     },
     message: {
       thinking: "Thinking…",
@@ -904,12 +1195,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     },
     modes: {
       chat: {
-        name: "Chat",
-        desc: "General questions and natural conversations",
+        name: "Khmer Chat & Documents",
+        desc: "Ask in Khmer or English and analyze attached documents",
       },
       translate: {
-        name: "Translate",
-        desc: "Multilingual translation between Khmer and global languages",
+        name: "Khmer ↔ English",
+        desc: "Translate text between Khmer and English",
       },
       search: {
         name: "Search",
@@ -932,65 +1223,65 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       quickPromptsLabel: "Popular Prompts",
       cards: {
         angkor: {
-          badge: "Heritage",
-          title: "Angkor Wat",
-          subtitle: "World Heritage",
-          desc: "Explore history, architecture, and cultural heritage",
-          prompt: "Please provide a comprehensive overview of the history, architectural achievements, and cultural significance of Angkor Wat.",
+          badge: "Chat",
+          title: "Chat with AI",
+          subtitle: "AI Assistant",
+          desc: "Ask questions and talk with your Khmer AI assistant",
+          prompt: "Hello! What can you help me with today?",
         },
         language: {
-          badge: "Language",
-          title: "Khmer Language",
-          subtitle: "Linguistics & Phrases",
-          desc: "Learn grammar, conversation, and polite expressions",
-          prompt: "Please teach me essential Khmer phrases, grammar nuances, and polite conversational expressions.",
+          badge: "Translation",
+          title: "Language Translation",
+          subtitle: "Khmer & World Languages",
+          desc: "Translate and understand Khmer and international languages",
+          prompt: "Please translate the following text into Khmer and explain its meaning.",
         },
         history: {
+          badge: "News",
+          title: "Real-time News",
+          subtitle: "Today's Headlines",
+          desc: "Get the latest news and announcements from today",
+          prompt: "What are the most important news and announcements today?",
+        },
+        tech: {
+          badge: "Documents",
+          title: "Create Documents",
+          subtitle: "PDF & Word",
+          desc: "Automatically generate professional PDF and Word documents",
+          prompt: "Please help me draft a professional document in Khmer.",
+        },
+        economy: {
           badge: "History",
           title: "Khmer History",
           subtitle: "Civilization & Eras",
-          desc: "Discover centuries of civilizations and pivotal eras",
-          prompt: "Please describe key milestones in Cambodian history and civilization from ancient empires to the modern era.",
-        },
-        tech: {
-          badge: "Technology",
-          title: "Modern Tech",
-          subtitle: "AI, Cloud & Code",
-          desc: "Explore emerging tech trends and digital innovations",
-          prompt: "Explain modern tech concepts such as AI, Cloud Computing, and cutting-edge software architecture in clear detail.",
-        },
-        economy: {
-          badge: "Economy",
-          title: "Economy & Markets",
-          subtitle: "Growth & Trade",
-          desc: "Analyze economic trends, trade, and digital transformation",
-          prompt: "Analyze Cambodia's economic landscape, key growth sectors, and ongoing digital economy initiatives.",
+          desc: "Discover the history and civilization of the Khmer people",
+          prompt: "Please describe the history of Cambodia and Khmer civilization across the major eras.",
         },
       },
       pills: {
         popular: {
-          label: "Popular Inquiries",
+          label: "Popular Features",
           prompt: "Recommend the most popular questions and capabilities available in Sastra AI.",
         },
         angkor: {
-          label: "Angkor Wat Temple",
-          prompt: "Explain the history of Angkor Wat and its revolutionary ancient engineering techniques.",
+          label: "Chat with AI",
+          prompt: "Hello! What can you help me with today?",
         },
         laws: {
-          label: "Investment & Labor Law",
-          prompt: "Summarize the key provisions of Cambodia's Investment Law and Labor Code.",
+          label: "Translate Text",
+          prompt: "Please translate and explain a Khmer text into English.",
         },
         policies: {
-          label: "Digital Economy Policy",
-          prompt: "What are the primary goals of Cambodia's Digital Economy and Social Policy Framework 2021-2035?",
+          label: "Latest News",
+          prompt: "What are the most important news and announcements today?",
         },
         startup: {
-          label: "Tech Startups in Phnom Penh",
-          prompt: "What are the opportunities and challenges facing tech startups in Phnom Penh today?",
+          label: "Create a Document",
+          prompt: "Please help me create a professional PDF document.",
         },
         python: {
-          label: "Python & FastAPI",
-          prompt: "Provide a clean FastAPI sample implementation for a streaming chatbot API using Python Asyncio.",
+          label: "Entertainment",
+          prompt: "Tell me a joke or a short story to entertain me.",
         },
       },
     },
@@ -1168,7 +1459,19 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       sendMessage: "Envoyer le message (Entrée)",
       stopGenerating: "Arrêter la génération",
       clearInput: "Effacer la saisie",
-      slashTitle: "Annuaire et raccourcis de commande",
+      slashTitle: "Mes fichiers",
+      docsFolders: "Vos dossiers : choisissez un document à résumer",
+      docsBack: "Retour aux dossiers",
+      docsNoFolders: "Aucun dossier pour l'instant. Importez d'abord des documents dans Mes fichiers.",
+      docsOpenFiles: "Ouvrir Mes fichiers",
+      docsEmptyFolder: "Ce dossier ne contient encore aucun document.",
+      docsNotReady: "Transcription en cours…",
+      docsFailed: "Échec de la transcription",
+      docsNoMatch: "Aucun résultat pour « {q} ».",
+      summarizeDoc: "Résume le document « {name} » : ses points principaux, les informations clés (noms, dates, chiffres) et son objet.",
+      askingAbout: "Question sur",
+      removeDoc: "Retirer le document",
+      docsHint: "Tapez / pour choisir un document dans vos dossiers",
     },
     files: {
       navMyFiles: "Mes fichiers",
@@ -1229,6 +1532,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       underline: "Souligné",
       textColor: "Couleur du texte",
       highlight: "Surlignage",
+      align: "Alignement",
       alignLeft: "Aligner à gauche",
       alignCenter: "Centrer",
       alignRight: "Aligner à droite",
@@ -1281,6 +1585,90 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       edited: "Modifié",
       folders: "Dossiers",
       moveTo: "Déplacer vers",
+      originalUnavailable: "Impossible d'afficher le fichier original.",
+      onePage: "1 page",
+      oneFile: "1 fichier",
+      searchPlaceholder: "Rechercher des fichiers… (ex. 1.jpg)",
+      statFiles: "Fichiers",
+      statSize: "Taille totale",
+      statUpdated: "Dernière mise à jour",
+      selectAll: "Tout sélectionner",
+      selected: "{n} sélectionné(s)",
+      deleteSelected: "Supprimer la sélection",
+      deleteSelectedConfirm: "Supprimer {n} fichiers ? Cette action est irréversible.",
+      viewGrid: "Grille",
+      viewList: "Liste",
+      sortBy: "Trier",
+      sortNameAsc: "Nom (A–Z)",
+      sortNameDesc: "Nom (Z–A)",
+      sortNewest: "Plus récents",
+      sortOldest: "Plus anciens",
+      sortSize: "Plus volumineux",
+      filter: "Filtrer",
+      filterAll: "Tous les fichiers",
+      filterReady: "Prêts",
+      filterProcessing: "En transcription",
+      filterFailed: "Échecs",
+      filterImages: "Images",
+      filterPdfs: "PDF",
+      showingRange: "{from}–{to} sur {total}",
+      perPage: "{n} / page",
+      prevPage: "Page précédente",
+      nextPage: "Page suivante",
+      uploadFolder: "Importer un dossier",
+      skippedFiles: "{n} fichiers ignorés (ni PDF ni image).",
+      moreActions: "Plus d'actions",
+      downloadOriginal: "Télécharger l'original",
+      retranscribe: "Transcrire à nouveau",
+      retranscribeConfirm: "Transcrire ce fichier à nouveau ? Vos modifications seront remplacées.",
+      noMatches: "Aucun fichier ne correspond à votre recherche ou filtre.",
+      toolSelect: "Sélection",
+      toolRegion: "Zone",
+      toolText: "Texte",
+      toolSelectHint: "Cliquez sur un cadre ou un bloc pour le sélectionner et modifier son texte.",
+      toolRegionHint: "Glissez sur l'original pour tracer une zone · glissez un cadre pour le déplacer · glissez son coin pour le redimensionner",
+      toolTextHint: "Cliquez sur un cadre pour modifier son texte, ou sur un espace vide de l'original pour y ajouter du texte.",
+      pagesPanel: "Pages",
+      addPage: "Ajouter une page",
+      hidePages: "Masquer les pages",
+      showPages: "Afficher les pages",
+      fullscreen: "Plein écran",
+      exitFullscreen: "Quitter le plein écran",
+      bulletList: "Liste à puces",
+      typeTable: "Tableau",
+      insert: "Insérer",
+      insertText: "Bloc de texte",
+      insertTable: "Tableau",
+      insertRect: "Rectangle",
+      insertEllipse: "Ellipse",
+      insertLine: "Ligne",
+      paper: "Papier",
+      portrait: "Portrait",
+      landscape: "Paysage",
+      marginMm: "Marges (mm)",
+      pageSettings: "Page",
+      pageOverflow: "Le texte dépasse la fin de la page {size}. Réduisez le texte ou choisissez un papier plus grand.",
+      tableSection: "Tableau",
+      rowAbove: "Ligne au-dessus",
+      rowBelow: "Ligne en dessous",
+      colLeft: "Colonne à gauche",
+      colRight: "Colonne à droite",
+      deleteRow: "Supprimer la ligne",
+      deleteColumn: "Supprimer la colonne",
+      headerRow: "Ligne d'en-tête",
+      cellLabel: "Cellule {r}, {c}",
+      shapeSection: "Forme",
+      shapeRect: "Rectangle",
+      shapeEllipse: "Ellipse",
+      shapeLine: "Ligne",
+      strokeColour: "Couleur du trait",
+      fillColour: "Remplissage",
+      noFill: "Aucun remplissage",
+      strokeWidth: "Épaisseur du trait",
+      flipLine: "Inverser le sens",
+      deleteShape: "Supprimer la forme",
+      tableNoAi: "Traduire et Réécrire ne fonctionnent pas encore sur les tableaux.",
+      folderActions: "Actions du dossier",
     },
     message: {
       thinking: "Réflexion…",
@@ -1288,12 +1676,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     },
     modes: {
       chat: {
-        name: "Discussion",
-        desc: "Questions générales et conversations naturelles",
+        name: "Dialogue et documents",
+        desc: "Posez des questions et analysez les documents joints",
       },
       translate: {
-        name: "Traduction",
-        desc: "Traduction multilingue entre le khmer et les langues du monde",
+        name: "Khmer ↔ anglais",
+        desc: "Traduisez des textes entre le khmer et l’anglais",
       },
       search: {
         name: "Recherche",
@@ -1316,65 +1704,65 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       quickPromptsLabel: "Requêtes populaires",
       cards: {
         angkor: {
-          badge: "Patrimoine",
-          title: "Angkor Vat",
-          subtitle: "Patrimoine Mondial",
-          desc: "Découvrez l'histoire, l'architecture et le patrimoine culturel",
-          prompt: "Veuillez décrire en détail l'histoire, les prouesses architecturales et la valeur culturelle du temple d'Angkor Vat.",
+          badge: "Discussion",
+          title: "Discuter avec l'IA",
+          subtitle: "Assistant IA",
+          desc: "Posez des questions et échangez avec votre assistant IA khmer",
+          prompt: "Bonjour ! Que pouvez-vous faire pour moi aujourd'hui ?",
         },
         language: {
-          badge: "Langue",
-          title: "Langue Khmère",
-          subtitle: "Linguistique & Dialogues",
-          desc: "Apprenez le vocabulaire, la grammaire et la politesse",
-          prompt: "Enseignez-moi les bases de la langue khmère, les expressions de politesse et les phrases de conversation courante.",
+          badge: "Traduction",
+          title: "Traduction de langues",
+          subtitle: "Khmer & Langues du monde",
+          desc: "Traduisez et comprenez le khmer et les langues internationales",
+          prompt: "Veuillez traduire le texte suivant en khmer et expliquer son sens.",
         },
         history: {
-          badge: "Histoire",
-          title: "Histoire Khmère",
-          subtitle: "Civilisation & Époques",
-          desc: "Explorez des siècles de civilisation et d'histoire",
-          prompt: "Veuillez retracer les grandes périodes de l'histoire et de la civilisation khmère de l'antiquité à nos jours.",
+          badge: "Actualités",
+          title: "Actualités en temps réel",
+          subtitle: "Les titres du jour",
+          desc: "Recevez les dernières nouvelles et annonces du jour",
+          prompt: "Quelles sont les nouvelles et annonces les plus importantes aujourd'hui ?",
         },
         tech: {
-          badge: "Technologie",
-          title: "Technologies",
-          subtitle: "IA, Cloud & Code",
-          desc: "Explorez les innovations numériques et les tendances de l'IA",
-          prompt: "Expliquez les technologies modernes comme l'IA, le Cloud et le développement de logiciels innovants.",
+          badge: "Documents",
+          title: "Créer des documents",
+          subtitle: "PDF & Word",
+          desc: "Générez automatiquement des documents PDF et Word professionnels",
+          prompt: "Aidez-moi à rédiger un document professionnel en khmer.",
         },
         economy: {
-          badge: "Économie",
-          title: "Économie & Marchés",
-          subtitle: "Croissance & Commerce",
-          desc: "Analysez les dynamiques économiques et la transformation numérique",
-          prompt: "Analysez la situation économique du Cambodge, les secteurs clés de croissance et le développement du numérique.",
+          badge: "Histoire",
+          title: "Histoire khmère",
+          subtitle: "Civilisation & Époques",
+          desc: "Découvrez l'histoire et la civilisation du peuple khmer",
+          prompt: "Décrivez l'histoire du Cambodge et de la civilisation khmère à travers les grandes époques.",
         },
       },
       pills: {
         popular: {
-          label: "Requêtes populaires",
+          label: "Fonctions populaires",
           prompt: "Recommandez les questions les plus fréquemment posées et les capacités clés de Sastra AI.",
         },
         angkor: {
-          label: "Temple d'Angkor Vat",
-          prompt: "Décrivez l'histoire d'Angkor Vat et ses prouesses d'ingénierie hydraulique et architecturale.",
+          label: "Discuter avec l'IA",
+          prompt: "Bonjour ! Que pouvez-vous faire pour moi aujourd'hui ?",
         },
         laws: {
-          label: "Droit des investissements",
-          prompt: "Résumez les principales dispositions de la Loi sur les investissements et du Code du travail au Cambodge.",
+          label: "Traduire un texte",
+          prompt: "Veuillez traduire et expliquer un texte khmer en français.",
         },
         policies: {
-          label: "Politique d'économie numérique",
-          prompt: "Quels sont les objectifs clés du Cadre de politique pour l'économie et la société numériques du Cambodge 2021-2035 ?",
+          label: "Dernières actualités",
+          prompt: "Quelles sont les nouvelles et annonces les plus importantes aujourd'hui ?",
         },
         startup: {
-          label: "Startups à Phnom Penh",
-          prompt: "Quelles sont les opportunités et les défis auxquels font face les startups technologiques à Phnom Penh aujourd'hui ?",
+          label: "Créer un document",
+          prompt: "Aidez-moi à créer un document PDF professionnel.",
         },
         python: {
-          label: "Python & FastAPI",
-          prompt: "Donnez un exemple élégant d'API de chatbot en streaming avec FastAPI et Python Asyncio.",
+          label: "Divertissement",
+          prompt: "Racontez-moi une blague ou une courte histoire pour me divertir.",
         },
       },
     },
@@ -1552,7 +1940,19 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       sendMessage: "发送消息 (Enter)",
       stopGenerating: "停止生成",
       clearInput: "清空输入框",
-      slashTitle: "名录检索与快捷指令",
+      slashTitle: "我的文件",
+      docsFolders: "您的文件夹：选择要总结的文档",
+      docsBack: "返回文件夹",
+      docsNoFolders: "还没有文件夹。请先在“我的文件”中上传文档。",
+      docsOpenFiles: "打开我的文件",
+      docsEmptyFolder: "此文件夹中还没有文档。",
+      docsNotReady: "正在转录…",
+      docsFailed: "转录失败",
+      docsNoMatch: "没有与“{q}”匹配的内容。",
+      summarizeDoc: "请总结文档“{name}”：主要内容、关键信息（姓名、日期、数字）以及文档用途。",
+      askingAbout: "正在询问",
+      removeDoc: "移除文档",
+      docsHint: "输入 / 从文件夹中选择文档",
     },
     files: {
       navMyFiles: "我的文件",
@@ -1613,6 +2013,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       underline: "下划线",
       textColor: "文字颜色",
       highlight: "高亮",
+      align: "对齐",
       alignLeft: "左对齐",
       alignCenter: "居中",
       alignRight: "右对齐",
@@ -1665,6 +2066,90 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       edited: "编辑稿",
       folders: "文件夹",
       moveTo: "移动到",
+      originalUnavailable: "无法显示原始文件。",
+      onePage: "1 页",
+      oneFile: "1 个文件",
+      searchPlaceholder: "搜索文件…（例如 1.jpg）",
+      statFiles: "文件",
+      statSize: "总大小",
+      statUpdated: "最近更新",
+      selectAll: "全选",
+      selected: "已选择 {n} 个",
+      deleteSelected: "删除所选",
+      deleteSelectedConfirm: "删除 {n} 个文件？此操作无法撤销。",
+      viewGrid: "网格",
+      viewList: "列表",
+      sortBy: "排序",
+      sortNameAsc: "名称 (A–Z)",
+      sortNameDesc: "名称 (Z–A)",
+      sortNewest: "最新优先",
+      sortOldest: "最早优先",
+      sortSize: "最大优先",
+      filter: "筛选",
+      filterAll: "全部文件",
+      filterReady: "就绪",
+      filterProcessing: "转写中",
+      filterFailed: "失败",
+      filterImages: "图片",
+      filterPdfs: "PDF",
+      showingRange: "显示 {from}–{to}，共 {total} 个",
+      perPage: "每页 {n} 个",
+      prevPage: "上一页",
+      nextPage: "下一页",
+      uploadFolder: "上传文件夹",
+      skippedFiles: "已跳过 {n} 个非 PDF 或图片的文件。",
+      moreActions: "更多操作",
+      downloadOriginal: "下载原件",
+      retranscribe: "重新转写",
+      retranscribeConfirm: "重新转写此文件？你的编辑将被替换。",
+      noMatches: "没有符合搜索或筛选条件的文件。",
+      toolSelect: "选择",
+      toolRegion: "区域",
+      toolText: "文本",
+      toolSelectHint: "点击方框或文本块即可选中并编辑文字。",
+      toolRegionHint: "在原件上拖动以绘制区域 · 拖动框以移动 · 拖动角以调整大小",
+      toolTextHint: "点击方框可编辑其文字；点击原件上的空白处可在该位置添加文字。",
+      pagesPanel: "页面",
+      addPage: "添加页面",
+      hidePages: "隐藏页面",
+      showPages: "显示页面",
+      fullscreen: "全屏",
+      exitFullscreen: "退出全屏",
+      bulletList: "项目符号列表",
+      typeTable: "表格",
+      insert: "插入",
+      insertText: "文本块",
+      insertTable: "表格",
+      insertRect: "矩形",
+      insertEllipse: "椭圆",
+      insertLine: "线条",
+      paper: "纸张",
+      portrait: "纵向",
+      landscape: "横向",
+      marginMm: "页边距（毫米）",
+      pageSettings: "页面",
+      pageOverflow: "文字超出了 {size} 页面的末尾。请缩小文字或选择更大的纸张。",
+      tableSection: "表格",
+      rowAbove: "在上方插入行",
+      rowBelow: "在下方插入行",
+      colLeft: "在左侧插入列",
+      colRight: "在右侧插入列",
+      deleteRow: "删除行",
+      deleteColumn: "删除列",
+      headerRow: "标题行",
+      cellLabel: "单元格 {r}, {c}",
+      shapeSection: "形状",
+      shapeRect: "矩形",
+      shapeEllipse: "椭圆",
+      shapeLine: "线条",
+      strokeColour: "线条颜色",
+      fillColour: "填充",
+      noFill: "无填充",
+      strokeWidth: "线条粗细",
+      flipLine: "翻转方向",
+      deleteShape: "删除形状",
+      tableNoAi: "翻译和改写暂不支持表格。",
+      folderActions: "文件夹操作",
     },
     message: {
       thinking: "正在思考…",
@@ -1672,12 +2157,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     },
     modes: {
       chat: {
-        name: "通用对话",
-        desc: "日常交流、智能解答与多轮问答",
+        name: "高棉语对话与文档",
+        desc: "用高棉语或英语提问并分析所附文档",
       },
       translate: {
-        name: "精准翻译",
-        desc: "柬埔寨高棉语与全球多语言互译",
+        name: "高棉语 ↔ 英语",
+        desc: "在高棉语和英语之间翻译文本",
       },
       search: {
         name: "深度检索",
@@ -1700,65 +2185,65 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       quickPromptsLabel: "热门快捷提问",
       cards: {
         angkor: {
-          badge: "文化遗产",
-          title: "吴哥窟",
-          subtitle: "世界文化遗产",
-          desc: "探索吴哥窟的历史、宏伟建筑与高棉文化",
-          prompt: "请详细介绍吴哥窟的历史渊源、建筑艺术特点以及高棉文明的深厚文化底蕴。",
+          badge: "智能对话",
+          title: "与 AI 对话",
+          subtitle: "AI 助手",
+          desc: "向高棉语 AI 助手提问并交流",
+          prompt: "您好！今天我能为您做些什么？",
         },
         language: {
-          badge: "高棉语言",
-          title: "高棉语学习",
-          subtitle: "日常会话与语法",
-          desc: "学习高棉语日常词汇、礼貌用语及句型表达",
-          prompt: "请系统讲解高棉语日常会话基础、发音要领和常用礼貌用语。",
+          badge: "语言翻译",
+          title: "多语言翻译",
+          subtitle: "高棉语与世界语言",
+          desc: "翻译并理解高棉语及国际语言",
+          prompt: "请将以下文本翻译成高棉语并解释其含义。",
         },
         history: {
-          badge: "高棉历史",
-          title: "柬埔寨历史",
-          subtitle: "文明与时代演变",
-          desc: "了解千年来高棉文明的辉煌历程与重大历史时期",
-          prompt: "请全面梳理柬埔寨从古代高棉帝国到现代社会的重要历史进程与文化演进。",
+          badge: "实时新闻",
+          title: "今日新闻",
+          subtitle: "今日头条",
+          desc: "获取今天的最新新闻与公告",
+          prompt: "今天有哪些重要的新闻和公告？",
         },
         tech: {
-          badge: "前沿科技",
-          title: "现代科技",
-          subtitle: "人工智能与云技术",
-          desc: "探讨人工智能、云计算与前沿数字技术应用",
-          prompt: "请深入浅出地讲解当今前沿科技趋势，包括AI人工智能、云计算和现代软件架构。",
+          badge: "文档创作",
+          title: "创建文档",
+          subtitle: "PDF 与 Word",
+          desc: "自动生成专业的 PDF 和 Word 文档",
+          prompt: "请帮我用高棉语起草一份专业文档。",
         },
         economy: {
-          badge: "经济动态",
-          title: "柬埔寨经济",
-          subtitle: "产业发展与数字转型",
-          desc: "分析柬埔寨经济发展态势、主要增长支柱与数字经济",
-          prompt: "请深入分析柬埔寨当前经济形势、主要投资驱动力以及数字经济转型前景。",
+          badge: "高棉历史",
+          title: "柬埔寨历史",
+          subtitle: "文明与时代",
+          desc: "了解高棉民族的历史与文明",
+          prompt: "请按主要历史时期介绍柬埔寨与高棉文明的历史。",
         },
       },
       pills: {
         popular: {
-          label: "热门功能推荐",
+          label: "热门功能",
           prompt: "请推荐 Sastra AI 用户最常使用的核心功能与热门提问方向。",
         },
         angkor: {
-          label: "吴哥窟的建造奇迹",
-          prompt: "请讲解吴哥窟在古代水利工程与石雕建筑学上的非凡成就。",
+          label: "与 AI 对话",
+          prompt: "您好！今天我能为您做些什么？",
         },
         laws: {
-          label: "投资法与劳动法",
-          prompt: "请简要概括柬埔寨《新投资法》及《劳动法》的核心要点与外资优惠政策。",
+          label: "翻译文本",
+          prompt: "请将一段高棉语文本翻译成中文并解释。",
         },
         policies: {
-          label: "数字经济发展框架",
-          prompt: "柬埔寨《2021-2035年数字经济与数字社会政策框架》的主要战略目标是什么？",
+          label: "最新新闻",
+          prompt: "今天有哪些重要的新闻和公告？",
         },
         startup: {
-          label: "金边科技创投机会",
-          prompt: "当前金边的科技创业生态（Tech Startups）面临哪些主要机遇与发展挑战？",
+          label: "创建文档",
+          prompt: "请帮我创建一份专业的 PDF 文档。",
         },
         python: {
-          label: "FastAPI 流式接口示例",
-          prompt: "请提供一段使用 Python Asyncio 和 FastAPI 编写的流式（Streaming）对话接口示例代码。",
+          label: "休闲娱乐",
+          prompt: "给我讲个笑话或短故事娱乐一下。",
         },
       },
     },

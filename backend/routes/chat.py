@@ -59,6 +59,42 @@ def _visible_doc_ids(doc_ids: list, user: dict) -> list:
     return visible
 
 
+# Whole Files documents go to the model (a summary needs all of it), within these limits.
+WORKSPACE_DOC_MAX_CHARS = 60_000
+WORKSPACE_TOTAL_MAX_CHARS = 150_000
+
+
+async def _workspace_context(file_ids: list, user: dict) -> str:
+    """The full text of the user's own Files documents named in the request.
+
+    Files that belong to someone else, are missing, or aren't transcribed yet are skipped,
+    so a stale selection never fails the chat."""
+    if not file_ids:
+        return ""
+    from services.workspace_content import content_to_markdown
+    from services.workspace_store import workspace_repo
+
+    parts: list = []
+    total = 0
+    for file_id in dict.fromkeys(file_ids):  # de-duplicate, keep order
+        rec = await workspace_repo.get_file(user["id"], file_id)
+        if not rec or rec["file"]["status"] != "ready" or not rec["content"]:
+            continue
+        text = content_to_markdown(rec["content"], "md").strip()
+        room = min(WORKSPACE_DOC_MAX_CHARS, WORKSPACE_TOTAL_MAX_CHARS - total)
+        if not text or room <= 0:
+            continue
+        if len(text) > room:
+            text = text[:room] + "\n\n[The rest of this document was cut to fit.]"
+        total += len(text)
+        parts.append(f"### Document: {rec['file']['name']}\n\n{text}")
+    return "\n\n".join(parts)
+
+
+def _join_context(*parts: str) -> Optional[str]:
+    return "\n\n".join(p for p in parts if p) or None
+
+
 def _retrieve_rag(req: ChatRequest, doc_ids: list) -> dict:
     if not doc_ids:
         return {"context": "", "citations": []}
@@ -96,6 +132,7 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
 
     # Identity comes from the verified token, never from the request body.
     user_email = user["email"]
+    workspace_text = await _workspace_context(req.workspace_file_ids, user)
 
     async def generate():
         current_user.set(user)  # lets model-invoked tools scope reads to this user
@@ -121,7 +158,7 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
                 image_data=req.get_image_data(),
                 image_urls=[str(u) for u in req.image_urls],
                 document_ids=doc_ids,
-                rag_context=rag["context"] or None,
+                rag_context=_join_context(workspace_text, rag["context"]),
                 use_tools=req.use_tools,
                 response_language=resolve_reply_language(req.message, req.response_language),
             ):
@@ -140,6 +177,7 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
                 session_id=session_id,
                 provider=provider,
                 model=req.model or "",
+                images=req.get_image_data(),
             )
             telemetry_service.record_activity(
                 action="chat.stream",
@@ -169,15 +207,16 @@ async def chat(req: ChatRequest, user: dict = Depends(require_user)):
         session_id = req.session_id or str(uuid.uuid4())
         history = await user_chat_store.session_history(session_id, user_email)
 
-        # RAG grounding
+        # RAG grounding, plus any whole Files documents the message is about
         rag = _retrieve_rag(req, _visible_doc_ids(req.get_document_ids(), user))
+        workspace_text = await _workspace_context(req.workspace_file_ids, user)
         provider = req.provider or settings.default_provider
 
         start_t = time.perf_counter()
         result = await provider_manager.ask(
             req.message, history=history, mode=req.mode, provider=provider,
             image_data=req.image_data, image_urls=[str(u) for u in req.image_urls],
-            rag_context=rag["context"] or None, use_tools=req.use_tools,
+            rag_context=_join_context(workspace_text, rag["context"]), use_tools=req.use_tools,
             response_language=resolve_reply_language(req.message, req.response_language),
         )
         elapsed_ms = (time.perf_counter() - start_t) * 1000
@@ -193,6 +232,7 @@ async def chat(req: ChatRequest, user: dict = Depends(require_user)):
             model=result.get("model", ""),
             tokens_used=result.get("tokens_used"),
             tool_calls=result.get("tool_calls"),
+            images=req.get_image_data(),
         )
         telemetry_service.record_activity(
             action="chat.query",
@@ -217,6 +257,18 @@ async def chat(req: ChatRequest, user: dict = Depends(require_user)):
 async def clear_chat(session_id: str, user: dict = Depends(require_user)):
     await user_chat_store.clear_session_context(session_id, user["email"])
     return {"message": "Session cleared", "session_id": session_id}
+
+
+@router.get("/chat/{session_id}/messages")
+async def get_chat_messages(session_id: str, user: dict = Depends(require_user)):
+    """The session's turns as display messages (with image attachments).
+
+    The frontend uses this to restore the transcript — including image previews —
+    after a logout/login or on another device, instead of relying only on the
+    localStorage cache (which strips image data to stay under the size quota).
+    """
+    messages = await user_chat_store.session_messages(session_id, user["email"])
+    return {"session_id": session_id, "messages": messages}
 
 
 @router.get("/providers")

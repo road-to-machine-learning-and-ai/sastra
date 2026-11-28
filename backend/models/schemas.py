@@ -1,6 +1,6 @@
 """Pydantic schemas for request/response validation."""
-from pydantic import BaseModel, Field, HttpUrl
-from typing import List, Optional, Literal, Dict, Any
+from pydantic import BaseModel, Field, HttpUrl, StringConstraints
+from typing import Annotated, List, Optional, Literal, Dict, Any
 
 
 # ---------- Chat ----------
@@ -53,6 +53,11 @@ class ChatRequest(BaseModel):
     selected_document_ids: Optional[List[str]] = Field(
         default=None,
         description="Alias for document_ids from frontend payloads.",
+    )
+    workspace_file_ids: List[Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,64}$")]] = Field(
+        default_factory=list,
+        max_length=5,
+        description="Files-workspace documents of this user whose full transcribed text the model reads (e.g. to summarise them).",
     )
     use_tools: bool = Field(default=False, description="Enable tool calling for this turn.")
     history: Optional[List[Message]] = Field(default=None, deprecated=True)

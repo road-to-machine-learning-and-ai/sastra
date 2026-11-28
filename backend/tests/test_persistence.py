@@ -93,6 +93,28 @@ def test_chat_context_comes_from_the_database_and_is_per_user(client, monkeypatc
     assert len(asyncio.run(user_chat_store.get_user_chats("alice@example.com"))) == 3
 
 
+def test_image_attachments_persist_and_restore(client, monkeypatch):
+    async def fake_ask(message, history=None, **_):
+        return {"answer": f"echo: {message}", "model": "fake-model"}
+
+    monkeypatch.setattr(chat_routes.provider_manager, "ask", fake_ask)
+    _, alice = _register(client, "alice@example.com", "Alice")
+
+    img = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    r = client.post("/api/chat", json={"message": "look", "images": [img]}, headers=alice).json()
+    sid = r["session_id"]
+
+    # The transcript endpoint returns the image so the preview can be restored.
+    msgs = client.get(f"/api/chat/{sid}/messages", headers=alice).json()["messages"]
+    user_turns = [m for m in msgs if m["role"] == "user"]
+    assert user_turns and user_turns[0]["images"] == [img]
+
+    # Another user cannot read Alice's session images.
+    _, bob = _register(client, "bob@example.com", "Bob")
+    bob_msgs = client.get(f"/api/chat/{sid}/messages", headers=bob).json()["messages"]
+    assert bob_msgs == []
+
+
 def test_chat_summaries(db):
     async def scenario():
         await user_chat_store.record_turn("u@example.com", "q1", "a1", session_id="s", tokens_used=10)
@@ -117,6 +139,10 @@ def test_admin_user_management(client, monkeypatch):
     users = {u["email"]: u for u in client.get("/api/admin/users", headers=admin).json()}
     assert users["member@example.com"]["total_queries"] == 1
     assert client.get("/api/admin/users", headers=member_h).status_code == 403
+    admin_user = asyncio.run(user_repo.find_by_email("admin@example.com"))
+    assert client.patch(f"/api/admin/users/{admin_user['id']}/role", json={"role": "member"}, headers=admin).status_code == 403
+    assert client.patch(f"/api/admin/users/{admin_user['id']}/status", json={"status": "locked"}, headers=admin).status_code == 403
+    assert client.delete(f"/api/admin/users/{admin_user['id']}", headers=admin).status_code == 403
 
     chats = client.get(f"/api/admin/users/{member['id']}/chats", headers=admin).json()
     assert chats["chats"][0]["user_message"] == "hi"

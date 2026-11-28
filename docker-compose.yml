@@ -95,11 +95,11 @@ services:
       - "${ADMIN_PORT:-8081}:80"
 
   public-site:
+    <<: *web
     build:
       context: ./public-sastra
       args: *app-links
     container_name: cambo_ai_public
-    restart: unless-stopped
     ports:
       - "${PUBLIC_PORT:-8082}:80"
 
@@ -123,8 +123,27 @@ services:
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@sastra.ai
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
+    volumes:
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
     ports:
       - "127.0.0.1:5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Hourly news collection into PostgreSQL; S3 archive is optional.
+  news-collector:
+    build: ./backend
+    restart: unless-stopped
+    command: ["python", "-m", "news_collector"]
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD:-password123}@postgres:5432/cambo_ai
+      NEWS_ARCHIVE_BUCKET: ${NEWS_ARCHIVE_BUCKET:-}
+      NEWS_ARCHIVE_PREFIX: ${NEWS_ARCHIVE_PREFIX:-sastra/news/v1}
+      AWS_REGION: ${AWS_REGION:-ap-southeast-1}
     depends_on:
       postgres:
         condition: service_healthy

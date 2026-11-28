@@ -170,6 +170,21 @@ export function MarkdownContent({ content }: { content: string }) {
             </a>
           );
         },
+        img({ src, alt }) {
+          if (!src) return null;
+          return (
+            <span className="my-4 block overflow-hidden rounded-xl border border-line-strong/70 bg-basalt/40">
+              <a href={src} target="_blank" rel="noopener noreferrer" className="group block">
+                <img
+                  src={src}
+                  alt={alt || ""}
+                  loading="lazy"
+                  className="mx-auto max-h-[420px] w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              </a>
+            </span>
+          );
+        },
       }}
     >
       {content}

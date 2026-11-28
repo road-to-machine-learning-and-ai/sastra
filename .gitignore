@@ -26,3 +26,5 @@ backend/data/generated_docs/metadata.json
 backend/data/generated_images/
 backend/data/.jwt_secret
 backend/data/.cache/
+# Files workspace uploads (users' documents).
+backend/data/workspace/

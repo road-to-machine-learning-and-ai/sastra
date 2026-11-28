@@ -15,7 +15,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from contextlib import asynccontextmanager
 
 from config import settings
-from routes import chat, health, documents, tools, auth, admin, agent
+from routes import chat, health, documents, tools, auth, admin, agent, workspace, news, demo
 from services.telemetry_service import telemetry_service
 
 #Implementation granfana
@@ -84,6 +84,14 @@ async def lifespan(app: FastAPI):
             "Postgres is running (`docker compose up -d postgres`).", e,
         )
         raise
+    try:
+        # Transcriptions run in this process, so none survive a restart.
+        from services.workspace_store import workspace_repo
+        interrupted = await workspace_repo.fail_interrupted()
+        if interrupted:
+            logger.warning("Marked %d interrupted workspace transcription(s) as failed.", interrupted)
+    except Exception as e:
+        logger.error("Could not check for interrupted workspace transcriptions: %s", e)
     try:
         await run_in_threadpool(warm_up)
         logger.info("Database & RAG Embedding model ready.")
@@ -210,6 +218,9 @@ app.include_router(chat.router)
 app.include_router(documents.router)
 app.include_router(tools.router)
 app.include_router(agent.router)
+app.include_router(workspace.router)
+app.include_router(news.router)
+app.include_router(demo.router)
 
 
 if __name__ == "__main__":

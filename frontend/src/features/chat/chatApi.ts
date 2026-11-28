@@ -5,6 +5,7 @@ import type {
   AskResponse,
   RagDocument,
   ToolDescriptor,
+  Message,
 } from "../../types/chat";
 
 import { API_BASE, authHeaders } from "../../config/api";
@@ -87,6 +88,22 @@ export const chatApi = createApi({
         method: "DELETE",
       }),
     }),
+    // Restore a session's transcript from the server (includes image attachments,
+    // which the localStorage cache strips). Used after login / on another device.
+    getMessages: builder.query<{ session_id: string; messages: Message[] }, string>({
+      query: (sessionId) => `/api/chat/${sessionId}/messages`,
+      transformResponse: (res: { session_id: string; messages: Array<Record<string, unknown>> }) => ({
+        session_id: res.session_id,
+        messages: res.messages.map((m) => ({
+          ...m,
+          // Server stores a float epoch; Message.timestamp is an ISO string.
+          timestamp:
+            typeof m.timestamp === "number"
+              ? new Date(m.timestamp * 1000).toISOString()
+              : (m.timestamp as string),
+        })) as Message[],
+      }),
+    }),
     checkHealth: builder.query<{ status: string; ok: boolean }, void>({
       query: () => "/health",
       providesTags: ["Health"],
@@ -134,6 +151,7 @@ export const chatApi = createApi({
 export const {
   useAskOnceMutation,
   useClearSessionMutation,
+  useGetMessagesQuery,
   useCheckHealthQuery,
   useListDocumentsQuery,
   useUploadDocumentMutation,

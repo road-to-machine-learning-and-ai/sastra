@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, memo } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { MessageSquare, Languages, Search, Code2, Sparkles, ChevronDown, Check } from "lucide-react";
+import { MessageSquare, Languages, ChevronDown, Check } from "lucide-react";
 import { setMode, type AiMode } from "./modesSlice";
 import { cn } from "../../lib/utils";
 import type { RootState } from "../../store";
@@ -9,53 +9,17 @@ import { useTranslation } from "../../i18n/useTranslation";
 
 interface ModeItem {
   id: AiMode;
-  labelEn: string;
-  labelKm: string;
-  descKm: string;
   icon: React.ComponentType<{ className?: string }>;
-  shortcut: string;
 }
 
 const MODES: ModeItem[] = [
   {
     id: "chat",
-    labelEn: "Chat",
-    labelKm: "សន្ទនាទូទៅ",
-    descKm: "ឆ្លើយសំណួរ ទូទៅ និងការសន្ទនា",
     icon: MessageSquare,
-    shortcut: "/chat",
   },
   {
     id: "translate",
-    labelEn: "Translate",
-    labelKm: "បកប្រែភាសា",
-    descKm: "បកប្រែភាសាខ្មែរ ↔ អន្តរជាតិ",
     icon: Languages,
-    shortcut: "/translate",
-  },
-  {
-    id: "search",
-    labelEn: "Search",
-    labelKm: "ស្រាវជ្រាវ",
-    descKm: "ស្វែងរកព័ត៌មាន និង Directory",
-    icon: Search,
-    shortcut: "/search",
-  },
-  {
-    id: "code",
-    labelEn: "Code",
-    labelKm: "សរសេរកូដ",
-    descKm: "ជំនួយការសរសេរកូដ និង Debug",
-    icon: Code2,
-    shortcut: "/code",
-  },
-  {
-    id: "image",
-    labelEn: "Image / Art",
-    labelKm: "បង្កើត & កែរូបភាព",
-    descKm: "បង្កើតរូបភាព ឬកែប្រែរូបថត",
-    icon: Sparkles,
-    shortcut: "/image",
   },
 ];
 
@@ -93,7 +57,7 @@ export default memo(function ModeDropdown() {
             ? "border-gold bg-gold/20 text-gold ring-1 ring-gold/40"
             : "border-line-strong bg-raised/90 text-stone-200 hover:border-gold/60 hover:text-gold hover:bg-raised",
         )}
-        title="Select AI interaction mode"
+        title="Choose a Sastra AI task"
         aria-haspopup="true"
         aria-expanded={open}
       >
@@ -118,7 +82,7 @@ export default memo(function ModeDropdown() {
           {/* Header */}
           <div className="px-2.5 py-1.5 border-b border-line mb-1">
             <span className="text-[11px] font-heading font-semibold text-gold tracking-normal">
-              {t.settings.tabs.models} · AI Modes
+              Sastra AI
             </span>
           </div>
 
@@ -167,9 +131,6 @@ export default memo(function ModeDropdown() {
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[9.5px] font-mono text-stone-500 bg-black/40 px-1.5 py-0.5 rounded border border-line">
-                      {mode.shortcut}
-                    </span>
                     {isSelected && <Check className="h-3.5 w-3.5 text-gold stroke-[2.5]" />}
                   </div>
                 </button>

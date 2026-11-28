@@ -8,50 +8,50 @@
      (Tailwind: bg-basalt, bg-panel, bg-surface, bg-raised, border-line,
      border-line-strong), so the whole UI can be lightened or darkened here. */
   :root {
-    --sa-basalt: 26 21 15;      /* #1A150F page */
-    --sa-panel: 31 25 18;       /* #1F1912 sidebar, top bar */
-    --sa-surface: 37 30 21;     /* #251E15 cards, inputs, menus */
-    --sa-raised: 46 37 25;      /* #2E2519 hover, selected */
-    --sa-line: 61 49 34;        /* #3D3122 borders */
-    --sa-line-strong: 87 69 43; /* #57452B emphasised borders */
+    --sa-basalt: 24 14% 6%;      /* #0F0D0B page */
+    --sa-panel: 24 12% 8%;       /* #161310 sidebar, top bar */
+    --sa-surface: 24 11% 11%;    /* #1E1A16 cards, inputs, menus */
+    --sa-raised: 28 12% 16%;     /* #2C2620 hover, selected */
+    --sa-line: 30 10% 22%;       /* #3B342C borders */
+    --sa-line-strong: 36 14% 38%;/* #6B5F4F emphasised borders */
   }
 
   /* ═══════════════ LIGHT THEME (Royal Sandstone & Angkor Gold) ═══════════════ */
   :root {
-    --background: 38 30% 97%;
-    --foreground: 28 28% 10%;
+    --background: 40 30% 98%;
+    --foreground: 24 20% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 28 28% 10%;
-    --primary: 38 88% 40%;
+    --card-foreground: 24 20% 12%;
+    --primary: 40 82% 42%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 36 24% 93%;
-    --secondary-foreground: 28 28% 10%;
-    --muted: 36 24% 93%;
-    --muted-foreground: 28 15% 35%;
-    --accent: 38 88% 40%;
+    --secondary: 38 22% 94%;
+    --secondary-foreground: 24 20% 12%;
+    --muted: 38 22% 94%;
+    --muted-foreground: 26 12% 38%;
+    --accent: 40 82% 42%;
     --accent-foreground: 0 0% 100%;
-    --destructive: 0 84% 45%;
+    --destructive: 0 74% 48%;
     --destructive-foreground: 0 0% 100%;
-    --border: 36 20% 82%;
-    --input: 36 20% 82%;
-    --ring: 38 88% 40%;
-    --radius: 0.85rem;
+    --border: 36 18% 84%;
+    --input: 36 18% 84%;
+    --ring: 40 82% 42%;
+    --radius: 0.95rem;
 
     /* Chat-specific colors */
-    --chat-user: 38 88% 40%;
+    --chat-user: 40 82% 42%;
     --chat-user-foreground: 0 0% 100%;
     --chat-assistant: 0 0% 100%;
-    --chat-assistant-foreground: 28 28% 10%;
+    --chat-assistant-foreground: 24 20% 12%;
     --chat-ai-accent: 160 60% 35%;
 
     /* Code block */
-    --code-bg: 36 25% 96%;
-    --code-header: 36 22% 90%;
-    --code-border: 36 20% 80%;
+    --code-bg: 40 24% 97%;
+    --code-header: 38 20% 92%;
+    --code-border: 36 18% 82%;
 
     /* Sidebar */
-    --sidebar-bg: 38 32% 96%;
-    --sidebar-border: 36 20% 82%;
+    --sidebar-bg: 40 28% 97%;
+    --sidebar-border: 36 18% 84%;
 
     /* ═══════════════ GLOBAL TYPOGRAPHY TOKENS ═══════════════ */
     --font-ui: "Inter", "Kantumruy Pro", "Noto Sans Khmer", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -65,43 +65,43 @@
 
   /* ═══════════════ DARK THEME (Obsidian Sanctuary & Radiant Gold) ═══════════════ */
   .dark {
-    --background: 28 22% 5%;
-    --foreground: 38 25% 96%;
-    --card: 28 18% 8%;
-    --card-foreground: 38 25% 96%;
-    --primary: 43 85% 52%;
-    --primary-foreground: 28 25% 6%;
-    --secondary: 28 16% 12%;
-    --secondary-foreground: 38 25% 96%;
-    --muted: 28 16% 12%;
-    --muted-foreground: 35 18% 75%;
-    --accent: 43 85% 52%;
-    --accent-foreground: 28 25% 6%;
-    --destructive: 0 84% 60%;
+    --background: 24 14% 6%;
+    --foreground: 40 20% 94%;
+    --card: 24 12% 9%;
+    --card-foreground: 40 20% 94%;
+    --primary: 43 88% 56%;
+    --primary-foreground: 24 20% 8%;
+    --secondary: 24 10% 14%;
+    --secondary-foreground: 40 20% 94%;
+    --muted: 24 10% 14%;
+    --muted-foreground: 38 12% 68%;
+    --accent: 43 88% 56%;
+    --accent-foreground: 24 20% 8%;
+    --destructive: 0 72% 58%;
     --destructive-foreground: 0 0% 100%;
-    --border: 35 25% 18%;
-    --input: 35 25% 18%;
-    --ring: 43 85% 52%;
-    --radius: 0.85rem;
+    --border: 30 12% 20%;
+    --input: 30 12% 18%;
+    --ring: 43 88% 56%;
+    --radius: 0.95rem;
 
     /* Chat-specific colors */
-    --chat-user: 43 85% 52%;
-    --chat-user-foreground: 0 0% 100%;
-    --chat-assistant: 28 18% 8%;
-    --chat-assistant-foreground: 38 25% 96%;
-    --chat-ai-accent: 160 84% 39%;
+    --chat-user: 43 88% 56%;
+    --chat-user-foreground: 24 20% 8%;
+    --chat-assistant: 24 12% 9%;
+    --chat-assistant-foreground: 40 20% 94%;
+    --chat-ai-accent: 160 70% 45%;
 
     /* Code block */
-    --code-bg: 28 22% 6%;
-    --code-header: 28 20% 10%;
-    --code-border: 35 25% 18%;
+    --code-bg: 24 14% 7%;
+    --code-header: 24 12% 11%;
+    --code-border: 30 12% 20%;
 
     /* Sidebar */
-    --sidebar-bg: 28 22% 5.5%;
-    --sidebar-border: 35 25% 15%;
+    --sidebar-bg: 24 14% 5.5%;
+    --sidebar-border: 30 12% 16%;
 
     /* Scrollbar */
-    --scrollbar-thumb: 35 25% 25%;
+    --scrollbar-thumb: 30 10% 28%;
   }
 
   /* ═══════════════ LOCAL AUTHENTIC KHMER FONTS ═══════════════ */
@@ -265,6 +265,23 @@
 
   ::selection {
     background: hsl(var(--primary) / 0.3);
+  }
+
+  /* Smoother, consistent feedback on interactive elements. */
+  button,
+  a,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    transition: background-color 0.18s ease, color 0.18s ease,
+      border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease,
+      opacity 0.18s ease;
+  }
+  button:not(:disabled):active,
+  [role="button"]:active {
+    transform: translateY(0.5px) scale(0.985);
   }
 }
 
@@ -586,8 +603,9 @@
 @layer base {
   /* A visible gold ring for keyboard users only (mouse clicks don't show it). */
   :focus-visible {
-    outline: 2px solid #D4AF37;
+    outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
+    border-radius: 4px;
   }
 }
 

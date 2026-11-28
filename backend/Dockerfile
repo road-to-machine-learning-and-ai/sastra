@@ -10,6 +10,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# Headless Chromium prints PDFs (Files workspace exports and chat documents): Khmer
+# needs a real text shaper, and the ReportLab fallback can't stack Khmer letters.
+# The printed pages load their own Khmer fonts; DejaVu covers anything else offline.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends chromium fonts-dejavu-core \
+ && rm -rf /var/lib/apt/lists/*
+
 # Install exactly the versions pinned in uv.lock. PyTorch comes from the
 # CPU-only index: the default Linux wheels pull ~3 GB of CUDA libraries that a
 # container without a GPU can't use, so those are filtered out.

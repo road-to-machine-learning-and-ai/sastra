@@ -5,7 +5,6 @@ import chatReducer from "./features/chat/chatSlice";
 import authReducer from "./features/auth/authSlice";
 import modesReducer from "./features/modes/modesSlice";
 import pinReducer from "./features/pin/pinSlice";
-import directoryReducer from "./features/directory/directorySlice";
 import providerReducer from "./features/provider/providerSlice";
 import themeReducer from "./features/theme/themeSlice";
 import conversationsReducer from "./features/conversations/conversationsSlice";
@@ -21,7 +20,6 @@ export function makeStore() {
       auth: authReducer,
       modes: modesReducer,
       pin: pinReducer,
-      directory: directoryReducer,
       provider: providerReducer,
       theme: themeReducer,
       conversations: conversationsReducer,

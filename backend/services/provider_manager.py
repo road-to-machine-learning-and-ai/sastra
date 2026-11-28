@@ -33,6 +33,9 @@ class ProviderManager:
         use_tools: bool = False,
         response_language: Optional[str] = "km",
     ) -> dict:
+        news_context = await self.chat.build_news_context(message)
+        if news_context:
+            rag_context = "\n".join(part for part in (rag_context, news_context) if part)
         prov = self.factory.get(provider, model=model)
         return await prov.ask(
             message=message,

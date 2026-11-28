@@ -3,7 +3,7 @@ import { memo, useState, useRef, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   PanelLeft,
-  Bot,
+  Newspaper,
   FileText,
   User,
   ChevronDown,
@@ -44,7 +44,6 @@ export default memo(function Topbar({
   const dispatch = useDispatch();
   const selectedDocsCount = useSelector((s: RootState) => s.documents.selected.length);
   const agentOpen = useSelector((s: RootState) => s.agent.open);
-  const agentPending = useSelector((s: RootState) => s.agent.patchSummary?.pending ?? 0);
   const { user, isAuthenticated, isGuest } = useSelector((s: RootState) => s.auth);
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -128,7 +127,7 @@ export default memo(function Topbar({
         </div>
       </div>
 
-      {/* Right: Actions (Directory, Docs, Theme, Notifications, User Auth) */}
+      {/* Right: Actions (Docs, Theme, Notifications, User Auth) */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         {/* Interface language */}
         <LanguageDropdown size="sm" placement="bottom" />
@@ -147,8 +146,8 @@ export default memo(function Topbar({
           </button>
         )}
 
-        {/* Agent Mode Button — admins only; the API refuses everyone else */}
-        {user?.role === "admin" && (
+        {/* Current news briefing for signed-in users. */}
+        {isAuthenticated && !isGuest && (
         <button
           type="button"
           onClick={() => dispatch(setPanelOpen(!agentOpen))}
@@ -157,15 +156,10 @@ export default memo(function Topbar({
               ? "border-gold/60 bg-gold/25 text-gold"
               : "border-gold/30 bg-gold/10 text-gold hover:bg-gold/20"
           }`}
-          title="SASTRA Agent — autonomous coding on your local project"
+          title="Sastra News — Cambodia and world headlines"
         >
-          <Bot className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline text-[10.5px]">Agent</span>
-          {agentPending > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-slate-900">
-              {agentPending}
-            </span>
-          )}
+          <Newspaper className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline text-[10.5px]">News</span>
         </button>
         )}
 

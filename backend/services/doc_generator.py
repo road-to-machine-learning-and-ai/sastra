@@ -1,4 +1,5 @@
 """Document generation engine for creating publication-grade PDF, Word (.docx), Markdown, and CSV documents with full Khmer Unicode & LaTeX Math support."""
+import html as html_lib
 import os
 import io
 import re
@@ -10,7 +11,7 @@ import logging
 import tempfile
 import subprocess
 from pathlib import Path
-from typing import Optional, Dict, Any, List
+from typing import Any, Callable, Dict, List, Optional
 
 from markdown_it import MarkdownIt
 
@@ -146,7 +147,10 @@ class DocumentGenerator:
     def __init__(self):
         self._meta: Dict[str, dict] = {}
         self._load_meta()
-        self._md_parser = MarkdownIt("commonmark").enable(["table", "strikethrough"])
+        # html=False: raw HTML in the content is shown as text, never rendered. The PDF
+        # is printed by headless Chrome with file access, so markup from a user (or from
+        # the model) must not be able to run scripts or read local files.
+        self._md_parser = MarkdownIt("commonmark", {"html": False}).enable(["table", "strikethrough"])
 
     def _load_meta(self):
         if DOCS_META_FILE.exists():
@@ -261,6 +265,8 @@ class DocumentGenerator:
     ):
         """Builds an HTML document with KaTeX and renders it to PDF via headless Google Chrome."""
         body_html = self._md_parser.render(content.strip())
+        # Everything else interpolated into the page is escaped for the same reason.
+        title, subtitle, author = (html_lib.escape(str(v or "")) for v in (title, subtitle, author))
 
         # Determine KaTeX stylesheet and script locations
         katex_css_uri = "https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css"
@@ -495,8 +501,16 @@ class DocumentGenerator:
 </body>
 </html>
 """
+        self.print_html_to_pdf(html_template, file_path)
+
+    @staticmethod
+    def print_html_to_pdf(html_document: str, file_path: Path, timeout: int = 30) -> None:
+        """Print a standalone HTML page to PDF with headless Chrome (CHROME_BIN must be set).
+
+        The page is loaded from a temporary file with file access, so it must never
+        contain markup or scripts that came from a user."""
         with tempfile.NamedTemporaryFile("w", suffix=".html", encoding="utf-8", delete=False) as tmp_file:
-            tmp_file.write(html_template)
+            tmp_file.write(html_document)
             tmp_html_path = tmp_file.name
 
         try:
@@ -505,6 +519,7 @@ class DocumentGenerator:
                 "--headless=new",
                 "--disable-gpu",
                 "--no-sandbox",
+                "--disable-dev-shm-usage",  # Docker's default /dev/shm is too small for Chromium
                 "--no-pdf-header-footer",
                 "--allow-file-access-from-files",
                 "--run-all-compositor-stages-before-draw",
@@ -512,7 +527,7 @@ class DocumentGenerator:
                 f"--print-to-pdf={file_path}",
                 tmp_html_path,
             ]
-            subprocess.run(cmd, check=True, timeout=30, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(cmd, check=True, timeout=timeout, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         finally:
             try:
                 os.remove(tmp_html_path)
@@ -937,6 +952,35 @@ generator: "Sastra AI Sovereign Assistant"
             "title": resolved_title,
             "format": "csv",
             "filename": filename,
+            "size_bytes": file_size,
+            "size_formatted": self._format_bytes(file_size),
+            "created_at": time.time(),
+            "download_url": f"/api/documents/generated/{doc_id}",
+        }
+        self._meta[doc_id] = meta
+        self._save_meta()
+        return meta
+
+    def save_generated(self, title: str, fmt: str, write: Callable[[Path], None]) -> Dict[str, Any]:
+        """Store a file made elsewhere like the generated documents above: written
+        by `write(path)` into GENERATED_DOCS_DIR, listed in the metadata and
+        downloadable from /api/documents/generated/<id>. `title` is used as-is."""
+        doc_id = f"doc_{uuid.uuid4().hex[:10]}"
+        resolved_title = (title or "").strip() or "Sastra AI Document"
+        file_path = GENERATED_DOCS_DIR / f"{doc_id}.{fmt}"
+        try:
+            write(file_path)
+            if not file_path.is_file():
+                raise RuntimeError(f"No {fmt} file was written")
+        except BaseException:
+            file_path.unlink(missing_ok=True)
+            raise
+        file_size = file_path.stat().st_size
+        meta = {
+            "id": doc_id,
+            "title": resolved_title,
+            "format": fmt,
+            "filename": f"{self._sanitize_filename(resolved_title)}.{fmt}",
             "size_bytes": file_size,
             "size_formatted": self._format_bytes(file_size),
             "created_at": time.time(),

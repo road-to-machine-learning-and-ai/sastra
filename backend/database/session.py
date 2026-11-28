@@ -107,6 +107,11 @@ async def _sync_column_types(conn):
         "ALTER TABLE users ADD COLUMN IF NOT EXISTS status VARCHAR(32) NOT NULL DEFAULT 'active'"
     ))
 
+    # Chat turns gained image attachments; backfill the column on existing tables.
+    await conn.execute(text(
+        "ALTER TABLE chat_turns ADD COLUMN IF NOT EXISTS images JSON NOT NULL DEFAULT '[]'::json"
+    ))
+
 
 async def init_db(session_maker=None, bind=None):
     """Create tables, then import the legacy JSON stores once.

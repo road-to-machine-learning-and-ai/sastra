@@ -1,61 +1,25 @@
-import { useEffect, useRef, useState, useCallback, useMemo, type KeyboardEvent, type DragEvent } from "react";
+import { useEffect, useRef, useState, useCallback, type KeyboardEvent, type DragEvent } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
-import {
-  Send,
-  Square,
-  X,
-  Mic,
-  MicOff,
-  Paperclip,
-  BookOpen,
-  Sparkles,
-  MessageSquare,
-  Languages,
-  Search,
-  Code2,
-  Rocket,
-  ShoppingCart,
-  Landmark,
-  GraduationCap,
-  Palette,
-  Factory,
-  Truck,
-  Radio,
-  ShieldCheck,
-  Building2,
-} from "lucide-react";
+import { Send, Square, X, Mic, MicOff, Paperclip, FileText } from "lucide-react";
 import { cn } from "../lib/utils";
 import ModeDropdown from "../features/modes/ModeDropdown";
 import { useTranslation } from "../i18n/useTranslation";
-import { setMode, type AiMode } from "../features/modes/modesSlice";
-import { setDirectoryOpen } from "../features/directory/directorySlice";
 import {
   KhmerInputCorner,
   KhmerBorderPediment,
 } from "./KhmerOrnaments";
 import {
-  companies,
-  DIRECTORY_SECTORS,
-} from "../data/cambodia-tech-directory";
-import {
   addAttachment,
   removeAttachment,
+  removeWorkspaceDoc,
+  setWorkspaceDocs,
 } from "../features/chat/chatSlice";
+import DocPicker, { type DocPickerHandle } from "../features/workspace/DocPicker";
+import type { WorkspaceFile } from "../features/workspace/types";
+import { fmt } from "../lib/route";
 import type { RootState } from "../store";
 import { useSpeechRecognition } from "../hooks/useSpeechRecognition";
-
-interface SlashOption {
-  id: string;
-  type: "directory-modal" | "sector" | "company" | "mode";
-  slashCmd: string;
-  titleEn: string;
-  titleKm?: string;
-  subtitle?: string;
-  icon: React.ComponentType<{ className?: string }>;
-  prompt?: string;
-  modeId?: AiMode;
-}
 
 const MAX_LENGTH = 4000;
 // One line of 16px text plus padding; the box grows up to INPUT_MAX_HEIGHT, then scrolls.
@@ -64,7 +28,8 @@ const INPUT_MAX_HEIGHT = 160;
 const MAX_IMAGE_MB = 8;
 
 interface ChatInputProps {
-  onSend: (text: string) => void;
+  /** `workspaceFileIds`: Files documents to send with this message (picking a document sends at once). */
+  onSend: (text: string, opts?: { workspaceFileIds?: string[] }) => void;
   onStop: () => void;
   disabled: boolean;
   isStreaming: boolean;
@@ -80,31 +45,6 @@ function fileToDataUrl(file: File): Promise<string> {
   });
 }
 
-function getSectorIcon(iconName: string) {
-  switch (iconName) {
-    case "Rocket":
-      return Rocket;
-    case "ShoppingCart":
-      return ShoppingCart;
-    case "Landmark":
-      return Landmark;
-    case "GraduationCap":
-      return GraduationCap;
-    case "Palette":
-      return Palette;
-    case "Factory":
-      return Factory;
-    case "Truck":
-      return Truck;
-    case "Radio":
-      return Radio;
-    case "ShieldCheck":
-      return ShieldCheck;
-    default:
-      return Building2;
-  }
-}
-
 export default function ChatInput({
   onSend,
   onStop,
@@ -114,170 +54,25 @@ export default function ChatInput({
   const dispatch = useDispatch();
   const { t } = useTranslation();
   const [value, setValue] = useState("");
-  const [slashOpen, setSlashOpen] = useState(false);
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const pickerRef = useRef<DocPickerHandle>(null);
 
   const ref = useRef<HTMLTextAreaElement>(null);
   const composingRef = useRef(false);
   const userTypedRef = useRef(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
   const [dragOver, setDragOver] = useState(false);
 
   const attachments = useSelector((s: RootState) => s.chat.attachments);
+  const workspaceDocs = useSelector((s: RootState) => s.chat.workspaceDocs);
+  // "/" at the start opens the picker of the user's Files folders and documents.
+  const pickerOpen = value.startsWith("/");
 
-  // ── Build All Available Slash Options ──
-  const allSlashOptions: SlashOption[] = useMemo(() => {
-    const list: SlashOption[] = [
-      {
-        id: "dir-open",
-        type: "directory-modal",
-        slashCmd: "/directory",
-        titleEn: "Open Sectors Directory (58 Organizations)",
-        titleKm: "បើកបញ្ជីឈ្មោះធុរកិច្ច & ស្ថាប័នកម្ពុជា",
-        subtitle: "Full Cambodia ecosystem classified across 9 sectors",
-        icon: BookOpen,
-      },
-    ];
-
-    // Sectors
-    for (const sec of DIRECTORY_SECTORS) {
-      const slug = "/" + sec.id.replace(/-/g, "");
-      list.push({
-        id: `sec-${sec.id}`,
-        type: "sector",
-        slashCmd: slug,
-        titleEn: sec.name,
-        titleKm: sec.khmerName,
-        subtitle: sec.description,
-        icon: getSectorIcon(sec.iconName),
-        prompt: `សូមរៀបរាប់ និងបង្ហាញទិដ្ឋភាពទូទៅអំពីវិស័យ ${sec.name} (${sec.khmerName}) នៅកម្ពុជា រួមទាំងស្ថាប័នសំខាន់ៗ និងការរីកចម្រើននាពេលបច្ចុប្បន្ន។`,
-      });
-    }
-
-    // AI Modes
-    list.push(
-      {
-        id: "mode-chat",
-        type: "mode",
-        slashCmd: "/chat",
-        titleEn: "Switch to Chat Mode",
-        titleKm: "របៀបសន្ទនាទូទៅ",
-        subtitle: "General conversation & multilingual knowledge",
-        icon: MessageSquare,
-        modeId: "chat",
-      },
-      {
-        id: "mode-translate",
-        type: "mode",
-        slashCmd: "/translate",
-        titleEn: "Switch to Translate Mode",
-        titleKm: "របៀបបកប្រែភាសាខ្មែរ-អង់គ្លេស",
-        subtitle: "Accurate Khmer-English cultural translation",
-        icon: Languages,
-        modeId: "translate",
-      },
-      {
-        id: "mode-search",
-        type: "mode",
-        slashCmd: "/search",
-        titleEn: "Switch to Search Mode",
-        titleKm: "របៀបស្វែងរកទិន្នន័យ",
-        subtitle: "Deep web research & citations",
-        icon: Search,
-        modeId: "search",
-      },
-      {
-        id: "mode-code",
-        type: "mode",
-        slashCmd: "/code",
-        titleEn: "Switch to Code Mode",
-        titleKm: "របៀបសរសេរកូដ Full-Stack",
-        subtitle: "Architecture, Python, TypeScript & AI engineering",
-        icon: Code2,
-        modeId: "code",
-      },
-    );
-
-    // Companies / Organizations
-    for (const comp of companies) {
-      const cleanName = comp.name.toLowerCase().replace(/[^a-z0-9]/g, "");
-      list.push({
-        id: `comp-${comp.id}`,
-        type: "company",
-        slashCmd: `/${cleanName}`,
-        titleEn: comp.name,
-        titleKm: comp.khmerName,
-        subtitle: `${comp.category} · ${comp.location}`,
-        icon: Sparkles,
-        prompt: `សូមរៀបរាប់ និងបង្ហាញព័ត៌មានលម្អិតអំពីស្ថាប័ន ${comp.name} (${comp.khmerName || ""}) ក្នុងវិស័យ ${comp.category} នៅកម្ពុជា៖ ${comp.description}`,
-      });
-    }
-
-    return list;
-  }, []);
-
-  // ── Filtered Options based on User Typing /query ──
-  const filteredSlashOptions = useMemo(() => {
-    if (!value.startsWith("/")) return [];
-    const query = value.slice(1).trim().toLowerCase();
-    if (!query) return allSlashOptions;
-
-    return allSlashOptions.filter(
-      (opt) =>
-        opt.slashCmd.toLowerCase().includes(query) ||
-        opt.titleEn.toLowerCase().includes(query) ||
-        (opt.titleKm && opt.titleKm.toLowerCase().includes(query)) ||
-        (opt.subtitle && opt.subtitle.toLowerCase().includes(query)),
-    );
-  }, [value, allSlashOptions]);
-
-  // Keep slashOpen state in sync
-  useEffect(() => {
-    if (value.startsWith("/")) {
-      setSlashOpen(true);
-      setSelectedIndex(0);
-    } else {
-      setSlashOpen(false);
-    }
-  }, [value]);
-
-  // Scroll active item into view
-  useEffect(() => {
-    if (!slashOpen || !listRef.current) return;
-    const activeEl = listRef.current.querySelector<HTMLElement>(
-      `[data-index="${selectedIndex}"]`,
-    );
-    if (activeEl) {
-      activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    }
-  }, [selectedIndex, slashOpen]);
-
-  const handleSelectSlashOption = useCallback(
-    (option: SlashOption) => {
-      setSlashOpen(false);
-
-      if (option.type === "directory-modal") {
-        setValue("");
-        dispatch(setDirectoryOpen(true));
-        return;
-      }
-
-      if (option.type === "mode" && option.modeId) {
-        dispatch(setMode(option.modeId));
-        setValue("");
-        toast.success(`Switched to ${option.titleEn}`);
-        return;
-      }
-
-      if (option.prompt) {
-        setValue(option.prompt);
-        userTypedRef.current = true;
-        ref.current?.focus();
-      }
-    },
-    [dispatch],
-  );
+  const pickDocument = (file: WorkspaceFile) => {
+    setValue("");
+    userTypedRef.current = false;
+    dispatch(setWorkspaceDocs([{ id: file.id, name: file.name }]));
+    onSend(fmt(t.input.summarizeDoc, { name: file.name }), { workspaceFileIds: [file.id] });
+  };
 
   const handleTranscript = useCallback((transcript: string) => {
     const trimmed = transcript.trim();
@@ -392,34 +187,8 @@ export default function ChatInput({
   }
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    // Slash Menu Keyboard Navigation
-    if (slashOpen && filteredSlashOptions.length > 0) {
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        setSelectedIndex((prev) => (prev + 1) % filteredSlashOptions.length);
-        return;
-      }
-      if (e.key === "ArrowUp") {
-        e.preventDefault();
-        setSelectedIndex(
-          (prev) => (prev - 1 + filteredSlashOptions.length) % filteredSlashOptions.length,
-        );
-        return;
-      }
-      if (e.key === "Enter" || e.key === "Tab") {
-        e.preventDefault();
-        const selected = filteredSlashOptions[selectedIndex];
-        if (selected) {
-          handleSelectSlashOption(selected);
-        }
-        return;
-      }
-      if (e.key === "Escape") {
-        e.preventDefault();
-        setSlashOpen(false);
-        return;
-      }
-    }
+    // The document picker gets the arrow keys, Enter and Escape while it is open.
+    if (pickerOpen && !composingRef.current && pickerRef.current?.onKey(e)) return;
 
     if (e.key === "Enter" && !e.shiftKey && !composingRef.current) {
       e.preventDefault();
@@ -441,80 +210,14 @@ export default function ChatInput({
   return (
     <div className="relative px-2 sm:px-6 pb-2.5 sm:pb-4 pt-1 max-w-full">
       <div className="relative mx-auto max-w-3xl sm:max-w-3.5xl lg:max-w-4xl">
-        {/* Floating Slash Shortcuts Dropdown Menu */}
-        {slashOpen && filteredSlashOptions.length > 0 && (
-          <div
-            ref={listRef}
-            className="absolute bottom-full mb-3 left-0 right-0 z-40 max-h-72 overflow-y-auto rounded-2xl border border-gold/50 bg-surface/98 p-2 shadow-2xl shadow-black/95 backdrop-blur-2xl scrollbar-thin animate-fade-in"
-          >
-            {/* Header Info */}
-            <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-line text-[11px] text-stone-400">
-              <span className="font-semibold text-gold flex items-center gap-1.5">
-                <span>⚡</span>
-                <span>{t.input.slashTitle}</span>
-              </span>
-              <span className="text-[10px] text-stone-500 font-mono">
-                {t.input.shortcutsHelp}
-              </span>
-            </div>
-
-            {/* List of items */}
-            <div className="mt-1 space-y-0.5">
-              {filteredSlashOptions.map((opt, idx) => {
-                const active = idx === selectedIndex;
-                const IconComp = opt.icon;
-                return (
-                  <button
-                    key={opt.id}
-                    data-index={idx}
-                    type="button"
-                    onClick={() => handleSelectSlashOption(opt)}
-                    onMouseEnter={() => setSelectedIndex(idx)}
-                    className={cn(
-                      "w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-all cursor-pointer",
-                      active
-                        ? "bg-gold/20 text-gold border border-gold/50 shadow-xs"
-                        : "text-stone-300 hover:bg-raised border border-transparent",
-                    )}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div
-                        className={cn(
-                          "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs",
-                          active
-                            ? "border-gold/60 bg-gold/20 text-gold"
-                            : "border-line bg-raised text-stone-400",
-                        )}
-                      >
-                        <IconComp className="h-3.5 w-3.5" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold font-mono text-gold">
-                            {opt.slashCmd}
-                          </span>
-                          <span className="text-xs font-medium text-stone-200 truncate">
-                            {opt.titleEn}
-                          </span>
-                        </div>
-                        {opt.titleKm && (
-                          <p className="font-khmer text-[11px] text-gold/80 truncate leading-tight mt-0.5">
-                            {opt.titleKm}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    {opt.subtitle && (
-                      <span className="hidden sm:inline text-[10.5px] text-stone-500 truncate max-w-[200px] text-right font-sans">
-                        {opt.subtitle}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+        {pickerOpen && (
+          <DocPicker
+            ref={pickerRef}
+            query={value.slice(1)}
+            onPick={pickDocument}
+            onResetQuery={() => setValue("/")}
+            onClose={() => setValue("")}
+          />
         )}
 
         {/* Main Input Composer Capsule with Khmer Heritage Styling */}
@@ -553,6 +256,28 @@ export default function ChatInput({
           {/* Subtle Horizontal Golden Rim Gleam */}
           <div className="absolute top-0 left-16 right-16 h-[1px] bg-gradient-to-r from-transparent via-[#D4AF37]/30 to-transparent pointer-events-none" />
           <div className="absolute bottom-0 left-16 right-16 h-[1px] bg-gradient-to-r from-transparent via-[#D4AF37]/20 to-transparent pointer-events-none" />
+
+          {/* Files documents this conversation is about */}
+          {workspaceDocs.length > 0 && (
+            <div className="z-10 mb-2 flex flex-wrap items-center gap-2 px-1 pt-0.5">
+              <span className="font-khmer text-[11px] text-stone-500">{t.input.askingAbout}</span>
+              {workspaceDocs.map((doc) => (
+                <span key={doc.id} className="inline-flex max-w-[16rem] items-center gap-1.5 rounded-lg border border-gold/40 bg-gold/10 py-1 pl-2 pr-1 text-xs text-gold">
+                  <FileText className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{doc.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => dispatch(removeWorkspaceDoc(doc.id))}
+                    className="flex h-4 w-4 items-center justify-center rounded text-gold/70 hover:bg-gold/20 hover:text-gold cursor-pointer"
+                    title={t.input.removeDoc}
+                    aria-label={`${t.input.removeDoc}: ${doc.name}`}
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
 
           {/* Image Attachments Tray */}
           {attachments.length > 0 && (

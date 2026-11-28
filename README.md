@@ -100,6 +100,25 @@ This builds and starts PostgreSQL, the FastAPI backend and the three web apps. T
 - **Logs:** `docker compose logs -f backend` · **Stop:** `docker compose down` (data is kept)
 - **Ports / DB password:** copy `.env.example` to `.env` and edit.
 - **Database tools:** `docker compose --profile tools up -d` adds Adminer ([:8088](http://localhost:8088)) and pgAdmin ([:5050](http://localhost:5050)).
+
+### Hourly news collection
+
+The `news-collector` service starts with the standard Compose stack, fetches
+Cambodia and world headlines at startup and every hour, and saves deduplicated
+records in PostgreSQL. The Sastra News panel reads those saved records. Topics
+include government, business, startups, technology, agriculture, sports,
+health, education, environment, and culture.
+
+For an optional S3 copy of each hourly snapshot, set `NEWS_ARCHIVE_BUCKET`
+and `AWS_REGION` in the root `.env`, and supply AWS credentials through
+`backend/.env` or an IAM task role. Objects are written under
+`sastra/news/v1/date=YYYY-MM-DD/hour=HH/`. Run
+`docker compose run --rm news-collector python -m news_collector --once --dry-run`
+to validate collection without writing data.
+
+Saved records contain headline metadata, publication dates, source names,
+sectors, and source URLs. They contain no full article text. Model training on
+article content needs a separate licensed corpus and training pipeline.
 - The first start downloads the embedding model (~90 MB) into `backend/data/.cache`.
 - Ollama, if you use it, is reached on this machine at `host.docker.internal:11434`.
 
@@ -117,7 +136,7 @@ docker compose up -d postgres
 | Service | URL / Port | Credentials |
 | :--- | :--- | :--- |
 | **PostgreSQL 16** | `localhost:5433` | User: `postgres` / Pass: `password123` / DB: `cambo_ai` |
-| **pgAdmin 4** (`--profile tools`) | [http://localhost:5050](http://localhost:5050) | Email: `admin@sastra.ai` / Pass: `admin` |
+| **pgAdmin 4** (`--profile tools`) | [http://localhost:5050](http://localhost:5050) | Email: `admin@sastra.ai` / Pass: `admin`. The `Sastra PostgreSQL` server is preconfigured; enter the PostgreSQL password from `POSTGRES_PASSWORD` (default `password123`) when connecting. |
 | **Adminer UI** (`--profile tools`) | [http://localhost:8088](http://localhost:8088) | Server: `postgres` / Pass: `password123` |
 
 ---

@@ -3,33 +3,30 @@ import { useSelector } from "react-redux";
 import {
   Languages,
   BookOpen,
-  Code2,
-  TrendingUp,
   Flame,
-  Landmark,
-  Scale,
   FileText,
-  Lightbulb,
+  MessageCircle,
+  Newspaper,
+  Clapperboard,
 } from "lucide-react";
-import { KhmerAngkorCrest } from "./KhmerOrnaments";
 import type { RootState } from "../store";
 import { useTranslation } from "../i18n/useTranslation";
 
 const HERO_CARD_CONFIGS = [
-  { id: "angkor" as const, imgSrc: "/images/cards/card-angkor.webp", icon: KhmerAngkorCrest },
+  { id: "angkor" as const, imgSrc: "/images/cards/card-angkor.webp", icon: MessageCircle },
   { id: "language" as const, imgSrc: "/images/cards/card-language.webp", icon: Languages },
-  { id: "history" as const, imgSrc: "/images/cards/card-history.webp", icon: BookOpen },
-  { id: "tech" as const, imgSrc: "/images/cards/card-tech.webp", icon: Code2 },
-  { id: "economy" as const, imgSrc: "/images/cards/card-economy.webp", icon: TrendingUp },
+  { id: "history" as const, imgSrc: "/images/cards/card-history.webp", icon: Newspaper },
+  { id: "tech" as const, imgSrc: "/images/cards/card-tech.webp", icon: FileText },
+  { id: "economy" as const, imgSrc: "/images/cards/card-economy.webp", icon: BookOpen },
 ];
 
 const SUGGESTED_QUICK_PILL_CONFIGS = [
   { key: "popular" as const, icon: Flame },
-  { key: "angkor" as const, icon: Landmark },
-  { key: "laws" as const, icon: Scale },
-  { key: "policies" as const, icon: FileText },
-  { key: "startup" as const, icon: Lightbulb },
-  { key: "python" as const, icon: Code2 },
+  { key: "angkor" as const, icon: MessageCircle },
+  { key: "laws" as const, icon: Languages },
+  { key: "policies" as const, icon: Newspaper },
+  { key: "startup" as const, icon: FileText },
+  { key: "python" as const, icon: Clapperboard },
 ];
 
 interface WelcomeScreenProps {
