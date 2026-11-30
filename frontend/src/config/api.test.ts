@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { authHeaders, AUTH_TOKEN_KEY, resolveApiBase } from "./api";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { authHeaders, AUTH_TOKEN_KEY, downloadAuthenticated, resolveApiBase } from "./api";
 
 describe("resolveApiBase", () => {
   it("uses the server the page was loaded from by default", () => {
@@ -37,5 +37,34 @@ describe("authHeaders", () => {
 
   it("sends no Authorization header when signed out", () => {
     expect(authHeaders()).toEqual({});
+  });
+});
+
+
+describe("downloadAuthenticated", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+  });
+
+  it("sends the login token and saves the file (a plain link would get 401)", async () => {
+    localStorage.setItem(AUTH_TOKEN_KEY, "tok");
+    const fetchMock = vi.fn(async () => new Response("PDF", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    URL.createObjectURL = vi.fn(() => "blob:file");
+    URL.revokeObjectURL = vi.fn();
+    const clicked: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      clicked.push(this.download);
+    });
+    await downloadAuthenticated("/api/documents/generated/abc", "report.pdf");
+    expect(fetchMock).toHaveBeenCalledWith("/api/documents/generated/abc", { headers: { Authorization: "Bearer tok" } });
+    expect(clicked).toEqual(["report.pdf"]);
+    click.mockRestore();
+  });
+
+  it("reports a failed download instead of saving an error page", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 401 })));
+    await expect(downloadAuthenticated("/x", "x.pdf")).rejects.toThrow("401");
   });
 });

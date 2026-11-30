@@ -124,7 +124,8 @@ class PromptBuilder:
             "- You must NEVER generate Thai script or Thai vocabulary (e.g., 'ด้วยความเคារព', 'สวัสดี', 'ขอบคุณ', 'ครับ/ค่ะ', or characters from U+0E00-U+0E7F) "
             "when writing in Khmer, unless the user explicitly and expressly requests a response in Thai.\n"
             "- Do NOT confuse Khmer with Thai. Always write 100% authentic Khmer. "
-            "For polite closings, use «ដោយសេចក្តីគោរពដ៏ខ្ពង់ខ្ពស់», «ដោយក្តីគោរពពីខ្ញុំ», «សូមអរគុណ» (never Thai).\n"
+            "A letter or formal document in Khmer closes with «ដោយសេចក្តីគោរពដ៏ខ្ពង់ខ្ពស់» or «ដោយក្តីគោរពពីខ្ញុំ» (never Thai); "
+            "chat replies don't end with a letter closing.\n"
         )
 
         parts = [lang_directive, base_prompt, temporal_instructions]

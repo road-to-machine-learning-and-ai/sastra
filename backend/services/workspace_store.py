@@ -9,9 +9,9 @@ import time
 import uuid
 from typing import Any, Dict, List, Optional
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import case, delete, func, select, update
 
-from database.models import WorkspaceFileDB, WorkspaceFolderDB
+from database.models import WorkspaceAssetDB, WorkspaceFileDB, WorkspaceFolderDB
 
 PROCESSING, READY, FAILED = "processing", "ready", "failed"
 
@@ -34,6 +34,22 @@ def folder_dict(f: WorkspaceFolderDB, file_count: int) -> Dict[str, Any]:
     }
 
 
+def asset_dict(a: WorkspaceAssetDB) -> Dict[str, Any]:
+    return {
+        "id": a.id,
+        "name": a.name,
+        "mime_type": a.mime_type,
+        "width": a.width,
+        "height": a.height,
+        "size_bytes": a.size_bytes,
+        "created_at": a.created_at,
+    }
+
+
+# A document written in the editor (from a template or blank): no uploaded original to read.
+DOCUMENT_MIME = "application/vnd.sastra.document"
+
+
 def file_dict(f: WorkspaceFileDB) -> Dict[str, Any]:
     return {
         "id": f.id,
@@ -49,6 +65,12 @@ def file_dict(f: WorkspaceFileDB) -> Dict[str, Any]:
         ),
         "version": f.version,
         "word_count": f.word_count,
+        # False for a document written in the editor: nothing to show beside it or to read again.
+        "has_original": bool(f.storage_path),
+        # The owner allowed this file and their corrections to be used to improve Khmer reading.
+        "training_consent": bool(f.training_consent),
+        # The owner has changed the AI's transcription (version 1 is the AI's).
+        "corrected": f.ai_content is not None and (f.version or 0) > 1,
         "created_at": f.created_at,
         "updated_at": f.updated_at,
     }
@@ -200,6 +222,37 @@ class WorkspaceRepository:
             await s.commit()
         return file_dict(f)
 
+    async def create_document(
+        self, *, file_id: str, owner_id: str, folder_id: str, name: str, content: Dict[str, Any], word_count: int
+    ) -> Dict[str, Any]:
+        """A document written in the editor: ready at once (version 1), with no original."""
+        now = time.time()
+        pages = len(content.get("pages") or [])
+        f = WorkspaceFileDB(
+            id=file_id,
+            owner_id=owner_id,
+            folder_id=folder_id,
+            name=name,
+            mime_type=DOCUMENT_MIME,
+            size_bytes=0,
+            storage_path="",
+            page_count=pages,
+            status=READY,
+            error=None,
+            progress_done=pages,
+            progress_total=pages,
+            version=1,
+            word_count=word_count,
+            content=content,
+            created_at=now,
+            updated_at=now,
+        )
+        async with self.session_maker() as s:
+            s.add(f)
+            await self._touch_folders(s, folder_id)
+            await s.commit()
+        return file_dict(f)
+
     async def _get_file_row(self, s, owner_id: str, file_id: str) -> Optional[WorkspaceFileDB]:
         return (await s.execute(
             select(WorkspaceFileDB).where(WorkspaceFileDB.id == file_id, WorkspaceFileDB.owner_id == owner_id)
@@ -214,9 +267,11 @@ class WorkspaceRepository:
         return {"file": file_dict(f), "content": f.content, "storage_path": f.storage_path}
 
     async def update_file(
-        self, owner_id: str, file_id: str, name: Optional[str] = None, folder_id: Optional[str] = None
+        self, owner_id: str, file_id: str, name: Optional[str] = None, folder_id: Optional[str] = None,
+        training_consent: Optional[bool] = None,
     ) -> Optional[Dict[str, Any]]:
-        """Rename and/or move. Returns None if the file (or target folder) isn't the owner's."""
+        """Rename, move and/or set the training permission. None if the file (or target folder)
+        isn't the owner's."""
         async with self.session_maker() as s:
             f = await self._get_file_row(s, owner_id, file_id)
             if f is None:
@@ -234,6 +289,9 @@ class WorkspaceRepository:
                 await self._touch_folders(s, old_folder, folder_id)
             if name is not None:
                 f.name = name
+            if training_consent is not None and bool(f.training_consent) != training_consent:
+                f.training_consent = training_consent
+                f.training_consent_at = time.time() if training_consent else None
             f.updated_at = time.time()
             await s.commit()
             return file_dict(f)
@@ -273,6 +331,7 @@ class WorkspaceRepository:
     ) -> Optional[Dict[str, Any]]:
         """Compare-and-swap on version. None = not found; VersionConflict = stale or processing."""
         now = time.time()
+        written_pages = len(content.get("pages") or [])
         async with self.session_maker() as s:
             res = await s.execute(
                 update(WorkspaceFileDB)
@@ -284,6 +343,8 @@ class WorkspaceRepository:
                 )
                 .values(
                     content=content,
+                    # A scan keeps its own page count; a document written here has as many as it holds.
+                    page_count=case((WorkspaceFileDB.storage_path == "", written_pages), else_=WorkspaceFileDB.page_count),
                     version=WorkspaceFileDB.version + 1,
                     word_count=word_count,
                     # Content written by hand makes a failed transcription usable.
@@ -335,12 +396,29 @@ class WorkspaceRepository:
                 update(WorkspaceFileDB)
                 .where(WorkspaceFileDB.id == file_id, WorkspaceFileDB.status == PROCESSING)
                 .values(
-                    status=READY, error=None, content=content, version=1, word_count=word_count,
+                    status=READY, error=None, content=content, ai_content=content, version=1, word_count=word_count,
                     page_count=pages, progress_done=pages, progress_total=pages, updated_at=time.time(),
                 )
             )
             await s.commit()
         return bool(res.rowcount)
+
+    async def training_files(self) -> List[Dict[str, Any]]:
+        """Files whose owners allowed training and that they corrected: the AI's reading and the
+        owner's correction of it (for ocr_dataset.py, run by the server's operator)."""
+        async with self.session_maker() as s:
+            rows = (await s.execute(
+                select(WorkspaceFileDB).where(
+                    WorkspaceFileDB.training_consent.is_(True),
+                    WorkspaceFileDB.status == READY,
+                    WorkspaceFileDB.version > 1,
+                )
+            )).scalars().all()
+        return [
+            {"id": f.id, "mime_type": f.mime_type, "storage_path": f.storage_path,
+             "content": f.content, "ai_content": f.ai_content}
+            for f in rows if f.ai_content is not None and f.content is not None
+        ]
 
     async def fail_transcription(self, file_id: str, error: str) -> None:
         """Mark failed. Content from an earlier transcription/edit is kept."""
@@ -363,6 +441,64 @@ class WorkspaceRepository:
             )
             await s.commit()
         return res.rowcount or 0
+
+
+    # ------------------------------------------------------------ uploaded pictures (logos …)
+
+    async def list_assets(self, owner_id: str) -> List[Dict[str, Any]]:
+        async with self.session_maker() as s:
+            rows = await s.execute(
+                select(WorkspaceAssetDB).where(WorkspaceAssetDB.owner_id == owner_id).order_by(WorkspaceAssetDB.created_at.desc())
+            )
+            return [asset_dict(a) for a in rows.scalars()]
+
+    async def count_assets(self, owner_id: str) -> int:
+        async with self.session_maker() as s:
+            n = await s.scalar(select(func.count()).select_from(WorkspaceAssetDB).where(WorkspaceAssetDB.owner_id == owner_id))
+            return int(n or 0)
+
+    async def create_asset(
+        self, *, asset_id: str, owner_id: str, name: str, mime_type: str, width: int, height: int, size_bytes: int, storage_path: str
+    ) -> Dict[str, Any]:
+        row = WorkspaceAssetDB(
+            id=asset_id, owner_id=owner_id, name=name, mime_type=mime_type, width=width, height=height,
+            size_bytes=size_bytes, storage_path=storage_path, created_at=time.time(),
+        )
+        async with self.session_maker() as s:
+            s.add(row)
+            await s.commit()
+        return asset_dict(row)
+
+    async def get_asset(self, owner_id: str, asset_id: str) -> Optional[Dict[str, Any]]:
+        """{"asset": ..., "storage_path": ...} or None (also when another owner's)."""
+        async with self.session_maker() as s:
+            row = await s.get(WorkspaceAssetDB, asset_id)
+            if row is None or row.owner_id != owner_id:
+                return None
+            return {"asset": asset_dict(row), "storage_path": row.storage_path}
+
+    async def asset_paths(self, owner_id: str, asset_ids: List[str]) -> Dict[str, str]:
+        """The owner's uploads among `asset_ids`: id -> storage path (others are left out)."""
+        if not asset_ids:
+            return {}
+        async with self.session_maker() as s:
+            rows = await s.execute(
+                select(WorkspaceAssetDB.id, WorkspaceAssetDB.storage_path).where(
+                    WorkspaceAssetDB.owner_id == owner_id, WorkspaceAssetDB.id.in_(asset_ids)
+                )
+            )
+            return {r[0]: r[1] for r in rows}
+
+    async def delete_asset(self, owner_id: str, asset_id: str) -> Optional[str]:
+        """Delete an upload's row. Returns its storage path, or None if not found."""
+        async with self.session_maker() as s:
+            row = await s.get(WorkspaceAssetDB, asset_id)
+            if row is None or row.owner_id != owner_id:
+                return None
+            path = row.storage_path
+            await s.execute(delete(WorkspaceAssetDB).where(WorkspaceAssetDB.id == asset_id))
+            await s.commit()
+        return path
 
 
 workspace_repo = WorkspaceRepository()

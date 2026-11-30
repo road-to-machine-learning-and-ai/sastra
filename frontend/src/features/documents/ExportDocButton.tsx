@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Download, FileText, FileCode, Loader2, ChevronDown } from "lucide-react";
 import { toast } from "react-hot-toast";
-import { API_BASE, authHeaders } from "../../config/api";
+import { API_BASE, authHeaders, downloadAuthenticated } from "../../config/api";
 
 interface ExportDocButtonProps {
   content: string;
@@ -57,13 +57,7 @@ export function ExportDocButton({ content, titlePrefix }: ExportDocButtonProps) 
 
       const data = await res.json();
       // Trigger download
-      const link = document.createElement("a");
-      link.href = `${API_BASE}${data.download_url}`;
-      link.setAttribute("download", data.filename);
-      link.setAttribute("target", "_blank");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      await downloadAuthenticated(data.download_url, data.filename);
 
       toast.success(`${format.toUpperCase()} document downloaded!`);
     } catch (err: any) {

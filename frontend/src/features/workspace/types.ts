@@ -8,6 +8,7 @@
  *   PATCH  /folders/{id}       {name}       -> WorkspaceFolder
  *   DELETE /folders/{id}                    -> {status:"ok"}             (deletes its files too)
  *   GET    /folders/{id}/files              -> WorkspaceFile[]            (newest first)
+ *   POST   /folders/{id}/documents {name, content} -> WorkspaceFile (written in the editor, e.g. from a template: ready, no original)
  *   POST   /folders/{id}/files  multipart "file" (pdf/png/jpeg/webp)
  *                                           -> WorkspaceFile (status "processing"; transcription runs in the background)
  *   GET    /files/{id}                      -> {file: WorkspaceFile, content: WorkspaceContent | null}
@@ -16,7 +17,7 @@
  *   PATCH  /files/{id}         {name?, folder_id?}            -> WorkspaceFile   (rename / move)
  *   PUT    /files/{id}/content {content, base_version}        -> SaveResult, or 409 if base_version is stale
  *   POST   /files/{id}/transcribe                             -> WorkspaceFile (re-run; status "processing")
- *   POST   /files/{id}/export  {format:"docx"|"pdf"|"md"}     -> {download_url, filename}  (download_url is public, like generated documents)
+ *   POST   /files/{id}/export  {format:"docx"|"pdf"|"md"}     -> {download_url, filename}  (download_url needs the Authorization header; use downloadAuthenticated)
  *   DELETE /files/{id}                      -> {status:"ok"}
  *   POST   /ai/rewrite         {text, instruction?}           -> {text}
  *   POST   /ai/translate       {text, target: "km"|"en"|"fr"|"zh"} -> {text}
@@ -36,7 +37,8 @@ export interface WorkspaceFile {
   id: string;
   folder_id: string;
   name: string; // original filename, renameable
-  mime_type: "application/pdf" | "image/png" | "image/jpeg" | "image/webp";
+  /** A scan, or "application/vnd.sastra.document" for a document written in the editor (from a template). */
+  mime_type: "application/pdf" | "image/png" | "image/jpeg" | "image/webp" | "application/vnd.sastra.document";
   size_bytes: number;
   page_count: number | null; // null until known
   status: FileStatus;
@@ -44,6 +46,12 @@ export interface WorkspaceFile {
   progress: { done: number; total: number } | null; // pages transcribed so far while processing
   version: number; // bumped on every successful content save; transcription sets it to 1
   word_count: number;
+  /** False for a document written in the editor: no scan to show beside it or to read again. */
+  has_original?: boolean;
+  /** The owner lets this document and their corrections be used to improve Khmer reading. */
+  training_consent?: boolean;
+  /** The owner has changed the AI's transcription. */
+  corrected?: boolean;
   created_at: number;
   updated_at: number;
 }
@@ -87,6 +95,8 @@ export interface TableData {
   rows: TableCell[][];
   /** Relative column widths (positive numbers, normalised when drawn). Missing or wrong length = equal widths. */
   colWidths?: number[];
+  /** No lines: for laying things out side by side (signatures, label and value). */
+  borderless?: boolean;
 }
 
 export interface WorkspaceBlock {
@@ -96,23 +106,78 @@ export interface WorkspaceBlock {
   html: string;
   /** Position on the original page, normalised 0..1: [x, y, width, height]. null for blocks added by hand. */
   box: [number, number, number, number] | null;
+  /**
+   * Free layout (like a slide): where the block sits on the new paper, normalised 0..1 of the
+   * paper like a shape's box: [x, y, width, height], the height being the least it takes (longer
+   * text makes it taller). Absent or null: the block flows like a document's paragraph.
+   */
+  frame?: [number, number, number, number] | null;
   script: Script;
   style: BlockStyle;
   /** Present when type is "table". */
   table?: TableData;
+  /** Words the OCR wasn't sure it read correctly, highlighted until the user marks them as checked. */
+  uncertain?: string[];
 }
 
-/** A drawing on the new paper (not in the original): floats over the text. */
+/**
+ * A drawing or a picture on the new paper (not in the original). Drawings sit under the text;
+ * pictures (logos, ornaments, uploads) sit over it unless `behind` is set.
+ */
 export interface Shape {
   id: string;
-  kind: "rect" | "ellipse" | "line";
+  kind: "rect" | "ellipse" | "line" | "image";
   /** On the paper, normalised 0..1 of its width / height: [x, y, width, height]. */
   box: [number, number, number, number];
+  /** Pictures: the border's colour. */
   stroke: string; // "#rrggbb"
+  /** Pictures: the colour of a recolourable element (null keeps its own colours). */
   fill: string | null; // "#rrggbb" or null (none)
+  /** Pictures: a border when above 0. */
   strokeWidth: number; // px on paper, 0..20
   /** Lines only: draw from bottom-left to top-right instead of top-left to bottom-right. */
   flip?: boolean;
+  /** Pictures: "element:<name>" (built in, see GET /elements) or "asset:<id>" (an upload). */
+  src?: string;
+  /** Pictures: 0.05..1 (1 when absent). */
+  opacity?: number;
+  /** Pictures: behind the text, like a watermark or a page frame. */
+  behind?: boolean;
+  /** Pictures: fill the box exactly (frames, lines) instead of keeping the picture's proportions. */
+  stretch?: boolean;
+}
+
+/** A built-in element (GET /elements): original artwork shipped with the app. */
+export interface ElementInfo {
+  name: string;
+  category: string;
+  km: string;
+  en: string;
+  /** Paints in one colour that a document can change. */
+  recolor: boolean;
+  /** Stretches to its box (frames, lines). */
+  stretch: boolean;
+  /** Share of the page's width it takes when inserted. */
+  width: number;
+  /** Width / height. */
+  aspect: number;
+  tags: string;
+}
+
+export interface ElementsManifest {
+  categories: { id: string; km: string; en: string }[];
+  elements: ElementInfo[];
+}
+
+/** A picture the owner uploaded (GET /assets): a logo, a signature, a photo. */
+export interface WorkspaceAsset {
+  id: string;
+  name: string;
+  mime_type: "image/png" | "image/jpeg";
+  width: number;
+  height: number;
+  size_bytes: number;
+  created_at: number;
 }
 
 export interface WorkspacePage {
@@ -125,11 +190,23 @@ export interface WorkspacePage {
 
 export type PaperSize = "A3" | "A4" | "A5" | "B5" | "Letter" | "Legal";
 
+export type DocStyleId =
+  | "official-state"
+  | "ministry-kbach"
+  | "royal-gold"
+  | "ceremonial-crimson"
+  | "modern-corporate"
+  | "academic-editorial"
+  | "palm-heritage"
+  | "stone-stele"
+  | "kraing-black";
+
 /** The new paper the document is laid out on. Each original page starts a new sheet. */
 export interface Paper {
   size: PaperSize;
   orientation: "portrait" | "landscape";
   margin: number; // mm on every side, 5..40
+  style?: DocStyleId;
 }
 
 export interface WorkspaceContent {

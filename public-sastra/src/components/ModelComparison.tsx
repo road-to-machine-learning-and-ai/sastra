@@ -8,53 +8,51 @@ export function ModelComparison() {
   const { t, language } = useLanguage();
   const { ref, visible } = useScrollReveal();
 
+  // The engines the app offers in Settings → AI model (backend/providers/factory.py).
   const models = [
     {
-      name: "Gemini 3.7 Flash",
-      badge: language === "km" ? "ណែនាំ · ល្បឿនលឿនបំផុត" : "Recommended · Ultra Fast",
+      name: "Gemini 4 Hydrogen",
+      badge: language === "km" ? "លំនាំដើម · លឿនបំផុត" : "Default · Fastest",
       badgeColor: "border-gold/50 bg-gold/15 text-gold",
       icon: Sparkles,
       idealFor: language === "km"
-        ? "សំណួរទូទៅប្រចាំថ្ងៃ, វិភាគរូបភាព & ឯកសារ, បកប្រែភាសាខ្មែររហ័ស និងស្វែងរកទិន្នន័យលើបណ្តាញ Web។"
-        : "Everyday inquiries, multimodal photo/chart analysis, instant Khmer translation & web search.",
-      latency: language === "km" ? "លឿនបំផុត (~180ms TTFT)" : "Super Fast (~180ms TTFT)",
+        ? "សំណួរប្រចាំថ្ងៃ អានរូបថត និងទំព័រស្កេន បកប្រែរហ័ស និងស្វែងរកលើ Web។"
+        : "Everyday questions, reading photos and scanned pages, quick translation and web search.",
+      latency: language === "km" ? "លឿនបំផុត" : "Fastest",
       multimodal: true,
       webGrounding: true,
       offline: false,
-      context: "1,000,000 Tokens",
-      privacy: language === "km" ? "Cloud TLS 1.3 ស្តង់ដារ" : "Standard Cloud TLS 1.3",
+      privacy: "Google Cloud",
       featured: true,
     },
     {
       name: "MiniMax M3 / Cloud",
-      badge: language === "km" ? "ការគិតស៊ីជម្រៅ" : "Cloud Reasoning",
+      badge: language === "km" ? "ការគិតស៊ីជម្រៅ" : "Deep Reasoning",
       badgeColor: "border-sky-500/50 bg-sky-500/15 text-sky-400",
       icon: Cloud,
       idealFor: language === "km"
-        ? "សរសេរកូដ Full-Stack, វិភាគក្រមច្បាប់ស្មុគស្មាញ និងដំណើរការទិន្នន័យឯកសារធំៗ។"
-        : "Complex software architecture, full-stack code synthesis, deep legal analysis & large datasets.",
-      latency: language === "km" ? "រហ័ស (~450ms TTFT)" : "Fast (~450ms TTFT)",
+        ? "សំណួរវែង និងស្មុគស្មាញ ការសរសេរកូដ និងឯកសារធំៗ។"
+        : "Long, complex questions, writing code and working through large documents.",
+      latency: language === "km" ? "លឿន" : "Fast",
       multimodal: true,
       webGrounding: true,
       offline: false,
-      context: "200,000 Tokens",
-      privacy: language === "km" ? "Accelerated Cloud Enclave" : "Accelerated Cloud Enclave",
+      privacy: "Ollama Cloud",
       featured: false,
     },
     {
-      name: "Ollama (Local Engine)",
-      badge: language === "km" ? "១០០% Offline ក្នុងស្រុក" : "100% Sovereign Offline",
+      name: "Gemma 4 · Ollama (Local)",
+      badge: language === "km" ? "នៅលើម៉ាស៊ីនមេរបស់អ្នក" : "On Your Own Server",
       badgeColor: "border-emerald-500/50 bg-emerald-500/15 text-emerald-400",
       icon: Cpu,
       idealFor: language === "km"
-        ? "ឯកសារសម្ងាត់រាជរដ្ឋាភិបាល, ប្រព័ន្ធស្នូលធនាគារ និងបរិស្ថានគ្មានអ៊ីនធឺណិត (Air-Gapped)។"
-        : "Classified government documents, banking core integrations, zero-internet air-gapped security.",
-      latency: language === "km" ? "អាស្រ័យលើ GPU ក្នុងស្រុក" : "GPU Dependent (Local)",
+        ? "ឯកសារសម្ងាត់ និងការិយាល័យដែលគ្មានអ៊ីនធឺណិត៖ ចម្លើយជជែកមិនចេញពីម៉ាស៊ីនមេរបស់អ្នកឡើយ។"
+        : "Confidential work and offices without internet: chat answers never leave your server.",
+      latency: language === "km" ? "អាស្រ័យលើ GPU របស់អ្នក" : "Depends on your GPU",
       multimodal: false,
       webGrounding: false,
       offline: true,
-      context: "32,000 - 128,000 Tokens",
-      privacy: language === "km" ? "១០០% Zero Cloud Egress" : "100% Zero Cloud Egress",
+      privacy: language === "km" ? "ម៉ាស៊ីនមេរបស់អ្នក" : "Your server",
       featured: false,
     },
   ];
@@ -134,10 +132,6 @@ export function ModelComparison() {
                       <span className="font-semibold text-emerald-400 flex items-center gap-1">
                         {m.offline ? <Check className="h-4 w-4 stroke-[3]" /> : <X className="h-4 w-4 text-stone-500" />}
                       </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-stone-400 font-khmer">{t.models.contextLabel}</span>
-                      <span className="font-mono text-gold font-semibold">{m.context}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-stone-400 font-khmer">{t.models.privacyLabel}</span>

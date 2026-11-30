@@ -11,27 +11,26 @@ from google.genai import types
 from config import settings
 from providers.base import BaseProvider
 from prompts.builder import prompt_builder
+from services.gemini_config import DEFAULT_GEMINI_MODEL, build_generate_config, is_rate_limited
 from services.tool_runner import run_with_tools
 
 logger = logging.getLogger("cambo.providers.gemini")
 
-# Some models (esp. preview/high-demand ones) can hang indefinitely instead of
+# Some models (esp. preview/high-demand/reasoning ones) can hang indefinitely instead of
 # erroring out. Bound every per-model attempt so a stuck model fails over to
 # the next candidate rather than blocking the request forever.
-MODEL_TIMEOUT_SECONDS = 20.0
+MODEL_TIMEOUT_SECONDS = 45.0
 
-# Substrings that mean "this key/model is rate-limited or unavailable" — when a
-# whole key is exhausted we rotate to the next key rather than failing.
-_RATE_LIMIT_MARKERS = (
-    "429", "resource_exhausted", "quota", "rate limit", "ratelimit",
-    "too many requests", "overloaded", "high demand", "unavailable",
-    "503", "servererror", "404",
-)
+_is_rate_limited = is_rate_limited
 
 
-def _is_rate_limited(exc: BaseException) -> bool:
-    s = str(exc).lower()
-    return any(m in s for m in _RATE_LIMIT_MARKERS)
+def _response_diagnostics(resp: Any) -> tuple[Any, Any]:
+    """Extract (finish_reason, block_reason) from a GenerateContentResponse or stream chunk."""
+    cands = getattr(resp, "candidates", None) or []
+    finish_reason = getattr(cands[0], "finish_reason", None) if cands else None
+    pf = getattr(resp, "prompt_feedback", None)
+    block_reason = getattr(pf, "block_reason", None) if pf else None
+    return finish_reason, block_reason
 
 
 async def _iter_with_timeout(stream, timeout: float):
@@ -59,7 +58,16 @@ def _image_part_from_data(data_url: str) -> "types.Part":
 class GeminiProvider(BaseProvider):
     def __init__(self, api_key: Optional[str] = None, model: Optional[str] = None):
         self._api_key = api_key or settings.gemini_api_key
-        self._model = model or getattr(settings, "gemini_model", "gemini-3.6-flash") or "gemini-3.6-flash"
+        self._model = model or getattr(settings, "gemini_model", DEFAULT_GEMINI_MODEL) or DEFAULT_GEMINI_MODEL
+
+    def _candidate_models(self, has_images: bool, mode: str = "chat") -> List[str]:
+        # Images, and the tutor's lessons (written once, then kept for every learner), need the
+        # strongest fallbacks; chat falls back to the light models first, which have more free quota.
+        if has_images or mode == "learn":
+            models = [self._model, "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemma-4-31b-it"]
+        else:
+            models = [self._model, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it", "gemini-3.6-flash", "gemini-3.8-flash"]
+        return list(dict.fromkeys(models))
 
     @property
     def name(self) -> str:
@@ -116,42 +124,41 @@ class GeminiProvider(BaseProvider):
 
         # Dynamic vision vs text model selection and temperature
         temp = 0.1 if image_data else settings.gemini_temperature
-        config = types.GenerateContentConfig(
-            system_instruction=system_instruction,
-            temperature=temp,
-            max_output_tokens=settings.gemini_max_tokens,
-        )
+        unique_models = self._candidate_models(bool(image_data), mode)
 
-        if image_data:
-            models_to_try = ["gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", self._model, "gemini-3.5-flash-lite"]
-        else:
-            models_to_try = [self._model, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it", "gemini-3.5-flash", "gemini-3.6-flash", "gemini-3.7-flash"]
-        unique_models = list(dict.fromkeys(models_to_try))
-
-        # Try each API key in turn (rate-limited key -> next key), and within a
-        # key each candidate model.
+        # Free-tier quotas are per Google project AND per model: when the preferred model is used
+        # up, the same key can still answer with another one. So try the preferred model on every
+        # key first, then the next model on every key, and so on.
         last_err: Optional[BaseException] = None
         keys = self._keys()
-        for ki, key in enumerate(keys):
-            client = self._get_client(key)
-            if use_tools:
+        if use_tools:
+            for ki, key in enumerate(keys):
                 try:
                     return await run_with_tools(
-                        client=client,
+                        client=self._get_client(key),
                         model=self._model,
                         system_instruction=system_instruction,
                         contents=contents,
                     )
                 except Exception as e:
                     last_err = e
-                    if _is_rate_limited(e) and ki < len(keys) - 1:
-                        logger.warning("Gemini key #%d rate-limited, rotating to next key", ki + 1)
-                        continue
-                    raise
-            for m in unique_models:
+                    if not _is_rate_limited(e):
+                        raise
+                    logger.warning("Gemini key #%d rate-limited (with tools), trying the next", ki + 1)
+            # Every key is out of quota for the tool model: answer without tools from the fallbacks.
+        for m in unique_models:
+            config = build_generate_config(
+                m,
+                system_instruction=system_instruction,
+                temperature=temp,
+                max_output_tokens=settings.gemini_max_tokens,
+                # Lessons are long and written once (then kept): thinking little gets the text started sooner.
+                thinking_level="low" if mode == "learn" else None,
+            )
+            for ki, key in enumerate(keys):
                 try:
                     resp = await asyncio.wait_for(
-                        client.aio.models.generate_content(
+                        self._get_client(key).aio.models.generate_content(
                             model=m,
                             contents=contents,
                             config=config,
@@ -159,12 +166,22 @@ class GeminiProvider(BaseProvider):
                         timeout=MODEL_TIMEOUT_SECONDS,
                     )
 
+                    answer = resp.text or ""
+                    if not answer.strip():
+                        fin, blk = _response_diagnostics(resp)
+                        last_err = RuntimeError(f"Empty response from {m} (finish={fin}, block={blk})")
+                        logger.warning(
+                            "Model %s returned empty output on key #%d (finish=%s, block=%s), trying the next model",
+                            m, ki + 1, fin, blk,
+                        )
+                        break
+
                     tokens = None
                     if resp.usage_metadata and resp.usage_metadata.total_token_count:
                         tokens = resp.usage_metadata.total_token_count
 
                     return {
-                        "answer": resp.text or "",
+                        "answer": answer,
                         "model": m,
                         "tokens_used": tokens,
                         "tool_calls": [],
@@ -172,19 +189,13 @@ class GeminiProvider(BaseProvider):
                     }
                 except asyncio.TimeoutError as e:
                     last_err = e
-                    logger.warning("Model %s timed out after %ss, falling back", m, MODEL_TIMEOUT_SECONDS)
-                    continue
+                    logger.warning("Model %s timed out after %ss, trying the next model", m, MODEL_TIMEOUT_SECONDS)
+                    break  # slow model, not a quota: another key won't help
                 except Exception as e:
                     last_err = e
-                    if _is_rate_limited(e):
-                        logger.warning("Model %s hit error/high-demand, falling back: %s", m, e)
-                        # If this was the last model for this key, try the next key.
-                        break
-                    raise e
-            # If every model for this key was rate-limited and another key exists, rotate.
-            if ki < len(keys) - 1 and last_err is not None and _is_rate_limited(last_err):
-                logger.warning("Gemini key #%d exhausted, rotating to next key", ki + 1)
-                continue
+                    if not _is_rate_limited(e):
+                        raise e
+                    logger.warning("Model %s unavailable on key #%d, trying the next: %s", m, ki + 1, e)
         raise last_err
 
     async def ask_stream(
@@ -220,28 +231,27 @@ class GeminiProvider(BaseProvider):
         contents.append(types.Content(role="user", parts=current_parts))
 
         temp = 0.1 if image_data else settings.gemini_temperature
-        config = types.GenerateContentConfig(
-            system_instruction=system_instruction,
-            temperature=temp,
-            max_output_tokens=settings.gemini_max_tokens,
-        )
+        unique_models = self._candidate_models(bool(image_data), mode)
 
-        if image_data:
-            models_to_try = ["gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", self._model, "gemini-3.5-flash-lite"]
-        else:
-            models_to_try = [self._model, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it", "gemini-3.5-flash", "gemini-3.6-flash", "gemini-3.7-flash"]
-        unique_models = list(dict.fromkeys(models_to_try))
-
+        # The preferred model on every key first, then the next model (quotas are per project and
+        # per model; see ask()).
         success = False
         last_err: Optional[BaseException] = None
         keys = self._keys()
-        for ki, key in enumerate(keys):
-            client = self._get_client(key)
-            for m in unique_models:
+        for m in unique_models:
+            config = build_generate_config(
+                m,
+                system_instruction=system_instruction,
+                temperature=temp,
+                max_output_tokens=settings.gemini_max_tokens,
+                # Lessons are long and written once (then kept): thinking little gets the text started sooner.
+                thinking_level="low" if mode == "learn" else None,
+            )
+            for ki, key in enumerate(keys):
                 got_any_chunk = False
                 try:
                     response_stream = await asyncio.wait_for(
-                        client.aio.models.generate_content_stream(
+                        self._get_client(key).aio.models.generate_content_stream(
                             model=m,
                             contents=contents,
                             config=config,
@@ -249,11 +259,25 @@ class GeminiProvider(BaseProvider):
                         timeout=MODEL_TIMEOUT_SECONDS,
                     )
 
+                    last_finish = None
+                    block_reason = None
                     async for chunk in _iter_with_timeout(response_stream, MODEL_TIMEOUT_SECONDS):
+                        fin, blk = _response_diagnostics(chunk)
+                        if fin is not None:
+                            last_finish = fin
+                        if blk is not None:
+                            block_reason = blk
                         if chunk.text:
                             got_any_chunk = True
                             yield chunk.text
-                    success = True
+                    if got_any_chunk:
+                        success = True
+                        break
+                    last_err = RuntimeError(f"Empty stream from {m} (finish={last_finish}, block={block_reason})")
+                    logger.warning(
+                        "Stream model %s returned empty output on key #%d (finish=%s, block=%s), trying the next model",
+                        m, ki + 1, last_finish, block_reason,
+                    )
                     break
                 except asyncio.TimeoutError as e:
                     last_err = e
@@ -262,24 +286,19 @@ class GeminiProvider(BaseProvider):
                         # rather than retrying (which would duplicate/confuse output).
                         success = True
                         break
-                    logger.warning("Stream model %s timed out after %ss with no output, falling back", m, MODEL_TIMEOUT_SECONDS)
-                    continue
+                    logger.warning("Stream model %s timed out after %ss with no output, trying the next model", m, MODEL_TIMEOUT_SECONDS)
+                    break  # slow model, not a quota: another key won't help
                 except Exception as e:
                     last_err = e
                     if got_any_chunk:
                         # Partial output already sent; don't retry (would duplicate).
                         success = True
                         break
-                    if _is_rate_limited(e):
-                        logger.warning("Stream model %s unavailable/overloaded, falling back: %s", m, e)
-                        break  # try next key (or give up if last)
-                    raise e
+                    if not _is_rate_limited(e):
+                        raise e
+                    logger.warning("Stream model %s unavailable on key #%d, trying the next: %s", m, ki + 1, e)
             if success:
                 break
-            # Every model for this key was rate-limited; rotate to the next key.
-            if ki < len(keys) - 1 and last_err is not None and _is_rate_limited(last_err):
-                logger.warning("Gemini stream key #%d exhausted, rotating to next key", ki + 1)
-                continue
 
         if not success and last_err:
             raise last_err

@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  CircleHelp,
   Download,
   Search,
   ShieldCheck,
@@ -21,18 +22,17 @@ import {
   ScanText,
   SlidersHorizontal,
   X,
-  ZoomIn,
-  ZoomOut,
 } from "lucide-react";
 import { setResponseLanguage } from "../../chat/chatSlice";
 import type { Locale } from "../../../i18n/translations";
 import { useTranslation } from "../../../i18n/useTranslation";
 import { cn } from "../../../lib/utils";
 import { fmt, navigate } from "../../../lib/route";
-import { API_BASE, authHeaders } from "../../../config/api";
+import { API_BASE, authHeaders, downloadAuthenticated } from "../../../config/api";
 import {
   apiErrorMessage,
   useExportFileMutation,
+  useGetElementsQuery,
   useGetFileQuery,
   useListFoldersQuery,
   useRetranscribeMutation,
@@ -41,7 +41,7 @@ import {
   useTranslateMutation,
   useUpdateFileMutation,
 } from "../workspaceApi";
-import type { BlockStyle, BlockType, Paper, PaperSize, Script, Shape, TableData, WorkspaceBlock, WorkspaceContent } from "../types";
+import type { BlockStyle, BlockType, Paper, PaperSize, Shape, TableData, WorkspaceBlock, WorkspaceContent } from "../types";
 import {
   PAPER_SIZES,
   TYPE_DEFAULTS,
@@ -53,19 +53,32 @@ import {
   emptyBlock,
   htmlToText,
   locate,
+  paperPx,
   sanitizeHtml,
   textToHtml,
   updateBlock,
 } from "./blocks";
+import { alignBox, framesFromRects, isFreePage, moveLayer, newFrame, nudgeBox, toFlow, type LayerMove, type PageAlign, type Rect } from "./canvas";
 import { useOriginal } from "./useOriginal";
+import { EditorTour } from "./EditorTour";
+import { ElementsPanel, type ElementsTab } from "./ElementsPanel";
+import type { PictureChoice } from "./pictures";
+import { editorTourSteps, TOUR_SEEN_KEY } from "./tourSteps";
 import { OriginalPane, type Box, type ToolMode } from "./OriginalPane";
 import { PageRail } from "./PageRail";
 import { usePdfDocument } from "./pdfDoc";
 import { PagePane } from "./PagePane";
-import { deleteColumn, deleteRow, emptyTable, insertColumn, insertRow, setCellHtml, toggleHeaderRow } from "./table";
+import { TemplateGallery } from "../templates/TemplateGallery";
+import { templatePages, type DocTemplate } from "../templates/catalog";
+import { applyDocStyle } from "../styles/docStyles";
+import { deleteColumn, deleteRow, emptyTable, insertColumn, insertRow, setCellHtml, toggleBorders, toggleHeaderRow } from "./table";
 import { Toolbar, type InlineCommand, type InsertKind } from "./Toolbar";
 import { formatBytes, typeLabel } from "../format";
 import { SidePanel, type TableOp } from "./SidePanel";
+import { SidebarToggle } from "../../../components/SidebarToggle";
+import { blocksToCheck, findTextRanges, keepPresent, setUncertainHighlight } from "./uncertain";
+import { ZoomControls } from "./ZoomControls";
+import { clampZoom, computeFitZoom, stepZoom, useElementSize, usePinchZoom, type ZoomMode } from "./zoom";
 
 type SaveState = "saved" | "unsaved" | "saving" | "error" | "conflict";
 type View = "side" | "original" | "edited";
@@ -105,7 +118,6 @@ function historyReducer(s: History, a: HistoryAction): History {
   }
 }
 
-const ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
 const MAX_PAGES = 30; // the server's limit
 const LANGS: [Locale, string][] = [["km", "ខ្មែរ"], ["en", "EN"], ["fr", "FR"], ["zh", "中文"]];
 
@@ -121,6 +133,18 @@ function trackIn<K>(map: Map<K, HTMLElement>) {
 }
 
 /** The element to put the caret in for a block: the block itself, or a table's first cell. */
+/** The text position under a screen point (where a click should put the caret), or null. */
+function caretRangeAt(x: number, y: number): Range | null {
+  const doc = document as Document & { caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null };
+  if (typeof document.caretRangeFromPoint === "function") return document.caretRangeFromPoint(x, y);
+  const pos = doc.caretPositionFromPoint?.(x, y);
+  if (!pos) return null;
+  const range = document.createRange();
+  range.setStart(pos.offsetNode, pos.offset);
+  range.collapse(true);
+  return range;
+}
+
 function editableIn(holder: HTMLElement | undefined): HTMLElement | null {
   if (!holder) return null;
   return holder.matches("[contenteditable]") ? holder : holder.querySelector<HTMLElement>("[contenteditable]");
@@ -149,9 +173,13 @@ export default function EditorView({ fileId }: { fileId: string }) {
   const [poll, setPoll] = useState(0);
   const { data, error, isLoading, refetch } = useGetFileQuery(fileId, { pollingInterval: poll, refetchOnMountOrArgChange: true });
   const file = data?.file;
+  /** False for a document written here (from a template): no scan beside it, nothing to read again. */
+  const scanned = file?.has_original !== false;
+  const scannedRef = useRef(scanned);
+  scannedRef.current = scanned;
   const { data: folders } = useListFoldersQuery();
   const folder = folders?.find((f) => f.id === file?.folder_id);
-  const original = useOriginal(fileId, !!file);
+  const original = useOriginal(fileId, !!file && scanned);
   const isPdf = file?.mime_type === "application/pdf";
   const pdf = usePdfDocument(isPdf ? original.bytes : null);
 
@@ -187,9 +215,26 @@ export default function EditorView({ fileId }: { fileId: string }) {
   const [hist, dispatch] = useReducer(historyReducer, { content: null, past: [], future: [] });
   const [rev, setRev] = useState(0); // remounts blocks so they re-read HTML after undo / AI edits
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** Free layout: the block being typed in (otherwise a selected block moves, like on a slide). */
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const pendingCaret = useRef<{ id: string; point?: [number, number] } | null>(null);
+  const [caretTick, setCaretTick] = useState(0);
   const [view, setView] = useState<View>(() => (window.innerWidth < 1024 ? "edited" : "side"));
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+  // The elements panel (Canva-like): which tab, and whether a pick replaces the selected picture.
+  const [elementsOpen, setElementsOpen] = useState(false);
+  const [elementsTab, setElementsTab] = useState<ElementsTab>("elements");
+  const [replacing, setReplacing] = useState(false);
+  const [jumpTo, setJumpTo] = useState<number | null>(null);
   const [showBoxes, setShowBoxes] = useState(true);
-  const [zoom, setZoom] = useState(1);
+  const shown: View = scanned ? view : "edited";
+  const [zoomMode, setZoomMode] = useState<ZoomMode>("fit-width");
+  const [customZoom, setCustomZoom] = useState(1);
+  const [originalEl, setOriginalEl] = useState<HTMLDivElement | null>(null);
+  const [editedEl, setEditedEl] = useState<HTMLDivElement | null>(null);
+  const originalSize = useElementSize(originalEl);
+  const editedSize = useElementSize(editedEl);
   const [panelOpen, setPanelOpen] = useState(() => window.innerWidth >= 1280);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [version, setVersion] = useState(0);
@@ -334,9 +379,35 @@ export default function EditorView({ fileId }: { fileId: string }) {
     ? (pdfAspects[0] ?? null)
     : (imageAspect ?? (firstPage?.width && firstPage.height ? firstPage.height / firstPage.width : null));
   const paper: Paper = content?.paper ?? defaultPaper(originalAspect);
+  const paperSize = paperPx(paper);
+  const editedEffectiveZoom = useMemo(() => {
+    if (zoomMode === "custom") return customZoom;
+    return computeFitZoom(editedSize.width, editedSize.height, paperSize.width, paperSize.height, zoomMode, { x: 48, y: 48 });
+  }, [zoomMode, customZoom, editedSize.width, editedSize.height, paperSize.width, paperSize.height]);
+  const originalEffectiveZoom = useMemo(() => {
+    if (zoomMode === "custom") return customZoom;
+    if (shown !== "edited" && originalSize.width > 0) {
+      return computeFitZoom(originalSize.width, originalSize.height, paperSize.width, paperSize.height, zoomMode, { x: 48, y: 48 });
+    }
+    return editedEffectiveZoom;
+  }, [zoomMode, customZoom, shown, originalSize.width, originalSize.height, paperSize.width, paperSize.height, editedEffectiveZoom]);
+  const effectiveZoom = shown === "original" ? originalEffectiveZoom : editedEffectiveZoom;
+  const effectiveZoomRef = useRef(effectiveZoom);
+  effectiveZoomRef.current = effectiveZoom;
+  const onPinchZoom = useCallback((factor: number) => {
+    setZoomMode("custom");
+    setCustomZoom(clampZoom(effectiveZoomRef.current * factor));
+  }, []);
+  usePinchZoom(originalEl, onPinchZoom, !templatesOpen);
+  usePinchZoom(editedEl, onPinchZoom, !templatesOpen);
+  const editedSheetWidth = editedSize.width > 0 || zoomMode === "custom" ? Math.round(paperSize.width * editedEffectiveZoom) : null;
+  const originalSheetWidth = originalSize.width > 0 || zoomMode === "custom" ? Math.round(paperSize.width * originalEffectiveZoom) : null;
   const totalPages = content?.pages.length ?? file?.page_count ?? 1;
   const currentPage = selected ? selected.page.index : Math.min(activePage, totalPages - 1);
   const shape: Shape | null = (shapeSel && content?.pages[shapeSel.page]?.shapes?.find((x) => x.id === shapeSel.id)) || null;
+  // The built-in elements' names and settings: for the panel, and for a selected element's settings.
+  const { data: elementsManifest } = useGetElementsQuery(undefined, { skip: !elementsOpen && shape?.kind !== "image" });
+  const elementInfo = (src: string | undefined) => (src?.startsWith("element:") ? elementsManifest?.elements.find((e) => e.name === src.slice(8)) : undefined);
 
   const onHtml = useCallback(
     (id: string, html: string) => {
@@ -345,10 +416,47 @@ export default function EditorView({ fileId }: { fileId: string }) {
       const now = Date.now();
       const record = now - lastRecordAt.current > 1500; // group a burst of typing into one undo step
       if (record) lastRecordAt.current = now;
-      commit(updateBlock(c, id, (b) => ({ ...b, html, script: detectScript(htmlToText(html)) })), { record });
+      commit(updateBlock(c, id, (b) => {
+        const text = htmlToText(html);
+        return { ...b, html, script: detectScript(text), uncertain: keepPresent(b.uncertain, text) };
+      }), { record });
     },
     [commit],
   );
+
+  /* ───────── Words the OCR wasn't sure of ───────── */
+
+  const toCheck = useMemo(() => blocksToCheck(content), [content]);
+  const uncertainCount = toCheck.reduce((n, b) => n + (b.uncertain?.length ?? 0), 0);
+
+  // Re-highlight after every render that can change the text or the block elements.
+  useEffect(() => {
+    const ranges: Range[] = [];
+    for (const b of toCheck) {
+      const el = blockEls.current.get(b.id);
+      if (el && b.uncertain) ranges.push(...findTextRanges(el, b.uncertain));
+    }
+    setUncertainHighlight(ranges);
+  }, [toCheck, rev, view, effectiveZoom]);
+  useEffect(() => () => setUncertainHighlight([]), []);
+
+  const nextToCheck = () => {
+    if (!toCheck.length) return;
+    const i = toCheck.findIndex((b) => b.id === selectedId);
+    const next = toCheck[(i + 1) % toCheck.length];
+    setSelectedId(next.id);
+    blockEls.current.get(next.id)?.scrollIntoView({ block: "center", behavior: "smooth" });
+    originalScroller.current?.querySelector(`[data-box-id="${next.id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  const markChecked = (blockId: string | null) => {
+    const c = contentRef.current;
+    if (!c) return;
+    const pages = c.pages.map((p) => ({
+      ...p,
+      blocks: p.blocks.map((b) => (b.uncertain && (blockId === null || b.id === blockId) ? { ...b, uncertain: undefined } : b)),
+    }));
+    commit({ ...c, pages });
+  };
 
   const insertAfter = (afterId: string | null, newBlock: WorkspaceBlock, pageIndex = currentPage) => {
     const c = contentRef.current;
@@ -416,6 +524,40 @@ export default function EditorView({ fileId }: { fileId: string }) {
     pendingFocus.current = { id: created.id, atEnd: false };
   };
 
+  /** A template's pages after the document's ("append"), or instead of them ("replace"; Ctrl+Z undoes it). */
+  const applyTemplate = (tpl: DocTemplate, built: WorkspaceContent, how: "append" | "replace") => {
+    const c = contentRef.current;
+    if (!c) return;
+    if (how === "replace") {
+      commit({ ...c, paper: built.paper ?? c.paper, pages: templatePages(built, 0) }, { remount: true });
+      setJumpTo(0);
+    } else {
+      if (c.pages.length + built.pages.length > MAX_PAGES) {
+        toast.error(t.templateTooManyPages);
+        return;
+      }
+      commit({ ...c, pages: [...c.pages, ...templatePages(built, c.pages.length)] }, { remount: true });
+      setJumpTo(c.pages.length);
+    }
+    setSelectedId(null);
+    setShapeSel(null);
+    setEditingId(null);
+    setTemplatesOpen(false);
+    toast.success(`${t.templateApplied} ${tpl.name[locale === "km" ? "km" : "en"]}`);
+  };
+  // Show the template's first page once it is drawn.
+  useEffect(() => {
+    if (jumpTo === null || !content || jumpTo >= content.pages.length) return;
+    setJumpTo(null);
+    const index = jumpTo;
+    requestAnimationFrame(() => editedPages.current.get(index)?.scrollIntoView({ block: "start", behavior: "smooth" }));
+    setActivePage(index);
+  }, [jumpTo, content]);
+  // A document without a scan has only the Select tool.
+  useEffect(() => {
+    if (!scanned && mode !== "select") setMode("select");
+  }, [scanned, mode]);
+
   const addPage = () => {
     const c = contentRef.current;
     if (!c || c.pages.length >= MAX_PAGES) return;
@@ -441,7 +583,12 @@ export default function EditorView({ fileId }: { fileId: string }) {
       const now = Date.now();
       const record = now - lastRecordAt.current > 1500;
       if (record) lastRecordAt.current = now;
-      commit(updateBlock(c, blockId, (b) => (b.table ? { ...b, table: setCellHtml(b.table, r, col, html) } : b)), { record });
+      commit(updateBlock(c, blockId, (b) => {
+        if (!b.table) return b;
+        const table = setCellHtml(b.table, r, col, html);
+        const text = table.rows.flat().map((cell) => htmlToText(cell.html)).join(" ");
+        return { ...b, table, uncertain: keepPresent(b.uncertain, text) };
+      }), { record });
     },
     [commit],
   );
@@ -458,6 +605,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
       deleteRow: (t) => deleteRow(t, Math.min(cell.r, t.rows.length - 1)),
       deleteColumn: (t) => deleteColumn(t, Math.min(cell.c, t.rows[0].length - 1)),
       headerRow: toggleHeaderRow,
+      borders: toggleBorders,
     };
     commit(updateBlock(c, block.id, (b) => (b.table ? { ...b, table: ops[op](b.table) } : b)), { remount: true });
     setActiveCell(null);
@@ -482,16 +630,227 @@ export default function EditorView({ fileId }: { fileId: string }) {
     setShapeSel(null);
   };
 
+  /* Free layout (like a slide in Canva or PowerPoint) */
+  const marginPx = (paper.margin * 96) / 25.4;
+  const marginFrac: [number, number] = [marginPx / paperSize.width, marginPx / paperSize.height];
+  const freeLayout = !!content?.pages.some(isFreePage);
+
+  /** Type in a free-layout block, with the caret where it was clicked (or at the end). */
+  const startEdit = (id: string, point?: [number, number]) => {
+    setSelectedId(id);
+    setShapeSel(null);
+    setEditingId(id);
+    pendingCaret.current = { id, point };
+    setCaretTick((n) => n + 1);
+  };
+  useEffect(() => {
+    const want = pendingCaret.current;
+    if (!want || want.id !== editingId) return;
+    pendingCaret.current = null;
+    const holder = blockEls.current.get(want.id);
+    if (!holder) return;
+    const range = want.point ? caretRangeAt(want.point[0], want.point[1]) : null;
+    const node = range?.startContainer;
+    const at = node ? (node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement) : null;
+    const hit = at?.closest<HTMLElement>("[contenteditable]") ?? null;
+    const inBlock = !!hit && holder.contains(hit);
+    const editable = inBlock ? hit : editableIn(holder);
+    if (!editable) return;
+    editable.focus({ preventScroll: true });
+    const sel = window.getSelection();
+    if (!sel) return;
+    sel.removeAllRanges();
+    if (range && inBlock) {
+      sel.addRange(range);
+      return;
+    }
+    const end = document.createRange();
+    end.selectNodeContents(editable);
+    end.collapse(false);
+    sel.addRange(end);
+  }, [editingId, caretTick]);
+  // Selecting something else stops the typing.
+  useEffect(() => {
+    if (editingId && editingId !== selectedId) setEditingId(null);
+  }, [selectedId, editingId]);
+
+  const onDeselect = () => {
+    setSelectedId(null);
+    setEditingId(null);
+    setShapeSel(null);
+    (document.activeElement as HTMLElement | null)?.blur?.();
+  };
+  const onFrame = (id: string, frame: Box) => {
+    const c = contentRef.current;
+    const tidy = frame.map((v) => Math.round(v * 100000) / 100000) as Box;
+    if (c) commit(updateBlock(c, id, (b) => ({ ...b, frame: tidy })));
+  };
+
+  /** Every page becomes a canvas: each block gets a frame where it's drawn now, so nothing moves. */
+  const toFreeLayout = () => {
+    const c = contentRef.current;
+    if (!c) return;
+    const ratio = paperSize.height / paperSize.width;
+    const pages = c.pages.map((p) => {
+      if (p.blocks.length === 0 || p.blocks.every((b) => b.frame)) return p;
+      const sheet = editedPages.current.get(p.index);
+      const rects = new Map<string, Rect>();
+      for (const b of p.blocks) {
+        const el = blockEls.current.get(b.id);
+        if (el) rects.set(b.id, el.getBoundingClientRect());
+      }
+      const frames = sheet ? framesFromRects(sheet.getBoundingClientRect(), ratio, rects) : new Map<string, Box>();
+      // A block that isn't drawn (e.g. a hidden page) goes below the one before it.
+      let next = marginFrac[1];
+      const blocks = p.blocks.map((b) => {
+        const frame = b.frame ?? frames.get(b.id) ?? ([marginFrac[0], next, 1 - 2 * marginFrac[0], 0.04] as Box);
+        next = frame[1] + frame[3] + 0.01;
+        return b.frame ? b : { ...b, frame };
+      });
+      return { ...p, blocks };
+    });
+    commit({ ...c, pages }, { remount: true });
+    setEditingId(null);
+  };
+  /** Back to a document: the frames go and the blocks flow in reading order. */
+  const toFlowLayout = () => {
+    const c = contentRef.current;
+    if (!c) return;
+    commit({ ...c, pages: c.pages.map((p) => (isFreePage(p) ? { ...p, blocks: toFlow(p.blocks) } : p)) }, { remount: true });
+    setEditingId(null);
+  };
+
+  /** The selected item's place on the page: a free-layout block's frame or a shape's box. */
+  const selectedBox: Box | null = block?.frame ?? shape?.box ?? null;
+  const setSelectedBox = (box: Box) => {
+    if (block?.frame) onFrame(block.id, box);
+    else if (shapeSel) onShapeBox(shapeSel.page, shapeSel.id, box);
+  };
+  const onAlignPage = (how: PageAlign) => {
+    if (selectedBox) setSelectedBox(alignBox(selectedBox, how, marginFrac[0], marginFrac[1]));
+  };
+  const onLayer = (move: LayerMove) => {
+    const c = contentRef.current;
+    if (!c) return;
+    if (block?.frame) {
+      const found = locate(c, block.id);
+      if (found) commit({ ...c, pages: c.pages.map((p) => (p.index === found.page.index ? { ...p, blocks: moveLayer(p.blocks, block.id, move) } : p)) }, { remount: true });
+    } else if (shapeSel) {
+      commit({ ...c, pages: c.pages.map((p, i) => (i === shapeSel.page ? { ...p, shapes: moveLayer(p.shapes ?? [], shapeSel.id, move) } : p)) });
+    }
+  };
+  const duplicateSelection = () => {
+    const c = contentRef.current;
+    if (!c) return;
+    if (block?.frame) {
+      const found = locate(c, block.id);
+      if (!found) return;
+      const copy: WorkspaceBlock = { ...found.block, id: newBlockId(), frame: nudgeBox(found.block.frame as Box, 0.02, 0.02) };
+      delete copy.uncertain;
+      commit({
+        ...c,
+        pages: c.pages.map((p) => {
+          if (p.index !== found.page.index) return p;
+          const blocks = [...p.blocks];
+          blocks.splice(found.index + 1, 0, copy);
+          return { ...p, blocks };
+        }),
+      }, { remount: true });
+      setSelectedId(copy.id);
+      setEditingId(null);
+    } else if (shapeSel && shape) {
+      const copy: Shape = { ...shape, id: `s${newBlockId()}`, box: nudgeBox(shape.box, 0.02, 0.02) };
+      commit({ ...c, pages: c.pages.map((p, i) => (i === shapeSel.page ? { ...p, shapes: [...(p.shapes ?? []), copy] } : p)) });
+      selectShape(shapeSel.page, copy.id);
+    }
+  };
+
+  /* Pictures (the elements panel) */
+  const openElements = (tab: ElementsTab = "elements") => {
+    setElementsTab(tab);
+    setElementsOpen(true);
+  };
+  /** A picture's box on the page: `choice.width` of the page wide at its own proportions, centred on (cx, cy). */
+  const pictureBox = (choice: PictureChoice, cx = 0.5, cy = 0.4): Box => {
+    if (choice.frame) return [0, 0, 1, 1];
+    let w = Math.min(0.9, Math.max(0.03, choice.width));
+    let h = (w * paperSize.width) / Math.max(0.05, choice.aspect) / paperSize.height;
+    if (h > 0.9) {
+      w *= 0.9 / h;
+      h = 0.9;
+    }
+    const x = Math.min(1 - w, Math.max(0, cx - w / 2));
+    const y = Math.min(1 - h, Math.max(0, cy - h / 2));
+    return [x, y, w, h];
+  };
+  const insertPicture = (choice: PictureChoice, at?: { page: number; x: number; y: number }) => {
+    const c = contentRef.current;
+    if (!c) return;
+    if (replacing && shapeSel && shape?.kind === "image") {
+      // Same place and width; the new picture's own proportions.
+      const [x, y, w, h] = shape.box;
+      const cy = y + h / 2;
+      const nh = choice.stretch ? h : Math.min(1, (w * paperSize.width) / Math.max(0.05, choice.aspect) / paperSize.height);
+      const ny = Math.min(1 - nh, Math.max(0, cy - nh / 2));
+      updateShape(shapeSel.page, shapeSel.id, (s) => ({
+        ...s,
+        src: choice.src,
+        box: [x, ny, w, nh],
+        fill: choice.recolor ? s.fill : null,
+        stretch: choice.stretch || undefined,
+      }));
+      setReplacing(false);
+      return;
+    }
+    const pageIndex = at?.page ?? Math.min(currentPage, c.pages.length - 1);
+    const created: Shape = {
+      id: `s${newBlockId()}`,
+      kind: "image",
+      src: choice.src,
+      box: pictureBox(choice, at?.x, at?.y),
+      stroke: "#262624",
+      fill: null,
+      strokeWidth: 0,
+      ...(choice.stretch ? { stretch: true } : {}),
+      ...(choice.frame ? { behind: true } : {}),
+    };
+    commit({ ...c, pages: c.pages.map((p, i) => (i === pageIndex ? { ...p, shapes: [...(p.shapes ?? []), created] } : p)) });
+    selectShape(pageIndex, created.id);
+  };
+  const onDropPicture = (page: number, data: string, x: number, y: number) => {
+    try {
+      const choice = JSON.parse(data) as PictureChoice;
+      if (typeof choice?.src === "string" && /^(element|asset):[a-z0-9-]{1,64}$/.test(choice.src)) insertPicture(choice, { page, x, y });
+    } catch {
+      /* not a picture from the panel */
+    }
+  };
+
   /* Insert menu */
   const onInsert = (kind: InsertKind) => {
     const c = contentRef.current;
     if (!c) return;
+    if (kind === "picture") return openElements("uploads");
     const pageIndex = Math.min(currentPage, c.pages.length - 1);
+    const freePage = c.pages[pageIndex] && isFreePage(c.pages[pageIndex]) ? c.pages[pageIndex] : null;
+    if (freePage && (kind === "text" || kind === "table")) {
+      // On a canvas page, a new text box (or table) lands in view, on top.
+      const created: WorkspaceBlock = kind === "text"
+        ? { ...emptyBlock("body"), frame: newFrame(freePage, 0.4, 0.05) }
+        : { ...emptyBlock("table"), table: emptyTable(3, 3), frame: [marginFrac[0], 0.4, 1 - 2 * marginFrac[0], 0.15] };
+      commit({ ...c, pages: c.pages.map((p, i) => (i === pageIndex ? { ...p, blocks: [...p.blocks, created] } : p)) }, { remount: true });
+      if (kind === "text") startEdit(created.id);
+      else {
+        setSelectedId(created.id);
+        setShapeSel(null);
+      }
+      return;
+    }
     if (kind === "text") return insertAfter(selectedId, emptyBlock("body"), pageIndex);
     if (kind === "table") return insertAfter(selectedId, { ...emptyBlock("table"), table: emptyTable(3, 3) }, pageIndex);
     const created: Shape = {
       id: `s${newBlockId()}`,
-      kind,
+      kind: kind as "rect" | "ellipse" | "line",
       box: kind === "line" ? [0.2, 0.5, 0.6, 0] : kind === "ellipse" ? [0.35, 0.35, 0.3, 0.15] : [0.25, 0.35, 0.5, 0.15],
       stroke: "#262624",
       fill: null,
@@ -512,11 +871,6 @@ export default function EditorView({ fileId }: { fileId: string }) {
     if (!c || !selectedId) return;
     // Size, weight and italics follow the new type; colours, font and alignment stay.
     commit(updateBlock(c, selectedId, (b) => ({ ...b, type, style: { ...b.style, fontSize: undefined, fontWeight: undefined, italic: undefined, lineHeight: undefined } })));
-  };
-
-  const onScript = (script: Script) => {
-    const c = contentRef.current;
-    if (c && selectedId) commit(updateBlock(c, selectedId, (b) => ({ ...b, script })));
   };
 
   /** Format the selected words if there is a selection inside the block, otherwise the whole block. */
@@ -605,9 +959,68 @@ export default function EditorView({ fileId }: { fileId: string }) {
     setSaveState((s) => (s === "conflict" ? s : "unsaved"));
   }, []);
 
+  const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  /** Arrow keys move the selected item 1 px on the paper (10 with Shift). */
+  const nudgeBy = (e: KeyboardEvent, box: Box): Box | null => {
+    const arrow = ARROWS[e.key];
+    if (!arrow) return null;
+    const step = e.shiftKey ? 10 : 1;
+    return nudgeBox(box, (arrow[0] * step) / paperSize.width, (arrow[1] * step) / paperSize.height);
+  };
+  const frameKeyRef = useRef<(e: KeyboardEvent) => boolean>(() => false);
+  frameKeyRef.current = (e: KeyboardEvent) => {
+    const framed = block?.frame ? block : null;
+    if (framed && editingId === framed.id) {
+      if (e.key !== "Escape") return false; // typing
+      e.preventDefault();
+      setEditingId(null); // stop typing; the box stays selected
+      return true;
+    }
+    if (!framed && !shapeSel) return false;
+    const el = e.target as HTMLElement | null;
+    const onCanvas = !el || el === document.body || !!el.closest?.("[data-frame-id]");
+    if (!onCanvas || e.altKey) return false;
+    if (e.ctrlKey || e.metaKey) {
+      if (e.key.toLowerCase() !== "d") return false;
+      e.preventDefault();
+      duplicateSelection();
+      return true;
+    }
+    if (!framed) return false; // shapes: shapeKeyRef
+    const moved = nudgeBy(e, framed.frame as Box);
+    if (moved) {
+      e.preventDefault();
+      onFrame(framed.id, moved);
+      return true;
+    }
+    if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      removeBlock(framed.id, false);
+      setSelectedId(null);
+      return true;
+    }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      startEdit(framed.id);
+      return true;
+    }
+    if (e.key === "Escape") {
+      e.preventDefault();
+      onDeselect();
+      return true;
+    }
+    return false;
+  };
+
   const shapeKeyRef = useRef<(e: KeyboardEvent) => boolean>(() => false);
   shapeKeyRef.current = (e: KeyboardEvent) => {
     if (!shapeSel) return false;
+    const moved = shape ? nudgeBy(e, shape.box) : null;
+    if (moved) {
+      e.preventDefault();
+      onShapeBox(shapeSel.page, shapeSel.id, moved);
+      return true;
+    }
     if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();
       deleteShape();
@@ -623,22 +1036,40 @@ export default function EditorView({ fileId }: { fileId: string }) {
   // Keyboard shortcuts: the editor's own undo (the browser's per-block undo would fight it).
   const onInlineRef = useRef(onInline);
   onInlineRef.current = onInline;
+  const templatesOpenRef = useRef(templatesOpen);
+  templatesOpenRef.current = templatesOpen;
+  const tourOpenRef = useRef(tourOpen);
+  tourOpenRef.current = tourOpen;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (templatesOpenRef.current || tourOpenRef.current) return;
+      if (frameKeyRef.current(e)) return;
       if (!(e.ctrlKey || e.metaKey)) {
         // V / R / T pick a tool, unless the key is being typed into something.
         const el = e.target as HTMLElement | null;
         if (e.altKey || !el || el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
         if (shapeKeyRef.current(e)) return;
         const tool = ({ v: "select", r: "region", t: "text" } as const)[e.key.toLowerCase() as "v" | "r" | "t"];
-        if (tool) {
+        if (tool && (tool === "select" || scannedRef.current)) {
           e.preventDefault();
           setMode(tool);
         }
         return;
       }
       const k = e.key.toLowerCase();
-      if (k === "z") {
+      if (k === "=" || k === "+") {
+        e.preventDefault();
+        setZoomMode("custom");
+        setCustomZoom(stepZoom(effectiveZoomRef.current, 1));
+      } else if (k === "-") {
+        e.preventDefault();
+        setZoomMode("custom");
+        setCustomZoom(stepZoom(effectiveZoomRef.current, -1));
+      } else if (k === "0") {
+        e.preventDefault();
+        setZoomMode("custom");
+        setCustomZoom(1);
+      } else if (k === "z") {
         e.preventDefault();
         if (e.shiftKey) redo();
         else undo();
@@ -664,13 +1095,15 @@ export default function EditorView({ fileId }: { fileId: string }) {
     setShapeSel(null);
     const holder = blockEls.current.get(id);
     holder?.scrollIntoView({ block: "center", behavior: "smooth" });
-    // While adjusting regions, keep the keyboard out of the text.
+    // While adjusting regions, keep the keyboard out of the text; a free-layout block's box takes it.
     const el = editableIn(holder);
-    if (mode !== "region") el?.focus({ preventScroll: true });
+    const framed = !!(contentRef.current && locate(contentRef.current, id)?.block.frame);
+    if (mode !== "region" && !framed) el?.focus({ preventScroll: true });
   };
   const selectFromText = (id: string) => {
     setSelectedId(id);
     setShapeSel(null);
+    if (id !== editingId) setEditingId(null);
     originalScroller.current?.querySelector(`[data-box-id="${id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
   const goToPage = (i: number) => {
@@ -699,12 +1132,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
     }
     try {
       const r = await exportFile({ id: fileId, format }).unwrap();
-      const a = document.createElement("a");
-      a.href = `${API_BASE}${r.download_url}`;
-      a.download = r.filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      await downloadAuthenticated(r.download_url, r.filename);
     } catch (err) {
       toast.error(apiErrorMessage(err, t.failed));
     }
@@ -751,6 +1179,30 @@ export default function EditorView({ fileId }: { fileId: string }) {
     else void rootRef.current?.requestFullscreen?.().catch(() => {});
   };
 
+  /* ───────── Tour ───────── */
+
+  // Everything the tour points at has to be on screen: no focus mode, no menus or gallery over it.
+  const startTour = () => {
+    setFocusMode(false);
+    setExportOpen(false);
+    setMoreOpen(false);
+    setTemplatesOpen(false);
+    setTourOpen(true);
+  };
+  const endTour = useCallback(() => {
+    setTourOpen(false);
+    writePref(TOUR_SEEN_KEY, true);
+  }, []);
+  // The first time someone opens the editor, the tour starts by itself once the document is shown.
+  const editorReady = file?.status === "ready" && !!content;
+  useEffect(() => {
+    if (!editorReady || readPref(TOUR_SEEN_KEY, false)) return;
+    const id = window.setTimeout(() => {
+      if (!templatesOpenRef.current) setTourOpen(true);
+    }, 900);
+    return () => window.clearTimeout(id);
+  }, [editorReady]);
+
   /* ───────── Render ───────── */
 
   const saveLabel = {
@@ -762,11 +1214,12 @@ export default function EditorView({ fileId }: { fileId: string }) {
   }[saveState];
 
   const header = (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-panel px-2.5 sm:px-4">
+    <header className="flex h-14 shrink-0 items-center gap-2 border-0 bg-transparent shadow-none px-2.5 sm:px-4">
+      <SidebarToggle />
       <button type="button" onClick={close} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-stone-700 dark:text-stone-300 hover:bg-raised hover:text-amber-700 dark:hover:text-gold cursor-pointer" title={t.back} aria-label={t.back}>
         <ArrowLeft className="h-4 w-4" />
       </button>
-      <nav className="flex min-w-0 items-center gap-1.5 text-sm" aria-label="Breadcrumb">
+      <nav data-tour="document" className="flex min-w-0 items-center gap-1.5 text-sm" aria-label="Breadcrumb">
         <button type="button" onClick={close} className="hidden whitespace-nowrap text-stone-600 dark:text-[#A3AA9E] hover:text-amber-700 dark:hover:text-[#DFB646] sm:inline cursor-pointer">Documents</button>
         <span className="hidden text-stone-400 dark:text-[#A3AA9E] sm:inline">/</span>
         {folder && (
@@ -781,11 +1234,11 @@ export default function EditorView({ fileId }: { fileId: string }) {
       </nav>
       {file && (
         <span className="hidden shrink-0 whitespace-nowrap text-[11px] text-stone-600 dark:text-[#A3AA9E] 2xl:inline">
-          {file.mime_type === "application/pdf" ? "PDF" : file.mime_type.split("/")[1].toUpperCase()} · {formatBytes(file.size_bytes)} · {file.page_count === 1 ? t.onePage : file.page_count ? fmt(t.pagesCount, { n: file.page_count }) : "—"}
+          {scanned ? `${file.mime_type === "application/pdf" ? "PDF" : file.mime_type.split("/")[1].toUpperCase()} · ${formatBytes(file.size_bytes)}` : t.writtenDocument} · {file.page_count === 1 ? t.onePage : file.page_count ? fmt(t.pagesCount, { n: file.page_count }) : "—"}
         </span>
       )}
       {file?.status === "ready" && (
-        <span className={cn("hidden shrink-0 whitespace-nowrap items-center gap-1.5 text-xs md:inline-flex", saveState === "error" || saveState === "conflict" ? "text-rose-600 dark:text-rose-300" : "text-stone-600 dark:text-stone-400")} role="status">
+        <span data-tour="document" className={cn("hidden shrink-0 whitespace-nowrap items-center gap-1.5 text-xs md:inline-flex", saveState === "error" || saveState === "conflict" ? "text-rose-600 dark:text-rose-300" : "text-stone-600 dark:text-stone-400")} role="status">
           <span className="rounded bg-raised px-1.5 py-0.5 font-mono text-[11px] text-stone-700 dark:text-stone-300">v{version}</span>
           {saveState === "saving" && <Loader2 className="h-3 w-3 animate-spin" />}
           {saveState === "saved" && <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />}
@@ -802,8 +1255,8 @@ export default function EditorView({ fileId }: { fileId: string }) {
       {file?.status === "ready" && (
         <div className="flex shrink-0 items-center gap-1.5">
           <button type="button" onClick={() => void doSave()} disabled={saveState === "saved" || saveState === "saving"} className="hidden shrink-0 whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-stone-900 dark:text-[#F5F3EA] hover:border-gold disabled:opacity-45 sm:inline-flex cursor-pointer">Save</button>
-          <button type="button" onClick={attach} className="hidden shrink-0 whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-stone-900 dark:text-[#F5F3EA] hover:border-gold xl:inline-flex cursor-pointer">Ask AI</button>
-          <div className="hidden shrink-0 items-center rounded-xl border border-line bg-surface p-0.5 sm:flex" role="radiogroup" aria-label={t.viewSide}>
+          <button type="button" data-tour="ask-ai" onClick={attach} className="hidden shrink-0 whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-stone-900 dark:text-[#F5F3EA] hover:border-gold xl:inline-flex cursor-pointer">Ask AI</button>
+          {scanned && <div data-tour="view" className="hidden shrink-0 items-center rounded-xl border border-line bg-surface p-0.5 sm:flex" role="radiogroup" aria-label={t.viewSide}>
             {([["original", t.viewOriginal], ["edited", t.viewEdited], ["side", t.viewSide]] as const).map(([id, label]) => (
               <button
                 key={id}
@@ -816,9 +1269,10 @@ export default function EditorView({ fileId }: { fileId: string }) {
                 {label}
               </button>
             ))}
-          </div>
-          <button
+          </div>}
+          {scanned && <button
             type="button"
+            data-tour="view"
             onClick={() => setShowBoxes((s) => !s)}
             aria-pressed={showBoxes}
             className={cn(
@@ -828,8 +1282,8 @@ export default function EditorView({ fileId }: { fileId: string }) {
           >
             <ScanText className="h-3.5 w-3.5" />
             <span>{showBoxes ? t.hideBoxes : t.showBoxes}</span>
-          </button>
-          <div className="hidden shrink-0 items-center gap-0.5 rounded-xl border border-line bg-surface p-0.5 sm:flex" role="group" aria-label={t.paper}>
+          </button>}
+          <div data-tour="paper" className="hidden shrink-0 items-center gap-0.5 rounded-xl border border-line bg-surface p-0.5 sm:flex" role="group" aria-label={t.paper}>
             <select
               value={paper.size}
               onChange={(e) => setPaper({ size: e.target.value as PaperSize })}
@@ -852,6 +1306,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
           <div className="relative shrink-0">
             <button
               type="button"
+              data-tour="export"
               onClick={() => setExportOpen((o) => !o)}
               aria-expanded={exportOpen}
               className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl bg-gold px-3 py-1.5 text-xs font-semibold text-black hover:brightness-110 cursor-pointer"
@@ -871,11 +1326,11 @@ export default function EditorView({ fileId }: { fileId: string }) {
             )}
           </div>
           <div className="relative shrink-0">
-            <button type="button" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} className="whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-stone-900 dark:text-[#F5F3EA] hover:border-gold cursor-pointer">More <ChevronDown className="inline h-3 w-3" /></button>
+            <button type="button" data-tour="more" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} className="whitespace-nowrap rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-stone-900 dark:text-[#F5F3EA] hover:border-gold cursor-pointer">More <ChevronDown className="inline h-3 w-3" /></button>
             {moreOpen && <div className="absolute right-0 top-full z-50 mt-1 w-56 rounded-xl border border-line-strong bg-surface p-1.5 shadow-2xl">
               <button type="button" onClick={() => { setMoreOpen(false); void rename(); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">Rename</button>
-              <button type="button" onClick={() => { setMoreOpen(false); void downloadOriginal(); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">Download original</button>
-              <button type="button" onClick={() => { setMoreOpen(false); if (window.confirm("Re-transcribing will replace this document's corrected text. Continue?")) void retranscribe(file.id).unwrap().catch((err) => toast.error(apiErrorMessage(err, t.failed))); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">Re-transcribe</button>
+              {scanned && <button type="button" onClick={() => { setMoreOpen(false); void downloadOriginal(); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">Download original</button>}
+              {scanned && <button type="button" onClick={() => { setMoreOpen(false); if (window.confirm("Re-transcribing will replace this document's corrected text. Continue?")) void retranscribe(file.id).unwrap().catch((err) => toast.error(apiErrorMessage(err, t.failed))); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">Re-transcribe</button>}
               <button type="button" onClick={() => { setMoreOpen(false); setFindOpen(true); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">Find and replace</button>
               <button type="button" onClick={() => { setMoreOpen(false); setDarkCanvas((v) => !v); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">{darkCanvas ? "Light canvas" : "Dark canvas"}</button>
               <button type="button" onClick={() => { setMoreOpen(false); setFocusMode((v) => !v); }} className="block w-full rounded-lg px-3 py-2 text-left text-xs text-stone-900 dark:text-[#F5F3EA] hover:bg-raised cursor-pointer">{focusMode ? "Exit focus mode" : "Focus mode"}</button>
@@ -897,6 +1352,17 @@ export default function EditorView({ fileId }: { fileId: string }) {
           </div>
           <button
             type="button"
+            data-tour="help"
+            onClick={startTour}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-stone-700 hover:bg-raised hover:text-amber-700 dark:text-stone-300 dark:hover:text-gold cursor-pointer"
+            title={t.tour.start}
+            aria-label={t.tour.start}
+          >
+            <CircleHelp className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            data-tour="panel-toggle"
             onClick={() => setPanelOpen((o) => !o)}
             aria-pressed={panelOpen}
             className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-raised cursor-pointer", panelOpen ? "text-amber-700 dark:text-gold bg-gold/10" : "text-stone-700 dark:text-stone-300")}
@@ -959,7 +1425,14 @@ export default function EditorView({ fileId }: { fileId: string }) {
     );
   }
 
-  const zoomIndex = ZOOMS.indexOf(zoom);
+  const zoomLabels = {
+    zoomIn: t.zoomIn,
+    zoomOut: t.zoomOut,
+    zoomLevel: t.zoomLevel,
+    fitWidth: t.zoomFitWidth,
+    fitPage: t.zoomFitPage,
+    actualSize: t.zoomActualSize,
+  };
 
   return (
     <div ref={rootRef} className="flex h-full min-h-0 flex-col overflow-hidden bg-basalt">
@@ -980,6 +1453,12 @@ export default function EditorView({ fileId }: { fileId: string }) {
         onRewrite={() => runAi("rewrite")}
         onTranslate={(target) => runAi("translate", target)}
         onInsert={onInsert}
+        freeLayout={freeLayout}
+        onFreeLayout={() => (freeLayout ? toFlowLayout() : toFreeLayout())}
+        scanTools={scanned}
+        onTemplates={() => setTemplatesOpen(true)}
+        onElements={() => (elementsOpen ? setElementsOpen(false) : openElements(elementsTab))}
+        elementsOpen={elementsOpen}
       />}
 
       {findOpen && <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2 text-sm">
@@ -1004,6 +1483,31 @@ export default function EditorView({ fileId }: { fileId: string }) {
       </div>}
 
       <div className="relative flex min-h-0 flex-1">
+        {focusMode && (
+          <button
+            type="button"
+            onClick={() => setFocusMode(false)}
+            className="absolute right-4 top-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface/90 px-3 py-1.5 text-xs font-medium text-stone-800 shadow-lg backdrop-blur hover:border-gold/60 hover:text-amber-700 dark:text-stone-100 dark:hover:text-gold cursor-pointer"
+          >
+            <Minimize2 className="h-3.5 w-3.5" />
+            Exit focus mode
+          </button>
+        )}
+        {elementsOpen && !focusMode && (
+          <ElementsPanel
+            t={t}
+            locale={locale}
+            tab={elementsTab}
+            onTab={setElementsTab}
+            replacing={replacing && shape?.kind === "image"}
+            onCancelReplace={() => setReplacing(false)}
+            onPick={(choice) => insertPicture(choice)}
+            onClose={() => {
+              setElementsOpen(false);
+              setReplacing(false);
+            }}
+          />
+        )}
         {railOpen && totalPages > 1 && !focusMode && (
           <div className="hidden md:flex">
             <PageRail
@@ -1019,8 +1523,17 @@ export default function EditorView({ fileId }: { fileId: string }) {
             />
           </div>
         )}
-        {view !== "edited" && (
-          <div ref={originalScroller} style={view === "side" ? { width: `${split}%` } : undefined} className={cn("min-h-0 overflow-auto scrollbar-thin bg-panel", view === "side" ? "hidden shrink-0 lg:block" : "flex-1")} aria-label={t.original}>
+        {shown !== "edited" && (
+          <div
+            ref={(el) => {
+              originalScroller.current = el;
+              setOriginalEl(el);
+            }}
+            style={shown === "side" ? { width: `${split}%` } : undefined}
+            data-tour="original"
+            className={cn("min-h-0 overflow-auto scrollbar-thin bg-[#E7E3DA] dark:bg-[#151A14]", shown === "side" ? "hidden shrink-0 lg:block" : "flex-1")}
+            aria-label={t.original}
+          >
             <OriginalPane
               mimeType={file.mime_type}
               url={original.url}
@@ -1030,7 +1543,8 @@ export default function EditorView({ fileId }: { fileId: string }) {
               content={content}
               selectedId={selectedId}
               showBoxes={showBoxes}
-              zoom={zoom}
+              zoom={originalEffectiveZoom}
+              sheetWidth={originalSheetWidth}
               mode={mode}
               onSelect={selectFromBox}
               onBoxChange={onBoxChange}
@@ -1039,22 +1553,46 @@ export default function EditorView({ fileId }: { fileId: string }) {
             />
           </div>
         )}
-        {view === "side" && <div role="separator" aria-label="Resize original and text panels" aria-orientation="vertical" aria-valuenow={split} tabIndex={0} onKeyDown={(e) => { if (e.key === "ArrowLeft") setSplit((n) => Math.max(25, n - 5)); if (e.key === "ArrowRight") setSplit((n) => Math.min(70, n + 5)); }} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={(e) => { if (e.buttons !== 1) return; const area = e.currentTarget.parentElement; if (!area) return; setSplit(Math.max(25, Math.min(70, ((e.clientX - area.getBoundingClientRect().left) / area.clientWidth) * 100))); }} className="hidden w-1.5 shrink-0 cursor-col-resize bg-line hover:bg-[#DFB646] focus:bg-[#DFB646] lg:block" />}
-        {view !== "original" && (
-          <div className={cn("min-h-0 min-w-0 flex-1 overflow-y-auto scrollbar-thin", darkCanvas ? "editor-dark-canvas bg-[#111510]" : "bg-surface dark:bg-[#252D23]")} aria-label={t.edited}>
+        {shown === "side" && <div role="separator" aria-label="Resize original and text panels" aria-orientation="vertical" aria-valuenow={split} tabIndex={0} onKeyDown={(e) => { if (e.key === "ArrowLeft") setSplit((n) => Math.max(25, n - 5)); if (e.key === "ArrowRight") setSplit((n) => Math.min(70, n + 5)); }} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); }} onPointerMove={(e) => { if (e.buttons !== 1) return; const area = e.currentTarget.parentElement; if (!area) return; setSplit(Math.max(25, Math.min(70, ((e.clientX - area.getBoundingClientRect().left) / area.clientWidth) * 100))); }} className="hidden w-1.5 shrink-0 cursor-col-resize bg-line hover:bg-[#DFB646] focus:bg-[#DFB646] lg:block" />}
+        {shown !== "original" && (
+          <div
+            ref={setEditedEl}
+            data-tour="page"
+            className={cn("min-h-0 min-w-0 flex-1 overflow-auto scrollbar-thin", darkCanvas ? "editor-dark-canvas bg-[#111510]" : "bg-[#ECE8DF] dark:bg-[#1B2119]")}
+            aria-label={t.edited}
+          >
+            {uncertainCount > 0 && (
+              <div role="status" className="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-amber-400/40 bg-amber-50/95 px-4 py-2 text-xs text-amber-900 backdrop-blur dark:bg-amber-950/90 dark:text-amber-100">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+                <span className="min-w-0 flex-1">{fmt(t.uncertainBanner, { n: uncertainCount })}</span>
+                <button type="button" onClick={nextToCheck} className="rounded-md border border-amber-500/50 px-2.5 py-1 font-medium hover:bg-amber-100 dark:hover:bg-amber-900">
+                  {t.uncertainNext}
+                </button>
+                {block?.uncertain?.length ? (
+                  <button type="button" onClick={() => markChecked(block.id)} className="inline-flex items-center gap-1 rounded-md border border-amber-500/50 px-2.5 py-1 font-medium hover:bg-amber-100 dark:hover:bg-amber-900">
+                    <Check className="h-3.5 w-3.5" /> {t.uncertainBlockDone}
+                  </button>
+                ) : null}
+                <button type="button" onClick={() => markChecked(null)} className="rounded-md bg-amber-600 px-2.5 py-1 font-medium text-white hover:bg-amber-700">
+                  {t.uncertainAllDone}
+                </button>
+              </div>
+            )}
             <PagePane
               content={content}
               paper={paper}
               selectedId={selectedId}
+              editingId={editingId}
               selectedShapeId={shapeSel?.id ?? null}
               rev={rev}
-              zoom={zoom}
+              zoom={editedEffectiveZoom}
+              sheetWidth={editedSheetWidth}
               labels={{
                 emptyPage: t.emptyPage,
                 page: (n) => fmt(t.page, { n }),
                 block: (b) => typeLabel(t, b.type),
                 cell: (r, c) => fmt(t.cellLabel, { r, c }),
-                shape: (x) => ({ rect: t.shapeRect, ellipse: t.shapeEllipse, line: t.shapeLine })[x.kind],
+                shape: (x) => (x.kind === "image" ? ((locale === "km" ? elementInfo(x.src)?.km : elementInfo(x.src)?.en) ?? t.shapeImage) : { rect: t.shapeRect, ellipse: t.shapeEllipse, line: t.shapeLine }[x.kind]),
                 overflow: fmt(t.pageOverflow, { size: paper.size }),
               }}
               onSelect={selectFromText}
@@ -1065,6 +1603,10 @@ export default function EditorView({ fileId }: { fileId: string }) {
               onCellFocus={onCellFocus}
               onSelectShape={selectShape}
               onShapeBox={onShapeBox}
+              onStartEdit={startEdit}
+              onFrame={onFrame}
+              onDeselect={onDeselect}
+              onDropPicture={onDropPicture}
               blockRef={trackIn(blockEls.current)}
               pageRef={trackIn(editedPages.current)}
             />
@@ -1072,7 +1614,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
         )}
 
         {panelOpen && !focusMode && (
-          <aside className="absolute inset-y-0 right-0 z-30 w-80 max-w-[90vw] border-l border-line bg-panel shadow-2xl xl:static xl:shadow-none" aria-label={t.design}>
+          <aside data-tour="panel" className="absolute inset-y-0 right-0 z-30 w-80 max-w-[90vw] border-l border-line bg-panel shadow-2xl xl:static xl:shadow-none" aria-label={t.design}>
             <button type="button" onClick={() => setPanelOpen(false)} className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-lg text-stone-600 dark:text-stone-400 hover:bg-raised xl:hidden" aria-label={t.cancel}>
               <X className="h-4 w-4" />
             </button>
@@ -1087,22 +1629,43 @@ export default function EditorView({ fileId }: { fileId: string }) {
               paper={paper}
               onType={onType}
               onStyle={onStyle}
-              onScript={onScript}
               onAddBlock={() => onInsert("text")}
               onDeleteBlock={() => selectedId && removeBlock(selectedId, false)}
               onTableOp={onTableOp}
               onShape={(patch) => shapeSel && updateShape(shapeSel.page, shapeSel.id, (x) => ({ ...x, ...patch }))}
               onDeleteShape={deleteShape}
+              picture={shape?.kind === "image" ? {
+                label: (locale === "km" ? elementInfo(shape.src)?.km : elementInfo(shape.src)?.en) ?? "",
+                recolor: !!elementInfo(shape.src)?.recolor,
+              } : null}
+              onReplacePicture={() => {
+                setReplacing(true);
+                openElements(shape?.src?.startsWith("asset:") ? "uploads" : elementsTab);
+              }}
               onPaper={setPaper}
+              onDocStyle={(styleId) => { const c = contentRef.current; if (c) commit(applyDocStyle(c, styleId), { remount: true }); }}
+              freeLayout={freeLayout}
+              onFreeLayout={toFreeLayout}
+              arrange={selectedBox ? {
+                box: selectedBox,
+                paperWidth: paperSize.width,
+                paperHeight: paperSize.height,
+                onBox: setSelectedBox,
+                onAlign: onAlignPage,
+                onLayer,
+                onDuplicate: duplicateSelection,
+              } : null}
             />
           </aside>
         )}
       </div>
 
-      <footer className="flex h-10 shrink-0 items-center gap-3 border-t border-line bg-panel px-3 text-xs text-stone-600 dark:text-[#A3AA9E]">
-        {totalPages === 1 && <button type="button" onClick={addPage} disabled={content.pages.length >= MAX_PAGES} className="whitespace-nowrap rounded-md px-2 py-1 text-amber-700 dark:text-gold hover:bg-raised disabled:opacity-45 cursor-pointer">{t.addPage}</button>}
+      {templatesOpen && <TemplateGallery mode="apply" onClose={() => setTemplatesOpen(false)} onApply={applyTemplate} />}
+      <footer className="flex h-10 shrink-0 items-center gap-2.5 border-t border-line bg-panel px-3 text-xs text-stone-600 dark:text-[#A3AA9E]">
+        {totalPages === 1 && <button type="button" data-tour="pages" onClick={addPage} disabled={content.pages.length >= MAX_PAGES} className="whitespace-nowrap rounded-md px-2 py-1 text-amber-700 dark:text-gold hover:bg-raised disabled:opacity-45 cursor-pointer">{t.addPage}</button>}
         <button
           type="button"
+          data-tour="pages"
           onClick={() => setRailOpen(!railOpen)}
           aria-pressed={railOpen}
           className={cn("hidden h-7 w-7 items-center justify-center rounded hover:bg-raised md:flex cursor-pointer", railOpen ? "text-amber-700 dark:text-gold" : "text-stone-600 dark:text-stone-400", totalPages <= 1 && "hidden")}
@@ -1111,7 +1674,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
         >
           <PanelLeftOpen className="h-3.5 w-3.5" />
         </button>
-        <div className="flex shrink-0 items-center gap-1 whitespace-nowrap">
+        <div data-tour="pages" className="flex shrink-0 items-center gap-1 whitespace-nowrap">
           <button type="button" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 0} className="flex h-7 w-7 items-center justify-center rounded hover:bg-raised disabled:opacity-35 cursor-pointer" aria-label={t.prevPage}>
             <ChevronLeft className="h-3.5 w-3.5" />
           </button>
@@ -1120,30 +1683,47 @@ export default function EditorView({ fileId }: { fileId: string }) {
             <ChevronRight className="h-3.5 w-3.5" />
           </button>
         </div>
+        <span className="hidden h-4 w-px bg-line sm:inline-block" aria-hidden="true" />
         <span className="shrink-0 whitespace-nowrap">{fmt(t.wordsCount, { n: wordCount })}</span>
         <span className="hidden shrink-0 whitespace-nowrap sm:inline">{characterCount.toLocaleString()} characters</span>
-        <span className="hidden shrink-0 whitespace-nowrap lg:inline" title="The OCR service does not supply confidence or verification data">OCR review unavailable</span>
-        {block && <span className="hidden shrink-0 font-khmer sm:inline">{{ khmer: t.scriptKhmer, latin: t.scriptLatin, mixed: t.scriptMixed }[block.script]}</span>}
-        <span className="hidden max-w-[14rem] truncate text-stone-600 dark:text-stone-500 lg:inline" title={file.name}>{file.name}</span>
-        <span className="hidden min-w-0 flex-1 truncate text-center font-khmer text-stone-600 dark:text-stone-500 xl:inline">
-          {{ select: t.toolSelectHint, region: t.toolRegionHint, text: t.toolTextHint }[mode]}
+        {scanned && <span className="hidden shrink-0 whitespace-nowrap 2xl:inline" title="The OCR service does not supply confidence or verification data">OCR review unavailable</span>}
+        {block && <span className="hidden shrink-0 rounded bg-raised px-1.5 py-0.5 font-khmer text-[11px] sm:inline">{{ khmer: t.scriptKhmer, latin: t.scriptLatin, mixed: t.scriptMixed }[block.script]}</span>}
+        <span className="hidden max-w-[12rem] truncate text-stone-600 dark:text-stone-500 xl:inline" title={file.name}>{file.name}</span>
+        {/* Opt-in: this document and the owner's corrections may be used to improve Khmer reading. */}
+        {scanned && <label className="hidden shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap sm:flex" title={t.trainingConsentHelp}>
+          <input
+            type="checkbox"
+            checked={!!file.training_consent}
+            onChange={(e) => {
+              updateFile({ id: file.id, training_consent: e.target.checked }).unwrap().catch(() => toast.error(t.trainingConsentFailed));
+            }}
+            aria-describedby="training-consent-help"
+            className="h-3.5 w-3.5 cursor-pointer accent-[#D4AF37]"
+          />
+          {t.trainingConsent}
+        </label>}
+        <span id="training-consent-help" className="sr-only">{t.trainingConsentHelp}</span>
+        <span className="hidden min-w-0 flex-1 truncate text-center font-khmer text-stone-500 dark:text-stone-500 2xl:inline">
+          {freeLayout && mode === "select" ? t.freeHint : { select: t.toolSelectHint, region: t.toolRegionHint, text: t.toolTextHint }[mode]}
         </span>
-        <span className="flex-1 xl:hidden" />
+        <span className="flex-1 2xl:hidden" />
         <span className="md:hidden" role="status">{saveLabel}</span>
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={() => setZoom(ZOOMS[Math.max(0, zoomIndex - 1)])} disabled={zoomIndex <= 0} className="flex h-6 w-6 items-center justify-center rounded hover:bg-raised disabled:opacity-30 cursor-pointer" aria-label={t.zoomOut}>
-            <ZoomOut className="h-3.5 w-3.5" />
-          </button>
-          <button type="button" onClick={() => setZoom(1)} className="w-11 text-center tabular-nums hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer">{Math.round(zoom * 100)}%</button>
-          <button type="button" onClick={() => setZoom(ZOOMS[Math.min(ZOOMS.length - 1, zoomIndex + 1)])} disabled={zoomIndex >= ZOOMS.length - 1} className="flex h-6 w-6 items-center justify-center rounded hover:bg-raised disabled:opacity-30 cursor-pointer" aria-label={t.zoomIn}>
-            <ZoomIn className="h-3.5 w-3.5" />
-          </button>
-        </div>
+        <ZoomControls
+          tour="zoom"
+          mode={zoomMode}
+          effectiveZoom={effectiveZoom}
+          onMode={setZoomMode}
+          onZoom={setCustomZoom}
+          labels={zoomLabels}
+          showSlider
+          menuDirection="up"
+        />
         {canFullscreen && (
           <button
             type="button"
+            data-tour="zoom"
             onClick={toggleFullscreen}
-            className="flex h-6 w-6 items-center justify-center rounded hover:bg-raised hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer"
+            className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-raised hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer"
             title={isFull ? t.exitFullscreen : t.fullscreen}
             aria-label={isFull ? t.exitFullscreen : t.fullscreen}
           >
@@ -1151,6 +1731,7 @@ export default function EditorView({ fileId }: { fileId: string }) {
           </button>
         )}
       </footer>
+      {tourOpen && <EditorTour steps={editorTourSteps(t)} labels={t.tour} onClose={endTour} />}
     </div>
   );
 }

@@ -6,13 +6,14 @@ from typing import List, Dict, Any, Optional
 
 from config import settings
 from services import tools as tool_registry
+from services.gemini_config import build_generate_config, is_rate_limited
 
 logger = logging.getLogger("cambo.services.tool_runner")
 MAX_TOOL_ROUNDS = 4
-# Some models (esp. preview/high-demand ones) can hang indefinitely instead of
+# Some models (esp. preview/high-demand/reasoning ones) can hang indefinitely instead of
 # erroring out. Bound every per-model call so a stuck model fails over instead
 # of blocking the request forever.
-MODEL_TIMEOUT_SECONDS = 20.0
+MODEL_TIMEOUT_SECONDS = 45.0
 
 
 def _to_gemini_function_decl(td: dict) -> dict:
@@ -37,13 +38,7 @@ async def run_with_tools(
 
     tool_decls = tool_decls or tool_registry.list_tools()
     tool_calls: List[Dict[str, Any]] = []
-
-    config = types.GenerateContentConfig(
-        temperature=settings.gemini_temperature,
-        max_output_tokens=settings.gemini_max_tokens,
-        system_instruction=system_instruction,
-        tools=[types.Tool(function_declarations=[_to_gemini_function_decl(t) for t in tool_decls])],
-    )
+    tools_list = [types.Tool(function_declarations=[_to_gemini_function_decl(t) for t in tool_decls])]
 
     # Normalize messages to list of Content
     if contents is not None:
@@ -61,11 +56,18 @@ async def run_with_tools(
         if user_message:
             base_messages.append(types.Content(role="user", parts=[types.Part.from_text(text=user_message)]))
 
-    models_to_try = [model, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it", "gemini-3.5-flash", "gemini-3.6-flash"]
+    models_to_try = [model, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it", "gemini-3.6-flash", "gemini-3.8-flash"]
     unique_models = list(dict.fromkeys(models_to_try))
 
     last_err = None
     for active_model in unique_models:
+        config = build_generate_config(
+            active_model,
+            temperature=settings.gemini_temperature,
+            max_output_tokens=settings.gemini_max_tokens,
+            system_instruction=system_instruction,
+            tools=tools_list,
+        )
         messages = list(base_messages)
         last_text = ""
         try:
@@ -122,6 +124,11 @@ async def run_with_tools(
 
                 messages.append(types.Content(role="user", parts=tool_parts))
 
+            if not last_text.strip():
+                last_err = RuntimeError(f"Empty tool response from {active_model}")
+                logger.warning("Tool execution on model %s returned empty output, trying next fallback...", active_model)
+                continue
+
             return {
                 "answer": last_text,
                 "tool_calls": tool_calls,
@@ -133,8 +140,7 @@ async def run_with_tools(
             continue
         except Exception as e:
             last_err = e
-            err_str = str(e).lower()
-            if any(k in err_str for k in ["503", "429", "404", "resource_exhausted", "quota", "unavailable", "high demand", "overloaded"]):
+            if is_rate_limited(e):
                 logger.warning("Tool execution on model %s failed (%s), trying next fallback...", active_model, e)
                 continue
             raise e

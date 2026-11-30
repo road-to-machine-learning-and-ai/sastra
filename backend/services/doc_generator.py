@@ -38,6 +38,8 @@ DOCS_META_FILE = GENERATED_DOCS_DIR / "metadata.json"
 FONTS_DIR = Path(__file__).resolve().parent.parent / "data" / "fonts"
 FONTS_DIR.mkdir(parents=True, exist_ok=True)
 KHMER_FONT_PATH = FONTS_DIR / "NotoSansKhmer.ttf"
+# Splits a two-column document's Markdown: the left (sidebar) column above it, the main column below.
+TWO_COLUMN_MARKER = "<!-- RIGHT -->"
 
 KATEX_DIR = Path(__file__).resolve().parent.parent / "data" / "katex"
 
@@ -134,7 +136,7 @@ class NumberedCanvas(canvas.Canvas):
         self.setLineWidth(0.5)
         self.line(54, 40, letter[0] - 54, 40)
         
-        footer_text = f"Sastra AI Sovereign Assistant  •  Page {self._pageNumber} of {page_count}"
+        footer_text = f"Sastra AI  •  Page {self._pageNumber} of {page_count}"
         self.drawString(54, 26, footer_text)
         
         date_str = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
@@ -212,8 +214,14 @@ class DocumentGenerator:
         content: str,
         author: str = "Sastra AI Assistant",
         subtitle: Optional[str] = None,
+        layout: str = "standard",
+        plain: bool = False,
     ) -> Dict[str, Any]:
-        """Generates a publication-grade multi-page PDF document with full Khmer OpenType shaping & KaTeX math."""
+        """Generates a publication-grade multi-page PDF document with full Khmer OpenType shaping & KaTeX math.
+
+        `layout="two-column"`: the Markdown before TWO_COLUMN_MARKER is a shaded sidebar on the left, the
+        rest the main column (a CV, a profile). `plain`: no "Sastra AI Document" banner or footer, for the
+        user's own papers (a CV, a letter)."""
         doc_id = f"doc_{uuid.uuid4().hex[:10]}"
         resolved_title = self._clean_or_extract_title(title, content)
         filename = f"{self._sanitize_filename(resolved_title)}.pdf"
@@ -222,13 +230,17 @@ class DocumentGenerator:
         # 1. Primary Engine: Headless Chrome with full HarfBuzz Khmer shaping & KaTeX
         if CHROME_BIN:
             try:
-                self._generate_pdf_chrome(
-                    file_path=file_path,
-                    title=resolved_title,
-                    content=content,
-                    author=author,
-                    subtitle=subtitle or "Official Knowledge & Research Document",
-                )
+                if layout == "two-column" and TWO_COLUMN_MARKER in content:
+                    self.print_html_to_pdf(self._two_column_html(resolved_title, content), file_path)
+                else:
+                    self._generate_pdf_chrome(
+                        file_path=file_path,
+                        title=resolved_title,
+                        content=content.replace(TWO_COLUMN_MARKER, ""),
+                        author=author,
+                        subtitle=subtitle or "Official Knowledge & Research Document",
+                        plain=plain,
+                    )
                 if file_path.exists() and file_path.stat().st_size > 1024:
                     file_size = file_path.stat().st_size
                     meta = {
@@ -246,11 +258,11 @@ class DocumentGenerator:
             except Exception as e:
                 logger.error("Headless Chrome PDF generation failed, falling back to ReportLab: %s", e)
 
-        # 2. Fallback Engine: ReportLab with clean math & dividers
+        # 2. Fallback Engine: ReportLab with clean math & dividers (one column)
         self._generate_pdf_reportlab(
             file_path=file_path,
             title=resolved_title,
-            content=content,
+            content=content.replace(TWO_COLUMN_MARKER, ""),
             author=author,
             subtitle=subtitle,
         )
@@ -276,6 +288,7 @@ class DocumentGenerator:
         content: str,
         author: str,
         subtitle: str,
+        plain: bool = False,
     ):
         """Builds an HTML document with KaTeX and renders it to PDF via headless Google Chrome."""
         body_html = self._md_parser.render(content.strip())
@@ -298,6 +311,15 @@ class DocumentGenerator:
             auto_render_js_uri = local_auto.as_uri()
 
         date_str = time.strftime("%B %d, %Y")
+        # The Sastra AI banner and footer mark the app's own reports; a CV or a letter goes without.
+        brand_footer = "" if plain else (
+            '@bottom-left { content: "Sastra AI"; font-size: 8pt; color: #78716c; font-family: "Sastra Khmer", sans-serif; }'
+        )
+        brand_header = "" if plain else (
+            '<div class="doc-header"><div><div class="brand-title">Sastra AI Document</div>'
+            f'<div class="brand-subtitle">{subtitle}  •  Authored by {author}</div></div>'
+            f'<div class="doc-date">{date_str}</div></div>'
+        )
 
         html_template = f"""<!DOCTYPE html>
 <html lang="km">
@@ -316,12 +338,7 @@ class DocumentGenerator:
   @page {{
     size: A4;
     margin: 22mm 18mm 22mm 18mm;
-    @bottom-left {{
-      content: "Sastra AI Sovereign Assistant";
-      font-size: 8pt;
-      color: #78716c;
-      font-family: "Sastra Khmer", sans-serif;
-    }}
+    {brand_footer}
     @bottom-right {{
       content: "Page " counter(page) " of " counter(pages);
       font-size: 8pt;
@@ -494,13 +511,7 @@ class DocumentGenerator:
 </style>
 </head>
 <body>
-  <div class="doc-header">
-    <div>
-      <div class="brand-title">Sastra AI Sovereign Document</div>
-      <div class="brand-subtitle">{subtitle}  •  Authored by {author}</div>
-    </div>
-    <div class="doc-date">{date_str}</div>
-  </div>
+  {brand_header}
 
   <div class="doc-content">
     {f"<h1>{title}</h1>" if "<h1" not in body_html else ""}
@@ -522,6 +533,61 @@ class DocumentGenerator:
 </html>
 """
         self.print_html_to_pdf(html_template, file_path)
+
+    def _two_column_html(self, title: str, content: str) -> str:
+        """A page in two columns: a shaded sidebar (contacts, skills…) and the main column.
+
+        The sidebar's colour is a fixed band, so it runs down every printed page. Markdown is rendered
+        with raw HTML off and the page loads nothing but its embedded font (see the CSP)."""
+        left_md, _, right_md = content.partition(TWO_COLUMN_MARKER)
+        left = self._md_parser.render(left_md.strip())
+        right = self._md_parser.render(right_md.strip())
+        font = base64.b64encode(KHMER_FONT_PATH.read_bytes()).decode("ascii") if KHMER_FONT_PATH.exists() else ""
+        return f"""<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:">
+<title>{html_lib.escape(title or "")}</title>
+<style>
+  @font-face {{ font-family: "Sastra Khmer"; src: url("data:font/ttf;base64,{font}") format("truetype"); font-weight: 100 900; }}
+  @page {{ size: A4; margin: 0; }}
+  * {{ box-sizing: border-box; }}
+  html, body {{ margin: 0; padding: 0; }}
+  body {{ font-family: "Sastra Khmer", sans-serif; font-size: 10pt; line-height: 1.7; color: #1f2937;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
+  .band {{ position: fixed; left: 0; top: 0; bottom: 0; width: 34%; background: #1e3a5f; }}
+  .page {{ position: relative; z-index: 1; display: grid; grid-template-columns: 34% 66%; }}
+  .side, .main {{ -webkit-box-decoration-break: clone; box-decoration-break: clone; overflow-wrap: anywhere; }}
+  .side {{ color: #e2e8f0; padding: 16mm 7mm 14mm 9mm; }}
+  .main {{ padding: 16mm 13mm 14mm 11mm; }}
+  .side h1, .side h2, .side h3 {{ font-size: 10.5pt; color: #fbbf24; text-transform: uppercase; letter-spacing: .06em;
+         border-bottom: 1px solid rgba(255,255,255,.25); padding-bottom: 3px; margin: 14px 0 6px; }}
+  .side h1:first-child, .side h2:first-child {{ margin-top: 0; }}
+  .side ul {{ list-style: none; padding: 0; margin: 0 0 6px; }}
+  .side li {{ margin: 0 0 4px; }}
+  .side strong {{ color: #ffffff; }}
+  .side a {{ color: #e2e8f0; }}
+  .main h1 {{ font-size: 24pt; line-height: 1.2; color: #1e3a5f; margin: 0 0 2px; }}
+  .main h1 + p {{ font-size: 12pt; color: #b45309; font-weight: 600; margin: 0 0 12px; }}
+  .main h2 {{ font-size: 12.5pt; color: #1e3a5f; border-bottom: 2px solid #b45309; padding-bottom: 2px; margin: 16px 0 6px; }}
+  .main h3 {{ font-size: 11pt; color: #111827; margin: 10px 0 2px; }}
+  .main ul {{ padding-left: 16px; margin: 4px 0 8px; }}
+  .main li {{ margin-bottom: 3px; }}
+  p {{ margin: 4px 0 8px; }}
+  h1, h2, h3 {{ break-after: avoid; }}
+  li {{ break-inside: avoid; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 9pt; margin: 6px 0; }}
+  th, td {{ border: 1px solid #e5e7eb; padding: 4px 6px; text-align: left; }}
+  code {{ font-size: .9em; }}
+</style>
+</head>
+<body>
+<div class="band"></div>
+<div class="page"><aside class="side">{left}</aside><main class="main">{right}</main></div>
+</body>
+</html>
+"""
 
     @staticmethod
     def print_html_to_pdf(html_document: str, file_path: Path, timeout: int = 30) -> None:
@@ -756,6 +822,8 @@ class DocumentGenerator:
         title: str,
         content: str,
         author: str = "Sastra AI Assistant",
+        layout: str = "standard",
+        plain: bool = False,
     ) -> Dict[str, Any]:
         """Generates a styled Microsoft Word (.docx) document with Khmer complex script font & clean math typography."""
         doc_id = f"doc_{uuid.uuid4().hex[:10]}"
@@ -779,112 +847,132 @@ class DocumentGenerator:
             ))
             rPr.append(rFonts)
 
-        # Document Title
-        p_title = doc.add_paragraph()
-        run_title = p_title.add_run(resolved_title)
-        set_run_font(run_title, "Noto Sans Khmer")
-        run_title.font.size = Pt(18)
-        run_title.font.bold = True
-        run_title.font.color.rgb = RGBColor(146, 64, 14)  # Gold/Amber
+        # The title and author line only on branded documents (a CV or a letter has its own heading).
+        if not plain and layout != "two-column":
+            # Document Title
+            p_title = doc.add_paragraph()
+            run_title = p_title.add_run(resolved_title)
+            set_run_font(run_title, "Noto Sans Khmer")
+            run_title.font.size = Pt(18)
+            run_title.font.bold = True
+            run_title.font.color.rgb = RGBColor(146, 64, 14)  # Gold/Amber
 
-        # Subtitle
-        p_sub = doc.add_paragraph()
-        run_sub = p_sub.add_run(f"Authored by {author}  •  {time.strftime('%B %d, %Y')}")
-        set_run_font(run_sub, "Noto Sans Khmer")
-        run_sub.font.size = Pt(9.5)
-        run_sub.font.italic = True
-        run_sub.font.color.rgb = RGBColor(120, 113, 108)
+            # Subtitle
+            p_sub = doc.add_paragraph()
+            run_sub = p_sub.add_run(f"Authored by {author}  •  {time.strftime('%B %d, %Y')}")
+            set_run_font(run_sub, "Noto Sans Khmer")
+            run_sub.font.size = Pt(9.5)
+            run_sub.font.italic = True
+            run_sub.font.color.rgb = RGBColor(120, 113, 108)
 
-        # Golden separator line
-        p_hr = doc.add_paragraph()
-        pPr = p_hr._p.get_or_add_pPr()
-        pBdr = parse_xml(r"""<w:pBdr {}><w:bottom w:val="single" w:sz="12" w:space="1" w:color="B45309"/></w:pBdr>""".format(nsdecls("w")))
-        pPr.append(pBdr)
+            # Golden separator line
+            p_hr = doc.add_paragraph()
+            pPr = p_hr._p.get_or_add_pPr()
+            pBdr = parse_xml(r"""<w:pBdr {}><w:bottom w:val="single" w:sz="12" w:space="1" w:color="B45309"/></w:pBdr>""".format(nsdecls("w")))
+            pPr.append(pBdr)
 
-        lines = content.strip().split("\n")
-        table_buffer: List[str] = []
+        def write_markdown(container, text: str) -> None:
+            """Markdown into the document, or into a table cell (a two-column page's side)."""
+            lines = text.strip().split("\n")
+            table_buffer: List[str] = []
 
-        def flush_docx_table():
-            if not table_buffer:
-                return
-            rows_data = []
-            for t_line in table_buffer:
-                if re.match(r"^\|?\s*[-:]+\s*\|", t_line):
+            def flush_docx_table():
+                if not table_buffer:
+                    return
+                rows_data = []
+                for t_line in table_buffer:
+                    if re.match(r"^\|?\s*[-:]+\s*\|", t_line):
+                        continue
+                    cells = [c.strip() for c in t_line.split("|")[1:-1]]
+                    if cells:
+                        rows_data.append(cells)
+
+                if rows_data:
+                    col_count = len(rows_data[0])
+                    table = container.add_table(rows=len(rows_data), cols=col_count)
+                    table.autofit = True
+                    for r_idx, row in enumerate(rows_data):
+                        for c_idx, val in enumerate(row):
+                            cell = table.cell(r_idx, c_idx)
+                            cleaned_val = _clean_math_for_text(self._strip_markdown(val))
+                            cell.text = cleaned_val
+                            if r_idx == 0:
+                                shading_elm = parse_xml(r'<w:shd {} w:fill="92400E"/>'.format(nsdecls('w')))
+                                cell._tc.get_or_add_tcPr().append(shading_elm)
+                                for paragraph in cell.paragraphs:
+                                    for run in paragraph.runs:
+                                        run.font.bold = True
+                                        run.font.color.rgb = RGBColor(255, 255, 255)
+                                        set_run_font(run, "Noto Sans Khmer")
+                            else:
+                                for paragraph in cell.paragraphs:
+                                    for run in paragraph.runs:
+                                        set_run_font(run, "Noto Sans Khmer")
+                    container.add_paragraph()
+                table_buffer.clear()
+
+            for line in lines:
+                line_str = line.strip()
+                if line_str.startswith("|") and line_str.endswith("|"):
+                    table_buffer.append(line_str)
                     continue
-                cells = [c.strip() for c in t_line.split("|")[1:-1]]
-                if cells:
-                    rows_data.append(cells)
+                else:
+                    flush_docx_table()
 
-            if rows_data:
-                col_count = len(rows_data[0])
-                table = doc.add_table(rows=len(rows_data), cols=col_count)
-                table.autofit = True
-                for r_idx, row in enumerate(rows_data):
-                    for c_idx, val in enumerate(row):
-                        cell = table.cell(r_idx, c_idx)
-                        cleaned_val = _clean_math_for_text(self._strip_markdown(val))
-                        cell.text = cleaned_val
-                        if r_idx == 0:
-                            shading_elm = parse_xml(r'<w:shd {} w:fill="92400E"/>'.format(nsdecls('w')))
-                            cell._tc.get_or_add_tcPr().append(shading_elm)
-                            for paragraph in cell.paragraphs:
-                                for run in paragraph.runs:
-                                    run.font.bold = True
-                                    run.font.color.rgb = RGBColor(255, 255, 255)
-                                    set_run_font(run, "Noto Sans Khmer")
-                        else:
-                            for paragraph in cell.paragraphs:
-                                for run in paragraph.runs:
-                                    set_run_font(run, "Noto Sans Khmer")
-                doc.add_paragraph()
-            table_buffer.clear()
+                if not line_str:
+                    container.add_paragraph()
+                elif re.match(r"^[-*_]{3,}$", line_str):
+                    # Divider border
+                    p_sep = container.add_paragraph()
+                    pPr_sep = p_sep._p.get_or_add_pPr()
+                    pBdr_sep = parse_xml(r"""<w:pBdr {}><w:bottom w:val="single" w:sz="6" w:space="1" w:color="E7E5E4"/></w:pBdr>""".format(nsdecls("w")))
+                    pPr_sep.append(pBdr_sep)
+                elif line_str.startswith("### "):
+                    p = container.add_paragraph()
+                    r = p.add_run(_clean_math_for_text(self._strip_markdown(line_str[4:])))
+                    set_run_font(r, "Noto Sans Khmer")
+                    r.font.size = Pt(11.5)
+                    r.font.bold = True
+                    r.font.color.rgb = RGBColor(28, 25, 23)
+                elif line_str.startswith("## "):
+                    p = container.add_paragraph()
+                    r = p.add_run(_clean_math_for_text(self._strip_markdown(line_str[3:])))
+                    set_run_font(r, "Noto Sans Khmer")
+                    r.font.size = Pt(13)
+                    r.font.bold = True
+                    r.font.color.rgb = RGBColor(180, 83, 9)
+                elif line_str.startswith("# "):
+                    p = container.add_paragraph()
+                    r = p.add_run(_clean_math_for_text(self._strip_markdown(line_str[2:])))
+                    set_run_font(r, "Noto Sans Khmer")
+                    r.font.size = Pt(15)
+                    r.font.bold = True
+                    r.font.color.rgb = RGBColor(146, 64, 14)
+                elif line_str.startswith("- ") or line_str.startswith("* ") or line_str.startswith("• "):
+                    p = container.add_paragraph(style="List Bullet")
+                    self._add_formatted_runs_docx(p, _clean_math_for_text(line_str[2:]), set_run_font)
+                else:
+                    cleaned = _clean_math_for_text(line_str)
+                    p = container.add_paragraph()
+                    self._add_formatted_runs_docx(p, cleaned, set_run_font)
 
-        for line in lines:
-            line_str = line.strip()
-            if line_str.startswith("|") and line_str.endswith("|"):
-                table_buffer.append(line_str)
-                continue
-            else:
-                flush_docx_table()
+            flush_docx_table()
 
-            if not line_str:
-                doc.add_paragraph()
-            elif re.match(r"^[-*_]{3,}$", line_str):
-                # Divider border
-                p_sep = doc.add_paragraph()
-                pPr_sep = p_sep._p.get_or_add_pPr()
-                pBdr_sep = parse_xml(r"""<w:pBdr {}><w:bottom w:val="single" w:sz="6" w:space="1" w:color="E7E5E4"/></w:pBdr>""".format(nsdecls("w")))
-                pPr_sep.append(pBdr_sep)
-            elif line_str.startswith("### "):
-                p = doc.add_paragraph()
-                r = p.add_run(_clean_math_for_text(self._strip_markdown(line_str[4:])))
-                set_run_font(r, "Noto Sans Khmer")
-                r.font.size = Pt(11.5)
-                r.font.bold = True
-                r.font.color.rgb = RGBColor(28, 25, 23)
-            elif line_str.startswith("## "):
-                p = doc.add_paragraph()
-                r = p.add_run(_clean_math_for_text(self._strip_markdown(line_str[3:])))
-                set_run_font(r, "Noto Sans Khmer")
-                r.font.size = Pt(13)
-                r.font.bold = True
-                r.font.color.rgb = RGBColor(180, 83, 9)
-            elif line_str.startswith("# "):
-                p = doc.add_paragraph()
-                r = p.add_run(_clean_math_for_text(self._strip_markdown(line_str[2:])))
-                set_run_font(r, "Noto Sans Khmer")
-                r.font.size = Pt(15)
-                r.font.bold = True
-                r.font.color.rgb = RGBColor(146, 64, 14)
-            elif line_str.startswith("- ") or line_str.startswith("* ") or line_str.startswith("• "):
-                p = doc.add_paragraph(style="List Bullet")
-                self._add_formatted_runs_docx(p, _clean_math_for_text(line_str[2:]), set_run_font)
-            else:
-                cleaned = _clean_math_for_text(line_str)
-                p = doc.add_paragraph()
-                self._add_formatted_runs_docx(p, cleaned, set_run_font)
-
-        flush_docx_table()
+        if layout == "two-column" and TWO_COLUMN_MARKER in content:
+            left_md, _, right_md = content.partition(TWO_COLUMN_MARKER)
+            for section in doc.sections:
+                section.top_margin = section.bottom_margin = Inches(0.6)
+                section.left_margin = section.right_margin = Inches(0.6)
+            grid = doc.add_table(rows=1, cols=2)
+            grid.autofit = False
+            side, main = grid.cell(0, 0), grid.cell(0, 1)
+            for cell, width in ((side, Inches(2.4)), (main, Inches(4.9))):
+                cell.width = width
+            side._tc.get_or_add_tcPr().append(parse_xml(r'<w:shd {} w:fill="E8EEF5"/>'.format(nsdecls('w'))))
+            write_markdown(side, left_md)
+            write_markdown(main, right_md)
+        else:
+            write_markdown(doc, content.replace(TWO_COLUMN_MARKER, ""))
         doc.save(str(file_path))
         file_size = file_path.stat().st_size
 
@@ -930,7 +1018,7 @@ class DocumentGenerator:
 title: "{resolved_title}"
 author: "Sastra AI"
 date: "{time.strftime('%Y-%m-%d %H:%M:%S UTC')}"
-generator: "Sastra AI Sovereign Assistant"
+generator: "Sastra AI"
 ---
 
 # {resolved_title}

@@ -1,17 +1,16 @@
 import { memo, useMemo } from "react";
-import { AlertTriangle, BookOpen, RotateCcw } from "lucide-react";
+import { AlertTriangle, BookOpen, FileText, GraduationCap, Newspaper, RotateCcw } from "lucide-react";
 import { cn, formatTime, preprocessLaTeX } from "../../lib/utils";
+import { navigate } from "../../lib/route";
 import type { Message } from "../../types/chat";
 import type { AiProvider } from "../../features/provider/providerSlice";
 import type { ChatState } from "../../features/chat/chatSlice";
 import PinButton from "../../features/pin/PinButton";
 import { GeneratedDocCard, parseGeneratedDoc } from "../GeneratedDocCard";
-import { ExportDocButton } from "../../features/documents/ExportDocButton";
-import { KhmerProfileAvatar } from "../KhmerProfileAvatar";
 import { MarkdownContent } from "./MarkdownContent";
 import { UserImageGallery } from "./UserImageGallery";
 import { formatToolName, getToolIcon } from "./toolCalls";
-import { CopyButton, DownloadTextButton, FeedbackButtons, ShareResponseButton } from "./MessageActions";
+import { CopyButton, FeedbackButtons, RegenerateButton, ShareResponseButton } from "./MessageActions";
 import { SpeakButton } from "./SpeakButton";
 import { useTranslation } from "../../i18n/useTranslation";
 
@@ -23,6 +22,7 @@ export const MessageBubble = memo(function MessageBubble({
   generationError,
   generationStopped,
   onRetry,
+  onRegenerate,
   messageIndex,
   onOpenImageGallery,
 }: {
@@ -33,6 +33,8 @@ export const MessageBubble = memo(function MessageBubble({
   generationError: string | null;
   generationStopped: boolean;
   onRetry: () => void;
+  /** Set on the latest finished reply: answer the same message again. */
+  onRegenerate?: () => void;
   messageIndex: number;
   provider?: AiProvider;
   onOpenImageGallery: (images: string[], index: number) => void;
@@ -64,16 +66,6 @@ export const MessageBubble = memo(function MessageBubble({
       )}
       style={isUser ? { animationDelay: `${Math.min(messageIndex * 30, 300)}ms` } : undefined}
     >
-      {/* Assistant Avatar on Left with Authentic Khmer Medallion Art */}
-      {!isUser && (
-        <KhmerProfileAvatar
-          isAi={true}
-          size="sm"
-          glow={false}
-          className="mt-1 scale-75 origin-top-left"
-        />
-      )}
-
       {/* Bubble Container: Assistant fills available width of centered container, User hugs right */}
       <div
         className={cn(
@@ -83,26 +75,18 @@ export const MessageBubble = memo(function MessageBubble({
             : "flex-1 w-full items-start",
         )}
       >
-        {/* Header Metadata */}
-        <div
-          className={cn(
-            "flex items-center gap-2 text-[11px] text-[#A3AA9E] px-1 font-sans",
-            isUser ? "flex-row-reverse" : "flex-row",
-          )}
-        >
-          {!isUser && (
-            <>
-              <span className="font-semibold text-xs text-stone-900 dark:text-[#F5F3EA]">Sastra AI</span>
-              <span aria-hidden className="opacity-40">·</span>
-            </>
-          )}
-          <time
-            dateTime={message.timestamp}
-            className="tabular-nums text-xs text-stone-500 dark:text-stone-400 font-sans"
-          >
-            {formatTime(message.timestamp)}
-          </time>
-        </div>
+        {/* Header Metadata — user messages only. Replies carry no logo or name (the answer
+            speaks for itself); their time sits in the action row below instead. */}
+        {isUser && (
+          <div className="flex flex-row-reverse items-center gap-2 px-1 font-sans text-[11px] text-[#A3AA9E]">
+            <time
+              dateTime={message.timestamp}
+              className="tabular-nums text-xs text-stone-500 dark:text-stone-400 font-sans"
+            >
+              {formatTime(message.timestamp)}
+            </time>
+          </div>
+        )}
 
         {/* Message Body Card */}
         <div
@@ -121,6 +105,38 @@ export const MessageBubble = memo(function MessageBubble({
             <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-destructive">
               <AlertTriangle className="h-4 w-4" />
               <span>{t.message.serviceNotice}</span>
+            </div>
+          )}
+
+          {/* Documents, news stories and lessons sent with this message (they stay in the chat's context) */}
+          {isUser && message.documents && message.documents.length > 0 && (
+            <div className="mb-2 flex flex-wrap gap-1.5">
+              {message.documents.map((doc) => {
+                const kind = doc.kind ?? "doc";
+                const Icon = kind === "news" ? Newspaper : kind === "lesson" ? GraduationCap : FileText;
+                const chip = "inline-flex max-w-[16rem] items-center gap-1.5 rounded-lg border border-gold/40 bg-gold/10 px-2 py-1 font-khmer text-xs font-medium text-amber-800 dark:text-gold";
+                const inner = (
+                  <>
+                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{doc.name}</span>
+                  </>
+                );
+                // A document opens in the editor and a lesson's major in Learning; a news story just shows.
+                if (kind === "news") {
+                  return <span key={`news:${doc.id}`} title={doc.name} className={chip}>{inner}</span>;
+                }
+                return (
+                  <button
+                    key={`${kind}:${doc.id}`}
+                    type="button"
+                    onClick={() => navigate(kind === "lesson" ? { name: "learn", major: doc.id.split("/")[0] } : { name: "edit", fileId: doc.id })}
+                    title={doc.name}
+                    className={`${chip} transition-colors hover:bg-gold/20 cursor-pointer`}
+                  >
+                    {inner}
+                  </button>
+                );
+              })}
             </div>
           )}
 
@@ -254,12 +270,14 @@ export const MessageBubble = memo(function MessageBubble({
             <CopyButton text={message.content} />
             {!isUser && (
               <>
-                <SpeakButton messageId={message.timestamp || message.content.slice(0, 32)} text={message.content} />
-                <ExportDocButton content={cleanContent} />
-                <DownloadTextButton text={cleanContent} />
-                <ShareResponseButton text={cleanContent} />
-                <PinButton message={message} />
                 <FeedbackButtons messageId={message.timestamp || message.content.slice(0, 32)} />
+                <SpeakButton messageId={message.timestamp || message.content.slice(0, 32)} text={message.content} />
+                {onRegenerate && <RegenerateButton onClick={onRegenerate} label={t.message.regenerate} />}
+                <PinButton message={message} />
+                <ShareResponseButton text={cleanContent} />
+                <time dateTime={message.timestamp} className="ml-1.5 tabular-nums text-xs font-sans">
+                  {formatTime(message.timestamp)}
+                </time>
               </>
             )}
           </div>

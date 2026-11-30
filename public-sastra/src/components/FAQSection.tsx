@@ -6,47 +6,63 @@ import { useScrollReveal } from "../hooks/useScrollReveal";
 
 const FAQS_KM = [
   {
-    q: "តើ Sastra AI (សាស្ត្រា) គាំទ្រភាសាខ្មែរបានកម្រិតណា?",
-    a: "Sastra AI ត្រូវបានរៀបចំឡើងជាពិសេសដោយផ្តោតលើវេយ្យាករណ៍ ពាក្យគន្លឹះរដ្ឋបាល បាលី-សំស្ក្រឹត និងការកាត់ពាក្យខ្មែរ (Zero-width space) យ៉ាងត្រឹមត្រូវ ១០០% ដោយគ្មានបញ្ហាអក្សរដាច់ ឬកំហុសការបកប្រែដូចម៉ូដែលបរទេសទូទៅឡើយ។",
+    q: "តើសាស្ត្រា AI អាចធ្វើអ្វីខ្លះជាមួយឯកសារខ្មែររបស់ខ្ញុំ?",
+    a: "ផ្ទុករូបថត ស្កេន ឬ PDF ហើយសាស្ត្រា AI នឹងបំលែងវាទៅជាអត្ថបទខ្មែរដែលអាចកែបាន។ ឯកសារដើមនៅជាប់នឹងអត្ថបទ បន្ទាត់នីមួយៗភ្ជាប់ទៅទីតាំងរបស់វាលើទំព័រ ហើយពាក្យដែលមិនប្រាកដត្រូវបានរំលេចឱ្យអ្នកពិនិត្យ។ បន្ទាប់មកអ្នកអាចកែ បកប្រែ សួរសំណួរអំពីវា ឬនាំចេញជា Word ឬ PDF។",
   },
   {
-    q: "តើខ្ញុំអាចប្រើប្រាស់ Sastra AI ដោយមិនចាំបាច់មានអ៊ីនធឺណិត (Offline) បានទេ?",
-    a: "បាទ/ចាស! តាមរយៈម៉ូដែល Local Ollama Engine អ្នកអាចដំណើរការ AI លើម៉ាស៊ីនមេផ្ទាល់ខ្លួន (On-Premises Server) ដោយគ្មានទិន្នន័យណាមួយត្រូវបានបញ្ជូនចេញក្រៅស្ថាប័នឡើយ ស័ក្តិសមបំផុតសម្រាប់ក្រសួង ស្ថាប័នរដ្ឋ និងធនាគារ។",
+    q: "តើវាអានសំណេរដៃបានទេ?",
+    a: "បាន។ អក្សរខ្មែរបោះពុម្ព និងសំណេរដៃ អាចអានបានទាំងពីរ។ សំណេរដៃពិបាកអានជាង ដូច្នេះសូមពិនិត្យពាក្យដែលបានរំលេច មុនពេលប្រើអត្ថបទ។ ប្រសិនបើអ្នកអនុញ្ញាត ការកែតម្រូវរបស់អ្នកនឹងជួយឱ្យសាស្ត្រា AI អានអក្សរខ្មែរបានកាន់តែប្រសើរ។",
   },
   {
-    q: "តើការបង្កើតឯកសារ PDF & Word ដំណើរការយ៉ាងដូចម្តេច?",
-    a: "នៅពេលអ្នកស្នើសុំឱ្យ AI បង្កើតរបាយការណ៍ ផែនការអាជីវកម្ម ឬលិខិតផ្លូវការ ប្រព័ន្ធនឹងចងក្រងទម្រង់ NotoSansKhmer TrueType រួមជាមួយតារាង និងក្បាលទំព័រពណ៌មាសស្វ័យប្រវត្តិតាមរយៈ ReportLab Compiler ដែលអ្នកអាចទាញយក (Export) ភ្លាមៗ។",
+    q: "តើខ្ញុំអាចបង្កើតឯកសារអ្វីខ្លះ?",
+    a: "មានពុម្ពច្រើនជាង ៣០ តាមទម្រង់ខ្មែរត្រឹមត្រូវ៖ លិខិតរដ្ឋបាល ប្រកាស អនុក្រឹត្យ សេចក្ដីសម្រេច កិច្ចសន្យា វិក្កយបត្រ លិខិតអញ្ជើញ លិខិតអញ្ជើញអាពាហ៍ពិពាហ៍ លិខិតសរសើរ របាយការណ៍ កំណត់ហេតុប្រជុំ មេរៀន សារណា និងទម្រង់បេតិកភណ្ឌដូចជា សាស្ត្រាស្លឹករឹត និងសិលាចារឹក។ អ្នកក៏អាចសុំឱ្យ AI សរសេរឯកសារក្នុងការជជែក ហើយទាញយកជា Word ឬ PDF បានដែរ។",
   },
   {
-    q: "តើ Sastra AI គិតថ្លៃសេវាដែរឬទេ?",
-    a: "Sastra AI ផ្តល់ជូនគណនី Guest & Member ដោយឥតគិតថ្លៃសម្រាប់សិស្ស និស្សិត និងអ្នកអភិវឌ្ឍន៍ទូទៅ ជាមួយនឹងការតភ្ជាប់ Google Gemini Flash និង Local Models។",
+    q: "តើវាគាំទ្រភាសាអ្វីខ្លះ?",
+    a: "ភាសាខ្មែរ អង់គ្លេស បារាំង និងចិន សម្រាប់ផ្ទាំងកម្មវិធី ចម្លើយ និងការបកប្រែ។ ចម្លើយក៏អាចស្ដាប់តាមសំឡេងខ្មែរធម្មជាតិបានដែរ។",
   },
   {
-    q: "តើអ្នកអភិវឌ្ឍន៍អាចភ្ជាប់ API របស់ Sastra AI ចូលទៅក្នុងប្រព័ន្ធផ្ទាល់ខ្លួនបានទេ?",
-    a: "បាន! ប្រព័ន្ធមានផ្តល់នូវ REST API ស្តង់ដារ (FastAPI SSE Streaming) ដែលគាំទ្រការតភ្ជាប់ជាមួយកម្មវិធីទូរស័ព្ទ (Flutter/React Native) គេហទំព័រ និងប្រព័ន្ធគ្រប់គ្រងសហគ្រាស (ERP)។",
+    q: "តើវាអាចដំណើរការដោយគ្មានអ៊ីនធឺណិតបានទេ?",
+    a: "បានមួយផ្នែក។ ប្រសិនបើស្ថាប័នរបស់អ្នកដំណើរការសាស្ត្រា AI លើម៉ាស៊ីនមេផ្ទាល់ខ្លួន ជាមួយម៉ាស៊ីន Gemma 4 ក្នុងស្រុក (Ollama) ចម្លើយជជែកនឹងមិនចេញពីម៉ាស៊ីនមេនោះឡើយ។ ការអានទំព័រស្កេន និងព័ត៌មានថ្មីៗ នៅតែត្រូវការអ៊ីនធឺណិត។",
+  },
+  {
+    q: "តើទិន្នន័យរបស់ខ្ញុំមានភាពឯកជនទេ?",
+    a: "ថតឯកសារ និងការសន្ទនារបស់អ្នក ជាកម្មសិទ្ធិរបស់គណនីអ្នក។ ឯកសាររបស់អ្នកត្រូវបានប្រើដើម្បីកែលម្អការអានអក្សរខ្មែរ លុះត្រាតែអ្នកធីក «ជួយកែលម្អការអានអក្សរខ្មែរ» លើឯកសារនោះ ហើយអ្នកអាចជ្រើសម៉ាស៊ីនដែលរក្សាការជជែកនៅលើម៉ាស៊ីនមេផ្ទាល់ខ្លួន។",
+  },
+  {
+    q: "តើសាស្ត្រា AI គិតថ្លៃសេវាដែរឬទេ?",
+    a: "អ្នកអាចសាកល្បងភ្លាមៗជាភ្ញៀវ ឬបង្កើតគណនីឥតគិតថ្លៃ ដើម្បីរក្សាថតឯកសារ និងការសន្ទនារបស់អ្នក។ សម្រាប់ស្ថាប័នដែលចង់ដំឡើងលើម៉ាស៊ីនមេផ្ទាល់ខ្លួន សូមកក់ការបង្ហាញជាមួយក្រុមការងាររបស់យើង។",
   },
 ];
 
 const FAQS_EN = [
   {
-    q: "How accurate is Sastra AI with the Khmer language?",
-    a: "Sastra AI is custom-engineered to handle complex Khmer grammar, zero-width spaces, formal administrative terminology, idioms, and Pali/Sanskrit roots with 100% syntactic precision, avoiding the translation errors common in generic foreign AI models.",
+    q: "What can Sastra AI do with my Khmer documents?",
+    a: "Upload a photo, scan or PDF and Sastra AI turns it into editable Khmer text. The original stays beside the text, each line is linked to its place on the page, and uncertain words are highlighted for you to check. You can then edit it, translate it, ask questions about it, or export it to Word or PDF.",
   },
   {
-    q: "Can Sastra AI run completely offline without an internet connection?",
-    a: "Yes! With the Local Ollama Engine, government ministries, banks, and enterprises can run models on local on-premises hardware with zero cloud token egress for air-gapped security.",
+    q: "Does it read handwriting?",
+    a: "Yes. Both printed and handwritten Khmer work. Handwriting is harder to read, so check the highlighted words before you use the text. If you allow it, your corrections help Sastra AI read Khmer better.",
   },
   {
-    q: "How does automated PDF & Word synthesis work?",
-    a: "When you request a report, business proposal, or legal summary, Sastra AI compiles multi-page documents styled with NotoSansKhmer TrueType typography, gold headers, and clean tables via ReportLab, available for immediate download.",
+    q: "Which documents can I create?",
+    a: "More than 30 templates in proper Khmer layout: official letters, prakas, sub-decrees, decisions, contracts, invoices, invitations, wedding invitations, letters of commendation, reports, meeting minutes, lessons, theses, and heritage formats such as palm-leaf manuscripts and stone inscriptions. You can also ask the AI in chat to write a document and download it as Word or PDF.",
   },
   {
-    q: "Is Sastra AI free to use?",
-    a: "Yes, Sastra AI provides free Guest and Member access for students, researchers, and developers, supporting Google Gemini Flash and local engine options.",
+    q: "Which languages are supported?",
+    a: "Khmer, English, French and Chinese, for the interface, for answers and for translation. Answers can also be read aloud with natural Khmer voices.",
   },
   {
-    q: "Can developers integrate Sastra AI into their own software?",
-    a: "Yes! Sastra AI exposes standard FastAPI SSE streaming REST APIs that integrate seamlessly with mobile apps (Flutter, React Native), web applications, and enterprise systems.",
+    q: "Can it work without the internet?",
+    a: "Partly. If your organization runs Sastra AI on its own server with the local Gemma 4 engine (Ollama), chat answers never leave that server. Reading scanned pages and live news still need an internet connection.",
+  },
+  {
+    q: "Is my data private?",
+    a: "Your folders and conversations belong to your account. A document is used to improve Khmer reading only if you tick “Help improve Khmer reading” on it, and you can pick an engine that keeps chat on your own server.",
+  },
+  {
+    q: "Is Sastra AI free?",
+    a: "You can try it right away as a guest, or create a free account to keep your folders and conversations. Organizations that want it on their own servers can book a demo with our team.",
   },
 ];
 

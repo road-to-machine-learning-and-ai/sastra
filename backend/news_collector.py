@@ -2,6 +2,8 @@
 
 Run once with python -m news_collector --once, or leave running to collect
 on startup and at the start of each hour. S3 uses boto3's credential chain.
+After each collection it reads new articles and writes their summaries in
+NEWS_PREPARE_LANGUAGES ahead of time (needs GEMINI_API_KEY).
 """
 from __future__ import annotations
 
@@ -17,10 +19,12 @@ from zoneinfo import ZoneInfo
 import boto3
 from botocore.exceptions import ClientError
 
+from config import settings
 from services.news_feed import collect_stories
 from services.news_store import save_stories
+from services.news_summary import forget_old_articles, prepare_recent
 from database.models import Base
-from database.session import engine
+from database.session import engine, sync_column_types
 
 logger = logging.getLogger("sastra.news_collector")
 LOCAL_ZONE = ZoneInfo("Asia/Phnom_Penh")
@@ -37,7 +41,8 @@ def build_archive(stories: list[dict], collected_at: datetime) -> tuple[bytes, d
             "collected_at": collected_at.isoformat(),
             "source_type": "news_rss_headline",
             "training_use": "review_required",
-            **story,
+            # Article text is only for writing summaries; the archive keeps headline metadata.
+            **{key: value for key, value in story.items() if key != "article_text"},
         }
         for story in stories
     ]
@@ -92,11 +97,35 @@ async def collect_once(bucket: str, prefix: str, region: str, dry_run: bool = Fa
     else:
         async with engine.begin() as connection:
             await connection.run_sync(Base.metadata.create_all)
+            await sync_column_types(connection)
         inserted = await save_stories(stories, collected_at)
         logger.info("Fetched %d headlines; %d new records saved in PostgreSQL", len(stories), inserted)
         if bucket:
             await asyncio.to_thread(upload_archive, bucket, prefix, body, manifest, region)
+        await prepare()
     return manifest
+
+
+def prepare_languages() -> list[str]:
+    languages = [l.strip() for l in settings.news_prepare_languages.split(",") if l.strip()]
+    if languages and not settings.gemini_key_list:
+        logger.info("No GEMINI_API_KEY: summaries will be written when readers open stories.")
+        return []
+    return languages
+
+
+async def prepare() -> None:
+    """Read new articles and write their summaries ahead of time. A failure here never loses
+    the collection: readers still get summaries, just written when they open a story."""
+    try:
+        counts = await prepare_recent(prepare_languages())
+        logger.info(
+            "Prepared stories: %d articles read, %d unreadable, %d summaries written, %d failed",
+            counts["read"], counts["unreadable"], counts["summarized"], counts["failed"],
+        )
+        await forget_old_articles()
+    except Exception:
+        logger.exception("Preparing news summaries failed")
 
 
 async def run_hourly(bucket: str, prefix: str, region: str) -> None:

@@ -33,13 +33,13 @@ class ProviderManager:
         use_tools: bool = False,
         response_language: Optional[str] = "km",
     ) -> dict:
-        if self.chat.is_doc_query(message) or mode == "document":
+        if (self.chat.is_doc_query(message) or mode == "document") and not rag_context:
             return await self.chat.execute_turn(
                 message=message, history=history, mode=mode, provider=provider,
                 model=model, image_data=image_data, image_urls=image_urls,
                 use_tools=use_tools, response_language=response_language,
             )
-        news_context = await self.chat.build_news_context(message)
+        news_context = await self.chat.build_news_context(message, has_documents=bool(rag_context))
         if news_context:
             rag_context = "\n".join(part for part in (rag_context, news_context) if part)
         prov = self.factory.get(provider, model=model)
@@ -67,6 +67,7 @@ class ProviderManager:
         document_ids: Optional[List[str]] = None,
         use_tools: bool = False,
         response_language: Optional[str] = "km",
+        attachment_note: Optional[str] = None,
     ) -> AsyncGenerator[str, None]:
         async for chunk in self.chat.execute_stream(
             message=message,
@@ -80,6 +81,7 @@ class ProviderManager:
             rag_context=rag_context,
             use_tools=use_tools,
             response_language=response_language,
+            attachment_note=attachment_note,
         ):
             yield chunk
 

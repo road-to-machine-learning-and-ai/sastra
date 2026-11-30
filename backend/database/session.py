@@ -84,7 +84,7 @@ async def get_db_session() -> AsyncSession:
             await session.close()
 
 
-async def _sync_column_types(conn):
+async def sync_column_types(conn):
     """Bring tables created by older versions of the models up to date.
 
     ``Base.metadata.create_all`` only creates missing tables - it never alters
@@ -112,6 +112,29 @@ async def _sync_column_types(conn):
         "ALTER TABLE chat_turns ADD COLUMN IF NOT EXISTS images JSON NOT NULL DEFAULT '[]'::json"
     ))
 
+    # News stories gained the publisher's site, the headline language and the feed excerpt,
+    # then the article text, the publisher's own link, the photo, when it was last read and
+    # the story's videos.
+    for column in (
+        "source_url TEXT NOT NULL DEFAULT ''",
+        "language VARCHAR(8) NOT NULL DEFAULT 'en'",
+        "excerpt TEXT NOT NULL DEFAULT ''",
+        "article_text TEXT NOT NULL DEFAULT ''",
+        "article_url TEXT NOT NULL DEFAULT ''",
+        "image_url TEXT NOT NULL DEFAULT ''",
+        "fetched_at DOUBLE PRECISION NOT NULL DEFAULT 0",
+        "videos TEXT NOT NULL DEFAULT '[]'",
+    ):
+        await conn.execute(text(f"ALTER TABLE news_stories ADD COLUMN IF NOT EXISTS {column}"))
+
+    # Files gained the AI's own transcription and the owner's permission to use it for training.
+    for column in (
+        "ai_content JSON",
+        "training_consent BOOLEAN NOT NULL DEFAULT FALSE",
+        "training_consent_at DOUBLE PRECISION",
+    ):
+        await conn.execute(text(f"ALTER TABLE workspace_files ADD COLUMN IF NOT EXISTS {column}"))
+
 
 async def init_db(session_maker=None, bind=None):
     """Create tables, then import the legacy JSON stores once.
@@ -123,7 +146,7 @@ async def init_db(session_maker=None, bind=None):
     session_maker = session_maker or async_session_maker
     async with bind.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-        await _sync_column_types(conn)
+        await sync_column_types(conn)
     logger.info("Database schema synchronized successfully (Backend: %s).", db_backend_type)
 
     async with session_maker() as session:

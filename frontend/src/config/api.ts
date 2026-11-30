@@ -50,3 +50,22 @@ export function authHeaders(extra: Record<string, string> = {}): Record<string, 
   }
   return headers;
 }
+
+/**
+ * Download a file from the backend as the signed-in user.
+ *
+ * Download endpoints require the Authorization header, which a plain `<a href>` can't send,
+ * so the file is fetched first and saved from a temporary object URL.
+ */
+export async function downloadAuthenticated(path: string, filename: string): Promise<void> {
+  const response = await fetch(`${API_BASE}${path}`, { headers: authHeaders() });
+  if (!response.ok) throw new Error(`Download failed (${response.status})`);
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}

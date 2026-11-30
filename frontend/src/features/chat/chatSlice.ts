@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { Message, Attachment, ToolCall, Citation } from "../../types/chat";
+import type { Message, Attachment, ToolCall, Citation, MessageRef } from "../../types/chat";
 
 function getCurrentUserEmail(): string {
   try {
@@ -59,11 +59,16 @@ export type ReplyLanguage = "auto" | ResponseLanguage;
 const RESPONSE_LANG_KEY = "sastra_response_language";
 const REPLY_LANG_KEY = "sastra_reply_language";
 
-/** A Files document the conversation is about: its full text goes to the AI with each message. */
-export interface WorkspaceDocRef {
-  id: string;
-  name: string;
-}
+/**
+ * What the next message is about: a Files document (its full text goes to the AI), or a news story
+ * or lesson picked with "@" (the AI reads the story or the lesson).
+ */
+export type WorkspaceDocRef = MessageRef;
+
+/** Most items one message can carry. */
+export const MAX_MESSAGE_REFS = 5;
+
+export const sameRef = (a: MessageRef, b: MessageRef) => a.id === b.id && (a.kind ?? "doc") === (b.kind ?? "doc");
 
 export interface ChatState {
   sessionId: string | null;
@@ -155,7 +160,12 @@ const chatSlice = createSlice({
       state.attachments = [];
     },
     setWorkspaceDocs(state, action: PayloadAction<WorkspaceDocRef[]>) {
-      state.workspaceDocs = action.payload.slice(0, 5);
+      state.workspaceDocs = action.payload.slice(0, MAX_MESSAGE_REFS);
+    },
+    /** One item picked with "@" (once each, up to MAX_MESSAGE_REFS). */
+    addWorkspaceDoc(state, action: PayloadAction<WorkspaceDocRef>) {
+      if (state.workspaceDocs.length >= MAX_MESSAGE_REFS || state.workspaceDocs.some((d) => sameRef(d, action.payload))) return;
+      state.workspaceDocs.push(action.payload);
     },
     removeWorkspaceDoc(state, action: PayloadAction<string>) {
       state.workspaceDocs = state.workspaceDocs.filter((d) => d.id !== action.payload);
@@ -220,6 +230,7 @@ export const {
   removeAttachment,
   clearAttachments,
   setWorkspaceDocs,
+  addWorkspaceDoc,
   removeWorkspaceDoc,
   appendToLastAssistant,
   persistChat,

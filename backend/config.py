@@ -10,10 +10,16 @@ class Settings(BaseSettings):
     # Extra Gemini keys for rotation when one is rate-limited (comma-separated).
     # The primary gemini_api_key is always tried first, then these in order.
     gemini_api_keys: str = ""
-    gemini_model: str = "gemini-3.5-flash-lite"
+
+    # --- Image generation (Pollinations) ---
+    # Without a key the free tier makes one picture every 45 seconds per server. A server key (sk_…)
+    # from https://enter.pollinations.ai uses gen.pollinations.ai, with no wait.
+    pollinations_api_key: str = ""
+    gemini_model: str = "gemini-4-hydrogen"
     gemini_temperature: float = 0.3
-    gemini_max_tokens: int = 8192
-    gemini_thinking_budget: int = 0
+    gemini_max_tokens: int = 32768
+    # Thinking level for Gemini 4 models: low, medium, high, or xhigh ("minimal" is unsupported).
+    gemini_thinking_level: str = "medium"
 
     stream_default: bool = True
     stream_fallback_timeout_ms: int = 1200
@@ -26,6 +32,11 @@ class Settings(BaseSettings):
     ollama_cloud_base_url: str = "http://localhost:11434"
     ollama_api_key: str = ""
     ollama_cloud_model: str = "minimax-m3:cloud"
+
+    # --- Coarena (OpenAI-compatible API) ---
+    coarena_api_key: str = ""
+    coarena_base_url: str = "https://coarena.ai/api/v1"
+    coarena_model: str = "gemini-3-8-flash"
 
     # --- App ---
     app_name: str = "SASTRA AI Assistant"
@@ -104,8 +115,20 @@ class Settings(BaseSettings):
     # Where uploaded originals are stored (<dir>/<owner>/<file>/original.<ext>).
     # Empty = backend/data/workspace.
     workspace_dir: str = ""
-    # Gemini model that transcribes pages. Empty = GEMINI_MODEL.
+    # Gemini model that transcribes pages. Empty = GEMINI_MODEL. A model tuned on Google Cloud is
+    # set by its endpoint (projects/<project>/locations/<region>/endpoints/<id>) and is called with
+    # Google Cloud credentials (GOOGLE_APPLICATION_CREDENTIALS) instead of GEMINI_API_KEY; pages it
+    # can't read are retried on GEMINI_MODEL.
     transcription_model: str = ""
+    # Gemini model that writes news summaries. Empty = GEMINI_MODEL.
+    news_summary_model: str = ""
+    # Gemini model that suggests follow-up questions and quick actions under chat replies:
+    # a light, low-cost one is enough. Empty = GEMINI_MODEL.
+    suggestions_model: str = ""
+    # Languages the hourly news collector writes summaries in ahead of time (comma-separated,
+    # e.g. "km,en"), so opening a story is instant. Others are written when a reader asks.
+    # Empty = none ahead of time.
+    news_prepare_languages: str = "km"
 
     @property
     def origins_list(self) -> List[str]:

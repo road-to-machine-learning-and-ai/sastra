@@ -19,10 +19,11 @@ describe("lazy panels", () => {
     expect(container.innerHTML).toBe("");
 
     await act(async () => rerender(ui(true)));
-    expect(await screen.findByText(/no pinned messages yet|មិនទាន់មាន/i, undefined, { timeout: 5000 })).toBeTruthy();
+    // The drawer's code (with the Markdown renderer) loads on first open: slow when the whole suite runs at once.
+    expect(await screen.findByText(/no pinned messages yet|មិនទាន់មាន/i, undefined, { timeout: 15000 })).toBeTruthy();
 
     // Closing hides it again (the drawer renders nothing when closed).
     await act(async () => rerender(ui(false)));
     expect(screen.queryByText(/no pinned messages yet/i)).toBeNull();
-  });
+  }, 20000);
 });

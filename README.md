@@ -85,7 +85,7 @@ A production-ready, full-stack sovereign AI intelligence ecosystem powered by **
 ## 🐳 Run Everything with Docker (one command)
 
 ```bash
-cp backend/.env.example backend/.env   # first time only: add your GEMINI_API_KEY
+cp backend/.env.example backend/.env   # first time only: add your COARENA_API_KEY
 docker compose up -d --build
 ```
 
@@ -103,11 +103,23 @@ This builds and starts PostgreSQL, the FastAPI backend and the three web apps. T
 
 ### Hourly news collection
 
-The `news-collector` service starts with the standard Compose stack, fetches
-Cambodia and world headlines at startup and every hour, and saves deduplicated
-records in PostgreSQL. The Sastra News panel reads those saved records. Topics
-include government, business, startups, technology, agriculture, sports,
-health, education, environment, and culture.
+The `news-collector` service starts with the standard Compose stack (and with
+`docker-compose.prod.yml`), fetches Cambodia and world headlines at startup and
+every hour, and saves deduplicated records in PostgreSQL. The Sastra News panel
+reads those saved records. Topics include government, business, startups,
+technology, agriculture, sports, health, education, environment, and culture.
+
+Sources are Google News searches (English; Google News has no Khmer edition)
+plus Cambodian publishers' own RSS feeds, which bring the Khmer-language press:
+Post Khmer, DAP News, Kampuchea Thmey, TVK, Bayon TV, VOD Khmer, RFA Khmer and
+Cambodia Daily (see `PUBLISHER_FEEDS` in `backend/services/news_feed.py`).
+
+**AI summaries** (`GET /api/news/stories/{id}/summary?language=km|en|fr|zh`)
+are written from the article itself: publisher links are fetched directly, and
+Google News links are looked up on the publisher's site with web search. If the
+article can't be read, the publisher's excerpt is used, and failing that the
+summary is labelled as based on the headline only. Summaries are saved per
+story and language, so each is generated once.
 
 For an optional S3 copy of each hourly snapshot, set `NEWS_ARCHIVE_BUCKET`
 and `AWS_REGION` in the root `.env`, and supply AWS credentials through
@@ -119,6 +131,22 @@ to validate collection without writing data.
 Saved records contain headline metadata, publication dates, source names,
 sectors, and source URLs. They contain no full article text. Model training on
 article content needs a separate licensed corpus and training pipeline.
+
+### Measuring Khmer OCR accuracy
+
+Put sample scans or photos next to their correct transcription (`letter-01.jpg`
++ `letter-01.txt`, …) in one folder, then run from `backend/`:
+
+```bash
+python -m ocr_benchmark samples/                         # TRANSCRIPTION_MODEL or GEMINI_MODEL
+python -m ocr_benchmark samples/ --model gemini-3.8-flash --json results.json
+```
+
+It runs each file through the same pipeline as a Files upload and prints the
+character error rate (errors per 100 characters, spaces ignored) per sample and
+overall. Run it before and after changing the model or the transcription prompt.
+For handwriting, set `TRANSCRIPTION_MODEL` to a strong model; extra keys in
+`GEMINI_API_KEYS` are used when a key runs out of quota.
 - The first start downloads the embedding model (~90 MB) into `backend/data/.cache`.
 - Ollama, if you use it, is reached on this machine at `host.docker.internal:11434`.
 
@@ -243,7 +271,11 @@ ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://localhost:517
 DATABASE_URL=postgresql+asyncpg://postgres:password123@localhost:5433/cambo_ai
 
 # --- AI Providers & API Keys ---
-DEFAULT_PROVIDER=gemini
+DEFAULT_PROVIDER=coarena
+COARENA_API_KEY=your_coarena_api_key_here
+COARENA_BASE_URL=https://coarena.ai/api/v1
+COARENA_MODEL=gemini-3-8-flash
+# Optional for Gemini-specific features such as OCR:
 GEMINI_API_KEY=your_gemini_api_key_here
 
 # Ollama Local Engine

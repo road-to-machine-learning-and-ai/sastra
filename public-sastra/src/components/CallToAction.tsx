@@ -1,4 +1,4 @@
-import { ArrowRight, FileText, Languages, LockKeyhole, MessageSquareText } from "lucide-react";
+import { ArrowRight, FileText, Languages, MessageSquareText, ScanText } from "lucide-react";
 import { KhmerLotusCrest } from "./KhmerOrnaments";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useBookDemo } from "./BookDemoModal";
@@ -8,16 +8,16 @@ export function CallToAction() {
   const { open: openDemo } = useBookDemo();
   const features = language === "km"
     ? [
-        { icon: MessageSquareText, label: "សួរសំណួរ" },
-        { icon: FileText, label: "បង្កើតឯកសារ" },
-        { icon: Languages, label: "យល់ភាសាខ្មែរ" },
-        { icon: LockKeyhole, label: "រក្សាភាពឯកជន" },
+        { icon: ScanText, label: "ឌីជីថលូបនីយកម្មទំព័រ" },
+        { icon: MessageSquareText, label: "ជជែកជាមួយឯកសារ" },
+        { icon: FileText, label: "ពុម្ពឯកសារ ៣០+" },
+        { icon: Languages, label: "៤ ភាសា" },
       ]
     : [
-        { icon: MessageSquareText, label: "Ask anything" },
-        { icon: FileText, label: "Create documents" },
-        { icon: Languages, label: "Khmer language" },
-        { icon: LockKeyhole, label: "Private by design" },
+        { icon: ScanText, label: "Digitize pages" },
+        { icon: MessageSquareText, label: "Chat with documents" },
+        { icon: FileText, label: "30+ templates" },
+        { icon: Languages, label: "4 languages" },
       ];
 
   return (

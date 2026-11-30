@@ -303,10 +303,15 @@
     display: none;
   }
 
-  /* ── Scrollbar ── */
-  .scrollbar-thin {
-    scrollbar-width: thin;
-    scrollbar-color: hsl(var(--scrollbar-thumb)) transparent;
+  /* ── Scrollbar ──
+     Chrome 121+ ignores the ::-webkit-scrollbar rules below as soon as scrollbar-width or
+     scrollbar-color is set, and draws its default wide bar with arrow buttons instead. So
+     only browsers without ::-webkit-scrollbar (Firefox) get the standard properties. */
+  @supports not selector(::-webkit-scrollbar) {
+    .scrollbar-thin {
+      scrollbar-width: thin;
+      scrollbar-color: hsl(var(--scrollbar-thumb)) transparent;
+    }
   }
   .scrollbar-thin::-webkit-scrollbar {
     width: 5px;
@@ -660,4 +665,10 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sastra-thinking-dot { animation: none; opacity: 0.75; }
+}
+
+/* Words the OCR wasn't sure it read correctly (see features/workspace/editor/uncertain.ts). */
+::highlight(ocr-uncertain) {
+  background-color: rgba(250, 204, 21, 0.45);
+  text-decoration: underline wavy rgba(217, 119, 6, 0.9);
 }

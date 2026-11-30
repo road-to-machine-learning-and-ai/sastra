@@ -1,0 +1,979 @@
+{
+ "id": "khmer-lit",
+ "en": "Khmer Literature",
+ "km": "អក្សរសាស្ត្រខ្មែរ",
+ "children": [
+  {
+   "id": "script",
+   "en": "The Khmer script",
+   "km": "អក្សរខ្មែរ",
+   "children": [
+    {
+     "id": "script-history",
+     "en": "History of the script",
+     "km": "ប្រវត្តិអក្សរខ្មែរ",
+     "children": [
+      {
+       "id": "origins-of-the-script",
+       "en": "Where the Khmer script came from",
+       "km": "ប្រភពដើមនៃអក្សរខ្មែរ"
+      },
+      {
+       "id": "script-through-the-ages",
+       "en": "The script through the ages: from inscriptions to print",
+       "km": "អក្សរខ្មែរតាមសម័យកាល៖ ពីសិលាចារឹក ដល់ការបោះពុម្ព"
+      },
+      {
+       "id": "letter-styles",
+       "en": "Letter styles: Chrieng, Chhor and Mul",
+       "km": "ទម្រង់អក្សរ៖ អក្សរជ្រៀង អក្សរឈរ និងអក្សរមូល"
+      }
+     ]
+    },
+    {
+     "id": "letters-sounds",
+     "en": "Letters and sounds",
+     "km": "តួអក្សរ និងសូរសំឡេង",
+     "children": [
+      {
+       "id": "consonants",
+       "en": "The 33 consonants and their two series",
+       "km": "ព្យញ្ជនៈ ៣៣ តួ៖ អក្សរសំឡេងអ និងអក្សរសំឡេងអូ"
+      },
+      {
+       "id": "subscripts",
+       "en": "Subscript consonants",
+       "km": "ជើងព្យញ្ជនៈ"
+      },
+      {
+       "id": "dependent-vowels",
+       "en": "Dependent vowels",
+       "km": "ស្រៈនិស្ស័យ"
+      },
+      {
+       "id": "independent-vowels",
+       "en": "Independent vowels",
+       "km": "ស្រៈពេញតួ"
+      },
+      {
+       "id": "diacritics",
+       "en": "Diacritics above and below the letters",
+       "km": "សញ្ញាសម្គាល់លើ និងក្រោមតួអក្សរ"
+      },
+      {
+       "id": "khmer-numerals",
+       "en": "Khmer numerals and counting",
+       "km": "លេខខ្មែរ និងការរាប់"
+      }
+     ]
+    },
+    {
+     "id": "spelling-punctuation",
+     "en": "Spelling and punctuation",
+     "km": "អក្ខរាវិរុទ្ធ និងសញ្ញាវណ្ណយុត្តិ",
+     "children": [
+      {
+       "id": "chuon-nath-spelling",
+       "en": "Standard spelling and the Chuon Nath dictionary",
+       "km": "អក្ខរាវិរុទ្ធស្តង់ដារ និងវចនានុក្រមសម្តេចព្រះសង្ឃរាជ ជួន ណាត"
+      },
+      {
+       "id": "spelling-mistakes",
+       "en": "Common spelling mistakes",
+       "km": "កំហុសអក្ខរាវិរុទ្ធទូទៅ"
+      },
+      {
+       "id": "punctuation",
+       "en": "Khmer punctuation marks",
+       "km": "សញ្ញាវណ្ណយុត្តិខ្មែរ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grammar",
+   "en": "Khmer grammar",
+   "km": "វេយ្យាករណ៍ខ្មែរ",
+   "children": [
+    {
+     "id": "word-classes",
+     "en": "Word classes",
+     "km": "ថ្នាក់ពាក្យ",
+     "children": [
+      {
+       "id": "word-classes-overview",
+       "en": "The word classes of Khmer",
+       "km": "ថ្នាក់ពាក្យក្នុងភាសាខ្មែរ"
+      },
+      {
+       "id": "nouns-pronouns",
+       "en": "Nouns, pronouns and counting words",
+       "km": "នាម សព្វនាម និងពាក្យសម្រាប់រាប់"
+      },
+      {
+       "id": "verbs-adjectives-adverbs",
+       "en": "Verbs, adjectives and adverbs",
+       "km": "កិរិយាសព្ទ គុណនាម និងគុណកិរិយា"
+      },
+      {
+       "id": "function-words",
+       "en": "Prepositions, conjunctions and particles",
+       "km": "ធ្នាក់ ឈ្នាប់ និងនិបាតសព្ទ"
+      }
+     ]
+    },
+    {
+     "id": "word-formation",
+     "en": "How words are built",
+     "km": "ការបង្កើតពាក្យ",
+     "children": [
+      {
+       "id": "affixes",
+       "en": "Making new words with affixes",
+       "km": "ការបង្កើតពាក្យថ្មីដោយបន្ថែមអក្សរ (Affixes)"
+      },
+      {
+       "id": "compound-words",
+       "en": "Compound words",
+       "km": "ពាក្យផ្សំ"
+      },
+      {
+       "id": "reduplication",
+       "en": "Reduplicated words",
+       "km": "ពាក្យស្ទួន"
+      },
+      {
+       "id": "loanwords",
+       "en": "Loanwords from Pali, Sanskrit, French and other languages",
+       "km": "ពាក្យកម្ចីពីបាលី សំស្ក្រឹត បារាំង និងភាសាផ្សេងៗ"
+      }
+     ]
+    },
+    {
+     "id": "sentences",
+     "en": "Sentences",
+     "km": "ឃ្លា និងប្រយោគ",
+     "children": [
+      {
+       "id": "sentence-structure",
+       "en": "Phrases, clauses and sentence structure",
+       "km": "កន្សោមពាក្យ ឃ្លា និងរចនាសម្ព័ន្ធប្រយោគ"
+      },
+      {
+       "id": "kinds-of-sentences",
+       "en": "Kinds of sentences",
+       "km": "ប្រភេទប្រយោគ"
+      },
+      {
+       "id": "questions-negation",
+       "en": "Questions, negation and polite particles",
+       "km": "ការសួរ ការបដិសេធ និងពាក្យគួរសម"
+      }
+     ]
+    },
+    {
+     "id": "registers",
+     "en": "Registers",
+     "km": "កម្រិតភាសា",
+     "children": [
+      {
+       "id": "formal-everyday-spoken",
+       "en": "Formal, everyday and spoken Khmer",
+       "km": "ភាសាផ្លូវការ ភាសាប្រចាំថ្ងៃ និងភាសានិយាយ"
+      },
+      {
+       "id": "royal-vocabulary",
+       "en": "Royal vocabulary",
+       "km": "រាជសព្ទ"
+      },
+      {
+       "id": "monastic-vocabulary",
+       "en": "Vocabulary for monks",
+       "km": "សង្ឃសព្ទ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reading-literature",
+   "en": "Reading and analysing literature",
+   "km": "ការអាន និងវិភាគអក្សរសិល្ប៍",
+   "children": [
+    {
+     "id": "story-elements",
+     "en": "Elements of a story",
+     "km": "ធាតុនៃរឿង",
+     "children": [
+      {
+       "id": "plot-structure",
+       "en": "Plot and structure",
+       "km": "សាច់រឿង និងរចនាសម្ព័ន្ធ"
+      },
+      {
+       "id": "characters",
+       "en": "Characters",
+       "km": "តួអង្គ"
+      },
+      {
+       "id": "setting-atmosphere",
+       "en": "Setting and atmosphere",
+       "km": "ទីកន្លែង ពេលវេលា និងបរិយាកាស"
+      },
+      {
+       "id": "theme-message",
+       "en": "Theme and message",
+       "km": "ប្រធានបទ និងខ្លឹមសារអប់រំ"
+      },
+      {
+       "id": "narrator-style",
+       "en": "Narrator, point of view and style",
+       "km": "អ្នកនិទាន ទស្សនៈ និងរចនាប័ទ្ម"
+      }
+     ]
+    },
+    {
+     "id": "genres",
+     "en": "Genres",
+     "km": "ប្រភេទអក្សរសិល្ប៍",
+     "children": [
+      {
+       "id": "prose-verse-drama",
+       "en": "Prose, verse and drama",
+       "km": "ពាក្យរាយ ពាក្យកាព្យ និងល្ខោន"
+      },
+      {
+       "id": "novel-short-story",
+       "en": "The novel and the short story",
+       "km": "ប្រលោមលោក និងរឿងខ្លី"
+      },
+      {
+       "id": "drama-texts",
+       "en": "Drama and theatre texts",
+       "km": "ល្ខោន និងអត្ថបទល្ខោន"
+      }
+     ]
+    },
+    {
+     "id": "critical-reading",
+     "en": "Thinking critically",
+     "km": "ការអានដោយការគិតពិចារណា",
+     "children": [
+      {
+       "id": "literature-society",
+       "en": "Literature and society: history, gender and power",
+       "km": "អក្សរសិល្ប៍ និងសង្គម៖ ប្រវត្តិសាស្ត្រ យេនឌ័រ និងអំណាច"
+      },
+      {
+       "id": "comparing-texts",
+       "en": "Comparing texts",
+       "km": "ការប្រៀបធៀបអត្ថបទ"
+      },
+      {
+       "id": "khmer-world-literature",
+       "en": "Khmer and world literature",
+       "km": "អក្សរសិល្ប៍ខ្មែរ និងអក្សរសិល្ប៍ពិភពលោក"
+      },
+      {
+       "id": "literary-theory",
+       "en": "An introduction to literary theory",
+       "km": "សេចក្តីផ្តើមអំពីទ្រឹស្តីអក្សរសិល្ប៍"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "poetry",
+   "en": "Khmer poetry and verse",
+   "km": "កំណាព្យខ្មែរ",
+   "children": [
+    {
+     "id": "how-verse-works",
+     "en": "How Khmer verse works",
+     "km": "របៀបដែលកំណាព្យខ្មែរដំណើរការ",
+     "children": [
+      {
+       "id": "what-is-a-khmer-poem",
+       "en": "What makes a Khmer poem",
+       "km": "អ្វីទៅជាកំណាព្យខ្មែរ"
+      },
+      {
+       "id": "syllables-rhyme",
+       "en": "Syllables, lines, stanzas and rhyme",
+       "km": "ព្យាង្គ ឃ្លា វគ្គ និងចួន"
+      }
+     ]
+    },
+    {
+     "id": "verse-forms",
+     "en": "Verse forms",
+     "km": "បទកាព្យ",
+     "children": [
+      {
+       "id": "seven-syllable-verse",
+       "en": "Seven-syllable verse",
+       "km": "បទពាក្យ៧"
+      },
+      {
+       "id": "eight-syllable-verse",
+       "en": "Eight-syllable verse",
+       "km": "បទពាក្យ៨"
+      },
+      {
+       "id": "kakkati",
+       "en": "Kakkati verse",
+       "km": "បទកាកគតិ"
+      },
+      {
+       "id": "phujong-lileak",
+       "en": "Phujong Lileak verse",
+       "km": "បទភុជង្គលីលា"
+      },
+      {
+       "id": "prohm-kiti",
+       "en": "Prohm Kiti verse",
+       "km": "បទព្រហ្មគីតិ"
+      },
+      {
+       "id": "other-verse-forms",
+       "en": "Other verse forms",
+       "km": "បទកាព្យផ្សេងៗទៀត"
+      }
+     ]
+    },
+    {
+     "id": "poetic-craft",
+     "en": "The craft of poetry",
+     "km": "សិល្បៈនៃការតែងកំណាព្យ",
+     "children": [
+      {
+       "id": "figures-of-speech",
+       "en": "Figures of speech: comparison, metaphor and more",
+       "km": "ភាសាសិល្បៈ៖ ការប្រៀបធៀប ន័យធៀប និងផ្សេងៗ"
+      },
+      {
+       "id": "recitation-smot",
+       "en": "Reading poems aloud: recitation and smot",
+       "km": "ការសូត្រកំណាព្យ និងស្មូត"
+      },
+      {
+       "id": "modern-free-verse",
+       "en": "Modern and free verse",
+       "km": "កំណាព្យទំនើប និងកំណាព្យសេរី"
+      },
+      {
+       "id": "writing-poems",
+       "en": "Writing your own poem",
+       "km": "ការតែងកំណាព្យដោយខ្លួនឯង"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "folk-literature",
+   "en": "Folk and oral literature",
+   "km": "អក្សរសិល្ប៍ប្រជាប្រិយ",
+   "children": [
+    {
+     "id": "folktales",
+     "en": "Folktales and legends",
+     "km": "រឿងនិទាន និងរឿងព្រេង",
+     "children": [
+      {
+       "id": "folktales-overview",
+       "en": "Khmer folktales and why they matter",
+       "km": "រឿងនិទានខ្មែរ និងសារៈសំខាន់របស់វា"
+      },
+      {
+       "id": "judge-rabbit",
+       "en": "Judge Rabbit",
+       "km": "រឿងសុភាទន្សាយ"
+      },
+      {
+       "id": "thmenh-chey",
+       "en": "Thmenh Chey",
+       "km": "រឿងធ្មេញជ័យ"
+      },
+      {
+       "id": "animal-fables",
+       "en": "Animal fables",
+       "km": "រឿងនិទានសត្វ"
+      },
+      {
+       "id": "preah-thong-neang-neak",
+       "en": "Origin legends: Preah Thong and Neang Neak",
+       "km": "រឿងព្រេងប្រភពដើម៖ ព្រះថោង នាងនាគ"
+      },
+      {
+       "id": "place-legends",
+       "en": "Legends of places",
+       "km": "រឿងព្រេងអំពីទីកន្លែង"
+      }
+     ]
+    },
+    {
+     "id": "sayings-songs",
+     "en": "Sayings and songs",
+     "km": "សុភាសិត និងចម្រៀង",
+     "children": [
+      {
+       "id": "proverbs",
+       "en": "Proverbs",
+       "km": "សុភាសិត"
+      },
+      {
+       "id": "riddles",
+       "en": "Riddles",
+       "km": "ប្រស្នា"
+      },
+      {
+       "id": "lullabies-folk-songs",
+       "en": "Lullabies and folk songs",
+       "km": "បទបំពេ និងចម្រៀងប្រជាប្រិយ"
+      }
+     ]
+    },
+    {
+     "id": "performed-literature",
+     "en": "Performed literature",
+     "km": "អក្សរសិល្ប៍ក្នុងការសម្តែង",
+     "children": [
+      {
+       "id": "chapei",
+       "en": "Chapei Dang Veng",
+       "km": "ចាប៉ីដងវែង"
+      },
+      {
+       "id": "ayai",
+       "en": "Ayai: sung repartee",
+       "km": "អាយ៉ៃ"
+      },
+      {
+       "id": "folk-theatre",
+       "en": "Folk theatre: Lakhon Bassac and Yike",
+       "km": "ល្ខោនបាសាក់ និងល្ខោនយីកេ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "early-literature",
+   "en": "Inscriptions and early writing",
+   "km": "សិលាចារឹក និងអក្សរសិល្ប៍ដើម",
+   "children": [
+    {
+     "id": "inscriptions",
+     "en": "Inscriptions",
+     "km": "សិលាចារឹក",
+     "children": [
+      {
+       "id": "pre-angkor-inscriptions",
+       "en": "Pre-Angkorian inscriptions",
+       "km": "សិលាចារឹកមុនសម័យអង្គរ"
+      },
+      {
+       "id": "angkor-inscriptions",
+       "en": "Angkorian inscriptions in Sanskrit and Khmer",
+       "km": "សិលាចារឹកសម័យអង្គរជាភាសាសំស្ក្រឹត និងខ្មែរ"
+      },
+      {
+       "id": "middle-khmer-inscriptions",
+       "en": "Middle Khmer inscriptions at Angkor Wat",
+       "km": "សិលាចារឹកខ្មែរកណ្តាលនៅអង្គរវត្ត"
+      },
+      {
+       "id": "reading-an-inscription",
+       "en": "Reading an inscription",
+       "km": "ការអានសិលាចារឹក"
+      }
+     ]
+    },
+    {
+     "id": "old-middle-khmer",
+     "en": "Old and Middle Khmer",
+     "km": "ភាសាខ្មែរបុរាណ និងខ្មែរកណ្តាល",
+     "children": [
+      {
+       "id": "old-khmer",
+       "en": "Old Khmer: the language of the inscriptions",
+       "km": "ភាសាខ្មែរបុរាណ៖ ភាសានៃសិលាចារឹក"
+      },
+      {
+       "id": "middle-khmer",
+       "en": "Middle Khmer and the road to modern Khmer",
+       "km": "ភាសាខ្មែរកណ្តាល និងដំណើរទៅកាន់ភាសាខ្មែរទំនើប"
+      }
+     ]
+    },
+    {
+     "id": "manuscripts-chronicles",
+     "en": "Manuscripts and chronicles",
+     "km": "សាស្ត្រាស្លឹករឹត និងរាជពង្សាវតារ",
+     "children": [
+      {
+       "id": "pali-buddhist-texts",
+       "en": "Pali and Buddhist texts in Khmer",
+       "km": "ភាសាបាលី និងគម្ពីរព្រះពុទ្ធសាសនាជាភាសាខ្មែរ"
+      },
+      {
+       "id": "jataka",
+       "en": "Jataka tales and the Vessantara Jataka",
+       "km": "ជាតក និងមហាវេស្សន្តរជាតក"
+      },
+      {
+       "id": "palm-leaf-manuscripts",
+       "en": "Palm-leaf manuscripts",
+       "km": "សាស្ត្រាស្លឹករឹត"
+      },
+      {
+       "id": "royal-chronicles",
+       "en": "The royal chronicles",
+       "km": "រាជពង្សាវតារខ្មែរ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "classical-literature",
+   "en": "Classical literature",
+   "km": "អក្សរសិល្ប៍បុរាណ",
+   "children": [
+    {
+     "id": "reamker",
+     "en": "The Reamker",
+     "km": "រាមកេរ្តិ៍",
+     "children": [
+      {
+       "id": "reamker-story",
+       "en": "The story of the Reamker",
+       "km": "សាច់រឿងរាមកេរ្តិ៍"
+      },
+      {
+       "id": "reamker-characters",
+       "en": "Characters and values in the Reamker",
+       "km": "តួអង្គ និងគុណតម្លៃក្នុងរាមកេរ្តិ៍"
+      },
+      {
+       "id": "reamker-in-the-arts",
+       "en": "The Reamker in carving, dance and theatre",
+       "km": "រាមកេរ្តិ៍ក្នុងចម្លាក់ របាំ និងល្ខោន"
+      }
+     ]
+    },
+    {
+     "id": "chbap",
+     "en": "The Chbap: codes of conduct",
+     "km": "អក្សរសិល្ប៍ច្បាប់",
+     "children": [
+      {
+       "id": "chbap-overview",
+       "en": "What the Chbap are",
+       "km": "អ្វីទៅជាអក្សរសិល្ប៍ច្បាប់"
+      },
+      {
+       "id": "chbap-srey-proh",
+       "en": "Chbap Srey and Chbap Proh",
+       "km": "ច្បាប់ស្រី និងច្បាប់ប្រុស"
+      },
+      {
+       "id": "other-chbap",
+       "en": "Chbap Ker Kal, Chbap Tunmean Khluon and others",
+       "km": "ច្បាប់កេរកាល ច្បាប់ទូន្មានខ្លួន និងច្បាប់ដទៃទៀត"
+      },
+      {
+       "id": "chbap-today",
+       "en": "The Chbap today: debate and relevance",
+       "km": "ច្បាប់ក្នុងសម័យបច្ចុប្បន្ន៖ ការពិភាក្សា និងតម្លៃ"
+      }
+     ]
+    },
+    {
+     "id": "classical-verse-tales",
+     "en": "Classical tales in verse",
+     "km": "រឿងកំណាព្យបុរាណ",
+     "children": [
+      {
+       "id": "tum-teav",
+       "en": "Tum Teav",
+       "km": "ទុំទាវ"
+      },
+      {
+       "id": "kakey",
+       "en": "Kakey",
+       "km": "កាកី"
+      },
+      {
+       "id": "other-classical-tales",
+       "en": "Other classical verse tales",
+       "km": "រឿងកំណាព្យបុរាណផ្សេងៗទៀត"
+      },
+      {
+       "id": "nireas",
+       "en": "Nireas: poems of journeys and separation",
+       "km": "កំណាព្យនិរាស"
+      },
+      {
+       "id": "krom-ngoy",
+       "en": "Krom Ngoy and his poetry",
+       "km": "ក្រមង៉ុយ និងកំណាព្យរបស់លោក"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "modern-literature",
+   "en": "Modern and contemporary literature",
+   "km": "អក្សរសិល្ប៍ទំនើប និងសហសម័យ",
+   "children": [
+    {
+     "id": "birth-of-modern-writing",
+     "en": "The birth of modern Khmer writing",
+     "km": "កំណើតអក្សរសិល្ប៍ខ្មែរទំនើប",
+     "children": [
+      {
+       "id": "print-and-nagaravatta",
+       "en": "Print, newspapers and Nagaravatta",
+       "km": "ការបោះពុម្ព សារព័ត៌មាន និងកាសែតនគរវត្ត"
+      },
+      {
+       "id": "sophat",
+       "en": "The first Khmer novels: Rim Kin's Sophat",
+       "km": "ប្រលោមលោកខ្មែរដំបូង៖ សូផាត របស់រីម គីន"
+      },
+      {
+       "id": "nou-hach",
+       "en": "Nou Hach and Phka Srapon",
+       "km": "នូ ហាច និងផ្កាស្រពោន"
+      }
+     ]
+    },
+    {
+     "id": "independence-to-war",
+     "en": "From independence to war",
+     "km": "ពីឯករាជ្យ ដល់សង្គ្រាម",
+     "children": [
+      {
+       "id": "sangkum-literature",
+       "en": "Literature of the Sangkum era, 1955–1970",
+       "km": "អក្សរសិល្ប៍សម័យសង្គមរាស្ត្រនិយម ១៩៥៥–១៩៧០"
+      },
+      {
+       "id": "song-lyrics",
+       "en": "Song lyrics as literature in the 1960s",
+       "km": "ទំនុកច្រៀងជាអក្សរសិល្ប៍ក្នុងទសវត្សរ៍ ១៩៦០"
+      },
+      {
+       "id": "khmer-rouge-loss",
+       "en": "Literature lost under the Khmer Rouge",
+       "km": "ការបាត់បង់អក្សរសិល្ប៍ក្នុងរបបខ្មែរក្រហម"
+      }
+     ]
+    },
+    {
+     "id": "after-1979",
+     "en": "Writing after 1979",
+     "km": "ការសរសេរក្រោយឆ្នាំ ១៩៧៩",
+     "children": [
+      {
+       "id": "rebuilding-literature",
+       "en": "Rebuilding literature in the 1980s",
+       "km": "ការកសាងអក្សរសិល្ប៍ឡើងវិញក្នុងទសវត្សរ៍ ១៩៨០"
+      },
+      {
+       "id": "memoirs-memory",
+       "en": "Memoirs and the literature of memory",
+       "km": "អនុស្សាវរីយ៍ និងអក្សរសិល្ប៍នៃការចងចាំ"
+      },
+      {
+       "id": "contemporary-writers",
+       "en": "Contemporary Khmer writers",
+       "km": "អ្នកនិពន្ធខ្មែរសហសម័យ"
+      },
+      {
+       "id": "prizes-associations",
+       "en": "Literary prizes and writers' associations",
+       "km": "រង្វាន់អក្សរសិល្ប៍ និងសមាគមអ្នកនិពន្ធ"
+      },
+      {
+       "id": "diaspora-writing",
+       "en": "Writing by the Khmer diaspora",
+       "km": "ស្នាដៃនិពន្ធរបស់ខ្មែរនៅក្រៅប្រទេស"
+      },
+      {
+       "id": "literature-online",
+       "en": "Khmer literature online: blogs, Facebook and e-books",
+       "km": "អក្សរសិល្ប៍ខ្មែរលើអនឡាញ៖ ប្លុក Facebook និងសៀវភៅអេឡិចត្រូនិក"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "writing",
+   "en": "Writing in Khmer",
+   "km": "ការតែងសេចក្តីជាភាសាខ្មែរ",
+   "children": [
+    {
+     "id": "writing-basics",
+     "en": "Writing basics",
+     "km": "មូលដ្ឋាននៃការតែងសេចក្តី",
+     "children": [
+      {
+       "id": "paragraphs",
+       "en": "Building a paragraph",
+       "km": "ការសរសេរកថាខណ្ឌ"
+      },
+      {
+       "id": "essay-plan",
+       "en": "Planning an essay: introduction, body and conclusion",
+       "km": "ការរៀបចំប្លង់តែងសេចក្តី៖ សេចក្តីផ្តើម តួសេចក្តី និងសេចក្តីបញ្ចប់"
+      },
+      {
+       "id": "clear-style",
+       "en": "A clear, correct style",
+       "km": "រចនាប័ទ្មច្បាស់លាស់ និងត្រឹមត្រូវ"
+      }
+     ]
+    },
+    {
+     "id": "kinds-of-writing",
+     "en": "Kinds of writing",
+     "km": "ប្រភេទនៃការតែងសេចក្តី",
+     "children": [
+      {
+       "id": "narrative-writing",
+       "en": "Narrative writing",
+       "km": "ការតែងសេចក្តីនិទាន"
+      },
+      {
+       "id": "descriptive-writing",
+       "en": "Descriptive writing",
+       "km": "ការតែងសេចក្តីពិពណ៌នា"
+      },
+      {
+       "id": "argument-writing",
+       "en": "Argument and opinion",
+       "km": "ការតែងសេចក្តីបញ្ចេញមតិ និងអំណះអំណាង"
+      },
+      {
+       "id": "literary-commentary",
+       "en": "Literary commentary (attathippay)",
+       "km": "ការតែងសេចក្តីអត្ថាធិប្បាយ"
+      },
+      {
+       "id": "bacii-khmer",
+       "en": "Preparing for the BacII Khmer exam",
+       "km": "ការត្រៀមប្រឡងភាសាខ្មែរបាក់ឌុប"
+      }
+     ]
+    },
+    {
+     "id": "practical-writing",
+     "en": "Practical writing",
+     "km": "ការសរសេរសម្រាប់ការងារ",
+     "children": [
+      {
+       "id": "official-letters",
+       "en": "Official and administrative letters",
+       "km": "លិខិតផ្លូវការ និងលិខិតរដ្ឋបាល"
+      },
+      {
+       "id": "reports-minutes",
+       "en": "Reports, minutes and summaries",
+       "km": "របាយការណ៍ កំណត់ហេតុប្រជុំ និងសេចក្តីសង្ខេប"
+      },
+      {
+       "id": "speeches",
+       "en": "Speeches for ceremonies and events",
+       "km": "សុន្ទរកថាសម្រាប់ពិធី និងកម្មវិធីផ្សេងៗ"
+      }
+     ]
+    },
+    {
+     "id": "creative-writing",
+     "en": "Creative writing",
+     "km": "ការនិពន្ធបែបច្នៃប្រឌិត",
+     "children": [
+      {
+       "id": "short-story-writing",
+       "en": "Writing a short story",
+       "km": "ការនិពន្ធរឿងខ្លី"
+      },
+      {
+       "id": "editing-publishing",
+       "en": "Editing and publishing your work",
+       "km": "ការកែសម្រួល និងការបោះពុម្ពស្នាដៃ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "khmer-today",
+   "en": "Khmer language today",
+   "km": "ភាសាខ្មែរសព្វថ្ងៃ",
+   "children": [
+    {
+     "id": "language-society",
+     "en": "Language and society",
+     "km": "ភាសា និងសង្គម",
+     "children": [
+      {
+       "id": "dialects",
+       "en": "Dialects of Khmer",
+       "km": "គ្រាមភាសាខ្មែរ"
+      },
+      {
+       "id": "kinship-address",
+       "en": "Kinship terms and how Khmer speakers address each other",
+       "km": "ពាក្យញាតិ និងរបៀបហៅគ្នាក្នុងភាសាខ្មែរ"
+      },
+      {
+       "id": "language-change",
+       "en": "How Khmer is changing",
+       "km": "ការប្រែប្រួលនៃភាសាខ្មែរ"
+      },
+      {
+       "id": "language-policy",
+       "en": "Language policy and standardisation",
+       "km": "គោលនយោបាយភាសា និងការធ្វើស្តង់ដារ"
+      }
+     ]
+    },
+    {
+     "id": "translation",
+     "en": "Translation",
+     "km": "ការបកប្រែ",
+     "children": [
+      {
+       "id": "translation-principles",
+       "en": "Principles of translation",
+       "km": "គោលការណ៍នៃការបកប្រែ"
+      },
+      {
+       "id": "translating-literature",
+       "en": "Translating literature to and from Khmer",
+       "km": "ការបកប្រែអក្សរសិល្ប៍ពីខ្មែរ និងទៅជាខ្មែរ"
+      },
+      {
+       "id": "technical-terms",
+       "en": "Translating technical terms",
+       "km": "ការបកប្រែពាក្យបច្ចេកទេស"
+      }
+     ]
+    },
+    {
+     "id": "digital-khmer",
+     "en": "Khmer in the digital age",
+     "km": "ភាសាខ្មែរក្នុងយុគសម័យឌីជីថល",
+     "children": [
+      {
+       "id": "unicode-typing",
+       "en": "Khmer Unicode and typing correctly",
+       "km": "យូនីកូដខ្មែរ និងការវាយអក្សរឱ្យត្រឹមត្រូវ"
+      },
+      {
+       "id": "khmer-in-media",
+       "en": "Khmer in news, social media and advertising",
+       "km": "ភាសាខ្មែរក្នុងសារព័ត៌មាន បណ្តាញសង្គម និងការផ្សាយពាណិជ្ជកម្ម"
+      },
+      {
+       "id": "digitising-texts",
+       "en": "Digitising and preserving Khmer texts",
+       "km": "ការបម្លែងអត្ថបទខ្មែរជាឌីជីថល និងការថែរក្សា"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "research-career",
+   "en": "Research and careers",
+   "km": "ការស្រាវជ្រាវ និងអាជីព",
+   "children": [
+    {
+     "id": "research",
+     "en": "Research",
+     "km": "ការស្រាវជ្រាវ",
+     "children": [
+      {
+       "id": "research-methods",
+       "en": "Research methods in Khmer studies",
+       "km": "វិធីសាស្ត្រស្រាវជ្រាវផ្នែកខ្មែរសិក្សា"
+      },
+      {
+       "id": "citing-sources",
+       "en": "Finding and citing sources",
+       "km": "ការស្វែងរក និងការដកស្រង់ប្រភពឯកសារ"
+      },
+      {
+       "id": "libraries-archives",
+       "en": "Libraries, archives and collections",
+       "km": "បណ្ណាល័យ បណ្ណសារ និងសម្រាំងឯកសារ"
+      },
+      {
+       "id": "thesis-writing",
+       "en": "Writing a thesis",
+       "km": "ការសរសេរនិក្ខេបបទ"
+      }
+     ]
+    },
+    {
+     "id": "projects",
+     "en": "Projects",
+     "km": "គម្រោង",
+     "children": [
+      {
+       "id": "village-tales-project",
+       "en": "Project: collect the tales of your village",
+       "km": "គម្រោង៖ ប្រមូលរឿងនិទានក្នុងភូមិរបស់អ្នក"
+      },
+      {
+       "id": "poetry-collection-project",
+       "en": "Project: a collection of your own poems",
+       "km": "គម្រោង៖ ប្រមូលកំណាព្យផ្ទាល់ខ្លួន"
+      },
+      {
+       "id": "translation-project",
+       "en": "Project: translate a Khmer short story",
+       "km": "គម្រោង៖ បកប្រែរឿងខ្លីខ្មែរ"
+      }
+     ]
+    },
+    {
+     "id": "careers",
+     "en": "Careers",
+     "km": "អាជីព",
+     "children": [
+      {
+       "id": "teaching-khmer",
+       "en": "Teaching Khmer language and literature",
+       "km": "ការបង្រៀនភាសា និងអក្សរសាស្ត្រខ្មែរ"
+      },
+      {
+       "id": "media-publishing",
+       "en": "Journalism, editing and publishing",
+       "km": "សារព័ត៌មាន ការកែសម្រួល និងការបោះពុម្ពផ្សាយ"
+      },
+      {
+       "id": "translation-interpreting",
+       "en": "Translation and interpreting",
+       "km": "ការបកប្រែឯកសារ និងការបកប្រែផ្ទាល់មាត់"
+      },
+      {
+       "id": "culture-heritage-careers",
+       "en": "Culture, heritage and the arts",
+       "km": "វប្បធម៌ បេតិកភណ្ឌ និងសិល្បៈ"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

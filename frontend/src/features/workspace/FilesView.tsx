@@ -5,17 +5,19 @@ import {
   AlertTriangle,
   ArrowDownUp,
   ArrowLeft,
+  ArrowRight,
   CalendarDays,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Copy,
   Download,
   Eye,
   FileImage,
+  FilePlus2,
   FileText,
-  Filter,
   Folder,
   FolderInput,
   FolderOpen,
@@ -37,14 +39,13 @@ import {
   Trash2,
   Upload,
   X,
-  ZoomIn,
-  ZoomOut,
 } from "lucide-react";
 import { useTranslation } from "../../i18n/useTranslation";
 import { cn, formatConversationDate } from "../../lib/utils";
 import { fmt, navigate } from "../../lib/route";
 import { API_BASE, authHeaders } from "../../config/api";
 import { GenerateDocModal } from "../../components/GenerateDocModal";
+import { SidebarToggle } from "../../components/SidebarToggle";
 import {
   apiErrorMessage,
   useCreateFolderMutation,
@@ -59,7 +60,12 @@ import {
   useSaveContentMutation,
   useUpdateFileMutation,
   useUploadFileMutation,
+  useCreateDocumentMutation,
 } from "./workspaceApi";
+import { TemplateGallery } from "./templates/TemplateGallery";
+import type { DocTemplate } from "./templates/catalog";
+import { ZoomControls } from "./editor/ZoomControls";
+import { clampZoom, computeFitZoom, useElementSize, usePinchZoom, type ZoomMode } from "./editor/zoom";
 import type { WorkspaceContent, WorkspaceFile, WorkspaceFolder } from "./types";
 import { formatBytes, toIso } from "./format";
 import type { PDFDocumentProxy } from "pdfjs-dist";
@@ -182,11 +188,14 @@ const thumbCache = new Map<string, string | null>();
 const thumbPending = new Map<string, Promise<string | null>>();
 
 /** Short file-type label for the thumbnail badge. */
+const DOCUMENT_MIME = "application/vnd.sastra.document";
+
 export function fileTypeLabel(mime: string): string {
   if (mime === "application/pdf") return "PDF";
   if (mime === "image/png") return "PNG";
   if (mime === "image/jpeg") return "JPG";
   if (mime === "image/webp") return "WEBP";
+  if (mime === DOCUMENT_MIME) return "DOC";
   return "FILE";
 }
 
@@ -221,6 +230,7 @@ function loadThumb(file: WorkspaceFile): Promise<string | null> {
   if (cached !== undefined) return Promise.resolve(cached);
   const pending = thumbPending.get(file.id);
   if (pending) return pending;
+  if (file.has_original === false) return Promise.resolve(null); // written here: no scan to show
   const job = (file.mime_type === "application/pdf"
     ? renderPdfThumbnail(file.id)
     : fetch(`${API_BASE}/api/workspace/files/${file.id}/thumbnail`, { headers: authHeaders() })
@@ -237,7 +247,7 @@ function loadThumb(file: WorkspaceFile): Promise<string | null> {
   return job;
 }
 
-function Thumb({ file, className }: { file: WorkspaceFile; className?: string }) {
+function Thumb({ file, className, fit = "contain" }: { file: WorkspaceFile; className?: string; fit?: "contain" | "cover" }) {
   const ref = useRef<HTMLDivElement>(null);
   const [url, setUrl] = useState<string | null | undefined>(() => thumbCache.get(file.id));
 
@@ -273,7 +283,7 @@ function Thumb({ file, className }: { file: WorkspaceFile; className?: string })
         <img
           src={url}
           alt=""
-          className="h-full w-full object-contain"
+          className={cn("h-full w-full", fit === "cover" ? "object-cover object-top" : "object-contain")}
           draggable={false}
           onError={() => setUrl(null)}
         />
@@ -284,6 +294,47 @@ function Thumb({ file, className }: { file: WorkspaceFile; className?: string })
         </div>
       )}
     </div>
+  );
+}
+
+/* ───────────────────────── New document from a template ───────────────────────── */
+
+/** "New document": the templates, and the chosen one made into a document in a folder, then opened. */
+function useNewDocument(folderFor: () => Promise<string | null>) {
+  const { t, locale } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [createDocument, { isLoading }] = useCreateDocumentMutation();
+  const create = async (tpl: DocTemplate, content: WorkspaceContent) => {
+    const folderId = await folderFor();
+    if (!folderId) return;
+    try {
+      const doc = await createDocument({ folderId, name: tpl.name[locale === "km" ? "km" : "en"], content }).unwrap();
+      setOpen(false);
+      navigate({ name: "edit", fileId: doc.id });
+    } catch (err) {
+      toast.error(apiErrorMessage(err, t.files.templateCreateFailed));
+    }
+  };
+  const gallery = open ? (
+    <TemplateGallery mode="create" busy={isLoading} onClose={() => setOpen(false)} onCreate={(tpl, content) => void create(tpl, content)} />
+  ) : null;
+  return { openTemplates: () => setOpen(true), gallery };
+}
+
+/** The header button that opens the templates. */
+function NewDocumentButton({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={t.files.newDocument}
+      title={t.files.templatesIntro}
+      className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl border border-gold/50 bg-gold/10 px-2.5 font-khmer text-sm font-medium text-amber-800 transition-colors hover:bg-gold/20 dark:text-gold sm:px-3.5 cursor-pointer"
+    >
+      <FilePlus2 className="h-4 w-4" />
+      <span className="hidden sm:inline">{t.files.newDocument}</span>
+    </button>
   );
 }
 
@@ -359,7 +410,8 @@ export default function FilesView({ folderId }: { folderId?: string }) {
         ) : current ? (
           <FolderFiles key={current.id} folder={current} />
         ) : (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+          <div className="relative flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+            <SidebarToggle className="absolute left-4 top-4" />
             <FolderOpen className="h-10 w-10 text-amber-700/70 dark:text-[#DFB646]/60" aria-hidden="true" />
             <h1 className="font-heading text-xl font-semibold text-stone-900 dark:text-[#F5F3EA]">Documents</h1>
             <p className="max-w-md font-khmer text-[15px] leading-relaxed text-stone-600 dark:text-[#A3AA9E]">This folder could not be found.</p>
@@ -379,26 +431,6 @@ export default function FilesView({ folderId }: { folderId?: string }) {
 }
 
 /* ───────────────────────── Shared bits ───────────────────────── */
-
-function StatCard({ icon: Icon, value, label, tone, pulse }: { icon: typeof Check; value: string; label: string; tone?: "success" | "gold"; pulse?: boolean }) {
-  const toneClass =
-    tone === "success"
-      ? "border-[#4CAF78]/30 bg-[#4CAF78]/10 text-emerald-700 dark:text-[#4CAF78]"
-      : tone === "gold"
-        ? "border-[#DFB646]/30 bg-[#DFB646]/10 text-amber-700 dark:text-[#DFB646]"
-        : "border-line bg-raised text-amber-700 dark:text-[#DFB646]";
-  return (
-    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-line bg-surface p-3.5 transition-colors hover:border-[#DFB646]/30">
-      <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border", toneClass)}>
-        <Icon className={cn("h-5 w-5", pulse && "animate-pulse")} aria-hidden="true" />
-      </span>
-      <div className="min-w-0">
-        <p className="truncate font-heading text-lg font-bold leading-none text-stone-900 dark:text-[#F5F3EA]">{value}</p>
-        <p className="mt-1 truncate font-khmer text-[11px] text-stone-600 dark:text-[#A3AA9E]">{label}</p>
-      </div>
-    </div>
-  );
-}
 
 function ConfirmBar({ text, yes, no, onYes, onNo }: { text: string; yes: string; no: string; onYes: () => void; onNo: () => void }) {
   return (
@@ -494,65 +526,673 @@ function Breadcrumb({ folder, label }: { folder?: WorkspaceFolder; label?: strin
   const { t } = useTranslation();
   const current = folder?.name ?? label;
   return (
-    <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-[13px] text-stone-600 dark:text-[#A3AA9E]">
-      <button
-        type="button"
-        onClick={() => navigate({ name: "files" })}
-        className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 -ml-2 hover:bg-raised hover:text-amber-700 dark:hover:text-[#DFB646] transition-colors cursor-pointer"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-        <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>{t.files.navMyFiles}</span>
-      </button>
-      {current && (
-        <>
-          <ChevronRight className="h-3.5 w-3.5 text-stone-400 dark:text-[#5C6655]" />
-          <span className="truncate font-medium text-stone-800 dark:text-[#E2E6DA]">{current}</span>
-        </>
-      )}
-    </nav>
+    <div className="mb-3 flex min-w-0 items-center">
+      {/* mr-3 offsets the back button's -ml-2, and disappears with the toggle when it's hidden */}
+      <SidebarToggle className="mr-3" />
+      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px] text-stone-600 dark:text-[#A3AA9E]">
+        <button
+          type="button"
+          onClick={() => navigate({ name: "files" })}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 -ml-2 hover:bg-raised hover:text-amber-700 dark:hover:text-[#DFB646] transition-colors cursor-pointer"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{t.files.navMyFiles}</span>
+        </button>
+        {current && (
+          <>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-stone-400 dark:text-[#5C6655]" />
+            <span className="truncate font-medium text-stone-800 dark:text-[#E2E6DA]">{current}</span>
+          </>
+        )}
+      </nav>
+    </div>
   );
 }
 
 /* ───────────────────────── Home dashboard ───────────────────────── */
 
+/** Backdrops shared with the News page, so the two pages read as one product. */
+const HERO_BACKDROPS = [
+  "/images/cards/card-history.webp",
+  "/images/cards/card-language.webp",
+  "/images/cards/card-angkor.webp",
+];
+const HOME_PAGE_SIZE = 9;
+const HOME_FILTERS: FilterKey[] = ["all", "ready", "processing", "failed", "pdfs", "images"];
+
+function matchesFilter(file: WorkspaceFile, filter: FilterKey): boolean {
+  if (filter === "ready" || filter === "processing" || filter === "failed") return file.status === filter;
+  if (filter === "images") return file.mime_type.startsWith("image/");
+  if (filter === "pdfs") return file.mime_type === "application/pdf";
+  return true;
+}
+
+/** A stable backdrop per document, so the hero doesn't change image on every render. */
+function backdropFor(id: string): string {
+  let n = 0;
+  for (const ch of id) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
+  return HERO_BACKDROPS[n % HERO_BACKDROPS.length];
+}
+
+/** "5m ago" for recent changes, a short date after a week. */
+function relativeTime(unixSeconds: number, locale: string): string {
+  const mins = Math.floor((Date.now() - unixSeconds * 1000) / 60000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  if (days < 7) return `${days}d ago`;
+  return formatConversationDate(toIso(unixSeconds), locale);
+}
+
+const stopClick = (e: React.SyntheticEvent) => e.stopPropagation();
+
+const TYPE_BADGE_TONES: Record<string, string> = {
+  PDF: "border-rose-400/40 text-rose-200",
+  PNG: "border-teal-400/40 text-teal-200",
+  JPG: "border-amber-400/40 text-amber-200",
+  WEBP: "border-emerald-400/40 text-emerald-200",
+  DOC: "border-gold/50 text-amber-200",
+};
+
+/** File-type badge drawn over a preview; dark-backed so it reads on white PDF pages too. */
+function TypeBadge({ mime }: { mime: string }) {
+  const label = fileTypeLabel(mime);
+  return (
+    <span className={cn("inline-flex items-center rounded-md border bg-black/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide backdrop-blur-sm", TYPE_BADGE_TONES[label] ?? "border-white/20 text-stone-200")}>
+      {label}
+    </span>
+  );
+}
+
+type HomeDocProps = { file: WorkspaceFile; folderName?: string; locale: string; onOpen: (f: WorkspaceFile) => void };
+
+function usePagesLabel(file: WorkspaceFile): string | null {
+  const { t } = useTranslation();
+  if (!file.page_count) return null;
+  return file.page_count === 1 ? t.files.onePage : fmt(t.files.pagesCount, { n: file.page_count });
+}
+
+/* ── Shared pieces of the Documents pages (home and folder), styled after the News page ── */
+
+/** News-style search: a field from `sm` up, an icon that expands into one on phones. */
+function HeaderSearch({ value, onChange, placeholder, label }: { value: string; onChange: (v: string) => void; placeholder: string; label: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (expanded) input.current?.focus();
+  }, [expanded]);
+  const toggle = () => {
+    if (expanded) onChange("");
+    setExpanded((v) => !v);
+  };
+  return (
+    <div
+      className={cn(
+        "flex shrink-0 items-center overflow-hidden rounded-xl border transition-all duration-300 ease-in-out sm:w-56 sm:border-line-strong sm:bg-surface xl:w-64",
+        expanded ? "w-44 border-gold/50 bg-surface" : "h-9 w-9 border-line-strong bg-surface",
+      )}
+    >
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={expanded ? "Close search" : label}
+        className={cn(
+          "flex h-9 w-9 shrink-0 items-center justify-center transition-colors sm:pointer-events-none",
+          expanded ? "text-amber-700 dark:text-gold" : "text-muted-foreground hover:text-amber-700 dark:hover:text-gold",
+        )}
+      >
+        {expanded ? <X className="h-4 w-4 sm:hidden" /> : <Search className="h-4 w-4" />}
+        {expanded && <Search className="hidden h-4 w-4 text-amber-700 dark:text-gold sm:block" />}
+      </button>
+      <input
+        ref={input}
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        aria-label={label}
+        className={cn(
+          "min-w-0 flex-1 bg-transparent pr-2.5 text-sm text-foreground placeholder:font-khmer placeholder:text-muted-foreground focus:outline-none sm:block",
+          expanded ? "block" : "hidden",
+        )}
+      />
+    </div>
+  );
+}
+
+/** Status/type filters as News-style category pills, each with its count. */
+function FilterPills({ files, value, onChange }: { files: WorkspaceFile[]; value: FilterKey; onChange: (k: FilterKey) => void }) {
+  const { t } = useTranslation();
+  const counts = useMemo(() => {
+    const out = {} as Record<FilterKey, number>;
+    for (const k of HOME_FILTERS) out[k] = files.filter((f) => matchesFilter(f, k)).length;
+    return out;
+  }, [files]);
+  const labels: Record<FilterKey, string> = {
+    all: t.files.filterAll,
+    ready: t.files.filterReady,
+    processing: t.files.filterProcessing,
+    failed: t.files.filterFailed,
+    images: t.files.filterImages,
+    pdfs: t.files.filterPdfs,
+  };
+  return (
+    <div className="mt-4 flex gap-1.5 overflow-x-auto pb-1 scrollbar-none" role="group" aria-label="Document filters">
+      {HOME_FILTERS.filter((k) => k === "all" || counts[k] > 0 || value === k).map((k) => (
+        <button
+          key={k}
+          type="button"
+          onClick={() => onChange(k)}
+          aria-pressed={value === k}
+          className={cn(
+            "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 font-khmer text-xs font-medium transition-all",
+            value === k ? "bg-gold text-black shadow-sm" : "border border-line bg-surface/60 text-muted-foreground hover:border-gold/30 hover:text-foreground",
+          )}
+        >
+          {labels[k]}
+          <span className={cn("rounded px-1 text-[10px] tabular-nums", value === k ? "bg-black/15" : "bg-raised")}>{counts[k]}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** News-style page numbers; long ranges collapse to first, last and the pages around the current one. */
+function Pager({ page, pages, onPage, label }: { page: number; pages: number; onPage: (p: number) => void; label: string }) {
+  const { t } = useTranslation();
+  if (pages <= 1) return null;
+  const shown = Array.from({ length: pages }, (_, i) => i).filter((i) => pages <= 7 || i === 0 || i === pages - 1 || Math.abs(i - page) <= 1);
+  const arrow = "flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface text-muted-foreground transition-all hover:border-gold/40 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-30 dark:hover:text-gold";
+  return (
+    <nav className="flex items-center justify-center gap-1.5" aria-label={label}>
+      <button type="button" disabled={page === 0} onClick={() => onPage(page - 1)} aria-label={t.files.prevPage} className={arrow}>
+        <ChevronLeft className="h-4 w-4" />
+      </button>
+      {shown.map((i, idx) => (
+        <span key={i} className="flex items-center gap-1.5">
+          {idx > 0 && i - shown[idx - 1] > 1 && <span className="text-xs text-muted-foreground" aria-hidden="true">…</span>}
+          <button
+            type="button"
+            onClick={() => onPage(i)}
+            aria-label={fmt(t.files.page, { n: i + 1 })}
+            aria-current={page === i ? "page" : undefined}
+            className={cn(
+              "h-8 min-w-[2rem] rounded-lg px-2 text-xs font-medium tabular-nums transition-all",
+              page === i ? "bg-gold text-black" : "border border-line-strong bg-surface text-muted-foreground hover:border-gold/40 hover:text-foreground",
+            )}
+          >
+            {i + 1}
+          </button>
+        </span>
+      ))}
+      <button type="button" disabled={page >= pages - 1} onClick={() => onPage(page + 1)} aria-label={t.files.nextPage} className={arrow}>
+        <ChevronRight className="h-4 w-4" />
+      </button>
+    </nav>
+  );
+}
+
+function OverviewRow({ icon: Icon, label, value, iconClass }: { icon: typeof Check; label: string; value: ReactNode; iconClass?: string }) {
+  return (
+    <li className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs">
+      <span className="inline-flex min-w-0 items-center gap-2 text-muted-foreground">
+        <Icon className={cn("h-3.5 w-3.5 shrink-0", iconClass)} aria-hidden="true" />
+        <span className="truncate font-khmer">{label}</span>
+      </span>
+      <span className="shrink-0 font-semibold tabular-nums text-foreground">{value}</span>
+    </li>
+  );
+}
+
+/** Count, storage, transcription progress and status breakdown for a set of documents. */
+function OverviewCard({ title, files, children }: { title: string; files: WorkspaceFile[]; children?: ReactNode }) {
+  const { t } = useTranslation();
+  const total = files.length;
+  const ready = files.filter((f) => f.status === "ready").length;
+  const processing = files.filter((f) => f.status === "processing").length;
+  const failed = files.filter((f) => f.status === "failed").length;
+  const size = files.reduce((n, f) => n + f.size_bytes, 0);
+  const pct = total ? Math.round((ready / total) * 100) : 0;
+  return (
+    <div className="rounded-2xl border border-line bg-surface/80 p-4 shadow-sm">
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate text-sm font-semibold text-foreground">{title}</span>
+        <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
+          <HardDrive className="h-3.5 w-3.5" aria-hidden="true" />
+          {formatBytes(size)}
+        </span>
+      </div>
+      <div className="mt-3 flex items-baseline gap-2">
+        <span className="font-heading text-3xl font-bold leading-none text-foreground">{total}</span>
+        <span className="text-xs text-muted-foreground">{total === 1 ? "document" : "documents"}</span>
+      </div>
+      <div className="mt-4">
+        <div className="mb-1.5 flex items-center justify-between text-[11px]">
+          <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+            <ScanText className="h-3.5 w-3.5 text-amber-700 dark:text-gold" aria-hidden="true" />
+            Transcribed
+          </span>
+          <span className="font-semibold tabular-nums text-foreground">{pct}%</span>
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Transcribed" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+          <div className="h-full rounded-full bg-gradient-to-r from-gold to-gold-light transition-[width] duration-700" style={{ width: `${pct}%` }} />
+        </div>
+      </div>
+      <ul className="mt-3 border-t border-line pt-2">
+        {children}
+        <OverviewRow icon={Check} label={t.files.filterReady} value={ready} iconClass="text-emerald-600 dark:text-emerald-400" />
+        <OverviewRow icon={Loader2} label={t.files.filterProcessing} value={processing} iconClass={cn("text-amber-700 dark:text-gold", processing > 0 && "animate-spin")} />
+        {failed > 0 && <OverviewRow icon={AlertTriangle} label={t.files.filterFailed} value={failed} iconClass="text-rose-600 dark:text-rose-400" />}
+      </ul>
+    </div>
+  );
+}
+
+/** A folder link that also accepts dragged document cards (dropping moves the file there). */
+function FolderTile({ folder, locale, onDropFile, actions }: { folder: WorkspaceFolder; locale: string; onDropFile: (fileId: string) => void; actions?: ReactNode }) {
+  const { t } = useTranslation();
+  const [over, setOver] = useState(false);
+  return (
+    <div
+      onDragOver={(e) => {
+        if (!Array.from(e.dataTransfer.types).includes(DRAG_MIME)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.dataTransfer.dropEffect = "move";
+        setOver(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+      }}
+      onDrop={(e) => {
+        const fileId = e.dataTransfer.getData(DRAG_MIME);
+        if (!fileId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setOver(false);
+        onDropFile(fileId);
+      }}
+      className={cn(
+        "group flex items-center rounded-xl border transition-all",
+        over ? "border-gold bg-gold/10 ring-2 ring-gold/30" : "border-line bg-surface/60 hover:border-gold/30 hover:bg-surface",
+      )}
+    >
+      <button
+        type="button"
+        onClick={() => navigate({ name: "files", folderId: folder.id })}
+        className={cn("flex min-w-0 flex-1 items-center gap-2.5 p-3 text-left cursor-pointer", actions && "pr-1")}
+      >
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gold/15 text-amber-800 dark:text-gold">
+          <Folder className="h-4 w-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-khmer text-[13px] font-medium leading-snug text-foreground transition-colors group-hover:text-amber-700 dark:group-hover:text-gold">{folder.name}</span>
+          <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">
+            {folder.file_count === 1 ? t.files.oneFile : fmt(t.files.filesCount, { n: folder.file_count })} · {formatConversationDate(toIso(folder.updated_at), locale)}
+          </span>
+        </span>
+      </button>
+      {actions}
+    </div>
+  );
+}
+
+/* ── Documents ── */
+
+/** The most recently updated document, presented like the News page's featured story. */
+function FeaturedDoc({ file, folderName, locale, onOpen }: HomeDocProps) {
+  const { t } = useTranslation();
+  const [renaming, setRenaming] = useState(false);
+  const openable = file.status !== "processing";
+  const pages = usePagesLabel(file);
+  return (
+    <article
+      onClick={() => openable && !renaming && onOpen(file)}
+      className={cn(
+        // Always dark: the copy sits on a photo under a black gradient in either theme.
+        "dark group relative h-[320px] overflow-hidden rounded-2xl border border-gold/30 bg-surface/80 shadow-lg shadow-gold/5 transition-all duration-300 hover:border-gold/50 hover:shadow-xl hover:shadow-gold/10 sm:h-[340px]",
+        openable ? "cursor-pointer" : "cursor-default",
+      )}
+    >
+      <img src={backdropFor(file.id)} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/20" />
+
+      {/* The document itself, as a sheet of paper */}
+      <div className="pointer-events-none absolute right-8 top-1/2 hidden h-[248px] w-[184px] -translate-y-1/2 rotate-[4deg] overflow-hidden rounded-lg border border-white/25 shadow-2xl shadow-black/70 transition-transform duration-500 group-hover:rotate-[1deg] group-hover:scale-[1.02] xl:block">
+        <Thumb file={file} fit="cover" className="h-full w-full" />
+      </div>
+
+      <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-black">
+          <Clock className="h-3 w-3" />
+          Recently updated
+        </span>
+        <TypeBadge mime={file.mime_type} />
+        {file.status !== "ready" && <StatusChip file={file} />}
+      </div>
+
+      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 xl:pr-[248px]">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-stone-300">
+          {folderName && (
+            <>
+              <span className="inline-flex min-w-0 max-w-[14rem] items-center gap-1 font-medium text-stone-100">
+                <Folder className="h-3 w-3 shrink-0" />
+                <span className="truncate font-khmer">{folderName}</span>
+              </span>
+              <span className="text-stone-500">·</span>
+            </>
+          )}
+          <span>{relativeTime(file.updated_at, locale)}</span>
+          {pages && (
+            <>
+              <span className="text-stone-500">·</span>
+              <span>{pages}</span>
+            </>
+          )}
+          {file.status === "ready" && (
+            <>
+              <span className="text-stone-500">·</span>
+              <span>{fmt(t.files.wordsCount, { n: file.word_count })}</span>
+            </>
+          )}
+        </div>
+
+        {renaming ? (
+          <div className="mt-2 max-w-lg" onClick={stopClick}>
+            <RenameInput file={file} onDone={() => setRenaming(false)} />
+          </div>
+        ) : (
+          <h2 title={file.name} className="mt-2 line-clamp-2 break-words font-khmer text-xl font-bold leading-tight text-white transition-colors [overflow-wrap:anywhere] group-hover:text-gold sm:text-2xl">
+            {file.name}
+          </h2>
+        )}
+        {file.status === "processing" && (
+          <div className="max-w-sm">
+            <ProgressBar file={file} />
+          </div>
+        )}
+
+        <div className="mt-4 flex flex-wrap items-center gap-2" onClick={stopClick}>
+          <button
+            type="button"
+            disabled={!openable}
+            onClick={() => onOpen(file)}
+            className="inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-black shadow-sm transition-all hover:bg-gold-light hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Open Document <ArrowRight className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => attachToChat(file)}
+            className="inline-flex items-center gap-2 rounded-lg border border-gold/50 bg-black/40 px-4 py-2 text-sm font-medium text-gold backdrop-blur-sm transition-all hover:bg-gold/15"
+          >
+            <Sparkles className="h-4 w-4" />
+            Attach to Ask AI
+          </button>
+          <FileMenu
+            file={file}
+            onRename={() => setRenaming(true)}
+            onOpenDetail={onOpen}
+            triggerClassName="h-9 w-9 rounded-lg border border-white/30 bg-black/40 text-white backdrop-blur-sm hover:border-gold/50 hover:text-gold"
+          />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** Big upload call-to-action, shown where documents would be while there are none. */
+function UploadHero({
+  title,
+  subtitle,
+  onUpload,
+  secondary,
+}: {
+  title: string;
+  subtitle: string;
+  onUpload: () => void;
+  secondary?: { label: string; icon: typeof Check; onClick: () => void }[];
+}) {
+  const { t } = useTranslation();
+  return (
+    <article
+      onClick={onUpload}
+      className="group relative h-[320px] cursor-pointer overflow-hidden rounded-2xl border border-gold/30 bg-surface/80 shadow-lg shadow-gold/5 transition-all duration-300 hover:border-gold/50 hover:shadow-xl hover:shadow-gold/10 sm:h-[340px]"
+    >
+      <img src={HERO_BACKDROPS[0]} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/20" />
+      <div className="absolute left-4 top-4">
+        <span className="inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-black">
+          <Sparkles className="h-3 w-3" />
+          Get started
+        </span>
+      </div>
+      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+        <p className="font-khmer text-[11px] text-stone-300">{t.files.acceptedTypes}</p>
+        <h2 className="mt-2 text-xl font-bold leading-tight text-white transition-colors group-hover:text-gold sm:text-2xl">{title}</h2>
+        <p className="mt-1.5 max-w-xl font-khmer text-sm leading-relaxed text-stone-300">{subtitle}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-2" onClick={stopClick}>
+          <button
+            type="button"
+            onClick={onUpload}
+            className="inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-2 font-khmer text-sm font-semibold text-black shadow-sm transition-all hover:bg-gold-light hover:shadow-md active:scale-[0.98]"
+          >
+            <Upload className="h-4 w-4" />
+            {t.files.upload}
+          </button>
+          {secondary?.map(({ label, icon: Icon, onClick }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={onClick}
+              className="inline-flex items-center gap-2 rounded-lg border border-gold/50 bg-black/40 px-4 py-2 font-khmer text-sm font-medium text-gold backdrop-blur-sm transition-all hover:bg-gold/15"
+            >
+              <Icon className="h-4 w-4" />
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+type DocCardProps = HomeDocProps & {
+  /** Selection, for pages with bulk actions. */
+  selected?: boolean;
+  onToggle?: () => void;
+  /** While anything is selected, clicking a card selects it instead of opening it. */
+  selecting?: boolean;
+};
+
+/** A document card, styled like a News card. */
+function DocCard({ file, folderName, locale, onOpen, selected = false, onToggle, selecting = false }: DocCardProps) {
+  const { t } = useTranslation();
+  const [renaming, setRenaming] = useState(false);
+  const actions = useFileActions(file);
+  const openable = file.status !== "processing";
+  const pages = usePagesLabel(file);
+  const activate = () => {
+    if (renaming) return;
+    if (selecting && onToggle) onToggle();
+    else if (openable) onOpen(file);
+  };
+  return (
+    <article
+      draggable={!renaming}
+      onDragStart={(e) => startFileDrag(e, file.id)}
+      onDragEnd={endFileDrag}
+      onClick={activate}
+      className={cn(
+        "group relative flex flex-col overflow-hidden rounded-2xl border bg-surface/80 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-gold/5",
+        selected ? "border-gold/70 ring-2 ring-gold/40" : "border-line hover:border-gold/40",
+        openable || (selecting && onToggle) ? "cursor-pointer" : "cursor-default",
+      )}
+    >
+      <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-raised">
+        <div className="h-full w-full transition-transform duration-500 group-hover:scale-105">
+          <Thumb file={file} fit="cover" className="h-full w-full" />
+        </div>
+        <div className={cn("pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-black/25", selected && "bg-gold/10")} />
+        <div className="absolute left-3 top-3 flex items-center gap-1.5">
+          {onToggle && (
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-black/50 backdrop-blur-md" onClick={stopClick}>
+              <SelectBox file={file} selected={selected} onToggle={onToggle} />
+            </span>
+          )}
+          <TypeBadge mime={file.mime_type} />
+        </div>
+        <div className="absolute right-3 top-3" onClick={stopClick}>
+          <FileMenu
+            file={file}
+            onRename={() => setRenaming(true)}
+            onOpenDetail={onOpen}
+            triggerClassName="h-8 w-8 rounded-lg bg-black/50 text-white backdrop-blur-md hover:bg-black/70"
+          />
+        </div>
+        {folderName && (
+          <span className="pointer-events-none absolute bottom-2.5 left-3 inline-flex max-w-[75%] items-center gap-1 text-[11px] font-medium text-white/90">
+            <Folder className="h-3 w-3 shrink-0" />
+            <span className="truncate font-khmer">{folderName}</span>
+          </span>
+        )}
+        {pages && (
+          <span className="pointer-events-none absolute bottom-2.5 right-3 rounded-md bg-black/55 px-1.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm">{pages}</span>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col p-4">
+        {renaming ? (
+          <div onClick={stopClick}>
+            <RenameInput file={file} onDone={() => setRenaming(false)} />
+          </div>
+        ) : (
+          <h3 title={file.name} className="line-clamp-2 break-words font-khmer text-sm font-semibold leading-snug text-foreground transition-colors [overflow-wrap:anywhere] group-hover:text-amber-700 dark:group-hover:text-gold">
+            {file.name}
+          </h3>
+        )}
+
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+          <span>{relativeTime(file.updated_at, locale)}</span>
+          {file.status === "ready" && (
+            <>
+              <span className="text-line-strong">·</span>
+              <span>{fmt(t.files.wordsCount, { n: file.word_count })}</span>
+            </>
+          )}
+          <span className="text-line-strong">·</span>
+          <span>{formatBytes(file.size_bytes)}</span>
+        </div>
+
+        <div className="mt-2.5 flex items-center justify-between gap-2">
+          <StatusChip file={file} />
+          {file.status === "failed" && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                void actions.retry();
+              }}
+              className="inline-flex items-center gap-1 rounded-md border border-rose-500/40 px-1.5 py-0.5 text-[10px] font-medium text-rose-600 dark:text-rose-300 hover:bg-rose-500/10 cursor-pointer"
+            >
+              <RefreshCw className="h-3 w-3" /> {t.files.retry}
+            </button>
+          )}
+        </div>
+        {file.status === "processing" && <ProgressBar file={file} />}
+
+        <div className="mt-auto flex items-center gap-2 pt-3">
+          <button
+            type="button"
+            disabled={!openable}
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpen(file);
+            }}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line-strong bg-raised/50 px-3 py-1.5 text-xs font-medium text-foreground transition-all hover:border-gold/50 hover:bg-gold/10 hover:text-amber-700 dark:hover:text-gold disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Open <ArrowRight className="h-3 w-3" />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              attachToChat(file);
+            }}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gold/40 bg-gold/10 px-3 py-1.5 text-xs font-medium text-amber-800 transition-all hover:bg-gold/20 dark:text-gold"
+          >
+            <Sparkles className="h-3 w-3" />
+            Ask AI
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 function FilesHome({ folders, loading }: { folders: WorkspaceFolder[]; loading: boolean }) {
   const { t, locale } = useTranslation();
-  const { data: allFiles, refetch } = useListAllFilesQuery();
+  const { data: allFiles, isLoading: filesLoading, refetch } = useListAllFilesQuery();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [createFolder, { isLoading: saving }] = useCreateFolderMutation();
   const [renameFolder] = useRenameFolderMutation();
   const [deleteFolder] = useDeleteFolderMutation();
   const [uploadFile] = useUploadFileMutation();
+  const [updateFile] = useUpdateFileMutation();
+  const { openTemplates, gallery } = useNewDocument(() => ensureFolderId());
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState("");
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [menuId, setMenuId] = useState<string | null>(null);
 
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<FilterKey>("all");
+  const [page, setPage] = useState(0);
+
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState<string[]>([]);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const files = useMemo(() => allFiles ?? [], [allFiles]);
-  const stats = useMemo(
-    () => ({
-      total: files.length,
-      folders: folders.length,
-      transcribed: files.filter((f) => f.status === "ready").length,
-      processing: files.filter((f) => f.status === "processing").length,
-    }),
-    [files, folders],
-  );
+  const folderNames = useMemo(() => new Map(folders.map((f) => [f.id, f.name])), [folders]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return files
+      .filter((f) => matchesFilter(f, filter))
+      .filter((f) => !q || `${f.name} ${folderNames.get(f.folder_id) ?? ""}`.toLowerCase().includes(q))
+      .sort((a, b) => b.updated_at - a.updated_at);
+  }, [files, filter, query, folderNames]);
+
+  const featured = filtered[0] ?? null;
+  const recent = filtered.slice(1);
+  const pages = Math.max(1, Math.ceil(recent.length / HOME_PAGE_SIZE));
+  const currentPage = Math.min(page, pages - 1);
+  const shown = recent.slice(currentPage * HOME_PAGE_SIZE, (currentPage + 1) * HOME_PAGE_SIZE);
 
   // Refresh the home list while any document is still transcribing.
-  const anyProcessing = stats.processing > 0;
+  const anyProcessing = files.some((f) => f.status === "processing");
   useEffect(() => {
     if (!anyProcessing) return;
     const timer = window.setInterval(() => void refetch(), 2500);
     return () => window.clearInterval(timer);
   }, [anyProcessing, refetch]);
+
+  const openFile = useCallback((f: WorkspaceFile) => navigate({ name: "edit", fileId: f.id }), []);
+  const openCreate = () => {
+    setName("");
+    setCreating(true);
+  };
+  const clearFilters = () => {
+    setQuery("");
+    setFilter("all");
+    setPage(0);
+  };
 
   const saveName = async (folder: WorkspaceFolder) => {
     const trimmed = editingName.trim();
@@ -568,6 +1208,7 @@ function FilesHome({ folders, loading }: { folders: WorkspaceFolder[]; loading: 
     try {
       await deleteFolder(id).unwrap();
       setConfirmId(null);
+      void refetch();
     } catch (err) {
       toast.error(apiErrorMessage(err, t.files.failed));
     }
@@ -626,41 +1267,31 @@ function FilesHome({ folders, loading }: { folders: WorkspaceFolder[]; loading: 
     void refetch();
   };
 
+  const moveToFolder = async (fileId: string, folderId: string) => {
+    const file = files.find((f) => f.id === fileId);
+    if (!file || file.folder_id === folderId) return;
+    try {
+      await updateFile({ id: fileId, folder_id: folderId }).unwrap();
+      toast.success(`Moved to ${folderNames.get(folderId) ?? "folder"}`);
+    } catch (err) {
+      toast.error(apiErrorMessage(err, t.files.failed));
+    }
+  };
+
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
     setDragging(false);
     if (e.dataTransfer.files.length) void uploadAll(e.dataTransfer.files);
   };
 
-  const createButton = (
-    <button
-      type="button"
-      onClick={() => {
-        setName("");
-        setCreating(true);
-      }}
-      className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 font-khmer text-sm font-semibold text-stone-900 dark:text-[#F5F3EA] transition-colors hover:border-[#DFB646]/50 hover:text-amber-700 dark:hover:text-[#DFB646] cursor-pointer whitespace-nowrap"
-    >
-      <Plus className="h-4 w-4" />
-      {t.files.newFolder}
-    </button>
-  );
-  const uploadButton = (
-    <button
-      type="button"
-      onClick={() => fileInput.current?.click()}
-      className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#DFB646] px-4 font-khmer text-sm font-bold text-[#1b1205] transition hover:brightness-110 cursor-pointer whitespace-nowrap"
-    >
-      <Upload className="h-4 w-4" />
-      {t.files.upload}
-    </button>
-  );
+  const hasFiles = files.length > 0;
 
   return (
     <div
       className="relative min-h-0 flex-1 overflow-y-auto scrollbar-thin"
       data-scroll-root
       onDragOver={(e) => {
+        if (!isOsFileDrag(e)) return;
         e.preventDefault();
         setDragging(true);
       }}
@@ -670,118 +1301,246 @@ function FilesHome({ folders, loading }: { folders: WorkspaceFolder[]; loading: 
       onDrop={onDrop}
     >
       <input ref={fileInput} type="file" multiple accept={ACCEPT} className="hidden" onChange={(e) => e.target.files && uploadAll(e.target.files).then(() => (e.target.value = ""))} />
-      <div className="mx-auto max-w-[1600px] px-6 py-6 lg:px-8">
-        {/* Header */}
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-amber-700 dark:text-[#DFB646]">
+      <div className="mx-auto max-w-[1400px] px-3 pb-12 pt-4 sm:px-5 lg:px-6">
+        {/* ── Top bar: title + search + actions ── */}
+        <header className="flex items-center justify-between gap-3 sm:flex-wrap">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <SidebarToggle />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-amber-700 dark:text-gold">
               <FileText className="h-5 w-5" />
-            </span>
+            </div>
             <div className="min-w-0">
-              <h1 className="font-heading text-xl font-semibold tracking-tight text-stone-900 dark:text-[#F5F3EA] sm:text-2xl">Documents</h1>
-              <p className="mt-0.5 truncate font-khmer text-[13px] text-stone-600 dark:text-[#A3AA9E]">Upload, transcribe with AI, and manage your files in one place.</p>
+              <h1 className="truncate font-heading text-lg font-bold leading-none text-foreground">Documents</h1>
+              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">Upload, transcribe & manage your files</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            {createButton}
-            {uploadButton}
+
+          <div className="ml-auto flex items-center gap-2">
+            <HeaderSearch
+              value={query}
+              onChange={(v) => {
+                setQuery(v);
+                setPage(0);
+              }}
+              placeholder="Search documents..."
+              label="Search documents"
+            />
+            <button
+              type="button"
+              onClick={openCreate}
+              aria-label={t.files.newFolder}
+              title={t.files.newFolder}
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-2.5 font-khmer text-sm font-medium text-muted-foreground transition-colors hover:border-gold/50 hover:text-amber-700 dark:hover:text-gold xl:px-3.5 cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span className="hidden xl:inline">{t.files.newFolder}</span>
+            </button>
+            <NewDocumentButton onClick={openTemplates} />
+            <button
+              type="button"
+              onClick={() => fileInput.current?.click()}
+              aria-label={t.files.upload}
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl bg-gold px-2.5 font-khmer text-sm font-semibold text-black shadow-sm transition-all hover:bg-gold-light hover:shadow-md active:scale-[0.98] sm:px-3.5 cursor-pointer"
+            >
+              <Upload className="h-4 w-4" />
+              <span className="hidden sm:inline">{t.files.upload}</span>
+            </button>
           </div>
         </header>
 
-        {/* Stats */}
-        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-          <StatCard icon={FileText} value={String(stats.total)} label="Total Documents" />
-          <StatCard icon={Folder} value={String(stats.folders)} label="Total Folders" />
-          <StatCard icon={ScanText} value={String(stats.transcribed)} label="Transcribed" tone="success" />
-          <StatCard icon={Loader2} value={String(stats.processing)} label="Processing" tone={stats.processing > 0 ? "gold" : undefined} pulse={stats.processing > 0} />
-        </div>
-
-        {uploading.length > 0 && (
-          <ul className="mt-3 space-y-2">
-            {uploading.map((name, i) => (
-              <li key={`up-${i}-${name}`} className="flex items-center gap-3 rounded-xl border border-line bg-surface/70 px-4 py-2.5">
-                <Loader2 className="h-4 w-4 animate-spin text-amber-700 dark:text-[#DFB646]" />
-                <span className="min-w-0 flex-1 truncate text-sm text-stone-800 dark:text-[#E2E6DA]">{name}</span>
-                <span className="font-khmer text-[12px] text-stone-600 dark:text-[#A3AA9E]">{t.files.uploading}</span>
-              </li>
-            ))}
-          </ul>
+        {/* ── Filter pills ── */}
+        {hasFiles && (
+          <FilterPills
+            files={files}
+            value={filter}
+            onChange={(k) => {
+              setFilter(k);
+              setPage(0);
+            }}
+          />
         )}
 
-        {/* Folders */}
-        <section className="mt-6">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-heading text-base font-semibold text-stone-900 dark:text-[#F5F3EA]">Folders</h2>
-            {folders.length > 0 && <span className="text-xs text-stone-600 dark:text-[#A3AA9E]">{folders.length}</span>}
+        {/* ── Folder chips (small screens; the sidebar column holds them on desktop) ── */}
+        {folders.length > 0 && (
+          <nav className="mt-3 flex gap-2 overflow-x-auto pb-1 scrollbar-none lg:hidden" aria-label="Folders">
+            {folders.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => navigate({ name: "files", folderId: f.id })}
+                className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-line bg-surface/60 py-1.5 pl-1.5 pr-3 transition-colors hover:border-gold/30 hover:bg-surface cursor-pointer"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gold/15 text-amber-800 dark:text-gold">
+                  <Folder className="h-3.5 w-3.5" />
+                </span>
+                <span className="max-w-[10rem] truncate font-khmer text-xs font-medium text-foreground">{f.name}</span>
+                <span className="text-[10px] tabular-nums text-muted-foreground">{f.file_count}</span>
+              </button>
+            ))}
+          </nav>
+        )}
+
+        <UploadingList names={uploading} />
+
+        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(16rem,1fr)]">
+          {/* ── Left column: featured + recent ── */}
+          <div className="min-w-0 space-y-6">
+            {filesLoading ? (
+              <div className="h-[320px] animate-pulse rounded-2xl border border-line bg-surface/80 sm:h-[340px]" />
+            ) : !hasFiles ? (
+              <UploadHero
+                title="Start your document library"
+                subtitle={t.files.subtitle}
+                onUpload={() => fileInput.current?.click()}
+                secondary={[
+                  { label: t.files.newDocument, icon: FilePlus2, onClick: openTemplates },
+                  { label: t.files.newFolder, icon: Plus, onClick: openCreate },
+                ]}
+              />
+            ) : featured ? (
+              <FeaturedDoc key={featured.id} file={featured} folderName={folderNames.get(featured.folder_id)} locale={locale} onOpen={openFile} />
+            ) : (
+              <NoMatches onClear={clearFilters} />
+            )}
+
+            {shown.length > 0 && (
+              <section>
+                <div className="mb-3 flex items-center gap-2">
+                  <h2 className="font-heading text-base font-semibold text-foreground">Recent Documents</h2>
+                  {pages > 1 && <span className="text-[10px] text-muted-foreground">Page {currentPage + 1}/{pages}</span>}
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  {shown.map((f) => (
+                    <DocCard key={f.id} file={f} folderName={folderNames.get(f.folder_id)} locale={locale} onOpen={openFile} />
+                  ))}
+                </div>
+                <div className="mt-4">
+                  <Pager page={currentPage} pages={pages} onPage={setPage} label="Document pages" />
+                </div>
+              </section>
+            )}
           </div>
-          {loading ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="h-20 animate-pulse rounded-xl border border-line bg-surface" />)}</div>
-          ) : folders.length === 0 ? (
+
+          {/* ── Right column: overview + folders + generated (sticky) ── */}
+          <aside className="min-w-0 space-y-4 lg:sticky lg:top-4 lg:self-start">
+            <OverviewCard title="Library" files={files}>
+              <OverviewRow icon={Folder} label="Folders" value={folders.length} iconClass="text-amber-700 dark:text-gold" />
+            </OverviewCard>
+
+            {/* Folders (on small screens the chip row under the filters replaces this) */}
+            <section className={cn(folders.length > 0 && "hidden lg:block")}>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <FolderOpen className="h-4 w-4 text-amber-700 dark:text-gold" aria-hidden="true" />
+                  <h2 className="font-heading text-base font-semibold text-foreground">Folders</h2>
+                  {folders.length > 0 && <span className="text-[10px] text-muted-foreground">{folders.length}</span>}
+                </div>
+                <button
+                  type="button"
+                  onClick={openCreate}
+                  aria-label={t.files.newFolder}
+                  title={t.files.newFolder}
+                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-line-strong bg-surface text-muted-foreground transition-colors hover:border-gold/50 hover:text-amber-700 dark:hover:text-gold cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {loading ? (
+                <div className="space-y-2">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="h-[58px] animate-pulse rounded-xl border border-line bg-surface/60" />
+                  ))}
+                </div>
+              ) : folders.length === 0 ? (
+                <button
+                  type="button"
+                  onClick={openCreate}
+                  className="flex w-full items-center gap-2.5 rounded-xl border border-dashed border-line-strong bg-surface/40 p-3 text-left text-muted-foreground transition-colors hover:border-gold/50 hover:text-amber-700 dark:hover:text-gold cursor-pointer"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gold/15 text-amber-800 dark:text-gold">
+                    <Plus className="h-4 w-4" />
+                  </span>
+                  <span className="font-khmer text-xs">Create your first folder</span>
+                </button>
+              ) : (
+                <ul className="space-y-2">
+                  {folders.map((f) => (
+                    <li key={f.id} className="relative">
+                      <FolderTile
+                        folder={f}
+                        locale={locale}
+                        onDropFile={(fileId) => void moveToFolder(fileId, f.id)}
+                        actions={
+                          <button
+                            type="button"
+                            aria-label={`${t.files.folderActions}: ${f.name}`}
+                            aria-haspopup="menu"
+                            aria-expanded={menuId === f.id}
+                            onClick={() => setMenuId(menuId === f.id ? null : f.id)}
+                            className="mr-1.5 shrink-0 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-gold/10 hover:text-amber-700 dark:hover:text-gold cursor-pointer"
+                          >
+                            <MoreVertical className="h-4 w-4" />
+                          </button>
+                        }
+                      />
+                      <Popover open={menuId === f.id} onClose={() => setMenuId(null)} className="right-0 top-12">
+                        <MenuItem icon={Pencil} onClick={() => { setMenuId(null); setEditingId(f.id); setEditingName(f.name); }}>{t.files.rename}</MenuItem>
+                        <MenuItem icon={Trash2} danger onClick={() => { setMenuId(null); setConfirmId(f.id); }}>{t.files.delete}</MenuItem>
+                      </Popover>
+                      {editingId === f.id && (
+                        <form onSubmit={(e) => { e.preventDefault(); void saveName(f); }} className="mt-2 flex gap-2">
+                          <input
+                            autoFocus
+                            value={editingName}
+                            onChange={(e) => setEditingName(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === "Escape") setEditingId(null); }}
+                            maxLength={120}
+                            aria-label={t.files.rename}
+                            className="min-w-0 flex-1 rounded-lg border border-gold/50 bg-basalt px-2 py-1 text-sm text-foreground focus:outline-none"
+                          />
+                          <button type="submit" disabled={!editingName.trim()} className="rounded-lg bg-gold px-2.5 text-sm font-semibold text-black disabled:opacity-50">{t.files.rename}</button>
+                        </form>
+                      )}
+                      {confirmId === f.id && <ConfirmBar text={t.files.deleteFolderConfirm} yes={t.files.delete} no={t.files.cancel} onYes={() => void removeFolder(f.id)} onNo={() => setConfirmId(null)} />}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {hasFiles && folders.length > 1 && (
+                <p className="mt-2 px-1 text-[10px] text-muted-foreground">Tip: drag a document onto a folder to move it.</p>
+              )}
+            </section>
+
+            {/* Generated documents */}
             <button
               type="button"
-              onClick={() => { setName(""); setCreating(true); }}
-              className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-dashed border-line bg-surface px-6 py-7 text-stone-600 dark:text-[#A3AA9E] transition-colors hover:border-[#DFB646]/50 hover:text-amber-700 dark:hover:text-[#DFB646] cursor-pointer"
+              onClick={() => navigate({ name: "files", folderId: "generated" })}
+              className="group block w-full overflow-hidden rounded-2xl border border-gold/30 bg-gradient-to-br from-gold/15 via-surface/80 to-surface/80 p-4 text-left shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/50 hover:shadow-lg hover:shadow-gold/5 cursor-pointer"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-raised text-amber-700 dark:text-[#DFB646]"><Plus className="h-4 w-4" /></span>
-              <span className="font-khmer text-sm">Create your first folder</span>
-            </button>
-          ) : (
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {folders.map((f) => (
-                <li key={f.id} className="relative rounded-xl border border-line bg-surface transition-colors hover:border-[#DFB646]/40 hover:bg-raised">
-                  <button type="button" onClick={() => navigate({ name: "files", folderId: f.id })} className="group flex w-full items-center gap-3 rounded-xl p-4 pr-12 text-left cursor-pointer">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#DFB646]/30 bg-[#DFB646]/10 text-amber-700 dark:text-[#DFB646]"><Folder className="h-5 w-5" /></span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-khmer text-[15px] font-medium text-stone-900 dark:text-[#F5F3EA] group-hover:text-amber-700 dark:group-hover:text-[#DFB646] transition-colors">{f.name}</span>
-                      <span className="block text-xs text-stone-600 dark:text-[#A3AA9E]">{f.file_count === 1 ? t.files.oneFile : fmt(t.files.filesCount, { n: f.file_count })} · {formatConversationDate(toIso(f.updated_at), locale)}</span>
-                    </span>
-                  </button>
-                  <button type="button" aria-label={`${t.files.folderActions}: ${f.name}`} aria-haspopup="menu" aria-expanded={menuId === f.id} onClick={() => setMenuId(menuId === f.id ? null : f.id)} className="absolute right-3 top-5 rounded-lg p-1.5 text-stone-600 dark:text-[#A3AA9E] hover:bg-[#DFB646]/10 hover:text-amber-700 dark:hover:text-[#DFB646] cursor-pointer"><MoreVertical className="h-5 w-5" /></button>
-                  <Popover open={menuId === f.id} onClose={() => setMenuId(null)} className="right-2 top-12">
-                    <MenuItem icon={Pencil} onClick={() => { setMenuId(null); setEditingId(f.id); setEditingName(f.name); }}>Rename</MenuItem>
-                    <MenuItem icon={Trash2} danger onClick={() => { setMenuId(null); setConfirmId(f.id); }}>Delete</MenuItem>
-                  </Popover>
-                  {editingId === f.id && <form onSubmit={(e) => { e.preventDefault(); void saveName(f); }} className="flex gap-2 px-3 pb-3"><input autoFocus value={editingName} onChange={(e) => setEditingName(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") setEditingId(null); }} maxLength={120} aria-label={t.files.rename} className="min-w-0 flex-1 rounded-lg border border-[#DFB646]/50 bg-basalt px-2 py-1 text-sm text-stone-900 dark:text-[#F5F3EA] focus:outline-none" /><button type="submit" disabled={!editingName.trim()} className="rounded-lg bg-[#DFB646] px-2 text-sm text-black disabled:opacity-50">{t.files.rename}</button></form>}
-                  {confirmId === f.id && <div className="px-3 pb-2"><ConfirmBar text={t.files.deleteFolderConfirm} yes={t.files.delete} no={t.files.cancel} onYes={() => void removeFolder(f.id)} onNo={() => setConfirmId(null)} /></div>}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        {/* Generated Documents shortcut */}
-        <section className="mt-6">
-          <button
-            type="button"
-            onClick={() => navigate({ name: "files", folderId: "generated" })}
-            className="group flex w-full items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4 text-left transition-colors hover:border-[#DFB646]/50 hover:bg-raised cursor-pointer"
-          >
-            <div className="flex min-w-0 items-center gap-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#DFB646]/30 bg-[#DFB646]/10 text-amber-700 dark:text-[#DFB646]">
-                <Sparkles className="h-5 w-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="font-heading text-[15px] font-semibold text-stone-900 dark:text-[#F5F3EA] group-hover:text-amber-700 dark:group-hover:text-[#DFB646] transition-colors">
+              <span className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold/20 text-amber-800 dark:text-gold">
+                  <Sparkles className="h-4 w-4" />
+                </span>
+                <span className="min-w-0 font-heading text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-amber-700 dark:group-hover:text-gold">
                   {t.files.genDocs.title}
-                </p>
-                <p className="mt-0.5 truncate font-khmer text-xs text-stone-600 dark:text-[#A3AA9E]">
-                  {t.files.genDocs.subtitle}
-                </p>
-              </div>
-            </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-stone-600 dark:text-[#A3AA9E] transition-transform group-hover:translate-x-0.5 group-hover:text-amber-700 dark:group-hover:text-[#DFB646]" />
-          </button>
-        </section>
+                </span>
+              </span>
+              <span className="mt-2 line-clamp-2 block font-khmer text-[11px] leading-relaxed text-muted-foreground">{t.files.genDocs.subtitle}</span>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-gold">
+                Open <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </button>
+          </aside>
+        </div>
 
-
+        {/* ── Footer ── */}
+        <p className="mt-8 text-center font-khmer text-[10px] text-muted-foreground">
+          Drop files anywhere on this page to upload · {t.files.acceptedTypes}
+        </p>
       </div>
 
-      {dragging && (
-        <div className="pointer-events-none absolute inset-2 z-10 flex items-center justify-center rounded-2xl border-2 border-dashed border-[#DFB646] bg-basalt/80">
-          <span className="font-khmer text-lg font-semibold text-amber-700 dark:text-[#DFB646]">{t.files.dropHere}</span>
-        </div>
-      )}
-
+      {dragging && <DropOverlay />}
 
       {creating && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in select-none">
@@ -794,10 +1553,10 @@ function FilesHome({ folders, loading }: { folders: WorkspaceFolder[]; loading: 
             className="relative z-10 w-full max-w-sm rounded-2xl border-2 border-line-strong bg-surface p-5 shadow-2xl animate-scale-in"
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#DFB646]/30 bg-[#DFB646]/10 text-amber-700 dark:text-[#DFB646]"><Folder className="h-5 w-5" /></span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold/15 text-amber-700 dark:text-gold"><Folder className="h-5 w-5" /></span>
               <div>
-                <h2 className="font-heading text-base font-semibold text-stone-900 dark:text-[#F5F3EA]">New Folder</h2>
-                <p className="font-khmer text-[12px] text-stone-600 dark:text-[#A3AA9E]">Give your folder a name.</p>
+                <h2 className="font-heading text-base font-semibold text-foreground">New Folder</h2>
+                <p className="font-khmer text-[12px] text-muted-foreground">Give your folder a name.</p>
               </div>
             </div>
             <input
@@ -808,15 +1567,59 @@ function FilesHome({ folders, loading }: { folders: WorkspaceFolder[]; loading: 
               maxLength={120}
               placeholder={t.files.folderNamePlaceholder}
               aria-label={t.files.folderNamePlaceholder}
-              className="mt-4 w-full rounded-lg border border-line-strong bg-basalt px-3 py-2 text-sm text-stone-900 dark:text-[#F5F3EA] placeholder:text-stone-500 dark:placeholder:text-[#7E887A] focus:border-[#DFB646]/70 focus:outline-none"
+              className="mt-4 w-full rounded-lg border border-line-strong bg-basalt px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-gold/70 focus:outline-none"
             />
             <div className="mt-4 flex items-center justify-end gap-2">
-              <button type="button" onClick={() => { setCreating(false); setName(""); }} className="rounded-lg px-3 py-1.5 text-[13px] text-stone-600 dark:text-[#A3AA9E] hover:text-stone-900 dark:hover:text-[#E2E6DA] cursor-pointer">{t.files.cancel}</button>
-              <button type="submit" disabled={saving || !name.trim()} className="inline-flex items-center gap-1.5 rounded-lg bg-[#DFB646] px-3.5 py-1.5 text-[13px] font-semibold text-black disabled:opacity-50 cursor-pointer">{saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}{t.files.create}</button>
+              <button type="button" onClick={() => { setCreating(false); setName(""); }} className="rounded-lg px-3 py-1.5 text-[13px] text-muted-foreground hover:text-foreground cursor-pointer">{t.files.cancel}</button>
+              <button type="submit" disabled={saving || !name.trim()} className="inline-flex items-center gap-1.5 rounded-lg bg-gold px-3.5 py-1.5 text-[13px] font-semibold text-black disabled:opacity-50 cursor-pointer">{saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}{t.files.create}</button>
             </div>
           </form>
         </div>
       )}
+      {gallery}
+    </div>
+  );
+}
+
+/** Only files dragged in from the OS start an upload; dragged cards are moves. */
+function isOsFileDrag(e: DragEvent): boolean {
+  return Array.from(e.dataTransfer.types).includes("Files");
+}
+
+function DropOverlay() {
+  const { t } = useTranslation();
+  return (
+    <div className="pointer-events-none absolute inset-2 z-10 flex items-center justify-center rounded-2xl border-2 border-dashed border-gold bg-basalt/80">
+      <span className="font-khmer text-lg font-semibold text-amber-700 dark:text-gold">{t.files.dropHere}</span>
+    </div>
+  );
+}
+
+function UploadingList({ names }: { names: string[] }) {
+  const { t } = useTranslation();
+  if (names.length === 0) return null;
+  return (
+    <ul className="mt-3 space-y-2">
+      {names.map((upName, i) => (
+        <li key={`up-${i}-${upName}`} className="flex items-center gap-3 rounded-xl border border-gold/30 bg-surface/80 px-4 py-2.5">
+          <Loader2 className="h-4 w-4 animate-spin text-amber-700 dark:text-gold" />
+          <span className="min-w-0 flex-1 truncate text-sm text-foreground">{upName}</span>
+          <span className="font-khmer text-[12px] text-muted-foreground">{t.files.uploading}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function NoMatches({ onClear }: { onClear: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong py-16 text-center">
+      <FileText className="h-8 w-8 text-muted-foreground/50" />
+      <p className="mt-3 text-sm text-muted-foreground">No documents match your filters.</p>
+      <button type="button" onClick={onClear} className="mt-2 text-sm font-medium text-amber-700 underline underline-offset-2 dark:text-gold cursor-pointer">
+        {t.files.genDocs.clearFilters}
+      </button>
     </div>
   );
 }
@@ -1022,25 +1825,31 @@ function GeneratedFiles() {
 
 /* ───────────────────────── Files in a folder ───────────────────────── */
 
+const PAGE_SIZES = [12, 24, 48];
+
 function FolderFiles({ folder }: { folder: WorkspaceFolder }) {
   const { t, locale } = useTranslation();
+  const { openTemplates, gallery } = useNewDocument(async () => folder.id);
   const [polling, setPolling] = useState(0);
   const { data: files, isLoading } = useListFilesQuery(folder.id, { pollingInterval: polling });
+  const { data: folders = [] } = useListFoldersQuery();
   const [uploadFile] = useUploadFileMutation();
   const [deleteFolder] = useDeleteFolderMutation();
   const [renameFolder] = useRenameFolderMutation();
   const [deleteFile] = useDeleteFileMutation();
+  const [updateFile] = useUpdateFileMutation();
 
-  const [view, setView] = usePref<ViewMode>("view", "list");
+  const [view, setView] = usePref<ViewMode>("view", "grid");
   const [sort, setSortPref] = usePref<SortKey>("sort", "newest");
-  const [perPage, setPerPagePref] = usePref<number>("perPage", 10);
+  const [storedPageSize, setPageSizePref] = usePref<number>("pageSize", PAGE_SIZES[0]);
+  const pageSize = PAGE_SIZES.includes(storedPageSize) ? storedPageSize : PAGE_SIZES[0];
   const [filter, setFilterState] = useState<FilterKey>("all");
   const [query, setQueryState] = useState("");
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [uploading, setUploading] = useState<string[]>([]);
   const [dragging, setDragging] = useState(false);
-  const [menu, setMenu] = useState<"upload" | "folder" | "sort" | "filter" | null>(null);
+  const [menu, setMenu] = useState<"upload" | "folder" | "sort" | null>(null);
   const [confirm, setConfirm] = useState<"folder" | "selection" | null>(null);
   const [renaming, setRenaming] = useState(false);
   const [folderName, setFolderName] = useState(folder.name);
@@ -1056,7 +1865,7 @@ function FolderFiles({ folder }: { folder: WorkspaceFolder }) {
   const setQuery = (v: string) => (setQueryState(v), setPage(0));
   const setFilter = (v: FilterKey) => (setFilterState(v), setPage(0));
   const setSort = (v: SortKey) => (setSortPref(v), setPage(0));
-  const setPerPage = (v: number) => (setPerPagePref(v), setPage(0));
+  const setPageSize = (v: number) => (setPageSizePref(v), setPage(0));
 
   useEffect(() => {
     dirInput.current?.setAttribute("webkitdirectory", "");
@@ -1070,13 +1879,7 @@ function FolderFiles({ folder }: { folder: WorkspaceFolder }) {
   const all = useMemo(() => files ?? [], [files]);
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = all.filter((f) => {
-      if (q && !f.name.toLowerCase().includes(q)) return false;
-      if (filter === "ready" || filter === "processing" || filter === "failed") return f.status === filter;
-      if (filter === "images") return f.mime_type !== "application/pdf";
-      if (filter === "pdfs") return f.mime_type === "application/pdf";
-      return true;
-    });
+    const list = all.filter((f) => (!q || f.name.toLowerCase().includes(q)) && matchesFilter(f, filter));
     const byName = (a: WorkspaceFile, b: WorkspaceFile) => a.name.localeCompare(b.name, undefined, { numeric: true });
     const cmp: Record<SortKey, (a: WorkspaceFile, b: WorkspaceFile) => number> = {
       "name-asc": byName,
@@ -1088,12 +1891,13 @@ function FolderFiles({ folder }: { folder: WorkspaceFolder }) {
     return [...list].sort(cmp[sort] ?? cmp.newest);
   }, [all, query, filter, sort]);
 
-  const pageCount = Math.max(1, Math.ceil(visible.length / perPage));
+  const pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
   const safePage = Math.min(page, pageCount - 1);
-  const shown = visible.slice(safePage * perPage, safePage * perPage + perPage);
+  const shown = visible.slice(safePage * pageSize, safePage * pageSize + pageSize);
 
   const totalSize = all.reduce((n, f) => n + f.size_bytes, 0);
   const lastUpdated = all.reduce((n, f) => Math.max(n, f.updated_at), 0);
+  const otherFolders = folders.filter((f) => f.id !== folder.id);
 
   const toggle = (id: string) =>
     setSelected((s) => {
@@ -1168,6 +1972,22 @@ function FolderFiles({ folder }: { folder: WorkspaceFolder }) {
     setSelected(new Set());
   };
 
+  // Dragging one of several selected cards onto a folder moves the whole selection.
+  const moveToFolder = async (fileId: string, target: WorkspaceFolder) => {
+    const ids = selected.has(fileId) ? [...selected] : [fileId];
+    try {
+      await Promise.all(ids.map((id) => updateFile({ id, folder_id: target.id }).unwrap()));
+      toast.success(ids.length === 1 ? `Moved to ${target.name}` : `Moved ${ids.length} files to ${target.name}`);
+      setSelected((s) => {
+        const next = new Set(s);
+        for (const id of ids) next.delete(id);
+        return next;
+      });
+    } catch (err) {
+      toast.error(apiErrorMessage(err, t.files.failed));
+    }
+  };
+
   const saveFolderName = async () => {
     setRenaming(false);
     const trimmed = folderName.trim();
@@ -1187,21 +2007,19 @@ function FolderFiles({ folder }: { folder: WorkspaceFolder }) {
     oldest: t.files.sortOldest,
     size: t.files.sortSize,
   };
-  const filterLabels: Record<FilterKey, string> = {
-    all: t.files.filterAll,
-    ready: t.files.filterReady,
-    processing: t.files.filterProcessing,
-    failed: t.files.filterFailed,
-    images: t.files.filterImages,
-    pdfs: t.files.filterPdfs,
-  };
   const empty = !isLoading && all.length === 0 && uploading.length === 0;
   const closeMenu = () => setMenu(null);
+  const summary = [
+    folder.file_count === 1 ? t.files.oneFile : fmt(t.files.filesCount, { n: folder.file_count }),
+    formatBytes(totalSize),
+    lastUpdated ? `Updated ${relativeTime(lastUpdated, locale)}` : null,
+  ].filter(Boolean).join(" · ");
 
   return (
     <div
       className="relative flex min-h-0 flex-1 flex-col"
       onDragOver={(e) => {
+        if (!isOsFileDrag(e)) return;
         e.preventDefault();
         setDragging(true);
       }}
@@ -1214,167 +2032,247 @@ function FolderFiles({ folder }: { folder: WorkspaceFolder }) {
       <input ref={dirInput} type="file" multiple className="hidden" onChange={(e) => e.target.files && uploadAll(e.target.files, true).then(() => (e.target.value = ""))} />
 
       <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin" data-scroll-root>
-        <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1400px] px-3 pb-12 pt-4 sm:px-5 lg:px-6">
           <Breadcrumb folder={folder} />
-          {/* ── Folder header ── */}
-          <header className="relative pb-4">
-            <div className="relative flex flex-wrap items-start gap-3">
-              <FolderOpen className="mt-0.5 h-9 w-9 shrink-0 text-amber-700 dark:text-[#DFB646]" aria-hidden="true" />
-              <div className="min-w-[11rem] flex-1">
-                {renaming ? (
-                  <input autoFocus value={folderName} onChange={(e) => setFolderName(e.target.value)} onBlur={saveFolderName} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { setFolderName(folder.name); setRenaming(false); } }} maxLength={120} aria-label={t.files.rename} className="w-full max-w-md rounded-lg border border-[#DFB646]/60 bg-surface px-2.5 py-1 font-heading text-xl text-stone-900 dark:text-[#F5F3EA] focus:outline-none" />
-                ) : (
-                  <h1 className="truncate font-heading text-2xl font-semibold text-stone-900 dark:text-[#F5F3EA]">{folder.name}</h1>
-                )}
-                <p className="font-khmer text-[13px] text-stone-600 dark:text-[#A3AA9E]">{folder.file_count === 1 ? t.files.oneFile : fmt(t.files.filesCount, { n: folder.file_count })}</p>
-              </div>
 
+          {/* ── Folder header: name + summary, search + actions ── */}
+          <header className="flex items-center justify-between gap-3 sm:flex-wrap">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-amber-700 dark:text-gold">
+                <FolderOpen className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                {renaming ? (
+                  <input autoFocus value={folderName} onChange={(e) => setFolderName(e.target.value)} onBlur={saveFolderName} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { setFolderName(folder.name); setRenaming(false); } }} maxLength={120} aria-label={t.files.rename} className="w-full max-w-md rounded-lg border border-gold/60 bg-surface px-2.5 py-1 font-khmer text-lg text-foreground focus:outline-none" />
+                ) : (
+                  <h1 title={folder.name} className="truncate font-khmer text-xl font-bold leading-tight text-foreground sm:text-2xl">{folder.name}</h1>
+                )}
+                <p className="mt-0.5 truncate font-khmer text-[11px] text-muted-foreground">{summary}</p>
+              </div>
+            </div>
+
+            <div className="ml-auto flex items-center gap-2">
+              {!empty && <HeaderSearch value={query} onChange={setQuery} placeholder={t.files.searchPlaceholder} label={t.files.searchPlaceholder} />}
+              <NewDocumentButton onClick={openTemplates} />
               <div className="relative flex shrink-0">
-                <button type="button" onClick={() => fileInput.current?.click()} className="inline-flex items-center gap-2 rounded-l-xl bg-[#DFB646] px-4 py-2.5 font-khmer text-sm font-semibold text-black hover:brightness-110 transition cursor-pointer">
-                  <Upload className="h-4 w-4" />{t.files.upload}
+                <button
+                  type="button"
+                  onClick={() => fileInput.current?.click()}
+                  aria-label={t.files.upload}
+                  className="inline-flex h-9 items-center gap-2 rounded-l-xl bg-gold px-2.5 font-khmer text-sm font-semibold text-black shadow-sm transition-all hover:bg-gold-light sm:px-3.5 cursor-pointer"
+                >
+                  <Upload className="h-4 w-4" />
+                  <span className="hidden sm:inline">{t.files.upload}</span>
                 </button>
-                <button type="button" onClick={() => setMenu(menu === "upload" ? null : "upload")} aria-expanded={menu === "upload"} aria-haspopup="menu" aria-label={t.files.uploadFolder} className="rounded-r-xl border-l border-black/20 bg-[#DFB646] px-2 text-black hover:brightness-110 cursor-pointer"><ChevronDown className="h-4 w-4" /></button>
+                <button
+                  type="button"
+                  onClick={() => setMenu(menu === "upload" ? null : "upload")}
+                  aria-expanded={menu === "upload"}
+                  aria-haspopup="menu"
+                  aria-label={t.files.uploadFolder}
+                  className="flex h-9 items-center rounded-r-xl border-l border-black/15 bg-gold px-1.5 text-black shadow-sm transition-all hover:bg-gold-light cursor-pointer"
+                >
+                  <ChevronDown className="h-4 w-4" />
+                </button>
                 <Popover open={menu === "upload"} onClose={closeMenu} className="right-0 top-full">
                   <MenuItem icon={Upload} onClick={() => (closeMenu(), fileInput.current?.click())}>{t.files.upload}</MenuItem>
                   <MenuItem icon={FolderUp} onClick={() => (closeMenu(), dirInput.current?.click())}>{t.files.uploadFolder}</MenuItem>
                 </Popover>
               </div>
               <div className="relative">
-                <button type="button" onClick={() => setMenu(menu === "folder" ? null : "folder")} aria-expanded={menu === "folder"} aria-haspopup="menu" aria-label={t.files.folderActions} title={t.files.folderActions} className="flex h-10 w-10 items-center justify-center rounded-xl border border-line-strong bg-surface/80 text-stone-700 dark:text-[#C7CEBF] hover:text-amber-700 dark:hover:text-[#DFB646] cursor-pointer"><MoreVertical className="h-4 w-4" /></button>
+                <button
+                  type="button"
+                  onClick={() => setMenu(menu === "folder" ? null : "folder")}
+                  aria-expanded={menu === "folder"}
+                  aria-haspopup="menu"
+                  aria-label={t.files.folderActions}
+                  title={t.files.folderActions}
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-line-strong bg-surface text-muted-foreground transition-colors hover:border-gold/50 hover:text-amber-700 dark:hover:text-gold cursor-pointer"
+                >
+                  <MoreVertical className="h-4 w-4" />
+                </button>
                 <Popover open={menu === "folder"} onClose={closeMenu} className="right-0 top-full">
                   <MenuItem icon={Pencil} onClick={() => (closeMenu(), setRenaming(true))}>{t.files.rename}</MenuItem>
                   <MenuItem icon={Trash2} danger onClick={() => (closeMenu(), setConfirm("folder"))}>{t.files.delete}</MenuItem>
                 </Popover>
               </div>
             </div>
-
-            {confirm === "folder" && <ConfirmBar text={t.files.deleteFolderConfirm} yes={t.files.delete} no={t.files.cancel} onYes={removeFolder} onNo={() => setConfirm(null)} />}
-
-            {!empty && (
-              <div className="mt-4 grid max-w-3xl grid-cols-3 gap-2 sm:gap-3">
-                <StatCard icon={FileImage} value={String(all.length)} label={all.length === 1 && t.files.statFiles === "Files" ? "File" : t.files.statFiles} />
-                <StatCard icon={HardDrive} value={formatBytes(totalSize)} label={t.files.statSize} />
-                <StatCard icon={CalendarDays} value={lastUpdated ? formatConversationDate(toIso(lastUpdated), locale) : "–"} label={t.files.statUpdated} />
-              </div>
-            )}
           </header>
 
-          <div className="pb-4">
-            {empty ? (
-              <button type="button" onClick={() => fileInput.current?.click()} className="group flex w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-line-strong bg-surface/40 px-6 py-16 text-center transition-colors hover:border-[#DFB646]/60 hover:bg-surface cursor-pointer">
-                <span className="flex h-14 w-14 items-center justify-center rounded-xl border border-[#DFB646]/30 bg-[#DFB646]/10 text-amber-700 dark:text-[#DFB646] transition-transform group-hover:scale-105"><Upload className="h-7 w-7" aria-hidden="true" /></span>
-                <span className="font-khmer text-[15px] font-medium text-stone-800 dark:text-[#E2E6DA]">{t.files.emptyFolder}</span>
-                <span className="text-[13px] text-stone-500 dark:text-[#7E887A]">{t.files.acceptedTypes}</span>
-              </button>
-            ) : (
-              <>
-                {/* ── Toolbar ── */}
-                <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface/60 p-2">
-                  <label className="relative flex h-9 w-9 items-center justify-center rounded-lg hover:bg-raised cursor-pointer" title={t.files.selectAll}>
-                    <input type="checkbox" checked={allShownSelected} onChange={toggleAll} aria-label={t.files.selectAll} className="sr-only" />
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "flex h-4 w-4 items-center justify-center rounded border transition-colors",
-                        allShownSelected
-                          ? "border-[#DFB646] bg-[#DFB646] text-[#111510]"
-                          : "border-line-strong bg-basalt hover:border-[#DFB646]/70",
-                      )}
-                    >
-                      {allShownSelected && <Check className="h-3 w-3 stroke-[3]" />}
-                    </span>
-                  </label>
-                  <div className="flex rounded-lg border border-line bg-basalt/70 dark:bg-[#111510]/40 p-0.5">
-                    {([["grid", LayoutGrid, t.files.viewGrid], ["list", List, t.files.viewList]] as const).map(([id, Icon, label]) => (
-                      <button key={id} type="button" aria-pressed={view === id} aria-label={label} title={label} onClick={() => setView(id)} className={cn("flex h-8 w-9 items-center justify-center rounded-md transition-colors cursor-pointer", view === id ? "bg-[#DFB646]/20 text-amber-700 dark:text-[#DFB646]" : "text-stone-600 dark:text-[#A3AA9E] hover:text-stone-900 dark:hover:text-[#F5F3EA]")}><Icon className="h-4 w-4" /></button>
-                    ))}
-                  </div>
-                  <div className="relative min-w-[10rem] flex-1">
-                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500 dark:text-[#7E887A]" aria-hidden="true" />
-                    <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.files.searchPlaceholder} aria-label={t.files.searchPlaceholder} className="h-9 w-full rounded-lg border border-line bg-basalt/70 dark:bg-[#111510]/40 pl-8 pr-3 text-base sm:text-sm text-stone-900 dark:text-[#F5F3EA] placeholder:font-khmer placeholder:text-stone-500 dark:placeholder:text-[#7E887A] focus:border-[#DFB646]/60 focus:outline-none" />
-                  </div>
+          {confirm === "folder" && <ConfirmBar text={t.files.deleteFolderConfirm} yes={t.files.delete} no={t.files.cancel} onYes={removeFolder} onNo={() => setConfirm(null)} />}
 
-                  <div className="relative">
-                    <button type="button" onClick={() => setMenu(menu === "sort" ? null : "sort")} aria-expanded={menu === "sort"} aria-haspopup="menu" className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-basalt/70 dark:bg-[#111510]/40 px-3 font-khmer text-[13px] text-stone-800 dark:text-[#E2E6DA] hover:border-[#DFB646]/50 cursor-pointer">
-                      <ArrowDownUp className="h-4 w-4 text-stone-600 dark:text-[#A3AA9E]" aria-hidden="true" /><span className="hidden sm:inline">{t.files.sortBy}:</span> {sortLabels[sort] ?? sortLabels.newest}<ChevronDown className="h-3.5 w-3.5 text-stone-600 dark:text-[#A3AA9E]" aria-hidden="true" />
-                    </button>
-                    <Popover open={menu === "sort"} onClose={closeMenu} className="right-0 top-full">
-                      {(Object.keys(sortLabels) as SortKey[]).map((k) => <MenuItem key={k} icon={sort === k ? Check : ArrowDownUp} onClick={() => (setSort(k), closeMenu())}>{sortLabels[k]}</MenuItem>)}
-                    </Popover>
-                  </div>
-                  <div className="relative">
-                    <button type="button" onClick={() => setMenu(menu === "filter" ? null : "filter")} aria-expanded={menu === "filter"} aria-haspopup="menu" className={cn("inline-flex h-9 items-center gap-2 rounded-lg border px-3 font-khmer text-[13px] cursor-pointer", filter === "all" ? "border-line bg-basalt/70 dark:bg-[#111510]/40 text-stone-800 dark:text-[#E2E6DA] hover:border-[#DFB646]/50" : "border-[#DFB646]/60 bg-[#DFB646]/10 text-amber-700 dark:text-[#DFB646]")}>
-                      <Filter className="h-4 w-4" aria-hidden="true" />{filter === "all" ? t.files.filter : filterLabels[filter]}
-                    </button>
-                    <Popover open={menu === "filter"} onClose={closeMenu} className="right-0 top-full">
-                      {(Object.keys(filterLabels) as FilterKey[]).map((k) => <MenuItem key={k} icon={filter === k ? Check : Filter} onClick={() => (setFilter(k), closeMenu())}>{filterLabels[k]}</MenuItem>)}
-                    </Popover>
-                  </div>
+          {!empty && all.length > 0 && <FilterPills files={all} value={filter} onChange={setFilter} />}
+
+          <UploadingList names={uploading} />
+
+          <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(16rem,1fr)]">
+            {/* ── Left column: the folder's documents ── */}
+            <div className="min-w-0">
+              {isLoading ? (
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="h-72 animate-pulse rounded-2xl border border-line bg-surface/80" />
+                  ))}
                 </div>
+              ) : empty ? (
+                <UploadHero
+                  title="This folder is empty"
+                  subtitle={t.files.emptyFolder}
+                  onUpload={() => fileInput.current?.click()}
+                  secondary={[
+                    { label: t.files.newDocument, icon: FilePlus2, onClick: openTemplates },
+                    { label: t.files.uploadFolder, icon: FolderUp, onClick: () => dirInput.current?.click() },
+                  ]}
+                />
+              ) : (
+                <section>
+                  {/* Section bar: select all + count on the left, sort + view on the right */}
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <label className="flex h-8 w-8 items-center justify-center rounded-lg border border-line-strong bg-surface hover:border-gold/50 cursor-pointer" title={t.files.selectAll}>
+                        <input type="checkbox" checked={allShownSelected} onChange={toggleAll} aria-label={t.files.selectAll} className="sr-only" />
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "flex h-4 w-4 items-center justify-center rounded border transition-colors",
+                            allShownSelected ? "border-gold bg-gold text-black" : "border-line-strong bg-basalt",
+                          )}
+                        >
+                          {allShownSelected && <Check className="h-3 w-3 stroke-[3]" />}
+                        </span>
+                      </label>
+                      <h2 className="font-heading text-base font-semibold text-foreground">{t.files.statFiles}</h2>
+                      <span className="text-[10px] tabular-nums text-muted-foreground">
+                        {visible.length}
+                        {pageCount > 1 && ` · Page ${safePage + 1}/${pageCount}`}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={() => setMenu(menu === "sort" ? null : "sort")}
+                          aria-expanded={menu === "sort"}
+                          aria-haspopup="menu"
+                          aria-label={`${t.files.sortBy}: ${sortLabels[sort] ?? sortLabels.newest}`}
+                          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-2.5 font-khmer text-xs text-muted-foreground transition-colors hover:border-gold/50 hover:text-foreground cursor-pointer"
+                        >
+                          <ArrowDownUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span className="hidden sm:inline">{sortLabels[sort] ?? sortLabels.newest}</span>
+                          <ChevronDown className="h-3 w-3" aria-hidden="true" />
+                        </button>
+                        <Popover open={menu === "sort"} onClose={closeMenu} className="right-0 top-full">
+                          {(Object.keys(sortLabels) as SortKey[]).map((k) => (
+                            <MenuItem key={k} icon={sort === k ? Check : ArrowDownUp} onClick={() => (setSort(k), closeMenu())}>{sortLabels[k]}</MenuItem>
+                          ))}
+                        </Popover>
+                      </div>
+                      <div className="flex rounded-lg border border-line-strong bg-surface p-0.5" role="group" aria-label="View">
+                        {([["grid", LayoutGrid, t.files.viewGrid], ["list", List, t.files.viewList]] as const).map(([id, Icon, label]) => (
+                          <button
+                            key={id}
+                            type="button"
+                            aria-pressed={view === id}
+                            aria-label={label}
+                            title={label}
+                            onClick={() => setView(id)}
+                            className={cn(
+                              "flex h-7 w-8 items-center justify-center rounded-md transition-colors cursor-pointer",
+                              view === id ? "bg-gold/20 text-amber-700 dark:text-gold" : "text-muted-foreground hover:text-foreground",
+                            )}
+                          >
+                            <Icon className="h-3.5 w-3.5" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
 
-                <BulkBar selectedIds={selected} files={visible} onClear={() => setSelected(new Set())} onDelete={() => setConfirm("selection")} currentFolderId={folder.id} />
+                  <BulkBar selectedIds={selected} files={visible} onClear={() => setSelected(new Set())} onDelete={() => setConfirm("selection")} currentFolderId={folder.id} />
+                  {confirm === "selection" && <ConfirmBar text={fmt(t.files.deleteSelectedConfirm, { n: selected.size })} yes={t.files.delete} no={t.files.cancel} onYes={removeSelected} onNo={() => setConfirm(null)} />}
 
-                {confirm === "selection" && <ConfirmBar text={fmt(t.files.deleteSelectedConfirm, { n: selected.size })} yes={t.files.delete} no={t.files.cancel} onYes={removeSelected} onNo={() => setConfirm(null)} />}
+                  {visible.length === 0 ? (
+                    <NoMatches onClear={() => { setQuery(""); setFilter("all"); }} />
+                  ) : view === "grid" ? (
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                      {shown.map((f) => (
+                        <DocCard key={f.id} file={f} locale={locale} onOpen={openDetail} selected={selected.has(f.id)} onToggle={() => toggle(f.id)} selecting={selected.size > 0} />
+                      ))}
+                    </div>
+                  ) : (
+                    <ul className="space-y-2">
+                      {shown.map((f) => <FileRow key={f.id} file={f} locale={locale} selected={selected.has(f.id)} onToggle={() => toggle(f.id)} onOpenDetail={openDetail} onSummarize={openSummarize} />)}
+                    </ul>
+                  )}
 
-                {uploading.length > 0 && (
-                  <ul className="mb-2 space-y-2">
-                    {uploading.map((name, i) => (
-                      <li key={`up-${i}-${name}`} className="flex items-center gap-3 rounded-xl border border-line bg-surface/70 px-4 py-3">
-                        <Loader2 className="h-5 w-5 animate-spin text-amber-700 dark:text-[#DFB646]" />
-                        <span className="min-w-0 flex-1 truncate text-sm text-stone-800 dark:text-[#E2E6DA]">{name}</span>
-                        <span className="font-khmer text-[13px] text-stone-600 dark:text-[#A3AA9E]">{t.files.uploading}</span>
+                  {visible.length > 0 && (
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                      <p className="font-khmer text-[11px] text-muted-foreground">{fmt(t.files.showingRange, { from: safePage * pageSize + 1, to: Math.min(visible.length, (safePage + 1) * pageSize), total: visible.length })}</p>
+                      <Pager page={safePage} pages={pageCount} onPage={setPage} label="File pages" />
+                      <select
+                        value={pageSize}
+                        onChange={(e) => setPageSize(Number(e.target.value))}
+                        aria-label={fmt(t.files.perPage, { n: pageSize })}
+                        className="h-8 rounded-lg border border-line-strong bg-surface px-2 font-khmer text-xs text-muted-foreground focus:border-gold/60 focus:outline-none cursor-pointer"
+                      >
+                        {PAGE_SIZES.map((n) => <option key={n} value={n}>{fmt(t.files.perPage, { n })}</option>)}
+                      </select>
+                    </div>
+                  )}
+                </section>
+              )}
+            </div>
+
+            {/* ── Right column: folder overview, upload target, other folders (sticky) ── */}
+            <aside className="min-w-0 space-y-4 lg:sticky lg:top-4 lg:self-start">
+              <OverviewCard title="This folder" files={all}>
+                <OverviewRow icon={CalendarDays} label={t.files.statUpdated} value={lastUpdated ? formatConversationDate(toIso(lastUpdated), locale) : "–"} iconClass="text-amber-700 dark:text-gold" />
+              </OverviewCard>
+
+              {!empty && (
+                <button
+                  type="button"
+                  onClick={() => fileInput.current?.click()}
+                  className="group hidden w-full flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-line-strong bg-surface/40 px-4 py-6 text-center transition-colors hover:border-gold/60 hover:bg-gold/5 lg:flex cursor-pointer"
+                >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold/15 text-amber-700 transition-transform group-hover:scale-105 dark:text-gold">
+                    <Upload className="h-5 w-5" />
+                  </span>
+                  <span className="font-khmer text-sm font-medium text-foreground">{t.files.dropHere}</span>
+                  <span className="font-khmer text-[10px] leading-relaxed text-muted-foreground">{t.files.acceptedTypes}</span>
+                </button>
+              )}
+
+              {otherFolders.length > 0 && (
+                <section>
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <FolderOpen className="h-4 w-4 text-amber-700 dark:text-gold" aria-hidden="true" />
+                      <h2 className="font-heading text-base font-semibold text-foreground">Other folders</h2>
+                    </div>
+                    <button type="button" onClick={() => navigate({ name: "files" })} className="text-[11px] font-medium text-amber-700 hover:underline dark:text-gold cursor-pointer">
+                      {t.files.navMyFiles}
+                    </button>
+                  </div>
+                  <ul className="space-y-2">
+                    {otherFolders.map((f) => (
+                      <li key={f.id}>
+                        <FolderTile folder={f} locale={locale} onDropFile={(fileId) => void moveToFolder(fileId, f)} />
                       </li>
                     ))}
                   </ul>
-                )}
-
-                {visible.length === 0 ? (
-                  <div className="py-12 text-center">
-                    <p className="font-khmer text-sm text-stone-600 dark:text-[#A3AA9E]">{isLoading ? t.files.loading : t.files.noMatches}</p>
-                    {!isLoading && (query || filter !== "all") && <button type="button" onClick={() => { setQuery(""); setFilter("all"); }} className="mt-2 text-sm text-amber-700 dark:text-[#DFB646] underline underline-offset-2 cursor-pointer">{t.files.genDocs.clearFilters}</button>}
-                  </div>
-                ) : view === "grid" ? (
-                  <ul className="grid grid-cols-[repeat(auto-fill,minmax(240px,280px))] max-sm:grid-cols-1 gap-4">
-                    {shown.map((f) => <FileCard key={f.id} file={f} locale={locale} selected={selected.has(f.id)} onToggle={() => toggle(f.id)} onOpenDetail={openDetail} onSummarize={openSummarize} />)}
-                  </ul>
-                ) : (
-                  <ul className="space-y-2">
-                    {shown.map((f) => <FileRow key={f.id} file={f} locale={locale} selected={selected.has(f.id)} onToggle={() => toggle(f.id)} onOpenDetail={openDetail} onSummarize={openSummarize} />)}
-                  </ul>
-                )}
-
-                {visible.length > 0 && (
-                  <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4">
-                    <p className="font-khmer text-[13px] text-stone-600 dark:text-[#A3AA9E]">{fmt(t.files.showingRange, { from: safePage * perPage + 1, to: Math.min(visible.length, (safePage + 1) * perPage), total: visible.length })}</p>
-                    <span className="flex-1" />
-                    {pageCount > 1 && (
-                      <nav className="flex items-center gap-1">
-                        <button type="button" onClick={() => setPage(safePage - 1)} disabled={safePage === 0} aria-label={t.files.prevPage} className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-700 dark:text-[#C7CEBF] hover:bg-raised disabled:opacity-30 cursor-pointer"><ChevronLeft className="h-4 w-4" /></button>
-                        {Array.from({ length: pageCount }, (_, i) => i).filter((i) => pageCount <= 7 || i === 0 || i === pageCount - 1 || Math.abs(i - safePage) <= 1).map((i, idx, arr) => (
-                          <span key={i} className="flex items-center">
-                            {idx > 0 && i - arr[idx - 1] > 1 && <span className="px-1 text-stone-500 dark:text-[#7E887A]">…</span>}
-                            <button type="button" onClick={() => setPage(i)} aria-current={i === safePage ? "page" : undefined} className={cn("h-8 min-w-8 rounded-lg px-2 text-[13px] tabular-nums cursor-pointer", i === safePage ? "bg-[#DFB646] font-semibold text-black" : "text-stone-700 dark:text-[#C7CEBF] hover:bg-raised")}>{i + 1}</button>
-                          </span>
-                        ))}
-                        <button type="button" onClick={() => setPage(safePage + 1)} disabled={safePage >= pageCount - 1} aria-label={t.files.nextPage} className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-700 dark:text-[#C7CEBF] hover:bg-raised disabled:opacity-30 cursor-pointer"><ChevronRight className="h-4 w-4" /></button>
-                      </nav>
-                    )}
-                    <select value={perPage} onChange={(e) => setPerPage(Number(e.target.value))} aria-label={fmt(t.files.perPage, { n: perPage })} className="h-8 rounded-lg border border-line bg-surface px-2 font-khmer text-[13px] text-stone-800 dark:text-[#E2E6DA] cursor-pointer">{[10, 20, 50].map((n) => <option key={n} value={n}>{fmt(t.files.perPage, { n })}</option>)}</select>
-                  </div>
-                )}
-              </>
-            )}
+                  {all.length > 0 && <p className="mt-2 hidden px-1 text-[10px] text-muted-foreground lg:block">Tip: drag a document onto a folder to move it.</p>}
+                </section>
+              )}
+            </aside>
           </div>
         </div>
       </div>
 
-      {dragging && (
-        <div className="pointer-events-none absolute inset-2 z-10 flex items-center justify-center rounded-2xl border-2 border-dashed border-[#DFB646] bg-basalt/80">
-          <span className="font-khmer text-lg font-semibold text-amber-700 dark:text-[#DFB646]">{t.files.dropHere}</span>
-        </div>
-      )}
+      {dragging && <DropOverlay />}
 
       {detail && <DocumentDetail file={detail} autoSummarize={detailSummarize} onClose={closeDetail} />}
+      {gallery}
     </div>
   );
 }
@@ -1501,7 +2399,7 @@ function MenuGroup({ label, children }: { label: string; children: ReactNode }) 
   );
 }
 
-function FileMenu({ file, onRename, onOpenDetail, onSummarize }: { file: WorkspaceFile; onRename: () => void; onOpenDetail: (f: WorkspaceFile) => void; onSummarize?: (f: WorkspaceFile) => void }) {
+function FileMenu({ file, onRename, onOpenDetail, onSummarize, triggerClassName }: { file: WorkspaceFile; onRename: () => void; onOpenDetail: (f: WorkspaceFile) => void; onSummarize?: (f: WorkspaceFile) => void; triggerClassName?: string }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState<"delete" | "retry" | null>(null);
@@ -1609,7 +2507,10 @@ function FileMenu({ file, onRename, onOpenDetail, onSummarize }: { file: Workspa
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`${t.files.moreActions}: ${file.name}`}
-        className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-600 dark:text-[#A3AA9E] transition-colors hover:bg-raised hover:text-stone-900 dark:hover:text-[#F5F3EA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB646]/50 cursor-pointer"
+        className={cn(
+          "flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DFB646]/50 cursor-pointer",
+          triggerClassName ?? "h-8 w-8 rounded-lg text-stone-600 dark:text-[#A3AA9E] hover:bg-raised hover:text-stone-900 dark:hover:text-[#F5F3EA]",
+        )}
       >
         <MoreVertical className="h-4 w-4" />
       </button>
@@ -1664,13 +2565,13 @@ function FileMenu({ file, onRename, onOpenDetail, onSummarize }: { file: Workspa
               <MenuGroup label="AI Actions">
                 <DocMenuItem icon={Sparkles} disabled={file.status !== "ready"} onClick={() => { close(); (onSummarize ?? onOpenDetail)(file); }}>Summarize with AI</DocMenuItem>
                 <DocMenuItem icon={MessageSquare} onClick={() => { close(); attachToChat(file); }}>Attach to Ask AI</DocMenuItem>
-                <DocMenuItem icon={RefreshCw} onClick={retry}>{t.files.retranscribe}</DocMenuItem>
+                {file.has_original !== false && <DocMenuItem icon={RefreshCw} onClick={retry}>{t.files.retranscribe}</DocMenuItem>}
               </MenuGroup>
               <div className="my-1 h-px bg-line" />
               <MenuGroup label="Manage">
                 <DocMenuItem icon={Pencil} onClick={() => { close(); onRename(); }}>{t.files.rename}</DocMenuItem>
                 <DocMenuItem icon={FolderInput} onClick={() => setMoving(true)}>Move to folder</DocMenuItem>
-                <DocMenuItem icon={Download} onClick={() => { close(); void actions.downloadOriginal(); }}>{t.files.downloadOriginal}</DocMenuItem>
+                {file.has_original !== false && <DocMenuItem icon={Download} onClick={() => { close(); void actions.downloadOriginal(); }}>{t.files.downloadOriginal}</DocMenuItem>}
               </MenuGroup>
               <div className="my-1 h-px bg-line" />
               <MenuGroup label="Danger zone">
@@ -1744,7 +2645,7 @@ function FileRow({ file, locale, selected, onToggle, onOpenDetail, onSummarize, 
   const openable = file.status !== "processing";
   const open = () => onOpenDetail(file);
   return (
-    <li draggable onDragStart={(e) => startFileDrag(e, file.id)} onDragEnd={endFileDrag} title={t.files.moveTo} className={cn("group flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors duration-150 cursor-grab active:cursor-grabbing", selected ? "border-[#DFB646]/60 bg-[#DFB646]/5" : "border-line bg-surface hover:border-[#DFB646]/40 hover:bg-raised")}>
+    <li draggable onDragStart={(e) => startFileDrag(e, file.id)} onDragEnd={endFileDrag} title={t.files.moveTo} className={cn("group flex items-center gap-3 rounded-2xl border px-3 py-2.5 shadow-sm transition-colors duration-150 cursor-grab active:cursor-grabbing", selected ? "border-gold/60 bg-gold/5 ring-1 ring-gold/30" : "border-line bg-surface/80 hover:border-gold/40 hover:bg-raised")}>
       <SelectBox file={file} selected={selected} onToggle={onToggle} />
       <button type="button" tabIndex={-1} aria-hidden="true" disabled={!openable} onClick={open} className="shrink-0 cursor-pointer disabled:cursor-default">
         <Thumb file={file} className="h-11 w-14 rounded-md border border-line sm:h-12 sm:w-16" />
@@ -1772,84 +2673,9 @@ function FileRow({ file, locale, selected, onToggle, onOpenDetail, onSummarize, 
   );
 }
 
-function FileCard({ file, selected, onToggle, onOpenDetail, onSummarize, folderName }: ItemProps) {
-  const { t } = useTranslation();
-  const [renaming, setRenaming] = useState(false);
-  const openable = file.status !== "processing";
-  const actions = useFileActions(file);
-  const pages = file.page_count && file.page_count > 0 ? file.page_count : null;
-  return (
-    <li draggable onDragStart={(e) => startFileDrag(e, file.id)} onDragEnd={endFileDrag} title={t.files.moveTo} className={cn("group relative flex min-w-0 flex-col overflow-hidden rounded-xl border transition-all duration-150 cursor-grab active:cursor-grabbing", selected ? "border-[#DFB646]/70 ring-1 ring-[#DFB646]/40 bg-raised" : "border-line bg-surface hover:border-[#DFB646]/45 hover:bg-raised")}>
-      {/* Thumbnail */}
-      <div className="relative">
-        <button type="button" disabled={!openable} onClick={() => onOpenDetail(file)} aria-label={`${file.name} preview`} className="block w-full cursor-pointer disabled:cursor-default">
-          <Thumb file={file} className="h-40 w-full border-b border-line" />
-        </button>
-        <span className="pointer-events-none absolute left-2 top-2 rounded-md border border-line bg-surface/90 dark:bg-[#111510]/85 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-stone-900 dark:text-[#F5F3EA] backdrop-blur">
-          {fileTypeLabel(file.mime_type)}
-        </span>
-        {pages !== null && (
-          <span className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-surface/90 dark:bg-[#111510]/85 px-1.5 py-0.5 text-[10px] font-medium text-stone-900 dark:text-[#F5F3EA] backdrop-blur" title={pages === 1 ? t.files.onePage : fmt(t.files.pagesCount, { n: pages })}>
-            {pages} {pages === 1 ? "page" : "pages"}
-          </span>
-        )}
-        <SelectBox
-          file={file}
-          selected={selected}
-          onToggle={onToggle}
-          className={cn(
-            "absolute left-2 top-2 z-10 rounded-md bg-surface/90 dark:bg-[#111510]/85 p-1 backdrop-blur transition-opacity",
-            selected ? "opacity-100" : "opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100",
-          )}
-        />
-        <div className="absolute right-1.5 top-1.5 z-10 rounded-lg bg-surface/85 dark:bg-[#111510]/70 backdrop-blur">
-          <FileMenu file={file} onRename={() => setRenaming(true)} onOpenDetail={onOpenDetail} onSummarize={onSummarize} />
-        </div>
-      </div>
-
-      {/* Body */}
-      <div className="flex flex-1 flex-col p-3">
-        {renaming ? (
-          <RenameInput file={file} onDone={() => setRenaming(false)} />
-        ) : (
-          <p className="line-clamp-2 break-words font-khmer text-[13px] font-medium leading-snug text-stone-900 dark:text-[#F5F3EA] [overflow-wrap:anywhere]" title={file.name}>{file.name}</p>
-        )}
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-khmer text-[11px] text-stone-600 dark:text-[#A3AA9E]">
-          <span>{formatBytes(file.size_bytes)}</span>
-          {file.status === "ready" && <span>· {fmt(t.files.wordsCount, { n: file.word_count })}</span>}
-          {folderName && (
-            <span className="inline-flex max-w-full items-center gap-1 truncate rounded border border-line bg-raised px-1 py-0.5 text-[10px]">
-              <Folder className="h-2.5 w-2.5 shrink-0" /> <span className="truncate">{folderName}</span>
-            </span>
-          )}
-        </div>
-
-        <div className="mt-2 flex items-center justify-between gap-2">
-          <StatusChip file={file} />
-          {file.status === "failed" && (
-            <button type="button" onClick={() => void actions.retry()} className="inline-flex items-center gap-1 rounded-md border border-[#EF6464]/40 px-1.5 py-0.5 text-[10px] font-medium text-rose-600 dark:text-[#EF6464] hover:bg-[#EF6464]/10 cursor-pointer">
-              <RefreshCw className="h-3 w-3" /> Retry
-            </button>
-          )}
-        </div>
-        {file.status === "processing" && <ProgressBar file={file} />}
-
-        <div className="mt-auto flex items-center gap-1.5 pt-2.5">
-          <button type="button" onClick={() => navigate({ name: "edit", fileId: file.id })} disabled={!openable} className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-raised text-[12px] font-medium text-stone-900 dark:text-[#F5F3EA] transition-colors hover:border-[#DFB646]/50 hover:text-amber-700 dark:hover:text-[#DFB646] disabled:opacity-40 cursor-pointer">
-            <FileText className="h-3.5 w-3.5" /> View Text
-          </button>
-          <button type="button" onClick={() => attachToChat(file)} className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg bg-[#DFB646]/10 px-2.5 text-[12px] font-medium text-amber-700 dark:text-[#DFB646] transition-colors hover:bg-[#DFB646]/20 cursor-pointer" title="Attach to chat">
-            <Sparkles className="h-3.5 w-3.5" /> Ask AI
-          </button>
-        </div>
-      </div>
-    </li>
-  );
-}
-
 /* ───────────────────────── Document details (preview + editable text) ───────────────────────── */
 
-function PdfPreview({ doc, page, zoom }: { doc: PDFDocumentProxy; page: number; zoom: number }) {
+function PdfPreview({ doc, page, widthPx }: { doc: PDFDocumentProxy; page: number; widthPx: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [aspect, setAspect] = useState(1.414);
   useEffect(() => {
@@ -1857,19 +2683,20 @@ function PdfPreview({ doc, page, zoom }: { doc: PDFDocumentProxy; page: number; 
     let stopped = false;
     const canvas = ref.current;
     if (!canvas) return;
-    const width = Math.min(900, canvas.parentElement?.clientWidth || 700) * zoom;
-    (async () => {
+    const width = Math.min(2200, Math.max(400, Math.round(widthPx)));
+    const id = window.setTimeout(async () => {
+      if (stopped || !ref.current) return;
       const job = await renderPdfPage(doc, page, canvas, width);
       cancel = job.cancel;
       if (stopped) return job.cancel();
       setAspect(job.aspect);
       await job.done;
-    })();
-    return () => { stopped = true; cancel?.(); };
-  }, [doc, page, zoom]);
+    }, 60);
+    return () => { stopped = true; window.clearTimeout(id); cancel?.(); };
+  }, [doc, page, widthPx]);
   return (
-    <div className="mx-auto w-full" style={{ maxWidth: 900 * zoom }}>
-      <div className="relative rounded-md bg-white shadow-xl shadow-black/40" style={{ aspectRatio: `1 / ${aspect}` }}>
+    <div className="mx-auto w-fit min-w-full flex justify-center">
+      <div className="relative shrink-0 rounded-md bg-white shadow-xl shadow-black/25 ring-1 ring-black/10 dark:shadow-black/50 dark:ring-white/10" style={{ width: widthPx, aspectRatio: `1 / ${aspect}` }}>
         <canvas ref={ref} className="block h-full w-full rounded-md" />
       </div>
     </div>
@@ -1887,11 +2714,28 @@ function DocumentDetail({ file, onClose, autoSummarize }: { file: WorkspaceFile;
   const original = useOriginal(file.id, true);
   const initialText = useRef<string | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
-  const [zoom, setZoom] = useState(1);
+  const [zoomMode, setZoomMode] = useState<ZoomMode>("fit-width");
+  const [customZoom, setCustomZoom] = useState(1);
+  const [previewEl, setPreviewEl] = useState<HTMLDivElement | null>(null);
+  const previewSize = useElementSize(previewEl);
+  const [imgAspect, setImgAspect] = useState<number>(1.414);
   const [page, setPage] = useState(0);
   const [split, setSplit] = useState(50);
   const splitRef = useRef<HTMLDivElement>(null);
   const resizing = useRef(false);
+
+  const effectiveZoom = useMemo(() => {
+    if (zoomMode === "custom") return customZoom;
+    return computeFitZoom(previewSize.width, previewSize.height, 794, Math.round(794 * imgAspect), zoomMode, { x: 24, y: 24 });
+  }, [zoomMode, customZoom, previewSize.width, previewSize.height, imgAspect]);
+  const effectiveZoomRef = useRef(effectiveZoom);
+  effectiveZoomRef.current = effectiveZoom;
+  const onPinch = useCallback((factor: number) => {
+    setZoomMode("custom");
+    setCustomZoom(clampZoom(effectiveZoomRef.current * factor));
+  }, []);
+  usePinchZoom(previewEl, onPinch, true);
+  const previewWidth = previewSize.width > 0 || zoomMode === "custom" ? Math.round(794 * effectiveZoom) : 700;
 
   useEffect(() => {
     const move = (e: PointerEvent) => {
@@ -2040,25 +2884,50 @@ function DocumentDetail({ file, onClose, autoSummarize }: { file: WorkspaceFile;
                   </div>
                 )}
                 {((isPdf && pdf.doc) || (!isPdf && original.url)) && (
-                  <div className="flex items-center gap-0.5">
-                    <button type="button" onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.25).toFixed(2)))} aria-label="Zoom out" className="flex h-6 w-6 items-center justify-center rounded text-stone-600 dark:text-[#A3AA9E] hover:bg-raised hover:text-stone-900 dark:hover:text-[#F5F3EA] cursor-pointer"><ZoomOut className="h-3.5 w-3.5" /></button>
-                    <button type="button" onClick={() => setZoom(1)} className="min-w-10 rounded px-1 text-[10px] text-stone-600 dark:text-[#A3AA9E] hover:text-stone-900 dark:hover:text-[#F5F3EA] cursor-pointer">{Math.round(zoom * 100)}%</button>
-                    <button type="button" onClick={() => setZoom((z) => Math.min(3, +(z + 0.25).toFixed(2)))} aria-label="Zoom in" className="flex h-6 w-6 items-center justify-center rounded text-stone-600 dark:text-[#A3AA9E] hover:bg-raised hover:text-stone-900 dark:hover:text-[#F5F3EA] cursor-pointer"><ZoomIn className="h-3.5 w-3.5" /></button>
-                  </div>
+                  <ZoomControls
+                    mode={zoomMode}
+                    effectiveZoom={effectiveZoom}
+                    onMode={setZoomMode}
+                    onZoom={setCustomZoom}
+                    labels={{
+                      zoomIn: t.files.zoomIn,
+                      zoomOut: t.files.zoomOut,
+                      zoomLevel: t.files.zoomLevel,
+                      fitWidth: t.files.zoomFitWidth,
+                      fitPage: t.files.zoomFitPage,
+                      actualSize: t.files.zoomActualSize,
+                    }}
+                    menuDirection="down"
+                    compact
+                  />
                 )}
               </div>
             </div>
-            <div className="min-h-0 flex-1 overflow-auto p-3">
+            <div ref={setPreviewEl} className="min-h-0 flex-1 overflow-auto bg-[#ECE8DF] p-3 dark:bg-[#161B14] scrollbar-thin">
               {isPdf ? (
                 pdf.error || original.error ? (
                   <div className="flex h-full items-center justify-center text-sm text-stone-600 dark:text-[#A3AA9E]">Preview unavailable</div>
                 ) : pdf.doc ? (
-                  <PdfPreview doc={pdf.doc} page={page} zoom={zoom} />
+                  <PdfPreview doc={pdf.doc} page={page} widthPx={previewWidth} />
                 ) : (
                   <div className="flex h-full items-center justify-center text-stone-600 dark:text-[#A3AA9E]"><Loader2 className="h-5 w-5 animate-spin text-amber-700 dark:text-[#DFB646]" /></div>
                 )
               ) : original.url ? (
-                <img src={original.url} alt={current.name} style={{ transform: `scale(${zoom})`, transformOrigin: "top center" }} className="mx-auto max-h-full max-w-full rounded-lg border border-line object-contain transition-transform" />
+                <div className="mx-auto flex w-fit min-w-full justify-center">
+                  <img
+                    src={original.url}
+                    alt={current.name}
+                    onLoad={(e) => {
+                      const im = e.currentTarget;
+                      if (im.naturalWidth > 0) setImgAspect(im.naturalHeight / im.naturalWidth);
+                    }}
+                    style={previewSize.width > 0 || zoomMode === "custom" ? { width: previewWidth } : undefined}
+                    className={cn(
+                      "shrink-0 rounded-lg border border-line object-contain shadow-md",
+                      previewSize.width === 0 && zoomMode !== "custom" && "max-h-full max-w-full",
+                    )}
+                  />
+                </div>
               ) : original.error ? (
                 <div className="flex h-full items-center justify-center text-sm text-stone-600 dark:text-[#A3AA9E]">Preview unavailable</div>
               ) : (

@@ -1,0 +1,972 @@
+{
+ "id": "cs",
+ "en": "Computer Science",
+ "km": "វិទ្យាសាស្ត្រកុំព្យូទ័រ",
+ "children": [
+  {
+   "id": "foundations",
+   "en": "Foundations of computing",
+   "km": "មូលដ្ឋានគ្រឹះនៃកុំព្យូទ័រ",
+   "children": [
+    {
+     "id": "how-computers-work",
+     "en": "How computers work",
+     "km": "របៀបដែលកុំព្យូទ័រដំណើរការ",
+     "children": [
+      {
+       "id": "binary",
+       "en": "Binary and number systems",
+       "km": "ប្រព័ន្ធគោលពីរ និងប្រព័ន្ធលេខ"
+      },
+      {
+       "id": "logic-gates",
+       "en": "Logic gates and Boolean algebra",
+       "km": "ច្រកតក្កវិទ្យា និងពិជគណិតប៊ូល"
+      },
+      {
+       "id": "architecture",
+       "en": "Computer architecture: CPU, memory and I/O",
+       "km": "ស្ថាបត្យកម្មកុំព្យូទ័រ៖ CPU អង្គចងចាំ និង I/O"
+      },
+      {
+       "id": "data-representation",
+       "en": "Data representation: text, images and sound",
+       "km": "ការតំណាងទិន្នន័យ៖ អក្សរ រូបភាព និងសំឡេង"
+      },
+      {
+       "id": "unicode-khmer",
+       "en": "Unicode and Khmer text",
+       "km": "យូនីកូដ និងអក្សរខ្មែរ"
+      }
+     ]
+    },
+    {
+     "id": "discrete-math",
+     "en": "Discrete mathematics",
+     "km": "គណិតវិទ្យាដាច់",
+     "children": [
+      {
+       "id": "logic-proofs",
+       "en": "Logic and proofs",
+       "km": "តក្កវិទ្យា និងការស្រាយបញ្ជាក់"
+      },
+      {
+       "id": "sets-functions",
+       "en": "Sets, relations and functions",
+       "km": "សំណុំ ទំនាក់ទំនង និងអនុគមន៍"
+      },
+      {
+       "id": "combinatorics",
+       "en": "Combinatorics and probability",
+       "km": "បន្សំ និងប្រូបាប"
+      },
+      {
+       "id": "graph-theory",
+       "en": "Graph theory",
+       "km": "ទ្រឹស្ដីក្រាប"
+      }
+     ]
+    },
+    {
+     "id": "math-for-computing",
+     "en": "Mathematics for computing",
+     "km": "គណិតវិទ្យាសម្រាប់កុំព្យូទ័រ",
+     "children": [
+      {
+       "id": "linear-algebra",
+       "en": "Linear algebra",
+       "km": "ពិជគណិតលីនេអ៊ែរ"
+      },
+      {
+       "id": "calculus",
+       "en": "Calculus essentials",
+       "km": "មូលដ្ឋានគណនាវិទ្យា (Calculus)"
+      },
+      {
+       "id": "statistics",
+       "en": "Statistics",
+       "km": "ស្ថិតិ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "programming",
+   "en": "Programming fundamentals",
+   "km": "មូលដ្ឋានគ្រឹះនៃការសរសេរកម្មវិធី",
+   "children": [
+    {
+     "id": "python-basics",
+     "en": "First steps with Python",
+     "km": "ជំហានដំបូងជាមួយ Python",
+     "children": [
+      {
+       "id": "variables-types",
+       "en": "Variables and data types",
+       "km": "អថេរ និងប្រភេទទិន្នន័យ"
+      },
+      {
+       "id": "control-flow",
+       "en": "Conditions and loops",
+       "km": "លក្ខខណ្ឌ និងរង្វិលជុំ"
+      },
+      {
+       "id": "functions",
+       "en": "Functions",
+       "km": "អនុគមន៍ (Functions)"
+      },
+      {
+       "id": "collections",
+       "en": "Lists, dictionaries and sets",
+       "km": "បញ្ជី វចនានុក្រម និងសំណុំ"
+      },
+      {
+       "id": "files-io",
+       "en": "Reading and writing files",
+       "km": "ការអាន និងសរសេរឯកសារ"
+      },
+      {
+       "id": "errors",
+       "en": "Errors and exceptions",
+       "km": "កំហុស និងករណីលើកលែង (Exceptions)"
+      }
+     ]
+    },
+    {
+     "id": "paradigms",
+     "en": "Programming paradigms",
+     "km": "គំរូនៃការសរសេរកម្មវិធី",
+     "children": [
+      {
+       "id": "procedural",
+       "en": "Procedural programming",
+       "km": "ការសរសេរកម្មវិធីតាមនីតិវិធី"
+      },
+      {
+       "id": "oop",
+       "en": "Object-oriented programming",
+       "km": "ការសរសេរកម្មវិធីតម្រង់វត្ថុ (OOP)"
+      },
+      {
+       "id": "functional",
+       "en": "Functional programming",
+       "km": "ការសរសេរកម្មវិធីបែបអនុគមន៍"
+      }
+     ]
+    },
+    {
+     "id": "problem-solving",
+     "en": "Problem solving",
+     "km": "ការដោះស្រាយបញ្ហា",
+     "children": [
+      {
+       "id": "pseudocode",
+       "en": "Pseudocode and flowcharts",
+       "km": "កូដក្លែង និងគំនូសតាងលំហូរ"
+      },
+      {
+       "id": "debugging",
+       "en": "Debugging",
+       "km": "ការស្វែងរក និងកែកំហុស (Debugging)"
+      },
+      {
+       "id": "unit-testing",
+       "en": "Unit testing",
+       "km": "ការធ្វើតេស្តឯកតា (Unit testing)"
+      }
+     ]
+    },
+    {
+     "id": "more-languages",
+     "en": "More languages",
+     "km": "ភាសាផ្សេងទៀត",
+     "children": [
+      {
+       "id": "c-memory",
+       "en": "C and memory",
+       "km": "ភាសា C និងអង្គចងចាំ"
+      },
+      {
+       "id": "javascript",
+       "en": "JavaScript",
+       "km": "JavaScript"
+      },
+      {
+       "id": "java",
+       "en": "Java",
+       "km": "Java"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dsa",
+   "en": "Data structures and algorithms",
+   "km": "រចនាសម្ព័ន្ធទិន្នន័យ និងក្បួនដោះស្រាយ",
+   "children": [
+    {
+     "id": "data-structures",
+     "en": "Data structures",
+     "km": "រចនាសម្ព័ន្ធទិន្នន័យ",
+     "children": [
+      {
+       "id": "arrays-strings",
+       "en": "Arrays and strings",
+       "km": "អារេ និងខ្សែអក្សរ"
+      },
+      {
+       "id": "linked-lists",
+       "en": "Linked lists",
+       "km": "បញ្ជីភ្ជាប់ (Linked lists)"
+      },
+      {
+       "id": "stacks-queues",
+       "en": "Stacks and queues",
+       "km": "ជង់ (Stack) និងជួរ (Queue)"
+      },
+      {
+       "id": "hash-tables",
+       "en": "Hash tables",
+       "km": "តារាងហាស (Hash tables)"
+      },
+      {
+       "id": "trees",
+       "en": "Trees and binary search trees",
+       "km": "ដើមឈើ និងដើមឈើស្វែងរកគោលពីរ"
+      },
+      {
+       "id": "heaps",
+       "en": "Heaps and priority queues",
+       "km": "ហ៊ីប (Heap) និងជួរអាទិភាព"
+      },
+      {
+       "id": "graphs",
+       "en": "Graphs",
+       "km": "ក្រាប"
+      }
+     ]
+    },
+    {
+     "id": "algorithms",
+     "en": "Algorithms",
+     "km": "ក្បួនដោះស្រាយ",
+     "children": [
+      {
+       "id": "big-o",
+       "en": "Complexity and Big-O",
+       "km": "ភាពស្មុគស្មាញ និង Big-O"
+      },
+      {
+       "id": "sorting",
+       "en": "Sorting",
+       "km": "ការតម្រៀប"
+      },
+      {
+       "id": "searching",
+       "en": "Searching and binary search",
+       "km": "ការស្វែងរក និងការស្វែងរកគោលពីរ"
+      },
+      {
+       "id": "recursion",
+       "en": "Recursion",
+       "km": "ការហៅខ្លួនឯង (Recursion)"
+      },
+      {
+       "id": "divide-conquer",
+       "en": "Divide and conquer",
+       "km": "ចែក ហើយយកឈ្នះ"
+      },
+      {
+       "id": "greedy",
+       "en": "Greedy algorithms",
+       "km": "ក្បួនលោភលន់ (Greedy)"
+      },
+      {
+       "id": "dynamic-programming",
+       "en": "Dynamic programming",
+       "km": "ការសរសេរកម្មវិធីថាមវន្ត (Dynamic programming)"
+      },
+      {
+       "id": "graph-algorithms",
+       "en": "Graph algorithms: BFS, DFS and shortest paths",
+       "km": "ក្បួនក្រាប៖ BFS DFS និងផ្លូវខ្លីបំផុត"
+      }
+     ]
+    },
+    {
+     "id": "theory",
+     "en": "Theory of computation",
+     "km": "ទ្រឹស្ដីនៃការគណនា",
+     "children": [
+      {
+       "id": "automata",
+       "en": "Automata and regular expressions",
+       "km": "អូតូម៉ាតា និងកន្សោមទៀងទាត់"
+      },
+      {
+       "id": "computability",
+       "en": "Computability",
+       "km": "លទ្ធភាពនៃការគណនា"
+      },
+      {
+       "id": "p-np",
+       "en": "Complexity classes: P and NP",
+       "km": "ថ្នាក់ភាពស្មុគស្មាញ៖ P និង NP"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "systems",
+   "en": "Computer systems",
+   "km": "ប្រព័ន្ធកុំព្យូទ័រ",
+   "children": [
+    {
+     "id": "operating-systems",
+     "en": "Operating systems",
+     "km": "ប្រព័ន្ធប្រតិបត្តិការ",
+     "children": [
+      {
+       "id": "processes-threads",
+       "en": "Processes, multithreading and multiprocessing",
+       "km": "ដំណើរការ ពហុខ្សែ និងពហុដំណើរការ"
+      },
+      {
+       "id": "scheduling",
+       "en": "CPU scheduling",
+       "km": "ការកំណត់កាលវិភាគ CPU"
+      },
+      {
+       "id": "memory-management",
+       "en": "Memory management",
+       "km": "ការគ្រប់គ្រងអង្គចងចាំ"
+      },
+      {
+       "id": "file-systems",
+       "en": "Files and file systems",
+       "km": "ឯកសារ និងប្រព័ន្ធឯកសារ"
+      },
+      {
+       "id": "unix-linux",
+       "en": "Unix and Linux",
+       "km": "Unix និង Linux"
+      },
+      {
+       "id": "virtualization",
+       "en": "Virtualization and containerization",
+       "km": "និម្មិតកម្ម និងកុងតឺន័រ"
+      }
+     ]
+    },
+    {
+     "id": "networking",
+     "en": "Computer networks",
+     "km": "បណ្ដាញកុំព្យូទ័រ",
+     "children": [
+      {
+       "id": "network-models",
+       "en": "OSI and TCP/IP models",
+       "km": "គំរូ OSI និង TCP/IP"
+      },
+      {
+       "id": "ip-routing",
+       "en": "IP addresses and routing",
+       "km": "អាសយដ្ឋាន IP និងការបញ្ជូនផ្លូវ"
+      },
+      {
+       "id": "tcp-udp",
+       "en": "TCP and UDP",
+       "km": "TCP និង UDP"
+      },
+      {
+       "id": "dns-http",
+       "en": "DNS and HTTP",
+       "km": "DNS និង HTTP"
+      },
+      {
+       "id": "network-security",
+       "en": "Network security basics",
+       "km": "មូលដ្ឋានសុវត្ថិភាពបណ្ដាញ"
+      }
+     ]
+    },
+    {
+     "id": "command-line",
+     "en": "Command line",
+     "km": "បន្ទាត់បញ្ជា (Command line)",
+     "children": [
+      {
+       "id": "cli-basics",
+       "en": "Command-line basics",
+       "km": "មូលដ្ឋានបន្ទាត់បញ្ជា"
+      },
+      {
+       "id": "working-with-files",
+       "en": "Working with files",
+       "km": "ការធ្វើការជាមួយឯកសារ"
+      },
+      {
+       "id": "bash-scripting",
+       "en": "Bash scripting",
+       "km": "ការសរសេរស្គ្រីប Bash"
+      },
+      {
+       "id": "package-managers",
+       "en": "Package managers",
+       "km": "កម្មវិធីគ្រប់គ្រងកញ្ចប់"
+      }
+     ]
+    },
+    {
+     "id": "compilers",
+     "en": "Compilers and interpreters",
+     "km": "កម្មវិធីចងក្រង និងកម្មវិធីបកប្រែ",
+     "children": [
+      {
+       "id": "how-compilers-work",
+       "en": "How compilers work",
+       "km": "របៀបដែលកម្មវិធីចងក្រងដំណើរការ"
+      },
+      {
+       "id": "interpreters-vms",
+       "en": "Interpreters and virtual machines",
+       "km": "កម្មវិធីបកប្រែ និងម៉ាស៊ីននិម្មិត"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "software-engineering",
+   "en": "Software engineering",
+   "km": "វិស្វកម្មសូហ្វវែរ",
+   "children": [
+    {
+     "id": "version-control",
+     "en": "Version control",
+     "km": "ការគ្រប់គ្រងកំណែ",
+     "children": [
+      {
+       "id": "git-basics",
+       "en": "Git basics",
+       "km": "មូលដ្ឋាន Git"
+      },
+      {
+       "id": "git-branching",
+       "en": "Branching and merging",
+       "km": "ការបំបែកមែក និងការបញ្ចូលគ្នា"
+      },
+      {
+       "id": "github",
+       "en": "GitHub and pull requests",
+       "km": "GitHub និង Pull request"
+      }
+     ]
+    },
+    {
+     "id": "software-design",
+     "en": "Software design",
+     "km": "ការរចនាសូហ្វវែរ",
+     "children": [
+      {
+       "id": "clean-code",
+       "en": "Clean code",
+       "km": "កូដស្អាត (Clean code)"
+      },
+      {
+       "id": "solid",
+       "en": "SOLID principles",
+       "km": "គោលការណ៍ SOLID"
+      },
+      {
+       "id": "design-patterns",
+       "en": "Design patterns",
+       "km": "លំនាំរចនា (Design patterns)"
+      },
+      {
+       "id": "software-architecture",
+       "en": "Software architecture",
+       "km": "ស្ថាបត្យកម្មសូហ្វវែរ"
+      }
+     ]
+    },
+    {
+     "id": "dev-process",
+     "en": "Development process",
+     "km": "ដំណើរការអភិវឌ្ឍ",
+     "children": [
+      {
+       "id": "requirements",
+       "en": "Requirements",
+       "km": "តម្រូវការ (Requirements)"
+      },
+      {
+       "id": "agile-scrum",
+       "en": "Agile and Scrum",
+       "km": "Agile និង Scrum"
+      },
+      {
+       "id": "software-testing",
+       "en": "Testing and quality",
+       "km": "ការធ្វើតេស្ត និងគុណភាព"
+      },
+      {
+       "id": "documentation",
+       "en": "Documentation",
+       "km": "ឯកសារបច្ចេកទេស"
+      }
+     ]
+    },
+    {
+     "id": "standards-formats",
+     "en": "Standards and formats",
+     "km": "ស្ដង់ដារ និងទម្រង់",
+     "children": [
+      {
+       "id": "data-formats",
+       "en": "Data formats: JSON, XML and CSV",
+       "km": "ទម្រង់ទិន្នន័យ៖ JSON XML និង CSV"
+      },
+      {
+       "id": "markup-languages",
+       "en": "Markup languages: HTML and Markdown",
+       "km": "ភាសាសម្គាល់៖ HTML និង Markdown"
+      },
+      {
+       "id": "software-distribution",
+       "en": "Software distribution and versioning",
+       "km": "ការចែកចាយសូហ្វវែរ និងការដាក់លេខកំណែ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "web",
+   "en": "Web development",
+   "km": "ការអភិវឌ្ឍគេហទំព័រ",
+   "children": [
+    {
+     "id": "frontend",
+     "en": "Frontend",
+     "km": "ផ្នែកខាងមុខ (Frontend)",
+     "children": [
+      {
+       "id": "html",
+       "en": "HTML",
+       "km": "HTML"
+      },
+      {
+       "id": "css",
+       "en": "CSS and responsive design",
+       "km": "CSS និងការរចនាឆ្លើយតប"
+      },
+      {
+       "id": "js-dom",
+       "en": "JavaScript and the DOM",
+       "km": "JavaScript និង DOM"
+      },
+      {
+       "id": "react",
+       "en": "React",
+       "km": "React"
+      },
+      {
+       "id": "accessibility",
+       "en": "Accessibility",
+       "km": "ភាពងាយស្រួលចូលប្រើ (Accessibility)"
+      }
+     ]
+    },
+    {
+     "id": "backend",
+     "en": "Backend",
+     "km": "ផ្នែកខាងក្រោយ (Backend)",
+     "children": [
+      {
+       "id": "rest-apis",
+       "en": "HTTP and REST APIs",
+       "km": "HTTP និង REST API"
+      },
+      {
+       "id": "web-frameworks",
+       "en": "Web frameworks: FastAPI and Express",
+       "km": "ក្របខ័ណ្ឌគេហទំព័រ៖ FastAPI និង Express"
+      },
+      {
+       "id": "authentication",
+       "en": "Authentication and sessions",
+       "km": "ការផ្ទៀងផ្ទាត់អត្តសញ្ញាណ និងវគ្គ (Sessions)"
+      },
+      {
+       "id": "web-security",
+       "en": "Web security (OWASP Top 10)",
+       "km": "សុវត្ថិភាពគេហទំព័រ (OWASP Top 10)"
+      }
+     ]
+    },
+    {
+     "id": "databases",
+     "en": "Databases",
+     "km": "មូលដ្ឋានទិន្នន័យ",
+     "children": [
+      {
+       "id": "sql",
+       "en": "Relational databases and SQL",
+       "km": "មូលដ្ឋានទិន្នន័យទំនាក់ទំនង និង SQL"
+      },
+      {
+       "id": "db-design",
+       "en": "Database design and normalization",
+       "km": "ការរចនាមូលដ្ឋានទិន្នន័យ និង Normalization"
+      },
+      {
+       "id": "indexes-transactions",
+       "en": "Indexes and transactions",
+       "km": "លិបិក្រម (Index) និងប្រតិបត្តិការ (Transaction)"
+      },
+      {
+       "id": "nosql",
+       "en": "NoSQL databases",
+       "km": "មូលដ្ឋានទិន្នន័យ NoSQL"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "devops",
+   "en": "System administration and DevOps",
+   "km": "រដ្ឋបាលប្រព័ន្ធ និង DevOps",
+   "children": [
+    {
+     "id": "docker",
+     "en": "Docker",
+     "km": "Docker",
+     "children": [
+      {
+       "id": "docker-basics",
+       "en": "Basic Docker commands",
+       "km": "ពាក្យបញ្ជា Docker មូលដ្ឋាន"
+      },
+      {
+       "id": "dockerfile",
+       "en": "Building images with a Dockerfile",
+       "km": "ការបង្កើត Image ជាមួយ Dockerfile"
+      },
+      {
+       "id": "docker-compose",
+       "en": "Docker Compose",
+       "km": "Docker Compose"
+      }
+     ]
+    },
+    {
+     "id": "ci-cd",
+     "en": "CI/CD",
+     "km": "CI/CD",
+     "children": [
+      {
+       "id": "continuous-integration",
+       "en": "Continuous integration",
+       "km": "ការរួមបញ្ចូលជាបន្ត (CI)"
+      },
+      {
+       "id": "github-actions",
+       "en": "GitHub Actions",
+       "km": "GitHub Actions"
+      },
+      {
+       "id": "deployment",
+       "en": "Deployment strategies",
+       "km": "យុទ្ធសាស្ត្រដាក់ឱ្យដំណើរការ (Deployment)"
+      }
+     ]
+    },
+    {
+     "id": "cloud",
+     "en": "Cloud computing",
+     "km": "កុំព្យូទ័រពពក (Cloud)",
+     "children": [
+      {
+       "id": "cloud-models",
+       "en": "IaaS, PaaS and SaaS",
+       "km": "IaaS PaaS និង SaaS"
+      },
+      {
+       "id": "serverless",
+       "en": "Serverless",
+       "km": "Serverless"
+      },
+      {
+       "id": "monitoring",
+       "en": "Monitoring and logging",
+       "km": "ការត្រួតពិនិត្យ និងកំណត់ហេតុ (Logging)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "data-science",
+   "en": "Data science",
+   "km": "វិទ្យាសាស្ត្រទិន្នន័យ",
+   "children": [
+    {
+     "id": "data-analysis",
+     "en": "Data analysis",
+     "km": "ការវិភាគទិន្នន័យ",
+     "children": [
+      {
+       "id": "numpy-pandas",
+       "en": "NumPy and pandas",
+       "km": "NumPy និង pandas"
+      },
+      {
+       "id": "data-cleaning",
+       "en": "Data cleaning",
+       "km": "ការសម្អាតទិន្នន័យ"
+      },
+      {
+       "id": "data-visualization",
+       "en": "Data visualization",
+       "km": "ការបង្ហាញទិន្នន័យជារូបភាព"
+      }
+     ]
+    },
+    {
+     "id": "machine-learning",
+     "en": "Machine learning",
+     "km": "ការរៀនរបស់ម៉ាស៊ីន (Machine learning)",
+     "children": [
+      {
+       "id": "intro-ml",
+       "en": "Introduction to machine learning",
+       "km": "សេចក្ដីផ្ដើមអំពីការរៀនរបស់ម៉ាស៊ីន"
+      },
+      {
+       "id": "supervised",
+       "en": "Supervised learning",
+       "km": "ការរៀនមានការត្រួតពិនិត្យ (Supervised)"
+      },
+      {
+       "id": "unsupervised",
+       "en": "Unsupervised learning",
+       "km": "ការរៀនគ្មានការត្រួតពិនិត្យ (Unsupervised)"
+      },
+      {
+       "id": "model-evaluation",
+       "en": "Model evaluation",
+       "km": "ការវាយតម្លៃម៉ូដែល"
+      },
+      {
+       "id": "intro-deep-learning",
+       "en": "Introduction to deep learning",
+       "km": "សេចក្ដីផ្ដើមអំពីការរៀនស៊ីជម្រៅ (Deep learning)"
+      }
+     ]
+    },
+    {
+     "id": "nlp",
+     "en": "Natural language processing",
+     "km": "ដំណើរការភាសាធម្មជាតិ (NLP)",
+     "children": [
+      {
+       "id": "text-processing",
+       "en": "Text processing and tokenization",
+       "km": "ដំណើរការអត្ថបទ និងការបំបែកពាក្យ (Tokenization)"
+      },
+      {
+       "id": "khmer-nlp",
+       "en": "Processing Khmer text",
+       "km": "ដំណើរការអត្ថបទភាសាខ្មែរ"
+      },
+      {
+       "id": "embeddings",
+       "en": "Word embeddings",
+       "km": "វ៉ិចទ័រពាក្យ (Embeddings)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "generative-ai",
+   "en": "Generative AI",
+   "km": "បញ្ញាសិប្បនិម្មិតបង្កើតខ្លឹមសារ (Generative AI)",
+   "children": [
+    {
+     "id": "ai-fundamentals",
+     "en": "AI fundamentals",
+     "km": "មូលដ្ឋានគ្រឹះ AI",
+     "children": [
+      {
+       "id": "what-is-ai",
+       "en": "What AI is and isn't",
+       "km": "អ្វីទៅជា AI"
+      },
+      {
+       "id": "search-planning",
+       "en": "Search and planning",
+       "km": "ការស្វែងរក និងការរៀបផែនការ"
+      },
+      {
+       "id": "llms",
+       "en": "How large language models work",
+       "km": "របៀបដែលម៉ូដែលភាសាធំ (LLM) ដំណើរការ"
+      }
+     ]
+    },
+    {
+     "id": "prompt-engineering",
+     "en": "Prompt engineering",
+     "km": "វិស្វកម្ម Prompt",
+     "children": [
+      {
+       "id": "prompt-fundamentals",
+       "en": "Fundamentals of prompt engineering",
+       "km": "មូលដ្ឋានគ្រឹះនៃការសរសេរ Prompt"
+      },
+      {
+       "id": "prompting-techniques",
+       "en": "Prompting techniques",
+       "km": "បច្ចេកទេសសរសេរ Prompt"
+      }
+     ]
+    },
+    {
+     "id": "ai-apps",
+     "en": "Building with AI",
+     "km": "ការបង្កើតកម្មវិធីជាមួយ AI",
+     "children": [
+      {
+       "id": "rag",
+       "en": "Retrieval-augmented generation (RAG)",
+       "km": "ការបង្កើតខ្លឹមសារដោយផ្អែកលើការទាញយក (RAG)"
+      },
+      {
+       "id": "ai-agents",
+       "en": "AI agents and tools",
+       "km": "ភ្នាក់ងារ AI និងឧបករណ៍"
+      },
+      {
+       "id": "ai-coding",
+       "en": "Coding with AI tools",
+       "km": "ការសរសេរកូដជាមួយឧបករណ៍ AI"
+      },
+      {
+       "id": "responsible-ai",
+       "en": "Responsible AI and ethics",
+       "km": "AI ប្រកបដោយការទទួលខុសត្រូវ និងក្រមសីលធម៌"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cybersecurity",
+   "en": "Cybersecurity",
+   "km": "សន្តិសុខអ៊ីនធឺណិត",
+   "children": [
+    {
+     "id": "security-basics",
+     "en": "Cybersecurity basics",
+     "km": "មូលដ្ឋានសន្តិសុខអ៊ីនធឺណិត",
+     "children": [
+      {
+       "id": "cia-triad",
+       "en": "Confidentiality, integrity and availability",
+       "km": "ការរក្សាការសម្ងាត់ ភាពត្រឹមត្រូវ និងភាពអាចប្រើបាន"
+      },
+      {
+       "id": "iam",
+       "en": "Identity and access management",
+       "km": "ការគ្រប់គ្រងអត្តសញ្ញាណ និងសិទ្ធិចូលប្រើ"
+      },
+      {
+       "id": "cryptography",
+       "en": "Cryptography basics",
+       "km": "មូលដ្ឋានគ្រីបតូក្រាហ្វី"
+      }
+     ]
+    },
+    {
+     "id": "attacks-defense",
+     "en": "Attacks and defense",
+     "km": "ការវាយប្រហារ និងការការពារ",
+     "children": [
+      {
+       "id": "common-attacks",
+       "en": "Common attacks: phishing, malware and injection",
+       "km": "ការវាយប្រហារទូទៅ៖ Phishing Malware និង Injection"
+      },
+      {
+       "id": "secure-coding",
+       "en": "Secure coding",
+       "km": "ការសរសេរកូដប្រកបដោយសុវត្ថិភាព"
+      },
+      {
+       "id": "incident-response",
+       "en": "Incident response",
+       "km": "ការឆ្លើយតបនឹងឧប្បត្តិហេតុ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "career",
+   "en": "Career and practice",
+   "km": "អាជីព និងការអនុវត្ត",
+   "children": [
+    {
+     "id": "build-portfolio",
+     "en": "Projects and portfolio",
+     "km": "គម្រោង និងផលប័ត្រ (Portfolio)",
+     "children": [
+      {
+       "id": "first-projects",
+       "en": "Choosing your first projects",
+       "km": "ការជ្រើសរើសគម្រោងដំបូង"
+      },
+      {
+       "id": "portfolio",
+       "en": "Building a portfolio",
+       "km": "ការបង្កើតផលប័ត្រ"
+      },
+      {
+       "id": "open-source",
+       "en": "Contributing to open source",
+       "km": "ការចូលរួមក្នុងកូដបើកចំហ (Open source)"
+      }
+     ]
+    },
+    {
+     "id": "job-ready",
+     "en": "Getting a job",
+     "km": "ការស្វែងរកការងារ",
+     "children": [
+      {
+       "id": "cv-for-developers",
+       "en": "A developer's CV",
+       "km": "ប្រវត្តិរូបសម្រាប់អ្នកអភិវឌ្ឍ"
+      },
+      {
+       "id": "coding-interviews",
+       "en": "Coding interviews",
+       "km": "បទសម្ភាសន៍សរសេរកូដ"
+      },
+      {
+       "id": "lifelong-learning",
+       "en": "Keep learning",
+       "km": "ការរៀនសូត្រជាប្រចាំ"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

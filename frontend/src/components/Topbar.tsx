@@ -12,9 +12,9 @@ import {
   Shield,
   ExternalLink,
   Palette,
-  Pencil,
   Sun,
   Moon,
+  Pin,
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { setAuthModalOpen, setAuthMode, logout } from "../features/auth/authSlice";
@@ -22,9 +22,8 @@ import { toggleTheme } from "../features/theme/themeSlice";
 import { KhmerProfileAvatar } from "./KhmerProfileAvatar";
 import LanguageDropdown from "./LanguageDropdown";
 import { useTranslation } from "../i18n/useTranslation";
-import type { SettingsTab } from "./SettingsModal";
+import type { SettingsTab } from "./settings/types";
 import type { RootState } from "../store";
-import { renameConversation } from "../features/conversations/conversationsSlice";
 
 interface TopbarProps {
   onToggleMobileSidebar: () => void;
@@ -41,21 +40,17 @@ export default memo(function Topbar({
   onToggleCollapse,
   sidebarCollapsed,
   onOpenDocs,
+  onOpenPins,
   onOpenSettings,
 }: TopbarProps) {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const selectedDocsCount = useSelector((s: RootState) => s.documents.selected.length);
-  const sessionId = useSelector((s: RootState) => s.chat.sessionId);
-  const firstUserMsg = useSelector((s: RootState) => s.chat.messages.find((m) => m.role === "user")?.content);
-  const conversation = useSelector((s: RootState) => s.conversations.list.find((entry) => entry.sessionId && entry.sessionId === s.chat.sessionId));
+  const pinnedCount = useSelector((s: RootState) => s.pin.pinned.length);
   const { user, isAuthenticated, isGuest } = useSelector((s: RootState) => s.auth);
   const currentTheme = useSelector((s: RootState) => s.theme.current);
-  const activeTitle = conversation?.title || (firstUserMsg ? firstUserMsg.slice(0, 60) : "");
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [renaming, setRenaming] = useState(false);
-  const [titleInput, setTitleInput] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -71,9 +66,12 @@ export default memo(function Topbar({
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between bg-transparent px-3 sm:px-6 transition-all w-full max-w-full overflow-visible select-none">
+    // Floats over the chat so messages scroll right up to the top edge behind it. The bar
+    // itself lets clicks through (only its controls take them), so text under its empty
+    // middle stays selectable.
+    <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-0 bg-transparent shadow-none px-3 transition-all overflow-visible select-none sm:px-6">
       {/* Left: Sidebar Toggle + Brand Identity */}
-      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+      <div className="pointer-events-auto flex items-center gap-2 sm:gap-3 min-w-0">
         <button
           type="button"
           onClick={() => {
@@ -136,67 +134,35 @@ export default memo(function Topbar({
         </div>
       </div>
 
-      {(sessionId && conversation || activeTitle) && (
-        <div className="mx-3 hidden min-w-0 max-w-[38%] items-center gap-1.5 md:flex">
-          {renaming && conversation ? (
-            <input
-              autoFocus
-              value={titleInput}
-              onChange={(e) => setTitleInput(e.target.value)}
-              onBlur={() => {
-                const next = titleInput.trim();
-                setRenaming(false);
-                if (next && next !== conversation.title) {
-                  dispatch(renameConversation({ id: conversation.id, title: next }));
-                }
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") e.currentTarget.blur();
-                if (e.key === "Escape") setRenaming(false);
-              }}
-              maxLength={120}
-              aria-label="Rename conversation"
-              className="w-64 rounded-lg border border-gold/60 bg-surface px-2.5 py-1 text-sm text-stone-900 dark:text-[#F5F3EA] focus:outline-none"
-            />
-          ) : (
-            <>
-              <span className="truncate text-sm font-medium text-stone-900 dark:text-[#F5F3EA]" title={activeTitle}>
-                {activeTitle}
-              </span>
-              {conversation && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTitleInput(conversation.title);
-                    setRenaming(true);
-                  }}
-                  aria-label="Rename conversation"
-                  title="Rename conversation"
-                  className="shrink-0 rounded p-1 text-stone-500 dark:text-[#A3AA9E] hover:bg-raised hover:text-amber-700 dark:hover:text-gold transition-colors cursor-pointer"
-                >
-                  <Pencil className="h-3 w-3" />
-                </button>
-              )}
-            </>
-          )}
-        </div>
-      )}
-
       {/* Right: Actions (Theme, Language, Docs, User Auth) */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
         {/* White / Black Background Quick Toggle */}
         <button
           type="button"
           onClick={() => dispatch(toggleTheme())}
           aria-label={currentTheme === "dark" ? "Switch to white background" : "Switch to black background"}
           title={currentTheme === "dark" ? "Switch to white background" : "Switch to black background"}
-          className="flex h-8 w-8 items-center justify-center rounded-xl border border-line-strong bg-surface/90 text-stone-700 dark:text-stone-300 transition-colors hover:border-gold/60 hover:bg-raised hover:text-amber-700 dark:hover:text-gold shadow-xs cursor-pointer"
+          className="flex h-8 w-8 items-center justify-center rounded-xl border border-line-strong bg-surface text-stone-700 dark:text-stone-300 transition-colors hover:border-gold/60 hover:bg-raised hover:text-amber-700 dark:hover:text-gold shadow-xs cursor-pointer"
         >
           {currentTheme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
         </button>
 
         {/* Interface language */}
         <LanguageDropdown size="sm" placement="bottom" />
+
+        {/* Pinned messages: with the chat they were pinned in, once there are any */}
+        {pinnedCount > 0 && (
+          <button
+            type="button"
+            onClick={onOpenPins}
+            title={t.bookmarksModal.title}
+            aria-label={`${t.bookmarksModal.title} (${pinnedCount})`}
+            className="flex h-8 items-center gap-1 rounded-xl border border-line-strong bg-surface px-2 text-xs font-semibold text-stone-700 dark:text-stone-300 transition-colors hover:border-gold/60 hover:bg-raised hover:text-amber-700 dark:hover:text-gold shadow-xs cursor-pointer"
+          >
+            <Pin className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="tabular-nums">{pinnedCount}</span>
+          </button>
+        )}
 
         {/* Selected Docs Pill Indicator */}
         {selectedDocsCount > 0 && (

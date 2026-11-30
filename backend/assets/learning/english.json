@@ -1,0 +1,944 @@
+{
+ "id": "english",
+ "en": "English Language",
+ "km": "ភាសាអង់គ្លេស",
+ "children": [
+  {
+   "id": "foundations",
+   "en": "English foundations",
+   "km": "មូលដ្ឋានគ្រឹះភាសាអង់គ្លេស",
+   "children": [
+    {
+     "id": "letters-sounds",
+     "en": "Letters and sounds",
+     "km": "អក្សរ និងសំឡេង",
+     "children": [
+      {
+       "id": "alphabet",
+       "en": "The English alphabet",
+       "km": "អក្សរក្រមអង់គ្លេស"
+      },
+      {
+       "id": "vowel-sounds",
+       "en": "Vowel sounds",
+       "km": "សំឡេងស្រៈ"
+      },
+      {
+       "id": "consonant-sounds",
+       "en": "Consonant sounds",
+       "km": "សំឡេងព្យញ្ជនៈ"
+      },
+      {
+       "id": "phonics-spelling",
+       "en": "Phonics and spelling patterns",
+       "km": "Phonics និងលំនាំអក្ខរាវិរុទ្ធ"
+      },
+      {
+       "id": "ipa-dictionary",
+       "en": "Reading IPA pronunciation in a dictionary",
+       "km": "ការអានសញ្ញាសូរស័ព្ទ IPA ក្នុងវចនានុក្រម"
+      }
+     ]
+    },
+    {
+     "id": "first-words",
+     "en": "First words and phrases",
+     "km": "ពាក្យ និងឃ្លាដំបូងៗ",
+     "children": [
+      {
+       "id": "greetings",
+       "en": "Greetings and introducing yourself",
+       "km": "ការស្វាគមន៍ និងការណែនាំខ្លួន"
+      },
+      {
+       "id": "numbers-dates-time",
+       "en": "Numbers, dates and time",
+       "km": "លេខ កាលបរិច្ឆេទ និងម៉ោង"
+      },
+      {
+       "id": "family-people",
+       "en": "Family and describing people",
+       "km": "គ្រួសារ និងការពិពណ៌នាមនុស្ស"
+      },
+      {
+       "id": "classroom-english",
+       "en": "Classroom English",
+       "km": "ភាសាអង់គ្លេសក្នុងថ្នាក់រៀន"
+      }
+     ]
+    },
+    {
+     "id": "learning-english",
+     "en": "Learning English well",
+     "km": "របៀបរៀនភាសាអង់គ្លេសឱ្យបានល្អ",
+     "children": [
+      {
+       "id": "study-plan",
+       "en": "Levels (CEFR) and a study plan",
+       "km": "កម្រិត CEFR និងផែនការសិក្សា"
+      },
+      {
+       "id": "dictionaries",
+       "en": "Using a learner's dictionary",
+       "km": "ការប្រើវចនានុក្រមសម្រាប់អ្នករៀន"
+      },
+      {
+       "id": "remembering-words",
+       "en": "Remembering new words",
+       "km": "វិធីចងចាំពាក្យថ្មី"
+      },
+      {
+       "id": "khmer-speaker-mistakes",
+       "en": "Common mistakes of Khmer speakers",
+       "km": "កំហុសទូទៅរបស់អ្នកនិយាយភាសាខ្មែរ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grammar-basics",
+   "en": "Grammar essentials",
+   "km": "វេយ្យាករណ៍គ្រឹះ",
+   "children": [
+    {
+     "id": "sentence-basics",
+     "en": "Sentence basics",
+     "km": "មូលដ្ឋាននៃប្រយោគ",
+     "children": [
+      {
+       "id": "parts-of-speech",
+       "en": "Parts of speech",
+       "km": "ថ្នាក់ពាក្យ"
+      },
+      {
+       "id": "word-order",
+       "en": "Word order: English and Khmer",
+       "km": "លំដាប់ពាក្យ៖ អង់គ្លេស និងខ្មែរ"
+      },
+      {
+       "id": "verb-to-be",
+       "en": "The verb to be",
+       "km": "កិរិយាសព្ទ to be"
+      },
+      {
+       "id": "questions-negatives",
+       "en": "Questions and negatives",
+       "km": "ប្រយោគសំណួរ និងប្រយោគបដិសេធ"
+      }
+     ]
+    },
+    {
+     "id": "nouns-articles-pronouns",
+     "en": "Nouns, articles and pronouns",
+     "km": "នាម Articles និងសព្វនាម",
+     "children": [
+      {
+       "id": "plurals",
+       "en": "Singular and plural nouns",
+       "km": "នាមឯកវចនៈ និងពហុវចនៈ"
+      },
+      {
+       "id": "countable-uncountable",
+       "en": "Countable and uncountable nouns",
+       "km": "នាមរាប់បាន និងរាប់មិនបាន"
+      },
+      {
+       "id": "articles",
+       "en": "Articles: a, an and the",
+       "km": "Articles៖ a, an និង the"
+      },
+      {
+       "id": "pronouns-possessives",
+       "en": "Pronouns and possessives",
+       "km": "សព្វនាម និងទម្រង់កម្មសិទ្ធិ"
+      },
+      {
+       "id": "quantifiers",
+       "en": "Quantifiers: some, any, much and many",
+       "km": "ពាក្យបរិមាណ៖ some, any, much និង many"
+      }
+     ]
+    },
+    {
+     "id": "describing",
+     "en": "Describing things",
+     "km": "ការពិពណ៌នា",
+     "children": [
+      {
+       "id": "adjectives",
+       "en": "Adjectives and their order",
+       "km": "គុណនាម និងលំដាប់របស់វា"
+      },
+      {
+       "id": "comparatives",
+       "en": "Comparatives and superlatives",
+       "km": "ការប្រៀបធៀប៖ Comparatives និង Superlatives"
+      },
+      {
+       "id": "adverbs",
+       "en": "Adverbs of manner and frequency",
+       "km": "គុណកិរិយានៃរបៀប និងភាពញឹកញាប់"
+      },
+      {
+       "id": "prepositions",
+       "en": "Prepositions of place and time: in, on, at",
+       "km": "ធ្នាក់ទីកន្លែង និងពេលវេលា៖ in, on, at"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tenses",
+   "en": "Verb tenses",
+   "km": "កាលនៃកិរិយាសព្ទ",
+   "children": [
+    {
+     "id": "present-tenses",
+     "en": "The present",
+     "km": "កាលបច្ចុប្បន្ន",
+     "children": [
+      {
+       "id": "present-simple",
+       "en": "Present simple",
+       "km": "កាលបច្ចុប្បន្នធម្មតា"
+      },
+      {
+       "id": "present-continuous",
+       "en": "Present continuous",
+       "km": "កាលបច្ចុប្បន្នបន្ត"
+      },
+      {
+       "id": "state-verbs",
+       "en": "Simple or continuous? State verbs",
+       "km": "ធម្មតា ឬបន្ត? កិរិយាសព្ទស្ថានភាព"
+      }
+     ]
+    },
+    {
+     "id": "past-tenses",
+     "en": "The past",
+     "km": "កាលអតីត",
+     "children": [
+      {
+       "id": "past-simple",
+       "en": "Past simple and irregular verbs",
+       "km": "កាលអតីតធម្មតា និងកិរិយាសព្ទមិនទៀងទាត់"
+      },
+      {
+       "id": "past-continuous",
+       "en": "Past continuous",
+       "km": "កាលអតីតបន្ត"
+      },
+      {
+       "id": "used-to",
+       "en": "Used to and would for past habits",
+       "km": "used to និង would សម្រាប់ទម្លាប់ក្នុងអតីតកាល"
+      },
+      {
+       "id": "present-perfect",
+       "en": "Present perfect",
+       "km": "កាលបច្ចុប្បន្នសម្រេច"
+      },
+      {
+       "id": "present-perfect-continuous",
+       "en": "Present perfect continuous",
+       "km": "កាលបច្ចុប្បន្នសម្រេចបន្ត"
+      },
+      {
+       "id": "past-perfect",
+       "en": "Past perfect",
+       "km": "កាលអតីតសម្រេច"
+      }
+     ]
+    },
+    {
+     "id": "future-tenses",
+     "en": "The future",
+     "km": "កាលអនាគត",
+     "children": [
+      {
+       "id": "will-going-to",
+       "en": "Will and going to",
+       "km": "will និង going to"
+      },
+      {
+       "id": "present-for-future",
+       "en": "Present tenses for future plans",
+       "km": "កាលបច្ចុប្បន្នសម្រាប់គម្រោងអនាគត"
+      },
+      {
+       "id": "future-continuous-perfect",
+       "en": "Future continuous and future perfect",
+       "km": "កាលអនាគតបន្ត និងអនាគតសម្រេច"
+      },
+      {
+       "id": "choosing-tenses",
+       "en": "Choosing the right tense",
+       "km": "ការជ្រើសរើសកាលឱ្យត្រូវ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grammar-advanced",
+   "en": "Intermediate and advanced grammar",
+   "km": "វេយ្យាករណ៍កម្រិតមធ្យម និងខ្ពស់",
+   "children": [
+    {
+     "id": "modals-verb-patterns",
+     "en": "Modals and verb patterns",
+     "km": "Modal verbs និងលំនាំកិរិយាសព្ទ",
+     "children": [
+      {
+       "id": "modal-verbs",
+       "en": "Modal verbs: can, must, should, may and might",
+       "km": "Modal verbs៖ can, must, should, may និង might"
+      },
+      {
+       "id": "modals-deduction-past",
+       "en": "Modals for deduction and the past",
+       "km": "Modal verbs សម្រាប់ការសន្និដ្ឋាន និងអតីតកាល"
+      },
+      {
+       "id": "gerunds-infinitives",
+       "en": "Gerunds and infinitives",
+       "km": "Gerund និង Infinitive"
+      },
+      {
+       "id": "phrasal-verbs-grammar",
+       "en": "How phrasal verbs work",
+       "km": "របៀបដែល Phrasal verbs ដំណើរការ"
+      }
+     ]
+    },
+    {
+     "id": "complex-sentences",
+     "en": "Building complex sentences",
+     "km": "ការបង្កើតប្រយោគស្មុគស្មាញ",
+     "children": [
+      {
+       "id": "conditionals-real",
+       "en": "Zero and first conditionals",
+       "km": "ប្រយោគលក្ខខណ្ឌប្រភេទ ០ និង ១"
+      },
+      {
+       "id": "conditionals-unreal",
+       "en": "Second, third and mixed conditionals",
+       "km": "ប្រយោគលក្ខខណ្ឌប្រភេទ ២ ៣ និងចម្រុះ"
+      },
+      {
+       "id": "passive-voice",
+       "en": "The passive voice",
+       "km": "ប្រយោគ Passive voice"
+      },
+      {
+       "id": "reported-speech",
+       "en": "Reported speech",
+       "km": "សម្ដីប្រយោល (Reported speech)"
+      },
+      {
+       "id": "relative-clauses",
+       "en": "Relative clauses: who, which and that",
+       "km": "អនុប្រយោគទំនាក់ទំនង៖ who, which និង that"
+      },
+      {
+       "id": "linking-words",
+       "en": "Conjunctions and linking words",
+       "km": "ឈ្នាប់ និងពាក្យភ្ជាប់គំនិត"
+      }
+     ]
+    },
+    {
+     "id": "advanced-structures",
+     "en": "Advanced structures",
+     "km": "រចនាសម្ព័ន្ធកម្រិតខ្ពស់",
+     "children": [
+      {
+       "id": "wishes",
+       "en": "Wish, if only and would rather",
+       "km": "wish, if only និង would rather"
+      },
+      {
+       "id": "inversion-emphasis",
+       "en": "Inversion and cleft sentences for emphasis",
+       "km": "Inversion និងប្រយោគ Cleft សម្រាប់សង្កត់ន័យ"
+      },
+      {
+       "id": "causatives",
+       "en": "Causatives: have and get something done",
+       "km": "ទម្រង់ Causative៖ have/get something done"
+      },
+      {
+       "id": "noun-phrases",
+       "en": "Noun phrases in academic English",
+       "km": "ឃ្លានាមក្នុងភាសាអង់គ្លេសបែបសិក្សា"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vocabulary",
+   "en": "Vocabulary",
+   "km": "វាក្យសព្ទ",
+   "children": [
+    {
+     "id": "word-building",
+     "en": "Building words",
+     "km": "ការបង្កើតពាក្យ",
+     "children": [
+      {
+       "id": "prefixes-suffixes",
+       "en": "Prefixes and suffixes",
+       "km": "បុព្វបទ និងបច្ច័យ"
+      },
+      {
+       "id": "word-families",
+       "en": "Word families",
+       "km": "គ្រួសារពាក្យ (Word families)"
+      },
+      {
+       "id": "compound-words",
+       "en": "Compound words",
+       "km": "ពាក្យផ្សំ"
+      }
+     ]
+    },
+    {
+     "id": "natural-english",
+     "en": "Using words naturally",
+     "km": "ការប្រើពាក្យឱ្យបានធម្មជាតិ",
+     "children": [
+      {
+       "id": "collocations",
+       "en": "Collocations: make or do?",
+       "km": "Collocations៖ make ឬ do?"
+      },
+      {
+       "id": "common-phrasal-verbs",
+       "en": "Common phrasal verbs",
+       "km": "Phrasal verbs ដែលប្រើញឹកញាប់"
+      },
+      {
+       "id": "idioms",
+       "en": "Idioms and expressions",
+       "km": "ពាក្យទំនៀម និងកន្សោមពាក្យ"
+      },
+      {
+       "id": "confusing-words",
+       "en": "Commonly confused words",
+       "km": "ពាក្យដែលងាយច្រឡំ"
+      },
+      {
+       "id": "formal-informal",
+       "en": "Formal and informal English",
+       "km": "ភាសាផ្លូវការ និងមិនផ្លូវការ"
+      }
+     ]
+    },
+    {
+     "id": "topic-vocabulary",
+     "en": "Vocabulary by topic",
+     "km": "វាក្យសព្ទតាមប្រធានបទ",
+     "children": [
+      {
+       "id": "vocab-daily-life",
+       "en": "Daily life, food and shopping",
+       "km": "ជីវិតប្រចាំថ្ងៃ អាហារ និងការទិញឥវ៉ាន់"
+      },
+      {
+       "id": "vocab-work",
+       "en": "Work and business",
+       "km": "ការងារ និងអាជីវកម្ម"
+      },
+      {
+       "id": "vocab-education",
+       "en": "Education and study",
+       "km": "ការអប់រំ និងការសិក្សា"
+      },
+      {
+       "id": "vocab-technology",
+       "en": "Technology and the internet",
+       "km": "បច្ចេកវិទ្យា និងអ៊ីនធឺណិត"
+      },
+      {
+       "id": "vocab-health",
+       "en": "Health and the body",
+       "km": "សុខភាព និងរាងកាយ"
+      },
+      {
+       "id": "vocab-environment",
+       "en": "Environment and society",
+       "km": "បរិស្ថាន និងសង្គម"
+      },
+      {
+       "id": "vocab-travel",
+       "en": "Travel and tourism",
+       "km": "ការធ្វើដំណើរ និងទេសចរណ៍"
+      },
+      {
+       "id": "academic-word-list",
+       "en": "The Academic Word List",
+       "km": "បញ្ជីពាក្យសិក្សា (Academic Word List)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pronunciation",
+   "en": "Pronunciation",
+   "km": "ការបញ្ចេញសំឡេង",
+   "children": [
+    {
+     "id": "tricky-sounds",
+     "en": "Tricky sounds for Khmer speakers",
+     "km": "សំឡេងពិបាកសម្រាប់អ្នកនិយាយខ្មែរ",
+     "children": [
+      {
+       "id": "th-sounds",
+       "en": "The th sounds",
+       "km": "សំឡេង th"
+      },
+      {
+       "id": "sounds-not-in-khmer",
+       "en": "Sounds Khmer doesn't have: v, z, sh and j",
+       "km": "សំឡេងដែលគ្មានក្នុងភាសាខ្មែរ៖ v, z, sh និង j"
+      },
+      {
+       "id": "final-consonants",
+       "en": "Final consonants and consonant clusters",
+       "km": "ព្យញ្ជនៈចុងពាក្យ និងក្រុមព្យញ្ជនៈ"
+      },
+      {
+       "id": "long-short-vowels",
+       "en": "Long and short vowels: ship or sheep?",
+       "km": "ស្រៈខ្លី និងស្រៈវែង៖ ship ឬ sheep?"
+      },
+      {
+       "id": "ed-s-endings",
+       "en": "Saying -ed and -s endings",
+       "km": "ការបញ្ចេញសំឡេងចុង -ed និង -s"
+      }
+     ]
+    },
+    {
+     "id": "stress-intonation",
+     "en": "Stress, rhythm and intonation",
+     "km": "ការសង្កត់សំឡេង ចង្វាក់ និងសំនៀង",
+     "children": [
+      {
+       "id": "word-stress",
+       "en": "Word stress",
+       "km": "ការសង្កត់សំឡេងក្នុងពាក្យ"
+      },
+      {
+       "id": "sentence-stress",
+       "en": "Sentence stress and weak forms",
+       "km": "ការសង្កត់សំឡេងក្នុងប្រយោគ និងទម្រង់ខ្សោយ"
+      },
+      {
+       "id": "connected-speech",
+       "en": "Connected speech",
+       "km": "ការនិយាយតភ្ជាប់គ្នា (Connected speech)"
+      },
+      {
+       "id": "intonation",
+       "en": "Intonation",
+       "km": "សំនៀង (Intonation)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "listening-speaking",
+   "en": "Listening and speaking",
+   "km": "ការស្តាប់ និងការនិយាយ",
+   "children": [
+    {
+     "id": "listening",
+     "en": "Listening",
+     "km": "ការស្តាប់",
+     "children": [
+      {
+       "id": "gist-detail",
+       "en": "Listening for gist and detail",
+       "km": "ការស្តាប់យកខ្លឹមសារ និងព័ត៌មានលម្អិត"
+      },
+      {
+       "id": "accents",
+       "en": "Understanding different accents",
+       "km": "ការស្តាប់យល់សំនៀងផ្សេងៗ (Accents)"
+      },
+      {
+       "id": "learning-from-media",
+       "en": "Learning from films, podcasts and YouTube",
+       "km": "ការរៀនពីភាពយន្ត Podcast និង YouTube"
+      }
+     ]
+    },
+    {
+     "id": "conversation",
+     "en": "Conversation",
+     "km": "ការសន្ទនា",
+     "children": [
+      {
+       "id": "small-talk",
+       "en": "Small talk",
+       "km": "ការជជែកលេងខ្លីៗ (Small talk)"
+      },
+      {
+       "id": "opinions",
+       "en": "Giving opinions, agreeing and disagreeing",
+       "km": "ការបញ្ចេញមតិ ការយល់ស្រប និងមិនយល់ស្រប"
+      },
+      {
+       "id": "polite-requests",
+       "en": "Polite requests, offers and apologies",
+       "km": "ការស្នើសុំ ការផ្តល់ជូន និងការសុំទោសដោយគួរសម"
+      },
+      {
+       "id": "phone-calls",
+       "en": "Phone and video calls",
+       "km": "ការហៅទូរសព្ទ និងការហៅជាវីដេអូ"
+      },
+      {
+       "id": "storytelling",
+       "en": "Telling stories and experiences",
+       "km": "ការនិទានរឿង និងបទពិសោធន៍"
+      }
+     ]
+    },
+    {
+     "id": "speaking-confidently",
+     "en": "Speaking with confidence",
+     "km": "ការនិយាយដោយទំនុកចិត្ត",
+     "children": [
+      {
+       "id": "presentations",
+       "en": "Giving a presentation",
+       "km": "ការធ្វើបទបង្ហាញ"
+      },
+      {
+       "id": "discussions-debates",
+       "en": "Discussions and debates",
+       "km": "ការពិភាក្សា និងការជជែកដេញដោល"
+      },
+      {
+       "id": "fluency",
+       "en": "Building fluency: shadowing and practice",
+       "km": "ការបង្កើនភាពស្ទាត់៖ Shadowing និងការហ្វឹកហាត់"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reading",
+   "en": "Reading",
+   "km": "ការអាន",
+   "children": [
+    {
+     "id": "reading-skills",
+     "en": "Reading skills",
+     "km": "ជំនាញអាន",
+     "children": [
+      {
+       "id": "skimming-scanning",
+       "en": "Skimming and scanning",
+       "km": "ការអានរំលង និងការអានស្វែងរក"
+      },
+      {
+       "id": "guessing-meaning",
+       "en": "Guessing meaning from context",
+       "km": "ការទាយន័យពាក្យពីបរិបទ"
+      },
+      {
+       "id": "main-ideas",
+       "en": "Main ideas and supporting details",
+       "km": "គំនិតចម្បង និងព័ត៌មានគាំទ្រ"
+      },
+      {
+       "id": "inference",
+       "en": "Inference, purpose and tone",
+       "km": "ការសន្និដ្ឋាន គោលបំណង និងសំនៀងរបស់អ្នកនិពន្ធ"
+      }
+     ]
+    },
+    {
+     "id": "what-to-read",
+     "en": "What to read",
+     "km": "អានអ្វីខ្លះ",
+     "children": [
+      {
+       "id": "graded-readers",
+       "en": "Graded readers and extensive reading",
+       "km": "សៀវភៅតាមកម្រិត និងការអានឱ្យបានច្រើន"
+      },
+      {
+       "id": "reading-news",
+       "en": "Reading the news",
+       "km": "ការអានព័ត៌មាន"
+      },
+      {
+       "id": "academic-texts",
+       "en": "Reading textbooks and research",
+       "km": "ការអានសៀវភៅសិក្សា និងអត្ថបទស្រាវជ្រាវ"
+      },
+      {
+       "id": "stories-novels",
+       "en": "Short stories and novels",
+       "km": "រឿងខ្លី និងប្រលោមលោក"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "writing",
+   "en": "Writing",
+   "km": "ការសរសេរ",
+   "children": [
+    {
+     "id": "writing-basics",
+     "en": "Writing basics",
+     "km": "មូលដ្ឋាននៃការសរសេរ",
+     "children": [
+      {
+       "id": "punctuation",
+       "en": "Punctuation and capital letters",
+       "km": "វណ្ណយុត្តិ និងអក្សរធំ"
+      },
+      {
+       "id": "sentence-types",
+       "en": "Simple, compound and complex sentences",
+       "km": "ប្រយោគសាមញ្ញ ប្រយោគផ្សំ និងប្រយោគស្មុគស្មាញ"
+      },
+      {
+       "id": "sentence-errors",
+       "en": "Fixing common sentence errors",
+       "km": "ការកែកំហុសប្រយោគទូទៅ"
+      },
+      {
+       "id": "paragraphs",
+       "en": "Writing a good paragraph",
+       "km": "ការសរសេរកថាខណ្ឌឱ្យបានល្អ"
+      }
+     ]
+    },
+    {
+     "id": "everyday-writing",
+     "en": "Writing for daily life and work",
+     "km": "ការសរសេរសម្រាប់ជីវិតប្រចាំថ្ងៃ និងការងារ",
+     "children": [
+      {
+       "id": "informal-messages",
+       "en": "Informal messages and emails",
+       "km": "សារ និងអ៊ីមែលមិនផ្លូវការ"
+      },
+      {
+       "id": "formal-emails",
+       "en": "Formal emails and letters",
+       "km": "អ៊ីមែល និងលិខិតផ្លូវការ"
+      },
+      {
+       "id": "cv-cover-letter",
+       "en": "CVs and cover letters",
+       "km": "ប្រវត្តិរូបសង្ខេប (CV) និងលិខិតអមពាក្យ"
+      },
+      {
+       "id": "reports-minutes",
+       "en": "Reports and meeting notes",
+       "km": "របាយការណ៍ និងកំណត់ហេតុប្រជុំ"
+      }
+     ]
+    },
+    {
+     "id": "academic-writing",
+     "en": "Academic writing",
+     "km": "ការសរសេរបែបសិក្សា",
+     "children": [
+      {
+       "id": "essay-structure",
+       "en": "Essay structure and thesis statements",
+       "km": "រចនាសម្ព័ន្ធអត្ថបទ និង Thesis statement"
+      },
+      {
+       "id": "argumentative-essays",
+       "en": "Opinion and argumentative essays",
+       "km": "អត្ថបទបញ្ចេញមតិ និងអត្ថបទអំណះអំណាង"
+      },
+      {
+       "id": "paraphrasing-summarising",
+       "en": "Paraphrasing, summarising and avoiding plagiarism",
+       "km": "ការសរសេរឡើងវិញ ការសង្ខេប និងការជៀសវាងការលួចចម្លង"
+      },
+      {
+       "id": "citations",
+       "en": "Referencing and citations (APA)",
+       "km": "ការដកស្រង់ និងឯកសារយោង (APA)"
+      },
+      {
+       "id": "editing-proofreading",
+       "en": "Editing and proofreading",
+       "km": "ការកែសម្រួល និងការត្រួតពិនិត្យអក្ខរាវិរុទ្ធ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "exams",
+   "en": "English exams",
+   "km": "ការប្រឡងភាសាអង់គ្លេស",
+   "children": [
+    {
+     "id": "ielts",
+     "en": "IELTS",
+     "km": "IELTS",
+     "children": [
+      {
+       "id": "ielts-overview",
+       "en": "IELTS format and band scores",
+       "km": "ទម្រង់ IELTS និងពិន្ទុ Band"
+      },
+      {
+       "id": "ielts-listening",
+       "en": "IELTS Listening",
+       "km": "IELTS Listening"
+      },
+      {
+       "id": "ielts-reading",
+       "en": "IELTS Reading",
+       "km": "IELTS Reading"
+      },
+      {
+       "id": "ielts-writing-task-1",
+       "en": "IELTS Writing Task 1",
+       "km": "IELTS Writing Task 1"
+      },
+      {
+       "id": "ielts-writing-task-2",
+       "en": "IELTS Writing Task 2",
+       "km": "IELTS Writing Task 2"
+      },
+      {
+       "id": "ielts-speaking",
+       "en": "IELTS Speaking",
+       "km": "IELTS Speaking"
+      }
+     ]
+    },
+    {
+     "id": "other-exams",
+     "en": "Other exams",
+     "km": "ការប្រឡងផ្សេងទៀត",
+     "children": [
+      {
+       "id": "toefl",
+       "en": "TOEFL iBT",
+       "km": "TOEFL iBT"
+      },
+      {
+       "id": "cambridge-exams",
+       "en": "Cambridge English: B1, B2 and C1",
+       "km": "Cambridge English៖ B1, B2 និង C1"
+      },
+      {
+       "id": "toeic",
+       "en": "TOEIC for work",
+       "km": "TOEIC សម្រាប់ការងារ"
+      },
+      {
+       "id": "exam-preparation",
+       "en": "Preparing for an exam and test day",
+       "km": "ការត្រៀមប្រឡង និងថ្ងៃប្រឡង"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "work-study",
+   "en": "English for work and study",
+   "km": "ភាសាអង់គ្លេសសម្រាប់ការងារ និងការសិក្សា",
+   "children": [
+    {
+     "id": "business-english",
+     "en": "Business English",
+     "km": "ភាសាអង់គ្លេសពាណិជ្ជកម្ម",
+     "children": [
+      {
+       "id": "job-interviews",
+       "en": "Job interviews",
+       "km": "សម្ភាសន៍ការងារ"
+      },
+      {
+       "id": "meetings-negotiation",
+       "en": "Meetings and negotiation",
+       "km": "កិច្ចប្រជុំ និងការចរចា"
+      },
+      {
+       "id": "customer-service",
+       "en": "Customer service and hospitality",
+       "km": "សេវាអតិថិជន និងបដិសណ្ឋារកិច្ច"
+      },
+      {
+       "id": "workplace-tone",
+       "en": "Politeness and tone at work",
+       "km": "ភាពគួរសម និងសំនៀងនៅកន្លែងការងារ"
+      }
+     ]
+    },
+    {
+     "id": "studying-in-english",
+     "en": "Studying in English",
+     "km": "ការសិក្សាជាភាសាអង់គ្លេស",
+     "children": [
+      {
+       "id": "lectures-notes",
+       "en": "Following lectures and taking notes",
+       "km": "ការស្តាប់ការបង្រៀន និងការកត់ត្រា"
+      },
+      {
+       "id": "personal-statements",
+       "en": "Scholarship applications and personal statements",
+       "km": "ពាក្យសុំអាហារូបករណ៍ និង Personal statement"
+      },
+      {
+       "id": "talking-to-lecturers",
+       "en": "Talking to lecturers and classmates",
+       "km": "ការទំនាក់ទំនងជាមួយសាស្ត្រាចារ្យ និងមិត្តរួមថ្នាក់"
+      }
+     ]
+    },
+    {
+     "id": "careers-with-english",
+     "en": "Careers with English",
+     "km": "អាជីពជាមួយភាសាអង់គ្លេស",
+     "children": [
+      {
+       "id": "translation",
+       "en": "Translating between Khmer and English",
+       "km": "ការបកប្រែរវាងភាសាខ្មែរ និងអង់គ្លេស"
+      },
+      {
+       "id": "teaching-english",
+       "en": "Teaching English: a first look",
+       "km": "ការបង្រៀនភាសាអង់គ្លេស៖ ការណែនាំដំបូង"
+      },
+      {
+       "id": "english-jobs",
+       "en": "Jobs that use English",
+       "km": "ការងារដែលប្រើភាសាអង់គ្លេស"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

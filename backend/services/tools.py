@@ -416,31 +416,12 @@ def web_search(query: str, search_depth: str | None = None, max_results: int | N
     return "No web search results found."
 
 
-@register_tool(
-    "image_search",
-    "Find real reference images and diagrams on the web (Wikimedia Commons) for a "
-    "topic. Use when a visual would help explain something — e.g. a machine "
-    "learning diagram, a historical photo, a map, or a labelled illustration. "
-    "Returns ready-to-embed images; include them in your answer with markdown so "
-    "the user sees a preview.",
-    {
-        "type": "object",
-        "properties": {
-            "query": {"type": "string", "description": "What to find an image of, e.g. 'neural network diagram'."},
-            "max_results": {
-                "type": "integer",
-                "description": "Number of images to return (default 3, max 6).",
-                "minimum": 1,
-                "maximum": 6,
-            },
-        },
-        "required": ["query"],
-    },
-)
-async def image_search(query: str, max_results: int = 3) -> str:
+async def commons_images(query: str, limit: int = 3, width: int = 1024) -> List[Dict[str, str]]:
+    """Relevant images for a topic from Wikimedia Commons, best first: [{"title", "url"}]
+    (url: a thumbnail `width` pixels wide). Raises on network errors; [] when nothing fits."""
     import httpx
 
-    limit = max(1, min(int(max_results or 3), 6))
+    limit = max(1, min(int(limit or 3), 6))
     headers = {"User-Agent": "SastraAI/0.2 (+https://sastra-ai.local)"}
 
     # Keywords that signal an educational/explanatory visual is what we want.
@@ -471,22 +452,17 @@ async def image_search(query: str, max_results: int = 3) -> str:
         "gsrlimit": max(limit * 4, 8),
         "prop": "imageinfo",
         "iiprop": "url|mime",
-        "iiurlwidth": 1024,
+        "iiurlwidth": width,
         "format": "json",
     }
-    try:
-        async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
-            resp = await client.get(
-                "https://commons.wikimedia.org/w/api.php", params=params, headers=headers
-            )
-            resp.raise_for_status()
-            data = resp.json()
-    except Exception as e:
-        return f"[image search error] {type(e).__name__}: {e}"
+    async with httpx.AsyncClient(timeout=15, follow_redirects=True) as client:
+        resp = await client.get(
+            "https://commons.wikimedia.org/w/api.php", params=params, headers=headers
+        )
+        resp.raise_for_status()
+        data = resp.json()
 
     pages = (data.get("query") or {}).get("pages") or {}
-    if not pages:
-        return f"No images found for '{query}'."
 
     def score(title: str) -> float:
         t = title.lower()
@@ -523,14 +499,41 @@ async def image_search(query: str, max_results: int = 3) -> str:
     # Keep only relevant results (positive score), best first.
     relevant = [c for c in candidates if c[0] > 0]
     relevant.sort(key=lambda c: c[0], reverse=True)
+    return [{"title": title, "url": thumb} for _, title, thumb in relevant[:limit]]
 
-    out = [f"# Images for '{query}'"]
-    for _, title, thumb in relevant[:limit]:
-        out.append(f"![{title}]({thumb})")
-        out.append(f"_{title}_")
 
-    if len(out) == 1:
+@register_tool(
+    "image_search",
+    "Find real reference images and diagrams on the web (Wikimedia Commons) for a "
+    "topic. Use when a visual would help explain something — e.g. a machine "
+    "learning diagram, a historical photo, a map, or a labelled illustration. "
+    "Returns ready-to-embed images; include them in your answer with markdown so "
+    "the user sees a preview.",
+    {
+        "type": "object",
+        "properties": {
+            "query": {"type": "string", "description": "What to find an image of, e.g. 'neural network diagram'."},
+            "max_results": {
+                "type": "integer",
+                "description": "Number of images to return (default 3, max 6).",
+                "minimum": 1,
+                "maximum": 6,
+            },
+        },
+        "required": ["query"],
+    },
+)
+async def image_search(query: str, max_results: int = 3) -> str:
+    try:
+        images = await commons_images(query, max_results)
+    except Exception as e:
+        return f"[image search error] {type(e).__name__}: {e}"
+    if not images:
         return f"No embeddable images found for '{query}'."
+    out = [f"# Images for '{query}'"]
+    for image in images:
+        out.append(f"![{image['title']}]({image['url']})")
+        out.append(f"_{image['title']}_")
     return "\n\n".join(out)
 
 

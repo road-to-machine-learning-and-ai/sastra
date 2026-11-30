@@ -15,6 +15,8 @@ from collections import Counter
 from html.parser import HTMLParser
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
+from services.khmer_text import normalize_khmer, thai_lao_words
+
 BLOCK_TYPES = ("title", "heading", "body", "caption", "list_item", "table")
 ALIGNS = ("left", "center", "right", "justify")
 
@@ -294,9 +296,31 @@ def text_to_html(text: str) -> str:
 
 
 def _clean_text(value: Any) -> str:
+    """Model text -> clean text: unified line breaks, Khmer in standard character order."""
     if not isinstance(value, str):
         return ""
-    return value.replace("\r\n", "\n").replace("\r", "\n").strip()
+    return normalize_khmer(value.replace("\r\n", "\n").replace("\r", "\n").strip())
+
+
+MAX_UNCERTAIN_PER_BLOCK = 30
+MAX_UNCERTAIN_LENGTH = 100
+
+
+def uncertain_words(raw: Any, text: str) -> List[str]:
+    """The words the model wasn't sure it read correctly, kept only when they really occur in
+    the block's text (so the editor can highlight them), plus any Thai/Lao look-alikes in
+    Khmer text. Duplicates removed, order kept."""
+    found: List[str] = []
+    candidates = raw if isinstance(raw, list) else []
+    for word in [*candidates, *thai_lao_words(text)]:
+        if not isinstance(word, str):
+            continue
+        word = _clean_text(word)
+        if word and len(word) <= MAX_UNCERTAIN_LENGTH and word in text and word not in found:
+            found.append(word)
+        if len(found) >= MAX_UNCERTAIN_PER_BLOCK:
+            break
+    return found
 
 
 def _span(value: Any, limit: int) -> int:
@@ -646,6 +670,10 @@ def convert_page_blocks(
         }
         if table:
             block["table"] = table
+        plain = " ".join(html_to_text(c["html"]) for row in table["rows"] for c in row) if table else text
+        uncertain = uncertain_words(raw.get("uncertain"), plain)
+        if uncertain:
+            block["uncertain"] = uncertain
         blocks.append(block)
     _layout(blocks, paper or DEFAULT_PAPER)
     return blocks
@@ -787,6 +815,26 @@ def _table_markdown(block: Dict[str, Any], flavor: str) -> List[str]:
     return lines
 
 
+def frame_of(block: Any) -> Optional[List[float]]:
+    """A free-layout block's place on its sheet, [x, y, width, height] as fractions of the paper
+    (like a shape's box), or None for a block that flows like a document's paragraph."""
+    frame = block.get("frame") if isinstance(block, dict) else None
+    if not (isinstance(frame, list) and len(frame) == 4):
+        return None
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in frame):
+        return None
+    return [float(v) for v in frame] if frame[2] > 0 else None
+
+
+def reading_order(blocks: Any) -> List[Dict[str, Any]]:
+    """Blocks in the order they're read: flowing blocks as they are, then free-layout blocks
+    top to bottom (left to right on the same line), whatever order they're layered in."""
+    blocks = [b for b in blocks if isinstance(b, dict)] if isinstance(blocks, list) else []
+    flowing = [b for b in blocks if frame_of(b) is None]
+    framed = sorted((b for b in blocks if frame_of(b) is not None), key=lambda b: (round(frame_of(b)[1] * 50), frame_of(b)[0]))
+    return flowing + framed
+
+
 def content_to_markdown(content: Optional[Dict[str, Any]], flavor: str = "md") -> str:
     """Blocks in reading order -> markdown.
 
@@ -800,9 +848,7 @@ def content_to_markdown(content: Optional[Dict[str, Any]], flavor: str = "md") -
     hard_break = "  \n" if flavor in ("md", "html_md") else "\n"
     paragraphs: List[str] = []
     for page in (content or {}).get("pages") or []:
-        for block in page.get("blocks") or []:
-            if not isinstance(block, dict):
-                continue
+        for block in reading_order(page.get("blocks") if isinstance(page, dict) else None):
             btype = block.get("type")
             if btype == "table":
                 table = _table_markdown(block, flavor)

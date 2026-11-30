@@ -20,6 +20,24 @@ export function formatTime(iso: string): string {
  * Short label for when a conversation happened: the time for today, otherwise
  * the date (with the year only when it isn't this year), in the UI language.
  */
+/**
+ * The sidebar group a conversation's last activity falls in: "today", "yesterday", "week"
+ * (2–6 days ago), "month" (7–29 days ago), or "YYYY-MM" for anything older. Calendar days,
+ * not 24-hour spans, so 11 pm yesterday is "yesterday" at 8 am today.
+ */
+export function conversationGroup(iso: string, now: Date = new Date()): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "older";
+  const dayStart = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  // Rounding absorbs the 23- or 25-hour days around daylight-saving changes.
+  const days = Math.round((dayStart(now) - dayStart(d)) / 86_400_000);
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  if (days < 7) return "week";
+  if (days < 30) return "month";
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
 export function formatConversationDate(iso: string, locale: string, now: Date = new Date()): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";

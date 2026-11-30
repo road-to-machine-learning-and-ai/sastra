@@ -7,7 +7,7 @@ import { MessageBubble } from "./MessageBubble";
 
 afterEach(cleanup);
 
-function show(content: string, options: { streaming?: boolean; stage?: "reading_document" | "searching" | null; error?: string; stopped?: boolean; retry?: () => void; locale?: "en" | "km" } = {}) {
+function show(content: string, options: { streaming?: boolean; stage?: "reading_document" | "searching" | null; error?: string; stopped?: boolean; retry?: () => void; regenerate?: () => void; locale?: "en" | "km" } = {}) {
   const store = makeStore();
   store.dispatch(setResponseLanguage(options.locale ?? "en"));
   return render(<Provider store={store}><MessageBubble
@@ -17,6 +17,7 @@ function show(content: string, options: { streaming?: boolean; stage?: "reading_
     generationError={options.error ?? null}
     generationStopped={options.stopped ?? false}
     onRetry={options.retry ?? vi.fn()}
+    onRegenerate={options.regenerate}
     messageIndex={0}
     onOpenImageGallery={() => {}}
   /></Provider>);
@@ -47,5 +48,47 @@ describe("assistant generation state", () => {
     expect(screen.getByRole("alert").textContent).toContain("Connection lost");
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(retry).toHaveBeenCalledOnce();
+  });
+});
+
+describe("assistant reply header", () => {
+  it("shows no logo or 'Sastra AI' name, only the answer (time moves to the action row)", () => {
+    const { container } = show("The answer");
+    expect(screen.getByText("The answer")).toBeTruthy();
+    expect(screen.queryByText("Sastra AI")).toBeNull();
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelectorAll("time")).toHaveLength(1);
+  });
+
+  it("offers copy, listen, share, pin and feedback, but no export or download", () => {
+    show("The answer");
+    expect(screen.getByRole("button", { name: /copy/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /pin message/i })).toBeTruthy();
+    expect(screen.queryByTitle(/export/i)).toBeNull();
+    expect(screen.queryByRole("button", { name: /export|download/i })).toBeNull();
+  });
+
+  it("offers to regenerate the latest reply only", () => {
+    const regenerate = vi.fn();
+    show("The answer", { regenerate });
+    fireEvent.click(screen.getByRole("button", { name: "Regenerate response" }));
+    expect(regenerate).toHaveBeenCalledOnce();
+    cleanup();
+    show("An older answer");
+    expect(screen.queryByRole("button", { name: "Regenerate response" })).toBeNull();
+  });
+});
+
+describe("user message with an attached document", () => {
+  it("shows the document on the sent message, linking to it", () => {
+    const store = makeStore();
+    store.dispatch(setResponseLanguage("en"));
+    render(<Provider store={store}><MessageBubble
+      message={{ role: "user", content: "Summarise this", timestamp: new Date().toISOString(), documents: [{ id: "f_1", name: "report.pdf" }] }}
+      isLast={false} isStreaming={false} processingStage={null} generationError={null} generationStopped={false}
+      onRetry={vi.fn()} messageIndex={0} onOpenImageGallery={() => {}}
+    /></Provider>);
+    fireEvent.click(screen.getByRole("button", { name: "report.pdf" }));
+    expect(window.location.hash).toBe("#/edit/f_1");
   });
 });

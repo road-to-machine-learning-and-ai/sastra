@@ -2,8 +2,9 @@
 
 Word and PDF reproduce the paper (size, orientation, margins), each original
 page starting a new sheet, and every block's look: alignment, indent, spacing,
-font, size, weight, colours, line height, tables with merged cells and (PDF
-only) shapes. Markdown is the text with GFM tables.
+font, size, weight, colours, line height, tables with merged cells, pictures (logos,
+ornaments, uploads: placed where they sit on the page, in front of or behind the
+text) and (PDF only) drawn shapes. Markdown is the text with GFM tables.
 
 Stored content was validated on save, but older files lack the newer fields
 and transcriptions never went through the save validator, so everything is
@@ -35,10 +36,13 @@ from services.workspace_content import (
     SAFE_COLOR,
     TYPE_STYLES,
     content_to_markdown,
+    frame_of,
     paper_dims_mm,
+    reading_order,
     paper_margin_mm,
     sanitize_html,
 )
+from services.workspace_styles import DOC_STYLES, build_frame_svg, get_doc_style
 
 logger = logging.getLogger("cambo.services.workspace_export")
 
@@ -145,11 +149,14 @@ def read_paper(content: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     """content.paper with every field checked; A4 portrait 18 mm when missing."""
     raw = (content or {}).get("paper")
     raw = raw if isinstance(raw, dict) else {}
-    return {
+    out: Dict[str, Any] = {
         "size": raw.get("size") if raw.get("size") in PAPER_SIZES_MM else "A4",
         "orientation": raw.get("orientation") if raw.get("orientation") in ORIENTATIONS else "portrait",
         "margin": paper_margin_mm(raw) if raw else DEFAULT_MARGIN_MM,
     }
+    if raw.get("style") in DOC_STYLES:
+        out["style"] = raw["style"]
+    return out
 
 
 def block_style(block: Dict[str, Any]) -> Dict[str, Any]:
@@ -201,6 +208,7 @@ class Table:
     ncols: int
     cells: Dict[Tuple[int, int], Cell] = field(default_factory=dict)  # drawn cells by top-left position
     widths: List[float] = field(default_factory=list)  # column fractions, summing to 1
+    borderless: bool = False  # no lines (side-by-side layout)
 
     def all_header(self, r: int) -> bool:
         row = [cell for (rr, _), cell in self.cells.items() if rr == r]
@@ -250,6 +258,7 @@ def read_table(block: Dict[str, Any]) -> Optional[Table]:
         t.widths = [w / total for w in nums]
     else:
         t.widths = [1 / ncols] * ncols
+    t.borderless = data.get("borderless") is True
     return t
 
 
@@ -259,8 +268,8 @@ def _pages(content: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 
 def _blocks(page: Dict[str, Any]) -> List[Dict[str, Any]]:
-    blocks = page.get("blocks")
-    return [b for b in blocks if isinstance(b, dict)] if isinstance(blocks, list) else []
+    """The page's blocks in reading order (free-layout ones top to bottom): Word has no free layout."""
+    return reading_order(page.get("blocks"))
 
 
 # ---------------------------------------------------------------- inline html -> runs
@@ -509,17 +518,18 @@ _TBLPR_AFTER_IND = ("w:tblBorders", "w:shd", "w:tblLayout", "w:tblCellMar", "w:t
                     "w:tblDescription", "w:tblPrChange")
 
 
-def _docx_table(doc, table: Table, style: Dict[str, Any], content_width_mm: float) -> None:
+def _docx_table(doc, table: Table, style: Dict[str, Any], content_width_mm: float, header_shade: str = HEADER_SHADE) -> None:
     from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
     from docx.shared import Mm, Pt
 
     t = doc.add_table(rows=table.nrows, cols=table.ncols)
-    try:
-        t.style = "Table Grid"
-    except Exception:  # pragma: no cover - the default template has it
-        pass
+    if not table.borderless:  # the default table style has no lines
+        try:
+            t.style = "Table Grid"
+        except Exception:  # pragma: no cover - the default template has it
+            pass
     t.autofit = False
     indent_mm = style["indent"] / PX_PER_MM
     widths = [Mm(max(1.0, (content_width_mm - indent_mm) * f)) for f in table.widths]
@@ -558,20 +568,85 @@ def _docx_table(doc, table: Table, style: Dict[str, Any], content_width_mm: floa
         _line_spacing(pf, style)
         _add_runs(p, cell.html, style, bold=cell.header)
         if cell.header:
-            tc._tc.get_or_add_tcPr().insert_element_before(_shading(HEADER_SHADE.lstrip("#")), *_TCPR_AFTER_SHD)
+            tc._tc.get_or_add_tcPr().insert_element_before(_shading(header_shade.lstrip("#")), *_TCPR_AFTER_SHD)
 
     if table.all_header(0):  # repeat the header row on every page the table runs onto
         trPr = t.rows[0]._tr.get_or_add_trPr()
         trPr.append(OxmlElement("w:tblHeader"))
 
 
-def build_docx(content: Optional[Dict[str, Any]], title: str, path: Path) -> None:
+def _docx_anchor_paragraph(doc, page_break: bool):
+    """An empty, 1 pt paragraph at the top of a page that holds the page's pictures."""
+    from docx.shared import Pt
+
+    p = doc.add_paragraph()
+    fmt = p.paragraph_format
+    fmt.page_break_before = page_break
+    fmt.space_before = fmt.space_after = Pt(0)
+    fmt.line_spacing = Pt(1)
+    return p
+
+
+def _docx_picture(paragraph, file: Path, pic: "Picture", page_w_mm: float, page_h_mm: float, order: int) -> None:
+    """A picture floating at its place on the page (not in the text's flow), as Word's
+    <wp:anchor>, in front of or behind the text."""
+    from docx.oxml import parse_xml
+    from docx.oxml.ns import nsdecls
+    from docx.shared import Mm
+
+    x, y, w, h = pic.box
+    box_w, box_h = w * page_w_mm, h * page_h_mm
+    left, top, draw_w, draw_h = x * page_w_mm, y * page_h_mm, box_w, box_h
+    if not pic.stretch and file.suffix.lower() in (".jpg", ".jpeg", ".png"):
+        # Keep the picture's proportions inside its box, centred (as the editor shows it).
+        try:
+            from PIL import Image
+
+            with Image.open(file) as im:
+                iw, ih = im.size
+            scale = min(box_w / iw, box_h / ih)
+            draw_w, draw_h = iw * scale, ih * scale
+            left += (box_w - draw_w) / 2
+            top += (box_h - draw_h) / 2
+        except Exception:
+            pass
+    run = paragraph.add_run()
+    inline = run.add_picture(str(file), width=Mm(draw_w), height=Mm(draw_h))._inline
+    graphic = inline.graphic
+    blip = graphic.xpath(".//a:blip")
+    if blip and pic.opacity < 1:
+        blip[0].append(parse_xml(f'<a:alphaModFix {nsdecls("a")} amt="{int(pic.opacity * 100000)}"/>'))
+    if pic.border > 0:
+        sp_pr = graphic.xpath(".//pic:spPr")
+        if sp_pr:
+            emu = int(pic.border / PX_PER_MM * 36000)
+            sp_pr[0].append(parse_xml(
+                f'<a:ln {nsdecls("a")} w="{emu}"><a:solidFill><a:srgbClr val="{pic.border_color.lstrip("#")}"/></a:solidFill></a:ln>'
+            ))
+    shape_id = 5000 + order
+    anchor = parse_xml(
+        f'<wp:anchor {nsdecls("wp")} distT="0" distB="0" distL="0" distR="0" simplePos="0" '
+        f'relativeHeight="{251658240 + order}" behindDoc="{1 if pic.behind else 0}" locked="0" layoutInCell="1" allowOverlap="1">'
+        '<wp:simplePos x="0" y="0"/>'
+        f'<wp:positionH relativeFrom="page"><wp:posOffset>{int(Mm(left))}</wp:posOffset></wp:positionH>'
+        f'<wp:positionV relativeFrom="page"><wp:posOffset>{int(Mm(top))}</wp:posOffset></wp:positionV>'
+        f'<wp:extent cx="{int(Mm(draw_w))}" cy="{int(Mm(draw_h))}"/>'
+        '<wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/>'
+        f'<wp:docPr id="{shape_id}" name="Picture {shape_id}"/><wp:cNvGraphicFramePr/>'
+        '</wp:anchor>'
+    )
+    anchor.append(graphic)
+    inline.getparent().replace(inline, anchor)
+
+
+def build_docx(content: Optional[Dict[str, Any]], title: str, path: Path, images: Any = None) -> None:
     import docx
     from docx.enum.section import WD_ORIENT
     from docx.oxml.ns import qn
     from docx.shared import Mm
 
     paper = read_paper(content)
+    doc_style = get_doc_style(paper.get("style"))
     w_mm, h_mm = paper_dims_mm(paper)
     margin = paper["margin"]
 
@@ -584,28 +659,67 @@ def build_docx(content: Optional[Dict[str, Any]], title: str, path: Path) -> Non
     section.left_margin = section.right_margin = section.top_margin = section.bottom_margin = Mm(margin)
     section.header_distance = section.footer_distance = Mm(min(margin / 2, 12.7))
 
+    if doc_style and doc_style["frame"] != "none":
+        from docx.oxml import OxmlElement
+        borders = OxmlElement("w:pgBorders")
+        borders.set(qn("w:offsetFrom"), "page")
+        border_val = "double" if doc_style["frame"].startswith("kbach-") or doc_style["frame"] in ("stone-stele", "kraing-border") else "single"
+        border_hex = doc_style["border_color"].lstrip("#")
+        sides = ("top", "bottom") if doc_style["frame"] in ("modern-bar", "editorial-rule") else ("top", "left", "bottom", "right")
+        for side in sides:
+            el = OxmlElement(f"w:{side}")
+            el.set(qn("w:val"), border_val)
+            el.set(qn("w:sz"), "12" if border_val == "double" else "8")
+            el.set(qn("w:space"), "24")
+            el.set(qn("w:color"), border_hex)
+            borders.append(el)
+        section._sectPr.insert_element_before(borders, "w:pgSz", "w:pgMar", "w:cols", "w:docGrid")
+
+    default_font = doc_style["body_font"] if doc_style else DEFAULT_FONT
     normal = doc.styles["Normal"]
-    normal.font.name = DEFAULT_FONT
+    normal.font.name = default_font
     fonts = normal.element.get_or_add_rPr().get_or_add_rFonts()
     for attr in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
-        fonts.set(qn(attr), DEFAULT_FONT)
+        fonts.set(qn(attr), default_font)
 
+    header_shade = doc_style["table_header_bg"] if doc_style else HEADER_SHADE
     content_width_mm = w_mm - 2 * margin
+    order = 0
     for i, page in enumerate(_pages(content)):
         page_break = i > 0
+        pictures = read_pictures(page.get("shapes")) if images is not None else []
+        if pictures:
+            holder = _docx_anchor_paragraph(doc, page_break)
+            page_break = False
+            for pic in pictures:
+                x, y, w, h = pic.box
+                try:
+                    file = images.raster(pic.src, pic.color, w * w_mm * PX_PER_MM, h * h_mm * PX_PER_MM, pic.stretch)
+                    if file is None:
+                        continue
+                    order += 1
+                    _docx_picture(holder, file, pic, w_mm, h_mm, order)
+                except Exception as e:  # one picture never costs the whole export
+                    logger.warning("A picture was left out of the Word file: %s", e)
         blocks = _blocks(page)
         if not blocks:
-            doc.add_paragraph().paragraph_format.page_break_before = page_break
+            if page_break or not pictures:
+                doc.add_paragraph().paragraph_format.page_break_before = page_break
             continue
         for block in blocks:
             style = block_style(block)
+            if doc_style and not style["families"]:
+                is_h = block.get("type") in ("title", "heading")
+                style["families"] = [doc_style["heading_font"] if is_h else doc_style["body_font"]]
+            if doc_style and doc_style["is_dark_paper"] and not style["color"]:
+                style["color"] = "#1E241E"  # Keep Word text readable on standard white Word canvas
             if block.get("type") == "table":
                 table = read_table(block)
                 if table is None:
                     continue
                 if page_break or style["spacingBefore"] > 0:
                     _spacer(doc, style["spacingBefore"] or 1, page_break)
-                _docx_table(doc, table, style, content_width_mm)
+                _docx_table(doc, table, style, content_width_mm, header_shade=header_shade)
                 _spacer(doc, style["spacingAfter"] or 1)
             else:
                 p = _docx_paragraph(doc, block, style)
@@ -627,13 +741,22 @@ def _css_families(style: Dict[str, Any]) -> str:
     return ", ".join(names + [f for f in CSS_FALLBACK_FAMILIES if f not in names])
 
 
-def _text_css(style: Dict[str, Any]) -> List[str]:
+def _text_css(style: Dict[str, Any], btype: str = "body", doc_style: Optional[Dict[str, Any]] = None) -> List[str]:
+    resolved_style = style
+    if doc_style and not style["families"]:
+        is_h = btype in ("title", "heading")
+        resolved_style = {**style, "families": [doc_style["heading_font"] if is_h else doc_style["body_font"]]}
+    raw_color = style["color"]
+    if doc_style and doc_style["is_dark_paper"] and (not raw_color or raw_color.upper() in ("#20241E", "#262624")):
+        ink = doc_style["ink_color"]
+    else:
+        ink = raw_color or (doc_style["ink_color"] if doc_style else TEXT_COLOR)
     css = [
-        f"font-family: {_css_families(style)}",
+        f"font-family: {_css_families(resolved_style)}",
         f"font-size: {_f(style['fontSize'])}px",
         f"font-weight: {int(style['fontWeight'])}",
         f"line-height: {_f(style['lineHeight'])}",
-        f"color: {style['color'] or TEXT_COLOR}",
+        f"color: {ink}",
     ]
     if style["italic"]:
         css.append("font-style: italic")
@@ -658,9 +781,11 @@ def _attr(css: List[str]) -> str:
     return html_lib.escape("; ".join(css), quote=True)
 
 
-def _html_table(table: Table, style: Dict[str, Any]) -> str:
+def _html_table(table: Table, style: Dict[str, Any], doc_style: Optional[Dict[str, Any]] = None) -> str:
     cols = "".join(f'<col style="width: {_f(w * 100)}%">' for w in table.widths)
-    cell_css = [f"border: 1px solid {TABLE_BORDER}", "padding: 3px 5px", "vertical-align: middle"]
+    border_col = doc_style["border_color"] if doc_style else TABLE_BORDER
+    head_bg = doc_style["table_header_bg"] if doc_style else HEADER_SHADE
+    cell_css = ["border: none" if table.borderless else f"border: 1px solid {border_col}", "padding: 3px 5px", "vertical-align: middle"]
     if style["align"]:
         cell_css.append(f"text-align: {style['align']}")
     rows = []
@@ -671,28 +796,36 @@ def _html_table(table: Table, style: Dict[str, Any]) -> str:
             if cell is None:
                 continue
             spans = (f' colspan="{cell.colspan}"' if cell.colspan > 1 else "") + (f' rowspan="{cell.rowspan}"' if cell.rowspan > 1 else "")
-            css = cell_css + ([f"background-color: {HEADER_SHADE}", "font-weight: 700"] if cell.header else [])
+            css = cell_css + ([f"background-color: {head_bg}", "font-weight: 700"] if cell.header else [])
             tds.append(f'<td{spans} style="{_attr(css)}">{cell.html or "<br>"}</td>')
         rows.append(f"<tr>{''.join(tds)}</tr>")
-    table_css = _text_css(style) + ["width: 100%", "border-collapse: collapse", "table-layout: fixed"]
+    table_css = _text_css(style, "table", doc_style) + ["width: 100%", "border-collapse: collapse", "table-layout: fixed"]
     return (
         f'<div class="blk-table" style="{_attr(_box_css(style))}">'
         f'<table style="{_attr(table_css)}"><colgroup>{cols}</colgroup><tbody>{"".join(rows)}</tbody></table></div>'
     )
 
 
-def _html_block(block: Dict[str, Any]) -> str:
+def _html_block(block: Dict[str, Any], doc_style: Optional[Dict[str, Any]] = None) -> str:
     style = block_style(block)
-    if block.get("type") == "table":
+    btype = block.get("type") if block.get("type") in TYPE_STYLES else "body"
+    if btype == "table":
         table = read_table(block)
-        return _html_table(table, style) if table else ""
-    is_list = block.get("type") == "list_item"
-    css = _text_css(style) + _box_css(style, LIST_INDENT_PX if is_list else 0)
+        return _html_table(table, style, doc_style) if table else ""
+    is_list = btype == "list_item"
+    css = _text_css(style, btype, doc_style) + _box_css(style, LIST_INDENT_PX if is_list else 0)
     if style["align"]:
         css.append(f"text-align: {style['align']}")
     html = sanitize_html(block.get("html") or "")
     cls = "blk li" if is_list else "blk"
     return f'<div class="{cls}" style="{_attr(css)}">{html or "<br>"}</div>'
+
+
+def _html_framed(block: Dict[str, Any], w_mm: float, h_mm: float, doc_style: Optional[Dict[str, Any]] = None) -> str:
+    """A free-layout block at its place on the sheet (its frame is a fraction of the paper)."""
+    x, y, w, h = frame_of(block) or [0.0, 0.0, 1.0, 0.0]
+    css = [f"left: {_f(x * w_mm)}mm", f"top: {_f(y * h_mm)}mm", f"width: {_f(w * w_mm)}mm", f"min-height: {_f(h * h_mm)}mm"]
+    return f'<div class="frame" style="{_attr(css)}">{_html_block(block, doc_style)}</div>'
 
 
 def _html_shapes(shapes: Any, w_px: float, h_px: float, layer_h_px: float) -> str:
@@ -732,6 +865,71 @@ def _html_shapes(shapes: Any, w_px: float, h_px: float, layer_h_px: float) -> st
     )
 
 
+@dataclass
+class Picture:
+    src: str
+    box: Tuple[float, float, float, float]  # fractions of the paper
+    color: Optional[str]
+    opacity: float
+    behind: bool
+    stretch: bool
+    border: float  # px on paper
+    border_color: str
+
+
+def read_pictures(shapes: Any) -> List[Picture]:
+    """A page's image shapes, checked again (older or hand-made content may hold anything)."""
+    from services.workspace_assets import SRC
+
+    out: List[Picture] = []
+    for s in shapes[:200] if isinstance(shapes, list) else []:
+        if not isinstance(s, dict) or s.get("kind") != "image":
+            continue
+        src = s.get("src")
+        box = s.get("box")
+        if not isinstance(src, str) or not SRC.match(src):
+            continue
+        if not isinstance(box, list) or len(box) != 4 or any(_number(v) is None for v in box):
+            continue
+        x, y, w, h = (_clamp(float(v), 0.0, 1.0) for v in box)
+        if w <= 0 or h <= 0:
+            continue
+        opacity = _number(s.get("opacity"))
+        out.append(Picture(
+            src=src,
+            box=(x, y, min(w, 1 - x), min(h, 1 - y)),
+            color=safe_color(s.get("fill")),
+            opacity=_clamp(opacity, 0.05, 1.0) if opacity is not None else 1.0,
+            behind=s.get("behind") is True,
+            stretch=s.get("stretch") is True,
+            border=_clamp(_number(s.get("strokeWidth")) or 0.0, 0.0, 20.0),
+            border_color=safe_color(s.get("stroke")) or TEXT_COLOR,
+        ))
+    return out
+
+
+def _html_pictures(shapes: Any, w_mm: float, h_mm: float, images: Any) -> str:
+    """Pictures as positioned <img>s with data: URIs (the page loads nothing else)."""
+    if images is None:
+        return ""
+    out = []
+    for pic in read_pictures(shapes):
+        uri = images.data_uri(pic.src, pic.color)
+        if not uri:
+            continue
+        x, y, w, h = pic.box
+        css = [
+            f"left: {_f(x * w_mm)}mm", f"top: {_f(y * h_mm)}mm", f"width: {_f(w * w_mm)}mm", f"height: {_f(h * h_mm)}mm",
+            f"object-fit: {'fill' if pic.stretch else 'contain'}", f"z-index: {0 if pic.behind else 3}",
+        ]
+        if pic.opacity < 1:
+            css.append(f"opacity: {_f(pic.opacity)}")
+        if pic.border > 0:
+            css.append(f"outline: {_f(pic.border / PX_PER_MM)}mm solid {pic.border_color}")
+        out.append(f'<img class="pic" alt="" src="{html_lib.escape(uri, quote=True)}" style="{"; ".join(css)}">')
+    return "".join(out)
+
+
 def _font_face_css() -> str:
     """The Khmer font bundled with the server, so Khmer prints even offline."""
     from services import doc_generator
@@ -742,29 +940,37 @@ def _font_face_css() -> str:
     return f'@font-face {{ font-family: "Sastra Khmer"; src: url("{path.resolve().as_uri()}"); }}'
 
 
-def build_pdf_html(content: Optional[Dict[str, Any]], title: str) -> str:
+def build_pdf_html(content: Optional[Dict[str, Any]], title: str, images: Any = None) -> str:
     """A standalone page with one fixed-size sheet per content page, ready for Chrome.
 
     Every piece of user text is sanitised html (escaped text plus b/i/u/br and
     colour spans) or escaped; styles come from block_style's checked values; the
     page allows no scripts (CSP) and loads only fonts."""
     paper = read_paper(content)
+    doc_style = get_doc_style(paper.get("style"))
     w_mm, h_mm = paper_dims_mm(paper)
     margin = paper["margin"]
     sheet_h_mm = h_mm - 1  # a hair under the page, so rounding never adds a blank page
     w_px, h_px, sheet_h_px = w_mm * PX_PER_MM, h_mm * PX_PER_MM, sheet_h_mm * PX_PER_MM
+    frame_svg = build_frame_svg(paper.get("style"), w_px, sheet_h_px)
 
     sheets = []
     for page in _pages(content):
-        body = "".join(_html_block(b) for b in _blocks(page))
-        sheets.append(f'<section class="sheet">{body}{_html_shapes(page.get("shapes"), w_px, h_px, sheet_h_px)}</section>')
+        blocks = [b for b in page.get("blocks") or [] if isinstance(b, dict)]
+        body = "".join(_html_block(b, doc_style) for b in blocks if frame_of(b) is None)
+        # Free-layout blocks sit where they were placed, above the shapes, in their layer order.
+        frames = "".join(_html_framed(b, w_mm, h_mm, doc_style) for b in blocks if frame_of(b) is not None)
+        pictures = _html_pictures(page.get("shapes"), w_mm, h_mm, images)
+        sheets.append(f'<section class="sheet">{frame_svg}{pictures}{body}{_html_shapes(page.get("shapes"), w_px, h_px, sheet_h_px)}{frames}</section>')
     if not sheets:
-        sheets.append('<section class="sheet"></section>')
+        sheets.append(f'<section class="sheet">{frame_svg}</section>')
+
+    sheet_bg_css = f"background: {doc_style['paper_bg']}; color: {doc_style['ink_color']};" if doc_style else ""
 
     web_fonts = f'<link rel="stylesheet" href="{html_lib.escape(GOOGLE_FONTS_CSS, quote=True)}">' if WEB_FONTS else ""
     csp = (  # a constant: no quotes or markup to escape
         "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; "
-        "font-src file: https://fonts.gstatic.com"
+        "font-src file: https://fonts.gstatic.com; img-src data:"
     )
     return f"""<!DOCTYPE html>
 <html lang="km">
@@ -790,16 +996,22 @@ def build_pdf_html(content: Optional[Dict[str, Any]], title: str) -> str:
     width: {_f(w_mm)}mm;
     min-height: {_f(sheet_h_mm)}mm;
     padding: {_f(margin)}mm;
+    {sheet_bg_css}
     break-after: page;
     page-break-after: always;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }}
   .sheet:last-child {{ break-after: auto; page-break-after: auto; }}
+  .paper-frame {{ position: absolute; left: 0; top: 0; width: {_f(w_mm)}mm; height: {_f(sheet_h_mm)}mm; pointer-events: none; z-index: 0; }}
+  .blk, .blk-table {{ position: relative; z-index: 1; }}
   .blk {{ white-space: pre-wrap; overflow-wrap: break-word; }}
   .li {{ display: list-item; list-style: disc outside; }}
   td {{ white-space: pre-wrap; overflow-wrap: break-word; }}
-  .shapes {{ position: absolute; left: 0; top: 0; width: {_f(w_mm)}mm; height: {_f(sheet_h_mm)}mm; overflow: visible; }}
+  .shapes {{ position: absolute; left: 0; top: 0; width: {_f(w_mm)}mm; height: {_f(sheet_h_mm)}mm; overflow: visible; z-index: 1; }}
+  .frame {{ position: absolute; z-index: 2; }}
+  .frame > * {{ margin: 0 !important; }}
+  .pic {{ position: absolute; display: block; }}
 </style>
 </head>
 <body>
@@ -809,10 +1021,10 @@ def build_pdf_html(content: Optional[Dict[str, Any]], title: str) -> str:
 """
 
 
-def build_pdf(content: Optional[Dict[str, Any]], title: str, path: Path) -> None:
+def build_pdf(content: Optional[Dict[str, Any]], title: str, path: Path, images: Any = None) -> None:
     from services import doc_generator
 
-    doc_generator.doc_generator.print_html_to_pdf(build_pdf_html(content, title), path, timeout=60)
+    doc_generator.doc_generator.print_html_to_pdf(build_pdf_html(content, title, images), path, timeout=60)
     if not path.is_file() or path.stat().st_size < 500:
         raise RuntimeError("Chrome produced no PDF")
 
@@ -823,9 +1035,10 @@ def has_text(content: Optional[Dict[str, Any]]) -> bool:
     return bool(content_to_markdown(content, "md").strip())
 
 
-def export_content(content: Optional[Dict[str, Any]], title: str, fmt: str) -> Dict[str, Any]:
+def export_content(content: Optional[Dict[str, Any]], title: str, fmt: str, images: Any = None) -> Dict[str, Any]:
     """Write the export and register it; returns doc_generator's metadata
-    (download_url, filename, ...). Runs in a worker thread."""
+    (download_url, filename, ...). Runs in a worker thread. `images` (a
+    workspace_assets.ImageSource) supplies the pictures; without it they are left out."""
     from services import doc_generator as doc_module
     from services.doc_generator import doc_generator
 
@@ -834,10 +1047,10 @@ def export_content(content: Optional[Dict[str, Any]], title: str, fmt: str) -> D
     if fmt == "md":
         return doc_generator.generate_markdown(title, content_to_markdown(content, "md"))
     if fmt == "docx":
-        return doc_generator.save_generated(title, "docx", lambda p: build_docx(content, title, p))
+        return doc_generator.save_generated(title, "docx", lambda p: build_docx(content, title, p, images))
     if doc_module.CHROME_BIN:
         try:
-            return doc_generator.save_generated(title, "pdf", lambda p: build_pdf(content, title, p))
+            return doc_generator.save_generated(title, "pdf", lambda p: build_pdf(content, title, p, images))
         except Exception as e:
             logger.error("Workspace PDF via Chrome failed, falling back to the plain PDF: %s", e)
     # No Chrome (or it failed): the plain document PDF, from markdown.

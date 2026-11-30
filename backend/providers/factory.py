@@ -1,7 +1,7 @@
 """Provider Factory & Dynamic Model Strategy Registry.
 
 Dynamically discovers, instantiates, and executes AI model providers across:
-1. Google Gemini 3.7 / 2.5 Flash
+1. Google Gemini 4 Hydrogen (and Gemini 3.x fallbacks)
 2. Ollama Local On-Premise Models (Gemma 4 8B, Gemma 3 4B, DeepSeek Coder 6.7B, etc.)
 3. Ollama Cloud-Routed Models (MiniMax M3, Gemma 4 31B Cloud, DeepSeek V4 Flash 304B)
 4. Custom Registered Providers
@@ -14,6 +14,8 @@ from config import settings
 from providers.base import BaseProvider
 from providers.gemini_provider import GeminiProvider
 from providers.ollama_provider import OllamaProvider
+from providers.coarena_provider import CoarenaProvider
+from services.gemini_config import gemini_display_name
 
 logger = logging.getLogger("cambo.providers.factory")
 
@@ -26,6 +28,7 @@ class ProviderFactory:
     def _init_defaults(self):
         """Initializes default built-in providers."""
         self._registry["gemini"] = GeminiProvider()
+        self._registry["coarena"] = CoarenaProvider()
 
         self._registry["ollama"] = OllamaProvider(
             base_url=settings.ollama_base_url,
@@ -48,6 +51,8 @@ class ProviderFactory:
         # 1. Google Gemini Provider
         if target_lower == "gemini":
             return self._registry.get("gemini") or GeminiProvider()
+        if target_lower == "coarena":
+            return self._registry["coarena"]
 
         # 2. Extract model name if compound syntax e.g. "ollama:gemma3:4b" or "ollama-cloud:minimax-m3:cloud"
         resolved_model = model
@@ -105,12 +110,24 @@ class ProviderFactory:
         """Discovers and catalogs all active AI models across Gemini, local Ollama, and cloud engines."""
         models: List[Dict[str, Any]] = []
 
+        if settings.coarena_api_key:
+            models.append({
+                "id": "coarena", "provider": "coarena", "model": settings.coarena_model,
+                "name": f"Coarena · {settings.coarena_model}", "type": "cloud",
+                "category": "Coarena", "badge": "Coarena Model API",
+                "badge_color": "border-sky-500/50 bg-sky-500/15 text-sky-400",
+                "size_formatted": "Cloud Hosted", "param_size": "Cloud",
+                "description": "OpenAI-compatible model through Coarena.",
+                "tags": ["Multimodal", "Chat"], "status": "online",
+                "recommended": settings.default_provider == "coarena",
+            })
+
         # 1. Google Gemini Flagship
         models.append({
             "id": "gemini",
             "provider": "gemini",
             "model": settings.gemini_model,
-            "name": "Google Gemini 3.7 Flash",
+            "name": gemini_display_name(settings.gemini_model),
             "type": "cloud",
             "category": "Google Cloud",
             "badge": "Recommended · Multimodal",

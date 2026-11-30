@@ -48,3 +48,25 @@ export function pointIn(el: Element, clientX: number, clientY: number): [number,
   const r = el.getBoundingClientRect();
   return [clamp01((clientX - r.left) / (r.width || 1)), clamp01((clientY - r.top) / (r.height || 1))];
 }
+
+/** Corner handles: the ones that resize a picture without changing its proportions. */
+export const CORNER_HANDLES: Handle[] = ["nw", "ne", "se", "sw"];
+
+/**
+ * `box` (a corner drag of `orig`) grown or shrunk to `orig`'s proportions, the opposite corner
+ * staying put, and kept on the page. Proportions in page fractions are the same as on paper,
+ * since both boxes are fractions of the same page.
+ */
+export function lockAspect(orig: Box, box: Box, handle: Handle): Box {
+  const [ox, oy, ow, oh] = orig;
+  if (ow <= 0 || oh <= 0) return box;
+  const west = handle.includes("w");
+  const north = handle.includes("n");
+  const ax = west ? ox + ow : ox; // the corner that doesn't move
+  const ay = north ? oy + oh : oy;
+  const room = Math.min((west ? ax : 1 - ax) / ow, (north ? ay : 1 - ay) / oh);
+  const s = Math.max(0.02 / Math.min(ow, oh), Math.min(Math.max(box[2] / ow, box[3] / oh), room));
+  const w = ow * s;
+  const h = oh * s;
+  return [west ? ax - w : ax, north ? ay - h : ay, w, h];
+}

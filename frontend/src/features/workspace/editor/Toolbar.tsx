@@ -10,14 +10,18 @@ import {
   ChevronDown,
   Circle,
   Highlighter,
+  ImagePlus,
   Italic,
   Languages,
+  LayoutGrid,
+  LayoutTemplate,
   List,
   Loader2,
   Minus,
   MousePointer2,
   Plus,
   Redo2,
+  Shapes,
   Slash,
   Sparkles,
   Square,
@@ -35,7 +39,7 @@ import type { ToolMode } from "./OriginalPane";
 
 type T = TranslationSchema["files"];
 export type InlineCommand = "bold" | "italic" | "underline" | "foreColor" | "hiliteColor";
-export type InsertKind = "text" | "table" | "rect" | "ellipse" | "line";
+export type InsertKind = "text" | "table" | "rect" | "ellipse" | "line" | "picture";
 
 export interface ToolbarProps {
   t: T;
@@ -53,13 +57,24 @@ export interface ToolbarProps {
   onRewrite: () => void;
   onTranslate: (target: "km" | "en" | "fr" | "zh") => void;
   onInsert: (kind: InsertKind) => void;
+  /** Free layout: blocks are placed anywhere on the page, like a slide. */
+  freeLayout?: boolean;
+  onFreeLayout?: () => void;
+  /** Region and Text work on the original scan: hidden for a document written here. */
+  scanTools?: boolean;
+  /** Opens the templates (ready-made documents). */
+  onTemplates?: () => void;
+  /** Opens the elements panel (ornaments, frames, icons, the owner's logos). */
+  onElements?: () => void;
+  elementsOpen?: boolean;
 }
 
 /** Buttons keep the text selection: they act on mouse down without taking focus. */
-function ToolButton({ label, active, disabled, onClick, children, className }: { label: string; active?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode; className?: string }) {
+function ToolButton({ label, active, disabled, onClick, children, className, tour }: { label: string; active?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode; className?: string; tour?: string }) {
   return (
     <button
       type="button"
+      data-tour={tour}
       title={label}
       aria-label={label}
       aria-pressed={active}
@@ -116,6 +131,7 @@ export function Toolbar(p: ToolbarProps) {
     ["rect", Square, t.insertRect],
     ["ellipse", Circle, t.insertEllipse],
     ["line", Slash, t.insertLine],
+    ["picture", ImagePlus, t.insertPicture],
   ];
 
   const modes: [ToolMode, typeof Type, string, string][] = [
@@ -123,11 +139,13 @@ export function Toolbar(p: ToolbarProps) {
     ["region", BoxSelect, t.toolRegion, "R"],
     ["text", Type, t.toolText, "T"],
   ];
+  const scanTools = p.scanTools !== false;
 
   return (
     <div className="flex h-12 shrink-0 items-center overflow-x-auto border-b border-line bg-panel px-2 scrollbar-none" role="toolbar" aria-label={t.design}>
-      {/* Tools */}
-      <div className="flex shrink-0 items-center gap-0.5 rounded-xl border border-line bg-surface p-0.5" role="radiogroup" aria-label={`${t.toolSelect} / ${t.toolRegion} / ${t.toolText}`}>
+      {/* Tools (Region and Text need a scan) */}
+      {scanTools && <>
+      <div data-tour="tools" className="flex shrink-0 items-center gap-0.5 rounded-xl border border-line bg-surface p-0.5" role="radiogroup" aria-label={`${t.toolSelect} / ${t.toolRegion} / ${t.toolText}`}>
         {modes.map(([id, Icon, label, key]) => (
           <button
             key={id}
@@ -148,8 +166,9 @@ export function Toolbar(p: ToolbarProps) {
         ))}
       </div>
       <Sep />
+      </>}
 
-      <div ref={insertRef} className="relative shrink-0">
+      <div ref={insertRef} data-tour="insert" className="relative shrink-0">
         <ToolButton label={t.insert} active={insertOpen} onClick={() => setInsertOpen((o) => !o)} className="px-2 text-[13px] font-medium">
           <Plus className="h-4 w-4" />
           <span className="hidden font-khmer lg:inline">{t.insert}</span>
@@ -176,13 +195,37 @@ export function Toolbar(p: ToolbarProps) {
           </div>
         )}
       </div>
+      {p.onTemplates && (
+        <ToolButton tour="templates" label={t.templates} onClick={p.onTemplates} className="ml-1 px-2 text-[13px] font-medium">
+          <LayoutGrid className="h-4 w-4" />
+          <span className="hidden font-khmer lg:inline">{t.templates}</span>
+        </ToolButton>
+      )}
+      {p.onElements && (
+        <ToolButton tour="elements" label={t.elements} active={!!p.elementsOpen} onClick={p.onElements} className="ml-1 px-2 text-[13px] font-medium">
+          <Shapes className="h-4 w-4" />
+          <span className="hidden font-khmer lg:inline">{t.elements}</span>
+        </ToolButton>
+      )}
+      {p.onFreeLayout && (
+        <ToolButton
+          tour="free-layout"
+          label={p.freeLayout ? t.freeLayoutOff : t.freeLayoutOn}
+          active={!!p.freeLayout}
+          onClick={p.onFreeLayout}
+          className={cn("ml-1 px-2 text-[13px] font-medium", p.freeLayout && "bg-gold/15 text-amber-800 ring-1 ring-inset ring-gold/40 hover:bg-gold/25 dark:text-gold")}
+        >
+          <LayoutTemplate className="h-4 w-4" />
+          <span className="hidden font-khmer lg:inline">{t.freeLayout}</span>
+        </ToolButton>
+      )}
       <Sep />
 
-      <ToolButton label={t.undo} disabled={!p.canUndo} onClick={p.onUndo}><Undo2 className="h-4 w-4" /></ToolButton>
-      <ToolButton label={t.redo} disabled={!p.canRedo} onClick={p.onRedo}><Redo2 className="h-4 w-4" /></ToolButton>
+      <ToolButton tour="undo" label={t.undo} disabled={!p.canUndo} onClick={p.onUndo}><Undo2 className="h-4 w-4" /></ToolButton>
+      <ToolButton tour="undo" label={t.redo} disabled={!p.canRedo} onClick={p.onRedo}><Redo2 className="h-4 w-4" /></ToolButton>
       <Sep />
 
-      <select aria-label={t.type} disabled={none || isTable} value={isTable ? "body" : (block?.type ?? "body")} onChange={(e) => p.onType(e.target.value as BlockType)} className={cn(SELECT, "w-28 font-khmer")}>
+      <select data-tour="format" aria-label={t.type} disabled={none || isTable} value={isTable ? "body" : (block?.type ?? "body")} onChange={(e) => p.onType(e.target.value as BlockType)} className={cn(SELECT, "w-28 font-khmer")}>
         {BLOCK_TYPES.map((type) => <option key={type} value={type}>{typeLabel(t, type)}</option>)}
       </select>
       <select
@@ -234,13 +277,13 @@ export function Toolbar(p: ToolbarProps) {
           <Icon className="h-4 w-4" />
         </ToolButton>
       ))}
-      <ToolButton label={t.bulletList} disabled={none || isTable} active={block?.type === "list_item"} onClick={() => block && p.onType(block.type === "list_item" ? "body" : "list_item")}>
+      <ToolButton tour="format" label={t.bulletList} disabled={none || isTable} active={block?.type === "list_item"} onClick={() => block && p.onType(block.type === "list_item" ? "body" : "list_item")}>
         <List className="h-4 w-4" />
       </ToolButton>
 
       <span className="min-w-4 flex-1" />
 
-      <div ref={translateRef} className="relative shrink-0">
+      <div ref={translateRef} data-tour="ai" className="relative shrink-0">
         <ToolButton label={isTable ? t.tableNoAi : t.translate} disabled={none || isTable || !!p.busy} onClick={() => setTranslateOpen((o) => !o)} className="px-2.5 text-[13px] font-medium">
           {p.busy === "translate" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Languages className="h-4 w-4" />}
           <span className="hidden lg:inline">{p.busy === "translate" ? t.translating : t.translate}</span>
@@ -265,7 +308,7 @@ export function Toolbar(p: ToolbarProps) {
           </div>
         )}
       </div>
-      <ToolButton label={isTable ? t.tableNoAi : t.rewrite} disabled={none || isTable || !!p.busy} onClick={p.onRewrite} className="px-2.5 text-[13px] font-medium text-amber-700 dark:text-gold">
+      <ToolButton tour="ai" label={isTable ? t.tableNoAi : t.rewrite} disabled={none || isTable || !!p.busy} onClick={p.onRewrite} className="px-2.5 text-[13px] font-medium text-amber-700 dark:text-gold">
         {p.busy === "rewrite" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
         <span className="hidden lg:inline">{p.busy === "rewrite" ? t.rewriting : t.rewrite}</span>
       </ToolButton>

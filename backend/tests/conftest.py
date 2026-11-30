@@ -36,7 +36,9 @@ def db(tmp_path, monkeypatch):
 
     from services.auth_service import user_repo
     from services.user_chat_store import user_chat_store
+    from services.learning import lesson_store
     from services.workspace_store import workspace_repo
+    monkeypatch.setattr(lesson_store, "_session_maker", session_maker)
     monkeypatch.setattr(user_repo, "_session_maker", session_maker)
     monkeypatch.setattr(user_chat_store, "_session_maker", session_maker)
     monkeypatch.setattr(workspace_repo, "_session_maker", session_maker)

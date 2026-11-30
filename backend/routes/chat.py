@@ -2,14 +2,15 @@ import time
 import uuid
 import logging
 import httpx
-from typing import Optional
+from typing import NamedTuple, Optional
 from fastapi import APIRouter, HTTPException, Depends
 from fastapi.responses import StreamingResponse
-from models.schemas import Question, Answer, ChatRequest, ChatResponse, ToolCallRecord
+from models.schemas import Question, Answer, ChatRequest, ChatResponse, SuggestionsRequest, ToolCallRecord
 from services.user_chat_store import user_chat_store
 from services.provider_manager import provider_manager
 from services.rag_store import rag_store
 from services.rag_context import build_context
+from services.context_refs import reference_context
 from config import settings
 from prompts.khmer_linguistics import sanitize_unwanted_thai
 from prompts.builder import resolve_reply_language
@@ -25,7 +26,7 @@ def _ai_error(e: Exception) -> HTTPException:
     if "weekly usage limit" in msg.lower() or "ollama.com/upgrade" in msg.lower():
         return HTTPException(
             status_code=429,
-            detail="Ollama Cloud weekly usage limit reached for this account. Please switch to Gemini 3.7 Flash or a local Ollama model in AI Providers."
+            detail="Ollama Cloud weekly usage limit reached for this account. Please switch to Gemini 4 Hydrogen or a local Ollama model in AI Providers."
         )
     if "429" in msg or "RESOURCE_EXHAUSTED" in msg or "quota" in msg.lower():
         return HTTPException(status_code=429, detail="API rate limit or quota exceeded. Please switch provider or try again later.")
@@ -64,19 +65,47 @@ WORKSPACE_DOC_MAX_CHARS = 60_000
 WORKSPACE_TOTAL_MAX_CHARS = 150_000
 
 
-async def _workspace_context(file_ids: list, user: dict) -> str:
+class WorkspaceContext(NamedTuple):
+    text: str = ""
+    attached_names: tuple = ()  # documents that came with this very message
+
+
+def _attached_now(req: ChatRequest) -> list:
+    """The documents that came with this message. Clients that predate `attached_file_ids`
+    don't send it at all; for them every listed document belongs to this message, as before.
+    (The web app always sends it — empty for a follow-up — to tell the two apart.)"""
+    if "attached_file_ids" in req.model_fields_set:
+        return req.attached_file_ids
+    return req.workspace_file_ids
+
+
+def _attachment_note(names: tuple) -> Optional[str]:
+    """Added to the model's copy of the user's message (never to the saved one or to intent
+    detection): the clearest signal that a bare "summarise" means the attached document."""
+    if not names:
+        return None
+    return "[Attached to this message: " + ", ".join(f"«{n}»" for n in names) + "]"
+
+
+async def _workspace_context(file_ids: list, user: dict, attached_now: list = (), question: str = "") -> WorkspaceContext:
     """The full text of the user's own Files documents named in the request.
+
+    `attached_now` are the ones that came with this very message; the rest were attached earlier
+    in the conversation. The model is told which is which, so a bare "summarise" sent with a
+    document means that document — not whatever the conversation was about before.
 
     Files that belong to someone else, are missing, or aren't transcribed yet are skipped,
     so a stale selection never fails the chat."""
-    if not file_ids:
-        return ""
+    if not file_ids and not attached_now:
+        return WorkspaceContext()
+    from services.document_fit import fit_document
     from services.workspace_content import content_to_markdown
     from services.workspace_store import workspace_repo
 
     parts: list = []
+    current_names: list = []
     total = 0
-    for file_id in dict.fromkeys(file_ids):  # de-duplicate, keep order
+    for file_id in dict.fromkeys([*attached_now, *file_ids]):  # this message's first, no repeats
         rec = await workspace_repo.get_file(user["id"], file_id)
         if not rec or rec["file"]["status"] != "ready" or not rec["content"]:
             continue
@@ -84,11 +113,52 @@ async def _workspace_context(file_ids: list, user: dict) -> str:
         room = min(WORKSPACE_DOC_MAX_CHARS, WORKSPACE_TOTAL_MAX_CHARS - total)
         if not text or room <= 0:
             continue
-        if len(text) > room:
-            text = text[:room] + "\n\n[The rest of this document was cut to fit.]"
+        name = rec["file"]["name"]
+        full_length = len(text)
+        text, trimmed = fit_document(text, room, question)
+        if trimmed:
+            text = (
+                f"[NOTE: «{name}» is long ({full_length:,} characters), so only the parts most relevant to the "
+                "user's question are included below; […] marks text that was left out. Begin your answer "
+                "with one short sentence telling the user that you read only part of this long document, and "
+                "if they asked for a summary of the whole document, say it covers only these parts and "
+                "suggest asking about specific sections.]\n\n" + text
+            )
         total += len(text)
-        parts.append(f"### Document: {rec['file']['name']}\n\n{text}")
-    return "\n\n".join(parts)
+        if file_id in attached_now:
+            current_names.append(name)
+            parts.append(f"### Document attached to the user's latest message: {name}\n\n{text}")
+        else:
+            parts.append(f"### Document attached earlier in this conversation: {name}\n\n{text}")
+    if not parts:
+        return WorkspaceContext()
+    lead = ""
+    if current_names:
+        names = ", ".join(f"«{n}»" for n in current_names)
+        lead = (
+            f"THE USER ATTACHED {names} TO THEIR LATEST MESSAGE. That message is about this document "
+            "unless it plainly asks about something else: a short request such as \"summarise\", "
+            "\"translate\", \"explain\" or \"what is this?\" means do it for this document — not for "
+            "an earlier topic of the conversation.\n\n"
+        )
+    return WorkspaceContext(lead + WORKSPACE_DOC_GUIDE + "\n\n" + "\n\n".join(parts), tuple(current_names))
+
+
+# The general document rules are written for short retrieved passages; attached Files are whole
+# documents, and a summary of one should read like one: complete, in order, and faithful.
+WORKSPACE_DOC_GUIDE = (
+    "ATTACHED DOCUMENTS — the complete text of files the user attached to this conversation "
+    "(whole documents, not search excerpts). Use them for any question about \"this document\", "
+    "\"the file\" or what it says. They stay attached for the whole conversation, so a question "
+    "that isn't about them (a greeting, another topic) gets a normal answer, without mentioning "
+    "the documents.\n"
+    "When asked to summarise:\n"
+    "- Open with one sentence on what the document is (its title and type).\n"
+    "- Cover every major section, in the document's own order; don't skip the later ones.\n"
+    "- Keep the key names, dates and figures exactly as the document gives them.\n"
+    "- Add nothing the document doesn't say; if something asked about isn't in it, say so.\n"
+    "- Finish with the content itself — no letter-style sign-off or signature."
+)
 
 
 def _join_context(*parts: str) -> Optional[str]:
@@ -137,11 +207,17 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
         try:
             session_id = req.session_id or str(uuid.uuid4())
             yield f"data: {json.dumps({'session_id': session_id, 'stage': 'preparing'})}\n\n"
+            if req.regenerate and req.session_id:
+                # The answer being replaced mustn't stay in the context (or the transcript).
+                await user_chat_store.drop_latest_turn(session_id, user_email, req.message)
             history = await user_chat_store.session_history(session_id, user_email)
 
-            if req.workspace_file_ids:
+            if req.workspace_file_ids or req.context_refs:
                 yield f"data: {json.dumps({'stage': 'reading_document'})}\n\n"
-            workspace_text = await _workspace_context(req.workspace_file_ids, user)
+            workspace = await _workspace_context(req.workspace_file_ids, user, _attached_now(req), req.message)
+            reply_language = resolve_reply_language(req.message, req.response_language)
+            mentioned = await reference_context(req.context_refs, reply_language)
+            workspace_text = _join_context(workspace.text, mentioned.text) or ""
             doc_ids = _visible_doc_ids(req.get_document_ids(), user)
             if doc_ids:
                 yield f"data: {json.dumps({'stage': 'searching'})}\n\n"
@@ -163,7 +239,8 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
                 document_ids=doc_ids,
                 rag_context=_join_context(workspace_text, rag["context"]),
                 use_tools=req.use_tools,
-                response_language=resolve_reply_language(req.message, req.response_language),
+                response_language=reply_language,
+                attachment_note=_attachment_note(workspace.attached_names + mentioned.attached_names),
             ):
                 cleaned_chunk = sanitize_unwanted_thai(chunk, user_prompt=req.message)
                 full_answer.append(cleaned_chunk)
@@ -171,6 +248,9 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(require_user)):
 
             elapsed_ms = (time.perf_counter() - start_t) * 1000
             answer = sanitize_unwanted_thai("".join(full_answer), user_prompt=req.message)
+            if not answer.strip():
+                yield f"data: {json.dumps({'error': 'The AI model returned an empty response. Please try again.'})}\n\n"
+                return
 
             # Persist the turn: future context for this session + admin transcript.
             await user_chat_store.record_turn(
@@ -212,7 +292,9 @@ async def chat(req: ChatRequest, user: dict = Depends(require_user)):
 
         # RAG grounding, plus any whole Files documents the message is about
         rag = _retrieve_rag(req, _visible_doc_ids(req.get_document_ids(), user))
-        workspace_text = await _workspace_context(req.workspace_file_ids, user)
+        workspace = await _workspace_context(req.workspace_file_ids, user, _attached_now(req), req.message)
+        mentioned = await reference_context(req.context_refs, resolve_reply_language(req.message, req.response_language))
+        workspace_text = _join_context(workspace.text, mentioned.text) or ""
         provider = req.provider or settings.default_provider
 
         start_t = time.perf_counter()
@@ -254,6 +336,29 @@ async def chat(req: ChatRequest, user: dict = Depends(require_user)):
         )
     except Exception as e:
         raise _ai_error(e) from e
+
+
+@router.post("/chat/suggestions")
+async def chat_suggestions(req: SuggestionsRequest, user: dict = Depends(require_user)):
+    """Quick actions and follow-up questions for the latest turn of one of the user's conversations."""
+    from services import chat_suggestions as suggestions
+
+    try:
+        return await suggestions.suggestions_for(
+            user["email"],
+            req.session_id,
+            user_message_start=req.user_message_start,
+            reply_language=req.reply_language,
+            refresh=req.refresh,
+            exclude=req.exclude,
+            context=req.context,
+        )
+    except suggestions.NoTurn:
+        raise HTTPException(status_code=404, detail="No reply to suggest from yet.")
+    except suggestions.StaleTurn:
+        raise HTTPException(status_code=409, detail="The conversation has moved on.")
+    except suggestions.TooManyRequests:
+        raise HTTPException(status_code=429, detail="Too many suggestion requests. Try again in a few minutes.")
 
 
 @router.delete("/chat/{session_id}")
@@ -362,8 +467,11 @@ def _normalize_speech_text(text: str) -> str:
     t = re.sub(r"[\U00010000-\U0010ffff]", "", t)
     t = re.sub(r"[\u2600-\u27BF\u2300-\u23FF]", "", t)
 
-    # 8. Check if text contains Khmer script or is intended for Khmer voice reading
+    # 8. Khmer-only rewrites. English or Chinese text is read by a voice for that language,
+    # which says "Dr." or "PDF" correctly itself; Khmerising it would garble the reading.
     has_khmer = bool(re.search(r"[\u1780-\u17FF]", t))
+    if not has_khmer:
+        return _one_sentence_per_line(t)
 
     # 9. Honorific pronouns & titles (Mr. -> លោក, Ms./Miss -> កញ្ញា, Mrs. -> លោកស្រី, Dr. -> លោកបណ្ឌិត)
     t = re.sub(r"\bMr\.?\s+", "លោក ", t, flags=re.IGNORECASE)
@@ -397,9 +505,97 @@ def _normalize_speech_text(text: str) -> str:
 
     t = re.sub(r"\b[A-Z]{2,7}\b", _spell_letter_by_letter, t)
 
-    # 12. Clean extra whitespace
-    t = re.sub(r"\s+", " ", t).strip()
-    return t
+    # 12. Pauses + whitespace
+    return _one_sentence_per_line(t)
+
+
+# Characters that already end a spoken phrase (Khmer, Latin and CJK punctuation).
+_PHRASE_END = "។៕?!.:;…,!?。！？；：、"
+
+
+def _one_sentence_per_line(text: str) -> str:
+    """Turn each line (heading, list item, paragraph) into its own spoken sentence.
+
+    Speech voices only pause and drop their tone at sentence punctuation. Markdown structure
+    has none, so without this a heading runs straight into the next sentence and a list is
+    read as one breathless phrase. Lines without closing punctuation get the script's full
+    stop (។ for Khmer, 。 for Chinese, . otherwise); then the lines are joined into one text.
+    """
+    import re
+
+    sentences = []
+    for line in text.split("\n"):
+        line = re.sub(r"\s+", " ", line).strip()
+        if not line:
+            continue
+        if line[-1] not in _PHRASE_END:
+            if re.search(r"[\u1780-\u17FF]", line):
+                line += "។"
+            elif re.search(r"[\u3400-\u4dbf\u4e00-\u9fff]", line):
+                line += "。"
+            else:
+                line += "."
+        sentences.append(line)
+    return " ".join(sentences)
+
+
+# Persona → Microsoft neural voice. Microsoft has only two Khmer voices (Piseth, Sreymom), so
+# personas are those voices with small pitch/rate changes. Kept small on purpose: shifting a
+# neural voice's pitch much past ~7% (≈8 Hz for Piseth, ≈12 Hz for Sreymom) or its speed past
+# ~10% makes it sound processed rather than human. Elders and the monk speak slower and
+# lower; the presenter, the youth and the child a little brighter and quicker.
+TTS_VOICE_PROFILES = {
+    # Standard base voices
+    "km-KH-PisethNeural": {"base": "km-KH-PisethNeural", "rate": "+0%", "pitch": "+0Hz"},
+    "km-KH-SreymomNeural": {"base": "km-KH-SreymomNeural", "rate": "+0%", "pitch": "+0Hz"},
+    "en-US-AvaNeural": {"base": "en-US-AvaNeural", "rate": "+0%", "pitch": "+0Hz"},
+    # Khmer personas
+    "prof-chan": {"base": "km-KH-PisethNeural", "rate": "-6%", "pitch": "-5Hz"},       # សាស្ត្រាចារ្យ ច័ន្ទ (Senior Professor)
+    "teacher-sokha": {"base": "km-KH-PisethNeural", "rate": "+4%", "pitch": "+2Hz"},   # លោកគ្រូ សុខា (Tech & STEM Educator)
+    "teacher-bopha": {"base": "km-KH-SreymomNeural", "rate": "-3%", "pitch": "+4Hz"},  # អ្នកគ្រូ បុប្ផា (Khmer Literature Teacher)
+    "monk-dhammo": {"base": "km-KH-PisethNeural", "rate": "-10%", "pitch": "-6Hz"},    # ព្រះតេជគុណ ធម្មរង្សី (Peaceful Dhamma Talk)
+    "news-sopheap": {"base": "km-KH-SreymomNeural", "rate": "+5%", "pitch": "+6Hz"},   # កញ្ញា សុភាព (Professional Presenter)
+    "biz-vaddhana": {"base": "km-KH-PisethNeural", "rate": "+5%", "pitch": "-2Hz"},    # លោក វឌ្ឍនា (Entrepreneur / Executive)
+    "youth-dara": {"base": "km-KH-PisethNeural", "rate": "+8%", "pitch": "+6Hz"},      # យុវជន តារា (Energetic Modern Youth)
+    "young-devi": {"base": "km-KH-SreymomNeural", "rate": "+4%", "pitch": "+12Hz"},    # កុមារី ទេវី (Curious Young Learner)
+    "grandpa-kong": {"base": "km-KH-PisethNeural", "rate": "-10%", "pitch": "-8Hz"},   # លោកតា គង់ (Elder Historian & Storyteller)
+    "grandma-mao": {"base": "km-KH-SreymomNeural", "rate": "-9%", "pitch": "-6Hz"},    # លោកយាយ ម៉ៅ (Gentle Folk Storyteller)
+    # Custom Professor Alias
+    "custom-professor": {"base": "km-KH-PisethNeural", "rate": "-6%", "pitch": "-5Hz"},
+}
+
+# The voice that reads each script, by the persona's gender. The English ones are Microsoft's
+# "Multilingual" voices — its most conversational — which also detect and read French etc.
+_VOICE_BY_SCRIPT = {
+    "khmer": {"male": "km-KH-PisethNeural", "female": "km-KH-SreymomNeural"},
+    "chinese": {"male": "zh-CN-YunxiNeural", "female": "zh-CN-XiaoxiaoNeural"},
+    "latin": {"male": "en-US-AndrewMultilingualNeural", "female": "en-US-AvaMultilingualNeural"},
+}
+_FEMALE_VOICES = ("Sreymom", "Ava", "Emma", "Xiaoxiao", "Vivienne")
+
+
+def _tts_voice(voice_id: Optional[str], text: str) -> tuple[str, str, str]:
+    """(voice, rate, pitch) for reading `text` with the user's chosen persona.
+
+    The persona sets the gender and the subtle rate/pitch; the text's script picks the voice,
+    so an English or Chinese reply isn't read with a Khmer accent (or Khmer with an English
+    one). An unlisted raw "…Neural" voice name is an explicit choice and is used as given.
+    """
+    import re
+
+    profile = TTS_VOICE_PROFILES.get(voice_id or "")
+    if profile is None:
+        if voice_id and voice_id.endswith("Neural"):
+            return voice_id, "+0%", "+0Hz"
+        profile = TTS_VOICE_PROFILES["km-KH-PisethNeural"]
+    gender = "female" if any(name in profile["base"] for name in _FEMALE_VOICES) else "male"
+    if re.search(r"[\u1780-\u17FF]", text):
+        script = "khmer"
+    elif re.search(r"[\u3400-\u4dbf\u4e00-\u9fff]", text):
+        script = "chinese"
+    else:
+        script = "latin"
+    return _VOICE_BY_SCRIPT[script][gender], profile["rate"], profile["pitch"]
 
 
 class TTSRequest(Question.__base__):
@@ -425,40 +621,10 @@ async def text_to_speech(req: TTSRequest, _: dict = Depends(require_user)):
         clean_text = clean_text[:25000]
 
     has_khmer = bool(re.search(r"[\u1780-\u17FF]", clean_text))
-
-    # Supported Neural Voice Profiles with authentic Cambodian voice personas
-    voice_profiles = {
-        # Standard Base Voices
-        "km-KH-PisethNeural": {"base": "km-KH-PisethNeural", "rate": "+0%", "pitch": "+0Hz"},
-        "km-KH-SreymomNeural": {"base": "km-KH-SreymomNeural", "rate": "+0%", "pitch": "+0Hz"},
-        "en-US-AvaNeural": {"base": "en-US-AvaNeural", "rate": "+0%", "pitch": "+0Hz"},
-        # 10 Distinct Khmer People Personas
-        "prof-chan": {"base": "km-KH-PisethNeural", "rate": "-8%", "pitch": "-15Hz"},       # សាស្ត្រាចារ្យ ច័ន្ទ (Senior Professor)
-        "teacher-sokha": {"base": "km-KH-PisethNeural", "rate": "+4%", "pitch": "-4Hz"},    # លោកគ្រូ សុខា (Tech & STEM Educator)
-        "teacher-bopha": {"base": "km-KH-SreymomNeural", "rate": "-2%", "pitch": "+8Hz"},   # អ្នកគ្រូ បុប្ផា (Khmer Literature Teacher)
-        "monk-dhammo": {"base": "km-KH-PisethNeural", "rate": "-14%", "pitch": "-18Hz"},    # ព្រះតេជគុណ ធម្មរង្សី (Peaceful Dhamma Talk)
-        "news-sopheap": {"base": "km-KH-SreymomNeural", "rate": "+8%", "pitch": "+12Hz"},   # កញ្ញា សុភាព (Professional Presenter)
-        "biz-vaddhana": {"base": "km-KH-PisethNeural", "rate": "+6%", "pitch": "-6Hz"},     # លោក វឌ្ឍនា (Entrepreneur / Executive)
-        "youth-dara": {"base": "km-KH-PisethNeural", "rate": "+10%", "pitch": "+14Hz"},     # យុវជន តារា (Energetic Modern Youth)
-        "young-devi": {"base": "km-KH-SreymomNeural", "rate": "+5%", "pitch": "+24Hz"},     # កុមារី ទេវី (Curious Young Learner)
-        "grandpa-kong": {"base": "km-KH-PisethNeural", "rate": "-15%", "pitch": "-25Hz"},   # លោកតា គង់ (Elder Historian & Storyteller)
-        "grandma-mao": {"base": "km-KH-SreymomNeural", "rate": "-12%", "pitch": "-10Hz"},   # លោកយាយ ម៉ៅ (Gentle Folk Storyteller)
-        # Custom Professor Alias
-        "custom-professor": {"base": "km-KH-PisethNeural", "rate": "-8%", "pitch": "-15Hz"},
-    }
-
-    voice_id = req.voice or ("km-KH-PisethNeural" if has_khmer else "en-US-AvaNeural")
-    profile = voice_profiles.get(voice_id, {
-        "base": voice_id if "Neural" in voice_id else ("km-KH-PisethNeural" if has_khmer else "en-US-AvaNeural"),
-        "rate": "+0%",
-        "pitch": "+0Hz",
-    })
-    base_voice = profile["base"]
-    voice_rate = profile["rate"]
-    voice_pitch = profile["pitch"]
+    base_voice, voice_rate, voice_pitch = _tts_voice(req.voice, clean_text)
 
     try:
-        # 1. High-fidelity Microsoft Neural Voice synthesis with Persona Pitch & Rate
+        # 1. Microsoft neural voice for the text's language, with the persona's rate & pitch
         comm = edge_tts.Communicate(clean_text, voice=base_voice, rate=voice_rate, pitch=voice_pitch)
         audio_buffer = bytearray()
         async for chunk in comm.stream():
@@ -477,7 +643,7 @@ async def text_to_speech(req: TTSRequest, _: dict = Depends(require_user)):
     # 2. Fallback to gTTS if Neural service is unreachable
     try:
         fp = io.BytesIO()
-        lang_code = "km" if has_khmer else "en"
+        lang_code = "km" if has_khmer else ("zh-CN" if re.search(r"[\u3400-\u4dbf\u4e00-\u9fff]", clean_text) else "en")
         tts = gTTS(text=clean_text, lang=lang_code, slow=False)
         tts.write_to_fp(fp)
         fp.seek(0)

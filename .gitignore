@@ -22,6 +22,8 @@ backend/data/users.json
 backend/data/user_chat_history.json
 backend/data/activity_logs.json
 backend/data/custom_providers.json
+# OCR test/training samples exported from users' documents (ocr_dataset.py): never commit.
+backend/data/ocr_dataset*/
 backend/data/generated_docs/metadata.json
 backend/data/generated_images/
 backend/data/.jwt_secret

@@ -1,6 +1,6 @@
 import { memo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Bookmark, FolderOpen, Newspaper, Settings, PanelLeftClose, Plus, X, Trash2, MessageSquare, Search, Pencil } from "lucide-react";
+import { FolderOpen, GraduationCap, Newspaper, Settings, PanelLeftClose, Plus, X, Trash2, MessageSquare, Search, Pencil } from "lucide-react";
 import { navigate, useRoute } from "../lib/route";
 import { KbachLotus } from "./KhmerOrnaments";
 import {
@@ -14,7 +14,7 @@ import {
   addMessage,
   type ChatState,
 } from "../features/chat/chatSlice";
-import { cn, formatConversationDate } from "../lib/utils";
+import { cn, conversationGroup } from "../lib/utils";
 import type { RootState } from "../store";
 import { useTranslation } from "../i18n/useTranslation";
 import { setPanelOpen } from "../features/agent/agentSlice";
@@ -26,17 +26,11 @@ interface SidebarProps {
   onToggleCollapse: () => void;
   onNewChat?: () => void;
   onOpenDocs: () => void;
-  onOpenPins: () => void;
   onOpenSettings?: () => void;
 }
 
 const NAV_ITEM =
   "group/nav relative w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 md:py-2 text-[13px] font-medium text-stone-700 dark:text-stone-300 hover:bg-raised hover:text-stone-950 dark:hover:text-stone-100 transition-all duration-200 text-left cursor-pointer active:scale-[0.985]";
-
-const COUNT_BADGE = "rounded-full bg-gold/15 px-1.5 text-[11px] font-semibold text-amber-800 dark:text-gold tabular-nums min-w-[1.25rem] text-center";
-
-const RECENT_ITEM =
-  "w-full flex flex-col gap-0.5 rounded-xl px-3 py-2 pr-10 text-left transition-all duration-200 active:scale-[0.99]";
 
 export default memo(function Sidebar({
   open,
@@ -44,7 +38,6 @@ export default memo(function Sidebar({
   onClose,
   onToggleCollapse,
   onNewChat,
-  onOpenPins,
   onOpenSettings,
 }: SidebarProps) {
   const { t, locale } = useTranslation();
@@ -54,6 +47,30 @@ export default memo(function Sidebar({
   const [conversationSearch, setConversationSearch] = useState("");
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameTitle, setRenameTitle] = useState("");
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const now = new Date();
+  const groupLabel = (group: string): string => {
+    if (group === "today") return t.nav.today;
+    if (group === "yesterday") return t.nav.yesterday;
+    if (group === "week") return t.nav.previous7Days;
+    if (group === "month") return t.nav.previous30Days;
+    const [year, month] = group.split("-").map(Number);
+    if (!year || !month) return "";
+    try {
+      return new Date(year, month - 1, 1).toLocaleDateString(locale, { month: "long", year: "numeric" });
+    } catch {
+      return group;
+    }
+  };
+  const formatFullDate = (iso: string): string => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return "";
+    try {
+      return d.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
+    } catch {
+      return d.toISOString().slice(0, 16).replace("T", " ");
+    }
+  };
   const visibleConversations = conversations.filter((conversation) => conversation.title.toLocaleLowerCase().includes(conversationSearch.toLocaleLowerCase()));
 
   const commitRename = (conv: SavedConversation) => {
@@ -64,8 +81,8 @@ export default memo(function Sidebar({
     }
   };
   const activeSessionId = useSelector((s: { chat: ChatState }) => s.chat.sessionId);
-  const pinnedCount = useSelector((s: RootState) => s.pin.pinned.length);
   const newsOpen = useSelector((s: RootState) => s.agent.open);
+  const settingsActive = route.name === "settings" && !newsOpen;
   const { isAuthenticated, isGuest } = useSelector((s: RootState) => s.auth);
 
   const handleSelectConversation = (conv: SavedConversation) => {
@@ -168,6 +185,21 @@ export default memo(function Sidebar({
                 <span className="truncate">{t.files.navMyFiles}</span>
               </span>
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                dispatch(setPanelOpen(false));
+                navigate({ name: "learn" });
+                onClose();
+              }}
+              aria-current={route.name === "learn" && !newsOpen ? "page" : undefined}
+              className={cn(NAV_ITEM, route.name === "learn" && !newsOpen && "bg-gold/10 text-amber-800 dark:text-gold ring-1 ring-inset ring-gold/40 hover:text-amber-800 dark:hover:text-gold")}
+            >
+              <span className="flex items-center gap-3 min-w-0">
+                <GraduationCap className={cn("h-4 w-4 shrink-0 transition-colors", route.name === "learn" && !newsOpen ? "text-amber-700 dark:text-gold" : "text-stone-500 dark:text-stone-400 group-hover/nav:text-stone-800 dark:group-hover/nav:text-stone-300")} />
+                <span className="truncate">{t.nav.learning}</span>
+              </span>
+            </button>
 
             {isAuthenticated && !isGuest && (
               <button
@@ -186,28 +218,14 @@ export default memo(function Sidebar({
             <button
               type="button"
               onClick={() => {
-                onOpenPins();
-                onClose();
-              }}
-              className={NAV_ITEM}
-            >
-              <span className="flex items-center gap-3 min-w-0">
-                <Bookmark className="h-4 w-4 text-stone-500 dark:text-stone-400 shrink-0 transition-colors group-hover/nav:text-stone-800 dark:group-hover/nav:text-stone-300" />
-                <span className="truncate">{t.nav.bookmarks}</span>
-              </span>
-              {pinnedCount > 0 && <span className={COUNT_BADGE}>{pinnedCount}</span>}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
                 if (onOpenSettings) onOpenSettings();
                 onClose();
               }}
-              className={NAV_ITEM}
+              aria-current={settingsActive ? "page" : undefined}
+              className={cn(NAV_ITEM, settingsActive && "bg-gold/10 text-amber-800 dark:text-gold ring-1 ring-inset ring-gold/40 hover:text-amber-800 dark:hover:text-gold")}
             >
               <span className="flex items-center gap-3 min-w-0">
-                <Settings className="h-4 w-4 text-stone-500 dark:text-stone-400 shrink-0 transition-colors group-hover/nav:text-stone-800 dark:group-hover/nav:text-stone-300" />
+                <Settings className={cn("h-4 w-4 shrink-0 transition-colors", settingsActive ? "text-amber-700 dark:text-gold" : "text-stone-500 dark:text-stone-400 group-hover/nav:text-stone-800 dark:group-hover/nav:text-stone-300")} />
                 <span className="truncate">{t.nav.settings}</span>
               </span>
             </button>
@@ -224,27 +242,45 @@ export default memo(function Sidebar({
               )}
             </div>
 
-            {conversations.length > 0 && <label className="mx-2 mb-2 flex items-center gap-2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-stone-500 dark:text-[#A3AA9E]">
-              <Search className="h-3.5 w-3.5 shrink-0" />
-              <input type="search" value={conversationSearch} onChange={(event) => setConversationSearch(event.target.value)} placeholder="Search conversations" aria-label="Search conversations" className="min-w-0 flex-1 bg-transparent text-xs text-stone-900 dark:text-[#F5F3EA] outline-none placeholder:text-stone-500 dark:placeholder:text-[#A3AA9E]" />
-            </label>}
+            {conversations.length > 0 && (
+              <label className="mx-2 mb-1 flex items-center gap-2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-stone-500 transition-colors focus-within:border-gold/60 dark:text-[#A3AA9E]">
+                <Search className="h-3.5 w-3.5 shrink-0" />
+                <input
+                  type="search"
+                  value={conversationSearch}
+                  onChange={(event) => setConversationSearch(event.target.value)}
+                  onKeyDown={(event) => event.key === "Escape" && setConversationSearch("")}
+                  placeholder="Search conversations"
+                  aria-label="Search conversations"
+                  className="min-w-0 flex-1 bg-transparent text-xs text-stone-900 dark:text-[#F5F3EA] outline-none placeholder:text-stone-500 dark:placeholder:text-[#A3AA9E]"
+                />
+              </label>
+            )}
             {conversations.length === 0 ? (
               <div className="mx-1 mt-1 flex flex-col items-center gap-2 rounded-xl border border-dashed border-line px-4 py-6 text-center">
                 <MessageSquare className="h-5 w-5 text-stone-500" aria-hidden="true" />
                 <p className="font-khmer text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{t.nav.conversationsHint}</p>
               </div>
+            ) : visibleConversations.length === 0 ? (
+              <p className="mx-3 mt-3 font-khmer text-xs leading-relaxed text-stone-500 dark:text-[#A3AA9E]">{t.nav.noConversationsMatch}</p>
             ) : (
-              <ul className="flex-1 overflow-y-auto scrollbar-thin space-y-0.5 pr-1 pb-2 min-h-0">
+              <ul className="flex-1 overflow-y-auto scrollbar-thin pr-1 pb-2 min-h-0">
                 {visibleConversations.map((conv, index) => {
                   const isActive = route.name === "chat" && !newsOpen && conv.sessionId === activeSessionId;
-                  const date = new Date(conv.updatedAt).toLocaleDateString(locale);
-                  const previousDate = index > 0 ? new Date(visibleConversations[index - 1].updatedAt).toLocaleDateString(locale) : null;
+                  // Grouped by last activity — the same date the list is ordered by.
+                  const group = conversationGroup(conv.updatedAt, now);
+                  const startsGroup = index === 0 || conversationGroup(visibleConversations[index - 1].updatedAt, now) !== group;
                   const isRenaming = renamingId === conv.id;
+                  const isConfirming = confirmingId === conv.id;
                   return (
-                    <li key={conv.id} className="group relative">
-                      {date !== previousDate && <p className="px-3 pb-1 pt-2.5 text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#A3AA9E]/80">{date}</p>}
+                    <li key={conv.id}>
+                      {startsGroup && (
+                        <p className="sticky top-0 z-[1] bg-panel px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-stone-500 dark:text-[#A3AA9E]/80">
+                          {groupLabel(group)}
+                        </p>
+                      )}
                       {isRenaming ? (
-                        <div className="px-2 py-1">
+                        <div className="px-1 py-0.5">
                           <input
                             autoFocus
                             value={renameTitle}
@@ -259,45 +295,79 @@ export default memo(function Sidebar({
                             className="w-full rounded-lg border border-gold/60 bg-basalt px-2.5 py-1.5 font-khmer text-[13px] text-stone-900 dark:text-[#F5F3EA] focus:outline-none"
                           />
                         </div>
+                      ) : isConfirming ? (
+                        // Deleting can't be undone, so it takes a second, deliberate click.
+                        <div
+                          className="flex items-center gap-1.5 rounded-lg bg-rose-500/10 py-1 pl-3 pr-1"
+                          onKeyDown={(e) => e.key === "Escape" && setConfirmingId(null)}
+                        >
+                          <span className="min-w-0 flex-1 truncate font-khmer text-xs font-medium text-rose-700 dark:text-rose-300" title={conv.title}>
+                            {t.nav.deleteConversation}?
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setConfirmingId(null);
+                              dispatch(deleteConversation(conv.id));
+                            }}
+                            className="rounded-md bg-rose-600 px-2 py-1 text-[11px] font-semibold text-white transition hover:bg-rose-500 cursor-pointer"
+                          >
+                            {t.files.delete}
+                          </button>
+                          <button
+                            type="button"
+                            autoFocus
+                            onClick={() => setConfirmingId(null)}
+                            className="rounded-md px-2 py-1 text-[11px] font-medium text-stone-600 transition hover:bg-raised dark:text-stone-300 cursor-pointer"
+                          >
+                            {t.files.cancel}
+                          </button>
+                        </div>
                       ) : (
-                        <>
+                        <div
+                          className={cn(
+                            "group/row flex items-center rounded-lg transition-colors duration-150",
+                            isActive
+                              ? "bg-gold/10 text-amber-800 dark:text-gold"
+                              : "text-stone-700 dark:text-stone-300 hover:bg-raised hover:text-stone-950 dark:hover:text-stone-100",
+                          )}
+                        >
                           <button
                             type="button"
                             data-testid="conversation-entry"
                             onClick={() => handleSelectConversation(conv)}
                             aria-current={isActive ? "true" : undefined}
-                            className={cn(
-                              RECENT_ITEM, "pr-16",
-                              isActive
-                                ? "bg-gold/10 text-amber-800 dark:text-gold ring-1 ring-inset ring-gold/40"
-                                : "text-stone-700 dark:text-stone-300 hover:bg-raised hover:text-stone-950 dark:hover:text-stone-100",
-                            )}
+                            title={`${conv.title}\n${formatFullDate(conv.updatedAt)}`}
+                            className="min-w-0 flex-1 px-3 py-2 text-left cursor-pointer"
                           >
-                            <span className="truncate font-khmer text-[13px] font-medium leading-snug">{conv.title}</span>
-                            <span className="text-[11px] text-stone-500">{formatConversationDate(conv.createdAt, locale)}</span>
+                            <span className={cn("block truncate font-khmer text-[13px] leading-snug", isActive ? "font-semibold" : "font-medium")}>{conv.title}</span>
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setRenameTitle(conv.title);
-                              setRenamingId(conv.id);
-                            }}
-                            className="absolute right-9 bottom-2 flex h-7 w-7 items-center justify-center rounded-lg text-stone-500 dark:text-[#A3AA9E] hover:bg-raised hover:text-amber-700 dark:hover:text-[#DFB646] md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity cursor-pointer"
-                            aria-label={`Rename conversation: ${conv.title}`}
-                            title="Rename conversation"
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => dispatch(deleteConversation(conv.id))}
-                            className="absolute right-1.5 bottom-1.5 flex h-8 w-8 items-center justify-center rounded-lg text-stone-500 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-rose-500/10 active:scale-95 transition-all md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 focus-visible:opacity-100 cursor-pointer"
-                            title={t.nav.deleteConversation}
-                            aria-label={`${t.nav.deleteConversation}: ${conv.title}`}
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </>
+                          {/* Actions: always on touch screens; on desktop only for the hovered/focused row,
+                              so titles get the full width the rest of the time. */}
+                          <div className="mr-1 flex shrink-0 items-center md:hidden md:group-hover/row:flex md:group-focus-within/row:flex">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRenameTitle(conv.title);
+                                setRenamingId(conv.id);
+                              }}
+                              className="flex h-7 w-7 items-center justify-center rounded-md text-stone-500 transition-colors hover:bg-surface hover:text-amber-700 dark:text-[#A3AA9E] dark:hover:text-gold cursor-pointer"
+                              aria-label={`Rename conversation: ${conv.title}`}
+                              title="Rename conversation"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmingId(conv.id)}
+                              className="flex h-7 w-7 items-center justify-center rounded-md text-stone-500 transition-colors hover:bg-rose-500/10 hover:text-rose-500 dark:hover:text-rose-400 cursor-pointer"
+                              title={t.nav.deleteConversation}
+                              aria-label={`${t.nav.deleteConversation}: ${conv.title}`}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
                       )}
                     </li>
                   );

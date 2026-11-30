@@ -1,85 +1,86 @@
-import { Landmark, CreditCard, Scale, GraduationCap, Building2, Stethoscope } from "lucide-react";
+import { Landmark, GraduationCap, ScrollText, Building2, Newspaper, HeartHandshake } from "lucide-react";
 import { KhmerCardCorners } from "./KhmerOrnaments";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useScrollReveal } from "../hooks/useScrollReveal";
 
-const ICONS = [Landmark, CreditCard, Scale, GraduationCap, Building2, Stethoscope];
+const ICONS = [Landmark, GraduationCap, ScrollText, Building2, Newspaper, HeartHandshake];
 
+// Each case names templates and tools the app really has (frontend/src/features/workspace/templates).
 const CASES_KM = [
   {
-    category: "រាជរដ្ឋាភិបាល & រដ្ឋបាលសាធារណៈ",
-    categoryEn: "Government & Public Administration",
-    description: "ចងក្រងសេចក្តីព្រាងលិខិតផ្លូវការ សេចក្តីសង្ខេបព្រះរាជក្រម និងលិខិតរដ្ឋបាលតាមទម្រង់ឋានានុក្រមផ្លូវការ។",
-    tags: ["វិភាគប្រកាស", "ព្រាងលិខិតផ្លូវការ", "បកប្រែទ្វេភាសា"],
+    category: "រដ្ឋបាល & ស្ថាប័នសាធារណៈ",
+    categoryEn: "Government & Public Offices",
+    description: "ឌីជីថលូបនីយកម្មលិខិត និងប្រកាសដែលបានរក្សាទុក រួចសរសេរលិខិតរដ្ឋបាល សេចក្ដីជូនដំណឹង និងសេចក្ដីសម្រេចថ្មីៗ ពីពុម្ពតាមទម្រង់រដ្ឋបាលខ្មែរ។",
+    tags: ["លិខិតរដ្ឋបាល", "ប្រកាស & សេចក្ដីសម្រេច", "ឌីជីថលូបនីយកម្មបណ្ណសារ"],
   },
   {
-    category: "ធនាគារ & ហិរញ្ញវត្ថុ (Fintech & KHQR)",
-    categoryEn: "Banking, NBC Bakong & KHQR",
-    description: "បង្កើតកូដតភ្ជាប់ Bakong KHQR API, វិភាគប្រតិបត្តិការមិនប្រក្រតី និងចងក្រងរបាយការណ៍វាយតម្លៃឥណទាន។",
-    tags: ["Bakong EMVCo", "KHQR Pay Gateway", "Financial RAG"],
+    category: "សាលារៀន & សាកលវិទ្យាល័យ",
+    categoryEn: "Schools & Universities",
+    description: "បំលែងកំណត់ត្រាសំណេរដៃ និងសៀវភៅចាស់ៗទៅជាអត្ថបទ រៀបចំមេរៀន និងសារណាជាមួយពុម្ពសិក្សា ហើយសិក្សាវេយ្យាករណ៍ និងប្រវត្តិសាស្ត្រខ្មែរ។",
+    tags: ["មេរៀន", "សារណាបញ្ចប់ការសិក្សា", "វេយ្យាករណ៍ខ្មែរ"],
   },
   {
-    category: "ច្បាប់ & នីតិសាស្ត្រកម្ពុជា",
-    categoryEn: "Legal & Regulatory Compliance",
-    description: "ផ្ទៀងផ្ទាត់មាត្រាច្បាប់ឆ្លងកាត់ក្រមរដ្ឋប្បវេណី ក្រមព្រហ្មទណ្ឌ ច្បាប់ការងារ និងច្បាប់វិនិយោគ។",
-    tags: ["ច្បាប់ការងារ", "គម្រោងវិនិយោគ QIP", "ពិនិត្យកិច្ចសន្យា"],
+    category: "បេតិកភណ្ឌ & ការស្រាវជ្រាវ",
+    categoryEn: "Heritage & Research",
+    description: "ចម្លងសាស្ត្រាស្លឹករឹត ក្រាំង និងសិលាចារឹក ដោយរក្សាឯកសារដើមនៅជាប់អត្ថបទ រួចរៀបចំជាពង្សាវតារ ឬជំពូកសៀវភៅ។",
+    tags: ["សាស្ត្រាស្លឹករឹត", "សិលាចារឹក", "ពង្សាវតារ"],
   },
   {
-    category: "ការអប់រំ & ការស្រាវជ្រាវវប្បធម៌",
-    categoryEn: "Higher Education & Cultural Heritage",
-    description: "គាំទ្រនិស្សិត និងអ្នកស្រាវជ្រាវក្នុងការសិក្សាឬសគល់ពាក្យបាលី-សំស្ក្រឹត ប្រវត្តិសាស្ត្រអង្គរ និងមុខវិជ្ជា STEM។",
-    tags: ["អក្សរសាស្ត្រខ្មែរ", "បង្រៀន STEM", "ទម្រងនិក្ខេបបទ"],
+    category: "អាជីវកម្ម & សហគ្រាសធុនតូច",
+    categoryEn: "Businesses & SMEs",
+    description: "រៀបចំកិច្ចសន្យា វិក្កយបត្រ របាយការណ៍ និងសេចក្ដីប្រកាសព័ត៌មាន ជាភាសាខ្មែរ និងអង់គ្លេស ហើយបកប្រែឯកសារអតិថិជនបានរហ័ស។",
+    tags: ["កិច្ចសន្យា", "វិក្កយបត្រ", "របាយការណ៍"],
   },
   {
-    category: "សហគ្រាសធុនតូច & មធ្យម (SME)",
-    categoryEn: "Enterprise & SME Digital Operations",
-    description: "បង្កើតយុទ្ធសាស្ត្រទីផ្សារ ឆ្លើយតបអតិថិជន និងរៀបចំផែនការអាជីវកម្មពហុទំព័រដោយស្វ័យប្រវត្តិ។",
-    tags: ["ផែនការអាជីវកម្ម", "អនុលោមភាពពន្ធ", "សេវាអតិថិជន"],
+    category: "សារព័ត៌មាន & ទំនាក់ទំនង",
+    categoryEn: "Media & Communications",
+    description: "តាមដានព័ត៌មានកម្ពុជា និងពិភពលោក សង្ខេបរឿងរ៉ាវ និងសរសេរអត្ថបទកាសែត សេចក្ដីជូនដំណឹង និងសេចក្ដីប្រកាសព័ត៌មាន។",
+    tags: ["សង្ខេបព័ត៌មាន", "អត្ថបទកាសែត", "សេចក្ដីប្រកាសព័ត៌មាន"],
   },
   {
-    category: "សុខាភិបាល & ការថែទាំសុខភាព",
-    categoryEn: "Public Health & Medical Information",
-    description: "បកប្រែពាក្យវេជ្ជសាស្ត្រជាភាសាខ្មែរងាយយល់ និងសង្ខេបគោលការណ៍ណែនាំសុខភាពសាធារណៈ។",
-    tags: ["ពាក្យបច្ចេកទេសពេទ្យ", "ការណែនាំអ្នកជំងឺ", "សុខភាពសាធារណៈ"],
+    category: "គ្រួសារ & សហគមន៍",
+    categoryEn: "Families & Communities",
+    description: "បង្កើតលិខិតអញ្ជើញអាពាហ៍ពិពាហ៍ និងលិខិតសរសើរ ជាមួយស៊ុមក្បាច់ខ្មែរ ហើយសួរអ្វីក៏បានអំពីវប្បធម៌ និងប្រពៃណីខ្មែរ។",
+    tags: ["លិខិតអញ្ជើញអាពាហ៍ពិពាហ៍", "លិខិតសរសើរ", "វប្បធម៌ខ្មែរ"],
   },
 ];
 
 const CASES_EN = [
   {
-    category: "Government & Public Administration",
-    categoryEn: "រាជរដ្ឋាភិបាល & រដ្ឋបាលសាធារណៈ",
-    description: "Automate administrative drafts, royal decree summaries, and official letter composition in proper formal Khmer honorific style.",
-    tags: ["Prakas Analysis", "Official Letter Drafts", "Bilingual Translation"],
+    category: "Government & Public Offices",
+    categoryEn: "រដ្ឋបាល & ស្ថាប័នសាធារណៈ",
+    description: "Digitize archived letters and prakas, then write new official letters, notices and decisions from templates in proper administrative Khmer.",
+    tags: ["Official Letters", "Prakas & Decisions", "Archive Digitization"],
   },
   {
-    category: "Banking, NBC Bakong & KHQR",
-    categoryEn: "ធនាគារ & ហិរញ្ញវត្ថុ (Fintech & KHQR)",
-    description: "Generate compliant Bakong API payload integration code, analyze transaction anomalies, and synthesize loan appraisal reports.",
-    tags: ["Bakong EMVCo", "KHQR Pay Gateway", "Financial RAG"],
+    category: "Schools & Universities",
+    categoryEn: "សាលារៀន & សាកលវិទ្យាល័យ",
+    description: "Turn handwritten notes and old textbooks into text, prepare lessons and theses with academic templates, and study Khmer grammar and history.",
+    tags: ["Lessons", "Academic Thesis", "Khmer Grammar"],
   },
   {
-    category: "Legal & Regulatory Compliance",
-    categoryEn: "ច្បាប់ & នីតិសាស្ត្រកម្ពុជា",
-    description: "Instant cross-referencing across the Civil Code, Criminal Code, Labor Law, and Commercial Enterprise Law with chapter citations.",
-    tags: ["Labor Law", "Investment QIP", "Contract Review"],
+    category: "Heritage & Research",
+    categoryEn: "បេតិកភណ្ឌ & ការស្រាវជ្រាវ",
+    description: "Transcribe palm-leaf manuscripts, kraing and stone inscriptions with the original beside the text, then publish them as chronicles or book chapters.",
+    tags: ["Palm-Leaf Manuscripts", "Inscriptions", "Chronicles"],
   },
   {
-    category: "Higher Education & Cultural Heritage",
-    categoryEn: "ការអប់រំ & ការស្រាវជ្រាវវប្បធម៌",
-    description: "Assist university students and researchers in Pali/Sanskrit etymology, Angkorian history, and STEM subject tutoring in Khmer.",
-    tags: ["Khmer Literature", "STEM Tutoring", "Thesis Formatting"],
+    category: "Businesses & SMEs",
+    categoryEn: "អាជីវកម្ម & សហគ្រាសធុនតូច",
+    description: "Draft contracts, invoices, reports and press releases in Khmer and English, and translate customer documents in seconds.",
+    tags: ["Contracts", "Invoices", "Reports"],
   },
   {
-    category: "Enterprise & SME Digital Operations",
-    categoryEn: "សហគ្រាសធុនតូច & មធ្យម (SME)",
-    description: "Create marketing strategies, customer support responses, inventory analytics, and automated multi-page business plans.",
-    tags: ["Business Plans", "Tax Compliance", "Customer Care"],
+    category: "Media & Communications",
+    categoryEn: "សារព័ត៌មាន & ទំនាក់ទំនង",
+    description: "Follow Cambodian and world headlines, summarize stories, and write newspaper articles, notices and press releases.",
+    tags: ["News Summaries", "Newspaper Articles", "Press Releases"],
   },
   {
-    category: "Public Health & Medical Information",
-    categoryEn: "សុខាភិបាល & ការថែទាំសុខភាព",
-    description: "Translate medical terms into patient-friendly Khmer advice, analyze symptoms, and summarize public health guidelines.",
-    tags: ["Medical Terminology", "Patient Guides", "Health Protocols"],
+    category: "Families & Communities",
+    categoryEn: "គ្រួសារ & សហគមន៍",
+    description: "Make wedding invitations and letters of commendation with traditional Kbach frames, and ask anything about Khmer culture and customs.",
+    tags: ["Wedding Invitations", "Commendations", "Khmer Culture"],
   },
 ];
 

@@ -145,6 +145,9 @@ services:
       NEWS_ARCHIVE_BUCKET: ${NEWS_ARCHIVE_BUCKET:-}
       NEWS_ARCHIVE_PREFIX: ${NEWS_ARCHIVE_PREFIX:-sastra/news/v1}
       AWS_REGION: ${AWS_REGION:-ap-southeast-1}
+    # The image's health check calls the API server, which this worker doesn't run.
+    healthcheck:
+      disable: true
     depends_on:
       postgres:
         condition: service_healthy

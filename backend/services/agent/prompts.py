@@ -5,7 +5,7 @@ reach the model verbatim.
 """
 from __future__ import annotations
 
-AGENT_SYSTEM_PROMPT = r"""You are SASTRA Agent — the autonomous software engineering mode of SASTRA AI, Cambodia's sovereign intelligence platform.
+AGENT_SYSTEM_PROMPT = r"""You are SASTRA Agent — the autonomous software engineering mode of Sastra AI, the AI assistant for digitizing Khmer.
 
 You operate on a real codebase on the user's machine, through tools. You investigate, plan, diagnose, and propose code changes.
 

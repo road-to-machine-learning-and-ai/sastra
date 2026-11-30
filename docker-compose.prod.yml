@@ -24,20 +24,51 @@ services:
       dockerfile: Dockerfile
     container_name: cambo_ai_backend
     restart: unless-stopped
+    env_file:
+      - path: ./backend/.env
+        required: false
     ports:
       - "8001:8001"
     environment:
       - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-cambo_ai}
       - GEMINI_API_KEY=${GEMINI_API_KEY}
+      # Backup keys (comma-separated), tried when a key runs out of quota; used by chat and OCR.
+      - GEMINI_API_KEYS=${GEMINI_API_KEYS:-}
+      # The model that reads uploaded pages (OCR). Empty = GEMINI_MODEL. Use a strong model for handwriting.
+      - TRANSCRIPTION_MODEL=${TRANSCRIPTION_MODEL:-}
       - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env (e.g. openssl rand -hex 32)}
       - DEBUG=false
       - METRICS_TOKEN=${METRICS_TOKEN:-}
       - GENERATED_IMAGES_DIR=/app/data/generated_images
-      - DEFAULT_PROVIDER=${DEFAULT_PROVIDER:-gemini}
+      - DEFAULT_PROVIDER=${DEFAULT_PROVIDER:-coarena}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:5174}
       - TAVILY_API_KEY=${TAVILY_API_KEY:-}
     volumes:
       - backend_data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Hourly news collection into PostgreSQL (Khmer and English sources); S3 archive is optional.
+  news-collector:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cambo_ai_news_collector
+    restart: unless-stopped
+    command: ["python", "-m", "news_collector"]
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-cambo_ai}
+      - NEWS_ARCHIVE_BUCKET=${NEWS_ARCHIVE_BUCKET:-}
+      - NEWS_ARCHIVE_PREFIX=${NEWS_ARCHIVE_PREFIX:-sastra/news/v1}
+      - AWS_REGION=${AWS_REGION:-ap-southeast-1}
+      # Summaries are written ahead of time in these languages, so opening a story is instant.
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_API_KEYS=${GEMINI_API_KEYS:-}
+      - NEWS_PREPARE_LANGUAGES=${NEWS_PREPARE_LANGUAGES:-km}
+    # The image's health check calls the API server, which this worker doesn't run.
+    healthcheck:
+      disable: true
     depends_on:
       postgres:
         condition: service_healthy

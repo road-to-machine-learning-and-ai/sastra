@@ -151,6 +151,36 @@ class NewsStoryDB(Base):
     published_at = Column(Float, nullable=False, index=True)
     first_seen_at = Column(Float, nullable=False)
     last_seen_at = Column(Float, nullable=False, index=True)
+    # The publisher's site (Google News links are redirects), the headline's language, and the
+    # feed's own excerpt when a publisher provides one.
+    source_url = Column(Text, nullable=False, default="", server_default="")
+    language = Column(String(8), nullable=False, default="en", server_default="en")
+    excerpt = Column(Text, nullable=False, default="", server_default="")
+    # The article text the summary is written from (from the feed's full text, or read by the
+    # collector), the publisher's own link when `url` is a Google News redirect, the article's
+    # photo, and when the collector last tried to read the article (0 = never).
+    article_text = Column(Text, nullable=False, default="", server_default="")
+    article_url = Column(Text, nullable=False, default="", server_default="")
+    image_url = Column(Text, nullable=False, default="", server_default="")
+    fetched_at = Column(Float, nullable=False, default=0, server_default="0")
+    # The story's own videos as a JSON list of playable URLs (see services/news_video.py).
+    videos = Column(Text, nullable=False, default="[]", server_default="[]")
+
+
+class NewsSummaryDB(Base):
+    """An AI summary of one story in one language, made once and reused.
+
+    basis is what the summary was written from: "article" (the fetched article text),
+    "excerpt" (the publisher's feed excerpt) or "headline" (nothing else could be read).
+    """
+    __tablename__ = "news_summaries"
+
+    story_id = Column(String(64), primary_key=True)
+    language = Column(String(8), primary_key=True)
+    summary = Column(Text, nullable=False)
+    basis = Column(String(16), nullable=False)
+    article_url = Column(Text, nullable=False, default="")
+    created_at = Column(Float, nullable=False)
 
 
 class WorkspaceFolderDB(Base):
@@ -166,6 +196,41 @@ class WorkspaceFolderDB(Base):
     name = Column(String(200), nullable=False)
     created_at = Column(Float, default=time.time, nullable=False)
     updated_at = Column(Float, default=time.time, onupdate=time.time, nullable=False)
+
+
+class LearningLessonDB(Base):
+    """A lesson the AI wrote for a roadmap topic, kept so the next learner gets it at once.
+
+    Shared by everyone: the topic comes from the server's own roadmap (assets/learning), never from
+    the request, so nobody can plant text under a topic. One row per major, topic and language."""
+    __tablename__ = "learning_lessons"
+
+    id = Column(String(64), primary_key=True)  # sha256 of major, topic, language and prompt version
+    major = Column(String(64), index=True, nullable=False)
+    topic = Column(String(64), nullable=False)
+    language = Column(String(8), nullable=False)
+    content = Column(Text, nullable=False)
+    model = Column(String(128), nullable=False, default="")
+    created_at = Column(Float, default=time.time, nullable=False)
+
+
+class WorkspaceAssetDB(Base):
+    """A picture the owner uploaded to place in their documents (a logo, a signature, a photo).
+
+    Stored re-encoded as PNG or JPEG under <workspace>/<owner>/assets/; documents point at it as
+    "asset:<id>" from an image shape.
+    """
+    __tablename__ = "workspace_assets"
+
+    id = Column(String(32), primary_key=True)
+    owner_id = Column(String(64), index=True, nullable=False)
+    name = Column(String(200), nullable=False)
+    mime_type = Column(String(32), nullable=False)  # image/png or image/jpeg
+    width = Column(Integer, nullable=False)
+    height = Column(Integer, nullable=False)
+    size_bytes = Column(Integer, nullable=False, default=0)
+    storage_path = Column(String(512), nullable=False)
+    created_at = Column(Float, default=time.time, nullable=False)
 
 
 class WorkspaceFileDB(Base):
@@ -188,5 +253,11 @@ class WorkspaceFileDB(Base):
     version = Column(Integer, nullable=False, default=0)
     word_count = Column(Integer, nullable=False, default=0)
     content = Column(JSON, nullable=True)
+    # The transcription exactly as the AI returned it, kept when the owner edits `content`, and the
+    # owner's permission to use this file and their corrections to improve Khmer reading (training
+    # and testing the OCR; see ocr_dataset.py). Off unless the owner turns it on.
+    ai_content = Column(JSON, nullable=True)
+    training_consent = Column(Boolean, nullable=False, default=False, server_default="false")
+    training_consent_at = Column(Float, nullable=True)
     created_at = Column(Float, default=time.time, nullable=False)
     updated_at = Column(Float, default=time.time, onupdate=time.time, nullable=False)

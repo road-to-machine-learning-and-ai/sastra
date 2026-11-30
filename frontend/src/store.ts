@@ -11,6 +11,8 @@ import conversationsReducer from "./features/conversations/conversationsSlice";
 import documentsReducer from "./features/documents/documentsSlice";
 import agentReducer from "./features/agent/agentSlice";
 import { workspaceApi } from "./features/workspace/workspaceApi";
+import { learningApi } from "./features/learning/learningApi";
+import { newsApi } from "./features/news/newsApi";
 
 /** A fresh store; tests use this to start from a clean state. */
 export function makeStore() {
@@ -28,12 +30,14 @@ export function makeStore() {
       [chatApi.reducerPath]: chatApi.reducer,
       [authApi.reducerPath]: authApi.reducer,
       [workspaceApi.reducerPath]: workspaceApi.reducer,
+      [learningApi.reducerPath]: learningApi.reducer,
+      [newsApi.reducerPath]: newsApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({
         serializableCheck: false,
         immutableCheck: false,
-      }).concat(chatApi.middleware, authApi.middleware, workspaceApi.middleware),
+      }).concat(chatApi.middleware, authApi.middleware, workspaceApi.middleware, learningApi.middleware, newsApi.middleware),
   });
 }
 

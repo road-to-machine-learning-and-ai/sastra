@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Copy, Download, Share2, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Check, Copy, RotateCcw, Share2, ThumbsDown, ThumbsUp } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 export function FeedbackButtons({ messageId }: { messageId: string }) {
@@ -98,21 +98,6 @@ export function CopyButton({ text }: { text: string }) {
   );
 }
 
-export function DownloadTextButton({ text }: { text: string }) {
-  const [done, setDone] = useState(false);
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "sastra-response.txt";
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setDone(true);
-    window.setTimeout(() => setDone(false), 1500);
-  };
-  return <button type="button" onClick={download} aria-label="Download response" title={done ? "Downloaded" : "Download response"} className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-600 dark:text-[#A3AA9E] hover:bg-raised hover:text-stone-900 dark:hover:text-[#F5F3EA]">{done ? <Check className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}</button>;
-}
-
 export function ShareResponseButton({ text }: { text: string }) {
   const share = async () => {
     if (!navigator.share) return;
@@ -120,4 +105,19 @@ export function ShareResponseButton({ text }: { text: string }) {
   };
   if (typeof navigator === "undefined" || !navigator.share) return null;
   return <button type="button" onClick={() => void share()} aria-label="Share response" title="Share response" className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-600 dark:text-[#A3AA9E] hover:bg-raised hover:text-stone-900 dark:hover:text-[#F5F3EA]"><Share2 className="h-3.5 w-3.5" /></button>;
+}
+
+/** A new answer to the same message, replacing this one (latest reply only). */
+export function RegenerateButton({ onClick, label }: { onClick: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex h-9 sm:h-7 min-w-9 sm:min-w-0 justify-center items-center rounded-lg px-2 text-xs text-stone-600 dark:text-stone-400 transition-colors hover:bg-raised hover:text-stone-900 dark:hover:text-stone-100"
+      aria-label={label}
+      title={label}
+    >
+      <RotateCcw className="h-3 w-3" />
+    </button>
+  );
 }

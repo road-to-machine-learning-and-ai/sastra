@@ -7,36 +7,37 @@ export function ArchitectureSection() {
   const { t, language } = useLanguage();
   const { ref, visible } = useScrollReveal();
 
+  const km = language === "km";
   const stack = [
     {
-      label: language === "km" ? "ចំណុចប្រទាក់អ្នកប្រើ (Frontend)" : "Frontend Client",
-      tech: "React 19 + TypeScript + Vite + TailwindCSS",
-      desc: language === "km" ? "ចំណុចប្រទាក់រហ័ស ស្បែកខ្មៅមាសអភិជន និងពុម្ពអក្សរខ្មែរច្បាស់ត្រជាក់ភ្នែក" : "Ultra-responsive client with solid dark aesthetic and Khmer typography",
+      label: km ? "ចំណុចប្រទាក់អ្នកប្រើ (Frontend)" : "Frontend Client",
+      tech: "React 19 + TypeScript + Vite + Tailwind CSS",
+      desc: km ? "ការជជែក កន្លែងធ្វើការឯកសារ និងកម្មវិធីកែឯកសារ ជាភាសាខ្មែរ អង់គ្លេស បារាំង និងចិន។" : "Chat, document workspace and editor in Khmer, English, French and Chinese.",
     },
     {
-      label: language === "km" ? "ម៉ាស៊ីនមេ API ល្បឿនលឿន" : "High-Speed Async API",
-      tech: "Python 3.11 + FastAPI + Uvicorn Async",
-      desc: language === "km" ? "ច្រកបញ្ជូនទិន្នន័យ Streaming SSE ជាមួយនឹងប្រព័ន្ធផ្ទៀងផ្ទាត់ JWT Token" : "Low-latency streaming SSE endpoints with token authorization",
+      label: km ? "ម៉ាស៊ីនមេ API" : "Async API",
+      tech: "Python 3.11 + FastAPI",
+      desc: km ? "ចម្លើយបែប Streaming និងការចូលប្រើដោយសុវត្ថិភាពតាម Token។" : "Streaming answers and secure token sign-in.",
     },
     {
-      label: language === "km" ? "ម៉ាស៊ីនចងក្រងឯកសារ" : "Document Compiler",
-      tech: "ReportLab + NotoSansKhmer TrueType",
-      desc: language === "km" ? "បង្កើតឯកសារ PDF & Word ពហុទំព័រ រួមជាមួយតារាង និងក្បាលទំព័រពណ៌មាស" : "Multi-page PDF and Docx document generation engine with custom tables",
+      label: km ? "ការអានអក្សរខ្មែរ (OCR)" : "Khmer Reading (OCR)",
+      tech: "Google Gemini Vision",
+      desc: km ? "ចម្លងទំព័រស្កេន និងសំណេរដៃ ទៅជាអត្ថបទខ្មែរដែលអាចកែបាន ព្រមទាំងរំលេចពាក្យដែលមិនប្រាកដ។" : "Transcribes scanned and handwritten pages into editable Khmer, flagging words it isn't sure of.",
     },
     {
-      label: language === "km" ? "ស្វែងរកទិន្នន័យ (Vector RAG)" : "Vector Search (RAG)",
-      tech: "Sentence-Transformers + Custom Vector Store",
-      desc: language === "km" ? "ប្រព័ន្ធទាញយកទិន្នន័យផ្អែកលើបរិបទច្បាប់ និងឯកសាររដ្ឋកម្ពុជា" : "Contextual embedding retrieval grounded on local Cambodian datasets",
+      label: km ? "ការនាំចេញឯកសារ" : "Document Export",
+      tech: "python-docx + ReportLab",
+      desc: km ? "ឯកសារ Word និង PDF ជាមួយពុម្ពអក្សរខ្មែរ តារាង ទំហំក្រដាស និងរចនាប័ទ្មឯកសារ។" : "Word and PDF files with Khmer fonts, tables, paper sizes and document styles.",
     },
     {
-      label: language === "km" ? "ម៉ាស៊ីនសំឡេងអាន AI" : "Speech Synthesis Engine",
+      label: km ? "សំឡេងអាន AI" : "Speech Synthesis",
       tech: "Edge Neural TTS (Piseth & Sreymom)",
-      desc: language === "km" ? "សំឡេងអានភាសាខ្មែរធម្មជាតិ អាចស្តាប់បានយ៉ាងរលូន" : "High-definition Khmer speech synthesis with natural cadence",
+      desc: km ? "សំឡេងអានភាសាខ្មែរធម្មជាតិ ព្រមទាំងតួអង្គអ្នកនិទានផ្សេងៗ។" : "Natural Khmer read-aloud voices, plus storyteller personas.",
     },
     {
-      label: language === "km" ? "ទិន្នន័យ & សុវត្ថិភាព" : "Relational Storage",
-      tech: "PostgreSQL 16 + Async Session Store",
-      desc: language === "km" ? "រក្សាទុកទិន្នន័យគណនី និងប្រវត្តិសន្ទនាដោយសុវត្ថិភាពខ្ពស់" : "Encrypted user sessions, conversation persistence and telemetry logs",
+      label: km ? "ទិន្នន័យ" : "Storage",
+      tech: "PostgreSQL 16 + SQLAlchemy (async)",
+      desc: km ? "គណនី ការសន្ទនា ថតឯកសារ និងកំណែឯកសារ។" : "Accounts, conversations, folders and document versions.",
     },
   ];
 

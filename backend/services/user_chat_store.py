@@ -108,7 +108,9 @@ class UserChatStore:
             )).scalars().all()
         history: List[Dict[str, str]] = []
         for t in reversed(rows):
-            history.append({"role": "user", "content": t.user_message})
+            # An image sent without words would otherwise be an empty message in the context.
+            content = t.user_message or ("[The user sent an image]" if t.images else "")
+            history.append({"role": "user", "content": content})
             history.append({"role": "assistant", "content": t.ai_response})
         return history
 
@@ -146,6 +148,36 @@ class UserChatStore:
                 "timestamp": t.timestamp,
             })
         return messages
+
+    async def latest_turn(self, session_id: str, user_email: str) -> Optional[Dict[str, Any]]:
+        """This user's latest turn in a session that's still in the model's context, or None."""
+        if not session_id:
+            return None
+        async with self.session_maker() as s:
+            row = (await s.execute(
+                select(ChatTurnDB)
+                .where(
+                    ChatTurnDB.session_id == session_id,
+                    ChatTurnDB.user_email == user_email.strip().lower(),
+                    ChatTurnDB.context_cleared.is_(False),
+                )
+                .order_by(ChatTurnDB.timestamp.desc())
+                .limit(1)
+            )).scalars().first()
+        return {**_turn_dict(row), "has_images": bool(row.images)} if row else None
+
+    async def drop_latest_turn(self, session_id: str, user_email: str, user_message: str) -> bool:
+        """Delete the session's latest turn when it's an answer to `user_message` (it's being
+        regenerated: the new answer replaces it in the context and the transcript)."""
+        turn = await self.latest_turn(session_id, user_email)
+        if turn is None or turn["user_message"] != user_message:
+            return False
+        async with self.session_maker() as s:
+            row = await s.get(ChatTurnDB, turn["id"])
+            if row is not None:
+                await s.delete(row)
+                await s.commit()
+        return True
 
     async def clear_session_context(self, session_id: str, user_email: str) -> None:
         """Stop sending a session's turns to the model; the admin transcript keeps them."""

@@ -50,20 +50,22 @@ export function Navbar() {
           </a>
 
           {/* Desktop Nav Links */}
-          <div className="hidden lg:flex items-center gap-7 text-[13px] font-semibold text-stone-300 font-khmer">
+          <div className="hidden lg:flex items-center gap-5 xl:gap-6 text-[13px] font-semibold text-stone-300 font-khmer">
             {[
               { href: "#features", label: t.nav.capabilities },
+              { href: "#documents", label: t.nav.documents },
               { href: "#models", label: t.nav.aiEngine },
               { href: "#demo", label: t.nav.interactiveDemo },
               { href: "#use-cases", label: t.nav.useCases },
               { href: "#about", label: t.nav.about },
-              { href: "#architecture", label: t.nav.architecture },
+              // Only on wide screens, so the bar fits on one line (the section is still on the page).
+              { href: "#architecture", label: t.nav.architecture, wideOnly: true },
               { href: "#faq", label: t.nav.faq },
             ].map((item, idx) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="hover:text-gold transition-colors"
+                className={`whitespace-nowrap hover:text-gold transition-colors ${item.wideOnly ? "hidden xl:inline" : ""}`}
                 style={{ animation: visible ? `fadeIn 0.5s cubic-bezier(0.16,1,0.3,1) ${0.1 + idx * 0.04}s forwards` : undefined }}
               >
                 {item.label}
@@ -120,7 +122,7 @@ export function Navbar() {
             {/* MAIN TRY FREE TRIAL BUTTON */}
             <a
               href={CHAT_LOGIN_URL}
-              className="flex items-center gap-2 rounded-2xl border border-gold/60 bg-gradient-to-r from-gold via-amber-500 to-amber-700 px-5 py-2.5 text-xs font-bold text-black shadow-lg shadow-gold/20 hover:shadow-gold/30 hover:brightness-110 hover:translate-y-[-1px] active:translate-y-[0px] transition-all cursor-pointer animate-fade-in-up"
+              className="flex items-center gap-2 whitespace-nowrap rounded-2xl border border-gold/60 bg-gradient-to-r from-gold via-amber-500 to-amber-700 px-5 py-2.5 text-xs font-bold text-black shadow-lg shadow-gold/20 hover:shadow-gold/30 hover:brightness-110 hover:translate-y-[-1px] active:translate-y-[0px] transition-all cursor-pointer animate-fade-in-up"
               style={{ animationDelay: "0.15s" }}
             >
               <span>{t.nav.getStarted}</span>
@@ -155,6 +157,9 @@ export function Navbar() {
           <div className="flex flex-col space-y-3 text-xs font-semibold text-stone-300 font-khmer">
             <a href="#features" onClick={() => setMobileOpen(false)} className="hover:text-gold py-1">
               {t.nav.capabilities}
+            </a>
+            <a href="#documents" onClick={() => setMobileOpen(false)} className="hover:text-gold py-1">
+              {t.nav.documents}
             </a>
             <a href="#models" onClick={() => setMobileOpen(false)} className="hover:text-gold py-1">
               {t.nav.aiEngine}

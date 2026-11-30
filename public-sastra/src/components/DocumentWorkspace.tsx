@@ -5,9 +5,15 @@ import { useLanguage } from "../i18n/LanguageContext";
 const copy = {
   km: {
     badge: "កន្លែងធ្វើការឯកសារ",
-    title: "បំលែងឯកសារទៅជាអត្ថបទដែលអាចកែសម្រួល",
-    description: "ផ្ទុករូបភាពឬឯកសារ មើលឯកសារដើមនៅខាងឆ្វេង ហើយពិនិត្យ កែសម្រួល និងរៀបចំអត្ថបទនៅខាងស្តាំ។",
-    points: ["ផ្ទុករូបភាព និងឯកសារ", "អត្ថបទខ្មែរដែលអាចកែសម្រួល", "មើលឯកសារដើម និងលទ្ធផលជាមួយគ្នា"],
+    title: "បំលែងទំព័រខ្មែរទៅជាអត្ថបទដែលអាចកែបាន",
+    description: "ផ្ទុករូបថត ស្កេន ឬ PDF។ មើលឯកសារដើមនៅខាងឆ្វេង និងអត្ថបទនៅខាងស្ដាំ ដោយបន្ទាត់នីមួយៗភ្ជាប់ទៅទីតាំងរបស់វាលើទំព័រ រួចកែ រៀបទម្រង់ និងនាំចេញ។",
+    points: [
+      "រូបថត ស្កេន និង PDF សូម្បីតែសំណេរដៃ",
+      "ពាក្យដែលមិនប្រាកដត្រូវបានរំលេចឱ្យពិនិត្យ",
+      "ឯកសារដើម និងអត្ថបទនៅទន្ទឹមគ្នា",
+      "ពុម្ពឯកសារខ្មែរ ៣០+ និងប្លង់សេរីដូចស្លាយ",
+      "នាំចេញជា Word PDF Markdown ឬអត្ថបទ",
+    ],
     button: "សាកល្បងកន្លែងធ្វើការឯកសារ",
     original: "ឯកសារដើម",
     editor: "អត្ថបទកែសម្រួល",
@@ -16,9 +22,15 @@ const copy = {
   },
   en: {
     badge: "DOCUMENT WORKSPACE",
-    title: "Turn documents into editable text",
-    description: "Upload an image or document, view the original beside the result, then review, edit, and format the text in one workspace.",
-    points: ["Upload images and documents", "Edit Khmer text", "Compare source and result side by side"],
+    title: "Turn Khmer pages into editable text",
+    description: "Upload a photo, scan or PDF. See the original on the left and the text on the right, with every line linked to its place on the page, then fix, format and export it.",
+    points: [
+      "Photos, scans and PDFs, even handwriting",
+      "Uncertain words highlighted for review",
+      "Original and text side by side",
+      "30+ Khmer templates and slide-like free layout",
+      "Export to Word, PDF, Markdown or plain text",
+    ],
     button: "Try the document workspace",
     original: "Original",
     editor: "Editable text",

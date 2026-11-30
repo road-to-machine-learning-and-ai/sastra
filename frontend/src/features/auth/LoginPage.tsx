@@ -78,7 +78,7 @@ export function GoldenLotusIcon({ className = "h-8 w-8" }: { className?: string 
 const I18N = {
   en: {
     brand: "SASTRA AI",
-    tagline: "Cambodia's Sovereign AI Assistant",
+    tagline: "Your Assistant for Digitizing Khmer",
     subtitle: "Bridging ancient wisdom with next-generation intelligence.",
     fullName: "Full Name",
     fullNamePlaceholder: "Enter your full name",
@@ -584,7 +584,7 @@ export default function LoginPage() {
             <span>•</span>
             <a href="#privacy" onClick={(e) => { e.preventDefault(); toast("Privacy Policy: 100% Zero-Egress On-Premises Protection."); }} className="hover:text-amber-700 dark:hover:text-gold transition-colors">{t.privacyPolicy}</a>
             <span>•</span>
-            <a href="#terms" onClick={(e) => { e.preventDefault(); toast("Terms of Service: Sovereign AI usage guidelines."); }} className="hover:text-amber-700 dark:hover:text-gold transition-colors">{t.termsOfService}</a>
+            <a href="#terms" onClick={(e) => { e.preventDefault(); toast("Terms of Service: Sastra AI usage guidelines."); }} className="hover:text-amber-700 dark:hover:text-gold transition-colors">{t.termsOfService}</a>
             <span>•</span>
             <a href="#contact" onClick={(e) => { e.preventDefault(); toast("Contact: support@sastra.ai"); }} className="hover:text-amber-700 dark:hover:text-gold transition-colors">{t.contactUs}</a>
           </div>

@@ -28,8 +28,8 @@ export const DEFAULT_MODELS: ModelInfo[] = [
   {
     id: "gemini",
     provider: "gemini",
-    model: "gemini-2.5-flash",
-    name: "Google Gemini 3.7 Flash",
+    model: "gemini-4-hydrogen",
+    name: "Google Gemini 4 Hydrogen",
     type: "cloud",
     category: "Google Cloud",
     badge: "Recommended · Ultra Fast",
@@ -147,7 +147,7 @@ function loadInitialSelection(): { provider: string; model: string; modelId: str
       }
     }
   } catch { /* noop */ }
-  return { provider: "gemini", model: "gemini-2.5-flash", modelId: "gemini" };
+  return { provider: "gemini", model: "gemini-4-hydrogen", modelId: "gemini" };
 }
 
 interface ProviderState {
@@ -239,9 +239,16 @@ const providerSlice = createSlice({
         state.isLoadingModels = false;
         if (action.payload && action.payload.length > 0) {
           state.models = action.payload;
-          // Verify current selection exists
-          const exists = action.payload.some((m) => m.id === state.selectedModelId);
-          if (!exists && action.payload[0]) {
+          // Verify current selection exists and sync with backend-configured model ID
+          const match = action.payload.find((m) => m.id === state.selectedModelId);
+          if (match) {
+            state.current = match.provider;
+            state.currentModel = match.model;
+            try {
+              localStorage.setItem(STORAGE_PROVIDER_KEY, match.provider);
+              localStorage.setItem(STORAGE_MODEL_KEY, match.model);
+            } catch { /* noop */ }
+          } else if (action.payload[0]) {
             state.selectedModelId = action.payload[0].id;
             state.current = action.payload[0].provider;
             state.currentModel = action.payload[0].model;

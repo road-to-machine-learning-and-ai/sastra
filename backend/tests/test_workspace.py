@@ -33,7 +33,7 @@ API = "/api/workspace"
 FOLDER_KEYS = {"id", "name", "file_count", "created_at", "updated_at"}
 FILE_KEYS = {
     "id", "folder_id", "name", "mime_type", "size_bytes", "page_count", "status", "error",
-    "progress", "version", "word_count", "created_at", "updated_at",
+    "progress", "version", "word_count", "training_consent", "corrected", "has_original", "created_at", "updated_at",
 }
 BLOCK_KEYS = {"id", "type", "html", "box", "script", "style"}
 PAGE_KEYS = {"index", "width", "height", "blocks"}
@@ -68,6 +68,7 @@ def client(monkeypatch, tmp_path, db, quiet_telemetry):
     monkeypatch.setattr(auth_service, "JWT_SECRET", "test-secret")
     monkeypatch.setattr(settings, "workspace_dir", str(tmp_path / "ws"))
     monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    monkeypatch.setattr(settings, "gemini_api_keys", "")  # never the real backup keys from .env
     monkeypatch.setattr(app_module.limiter, "enabled", False)
     monkeypatch.setattr(workspace_ai, "RETRY_DELAY_SECONDS", 0)
 
@@ -377,6 +378,7 @@ def test_missing_api_key_fails_with_clear_message(client, monkeypatch):
     _, h = _user("alice@example.com")
     folder = _folder(client, h)
     monkeypatch.setattr(settings, "gemini_api_key", "")
+    monkeypatch.setattr(settings, "gemini_api_keys", "")
     fid = _upload(client, h, folder["id"], _png()).json()["id"]
     f = client.get(f"{API}/files/{fid}", headers=h).json()["file"]
     assert f["status"] == "failed" and f["error"] == "No GEMINI_API_KEY is configured."
@@ -644,7 +646,7 @@ class _FakeModels:
 def _fake_client(monkeypatch, **kw):
     models = _FakeModels(**kw)
     client = type("C", (), {"aio": type("A", (), {"models": models})()})()
-    monkeypatch.setattr(workspace_ai, "_client", lambda: client)
+    monkeypatch.setattr(workspace_ai, "_client", lambda *a, **k: client)
     return models
 
 
@@ -679,9 +681,11 @@ def test_rewrite_and_translate(client, monkeypatch):
 def test_ai_helpers_report_missing_key_and_busy_service(client, monkeypatch):
     _, h = _user("alice@example.com")
     monkeypatch.setattr(settings, "gemini_api_key", "")
+    monkeypatch.setattr(settings, "gemini_api_keys", "")
     r = client.post(f"{API}/ai/translate", json={"text": "hi", "target": "fr"}, headers=h)
     assert r.status_code == 503 and r.json()["detail"] == "No GEMINI_API_KEY is configured."
 
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
     _fake_client(monkeypatch, error=genai_errors.ClientError(429, {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED"}}))
     r = client.post(f"{API}/ai/rewrite", json={"text": "hi"}, headers=h)
     assert r.status_code == 503 and "busy" in r.json()["detail"]
@@ -865,7 +869,8 @@ def test_chat_reads_the_whole_document_only_for_its_owner(client, monkeypatch):
 
     body = {"message": "Summarise the document", "workspace_file_ids": [fid]}
     assert client.post("/api/chat", json=body, headers=headers).status_code == 200
-    assert "### Document: scan.png" in seen[-1]
+    # No attached_file_ids (an older client): the listed document came with this message.
+    assert "### Document attached to the user's latest message: scan.png" in seen[-1]
     assert "ទំព័រ 1" in seen[-1] and "second line" in seen[-1]  # the whole document, as Markdown
 
     # Someone else naming the same file gets nothing from it.
@@ -891,8 +896,8 @@ def test_chat_stream_reports_only_real_processing_stages(monkeypatch):
     async def fake_record(**_kwargs):
         return None
 
-    async def fake_workspace(ids, _user):
-        return "Document text" if ids else ""
+    async def fake_workspace(ids, _user, _attached_now=(), _question=""):
+        return chat_routes.WorkspaceContext("Document text" if ids else "")
 
     monkeypatch.setattr(chat_routes.provider_manager, "ask_stream", fake_stream)
     monkeypatch.setattr(chat_routes.user_chat_store, "session_history", fake_history)
@@ -914,3 +919,486 @@ def test_chat_stream_reports_only_real_processing_stages(monkeypatch):
     document = asyncio.run(frames({"message": "Summarize", "workspace_file_ids": ["file-one"]}))
     assert [item["stage"] for item in document if "stage" in item] == ["preparing", "reading_document", "analyzing_document"]
     assert not any(item.get("stage") == "searching" for item in document)
+
+
+# ---------------------------------------------------------------- improving Khmer reading (opt-in)
+
+def _correct(client, h, got, text="Hello corrected friends"):
+    """The owner fixes the second block of the first page."""
+    content = got["content"]
+    content["pages"][0]["blocks"][1]["html"] = text
+    r = client.put(f"{API}/files/{got['file']['id']}/content", json={"content": content, "base_version": got["file"]["version"]}, headers=h)
+    assert r.status_code == 200, r.text
+
+
+def test_training_permission_is_the_owners_choice_and_keeps_the_ais_reading(client):
+    _, h = _user("owner@example.com")
+    got = _ready_file(client, h, _folder(client, h)["id"])
+    fid = got["file"]["id"]
+    assert got["file"]["training_consent"] is False and got["file"]["corrected"] is False
+    _correct(client, h, got)
+    # Not used until the owner says so.
+    assert asyncio.run(workspace_repo.training_files()) == []
+    r = client.patch(f"{API}/files/{fid}", json={"training_consent": True}, headers=h)
+    assert r.status_code == 200 and r.json()["training_consent"] is True and r.json()["corrected"] is True
+    [f] = asyncio.run(workspace_repo.training_files())
+    assert f["id"] == fid
+    assert "Hello corrected friends" in json.dumps(f["content"]) and "Hello corrected friends" not in json.dumps(f["ai_content"])
+    assert "Hello &lt;world&gt; &amp; friends" in json.dumps(f["ai_content"])  # the AI's own reading is kept
+    # Nobody else can change it, and the owner can take it back.
+    _, other = _user("other@example.com")
+    assert client.patch(f"{API}/files/{fid}", json={"training_consent": False}, headers=other).status_code == 404
+    client.patch(f"{API}/files/{fid}", json={"training_consent": False}, headers=h)
+    assert asyncio.run(workspace_repo.training_files()) == []
+
+
+def test_an_uncorrected_document_isnt_training_data(client):
+    _, h = _user("owner@example.com")
+    got = _ready_file(client, h, _folder(client, h)["id"])
+    client.patch(f"{API}/files/{got['file']['id']}", json={"training_consent": True}, headers=h)
+    assert asyncio.run(workspace_repo.training_files()) == []  # nothing to learn from the AI's own reading
+
+
+def test_corrected_pages_become_test_and_training_samples(client, tmp_path):
+    from ocr_dataset import export
+
+    _, h = _user("owner@example.com")
+    got = _ready_file(client, h, _folder(client, h)["id"])
+    fid = got["file"]["id"]
+    _correct(client, h, got)
+    client.patch(f"{API}/files/{fid}", json={"training_consent": True}, headers=h)
+    files = asyncio.run(workspace_repo.training_files())
+
+    out = tmp_path / "train-all"
+    counts = export(files, out, gcs_prefix="gs://bucket/ocr/", test_share=0)
+    assert counts == {"documents": 1, "test": 0, "train": 1, "tuning": 1}
+    [page] = [p for p in (out / "train").iterdir() if p.suffix not in (".txt",)]
+    assert page.name.startswith(f"{fid}-p1.")
+    assert "Hello corrected friends" in (out / "train" / f"{fid}-p1.txt").read_text(encoding="utf-8")
+    assert "Hello <world> & friends" in (out / "train" / f"{fid}-p1.ai.txt").read_text(encoding="utf-8")
+    [line] = (out / "manifest.jsonl").read_text(encoding="utf-8").splitlines()
+    assert json.loads(line)["set"] == "train" and json.loads(line)["ai_cer"] > 0
+
+    # The tuning example is the request the app sends, answered with the corrected page.
+    [example] = [json.loads(l) for l in (out / "tuning.jsonl").read_text(encoding="utf-8").splitlines()]
+    request, answer = example["contents"]
+    assert request["parts"][0]["fileData"]["fileUri"] == f"gs://bucket/ocr/train/{page.name}"
+    assert request["parts"][1]["text"] == workspace_ai.transcription_prompt(1, 1)
+    page_answer = json.loads(answer["parts"][0]["text"])
+    assert set(page_answer) == {"paper_size", "orientation", "blocks"}
+    title, body = page_answer["blocks"][0], page_answer["blocks"][1]
+    assert title["type"] == "title" and title["text"] == "ទំព័រ 1"
+    assert all(abs(a - b) <= 1 for a, b in zip(title["box_2d"], [50, 250, 100, 750]))
+    assert body["text"] == "Hello corrected friends" and body["uncertain"] == [] and body["rows"] == []
+
+    # Test pages are never tuned on, and an export never mixes with an earlier one.
+    out_test = tmp_path / "test-all"
+    assert export(files, out_test, gcs_prefix="gs://bucket/ocr", test_share=1)["tuning"] == 0
+    assert (out_test / "test" / f"{fid}-p1.txt").exists()
+    with pytest.raises(SystemExit):
+        export(files, out, test_share=0)
+
+
+def test_a_tuned_model_is_called_through_google_cloud(monkeypatch):
+    from types import SimpleNamespace
+
+    made = []
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            made.append(kwargs)
+            self.aio = SimpleNamespace(models=SimpleNamespace(generate_content=self.generate))
+
+        async def generate(self, **request):
+            return f"answer from {request['model']}"
+
+    monkeypatch.setattr(workspace_ai.genai, "Client", FakeClient)
+    workspace_ai._cloud_client.cache_clear()
+    endpoint = "projects/sastra-ocr/locations/us-central1/endpoints/42"
+    assert asyncio.run(workspace_ai._generate_content(model=endpoint, contents=[])) == f"answer from {endpoint}"
+    assert made == [{"vertexai": True, "project": "sastra-ocr", "location": "us-central1"}]  # no API key
+    assert workspace_ai.is_tuned_model(endpoint) and not workspace_ai.is_tuned_model("gemini-3.5-flash")
+    workspace_ai._cloud_client.cache_clear()
+
+
+# ---------------------------------------------------------------- free layout (like a slide)
+
+def test_free_layout_frames_are_saved_and_checked(client):
+    _, h = _user("owner@example.com")
+    got = _ready_file(client, h, _folder(client, h)["id"])
+    content = got["content"]
+    blocks = content["pages"][0]["blocks"]
+    blocks[0]["frame"] = [0.1, 0.05, 0.8, 0.06]
+    blocks[1]["frame"] = [2.5, -9, 0.4, 0.1]  # dragged past the edges: kept near the sheet
+    r = client.put(f"{API}/files/{got['file']['id']}/content", json={"content": content, "base_version": 1}, headers=h)
+    assert r.status_code == 200, r.text
+    saved = client.get(f"{API}/files/{got['file']['id']}", headers=h).json()["content"]["pages"][0]["blocks"]
+    assert saved[0]["frame"] == [0.1, 0.05, 0.8, 0.06]
+    assert saved[1]["frame"] == [1.5, -0.5, 0.4, 0.1]
+    assert "frame" not in saved[2]  # still flows like a paragraph
+    blocks[0]["frame"] = [0.1, 0.1, 0, 0.1]  # no width
+    assert client.put(f"{API}/files/{got['file']['id']}/content", json={"content": content, "base_version": 2}, headers=h).status_code == 422
+
+
+def _framed_content():
+    def block(i, text, frame=None):
+        b = {"id": f"b{i}", "type": "body", "html": text, "box": None, "script": "latin", "style": {}}
+        if frame:
+            b["frame"] = frame
+        return b
+    # Layered bottom-up, not in reading order: the PDF keeps the layers, the text reads top to bottom.
+    return {"pages": [{"index": 0, "width": None, "height": None, "blocks": [
+        block(1, "Footer", [0.1, 0.9, 0.8, 0.05]),
+        block(2, "Right column", [0.55, 0.2, 0.35, 0.3]),
+        block(3, "Left column", [0.1, 0.2, 0.4, 0.3]),
+        block(4, "Title", [0.1, 0.05, 0.8, 0.08]),
+    ]}], "paper": {"size": "A4", "orientation": "portrait", "margin": 20}}
+
+
+def test_free_layout_reads_top_to_bottom_in_markdown_and_word(tmp_path):
+    from docx import Document
+    from services.workspace_export import build_docx
+
+    content = _framed_content()
+    assert content_to_markdown(content).strip().split("\n\n") == ["Title", "Left column", "Right column", "Footer"]
+    path = tmp_path / "free.docx"
+    build_docx(content, "Free", path)
+    texts = [p.text for p in Document(str(path)).paragraphs if p.text.strip()]
+    assert texts == ["Title", "Left column", "Right column", "Footer"]
+
+
+def test_free_layout_blocks_sit_where_they_were_placed_in_the_pdf():
+    from services.workspace_export import build_pdf_html
+
+    html = build_pdf_html(_framed_content(), "Free")
+    # A4 is 210 x 297 mm: the title's frame [0.1, 0.05, 0.8, 0.08].
+    assert 'class="frame" style="left: 21mm; top: 14.85mm; width: 168mm; min-height: 23.76mm"' in html
+    assert html.index(">Footer<") < html.index(">Title<")  # layer order kept (the title is on top)
+    assert ".frame > * { margin: 0 !important; }" in html
+
+
+# ---------------------------------------------------------------- documents written in the editor
+
+def _letter_content():
+    return {
+        "paper": {"size": "A4", "orientation": "portrait", "margin": 20},
+        "pages": [{
+            "index": 0, "width": 794, "height": 1123, "shapes": [],
+            "blocks": [
+                _block("m1", "ព្រះរាជាណាចក្រកម្ពុជា", "heading", script="khmer", style={"align": "center"}),
+                _block("b1", "សូមគោរពជូន <b>ឯកឧត្តម</b>", script="khmer"),
+                {**_block("s1", "", "table", script="khmer"), "table": {"borderless": True, "rows": [
+                    [{"html": "ភាគី ក"}, {"html": "ភាគី ខ"}],
+                    [{"html": "ហត្ថលេខា"}, {"html": "ហត្ថលេខា"}],
+                ]}},
+            ],
+        }],
+    }
+
+
+def test_a_document_from_a_template_is_ready_at_once_with_no_scan(client):
+    _, h = _user("alice@example.com")
+    folder = _folder(client, h)
+    r = client.post(f"{API}/folders/{folder['id']}/documents", json={"name": "  លិខិតរដ្ឋបាល  ", "content": _letter_content()}, headers=h)
+    assert r.status_code == 200, r.text
+    doc = r.json()
+    assert set(doc) == FILE_KEYS
+    assert doc["name"] == "លិខិតរដ្ឋបាល"
+    assert (doc["status"], doc["version"], doc["page_count"], doc["has_original"]) == ("ready", 1, 1, False)
+    assert doc["mime_type"] == "application/vnd.sastra.document"
+    assert doc["word_count"] > 0
+    got = client.get(f"{API}/files/{doc['id']}", headers=h).json()
+    assert [b["id"] for b in got["content"]["pages"][0]["blocks"]] == ["m1", "b1", "s1"]
+    assert got["content"]["pages"][0]["blocks"][2]["table"]["borderless"] is True
+    assert client.get(f"{API}/folders", headers=h).json()[0]["file_count"] == 1
+
+    # Nothing to show beside it, read again, or learn from.
+    assert client.get(f"{API}/files/{doc['id']}/original", headers=h).status_code == 404
+    assert client.get(f"{API}/files/{doc['id']}/thumbnail", headers=h).status_code == 404
+    assert client.post(f"{API}/files/{doc['id']}/transcribe", headers=h).status_code == 409
+    assert client.patch(f"{API}/files/{doc['id']}", json={"training_consent": True}, headers=h).status_code == 409
+    assert client.get(f"{API}/files/{doc['id']}", headers=h).json()["file"]["status"] == "ready"
+
+    # Pages added in the editor are counted; it exports and deletes like any file.
+    two = _letter_content()
+    two["pages"].append({**two["pages"][0], "index": 1, "blocks": [_block("p2", "ទំព័រទី២", script="khmer")]})
+    saved = client.put(f"{API}/files/{doc['id']}/content", json={"content": two, "base_version": 1}, headers=h)
+    assert saved.status_code == 200, saved.text
+    assert client.get(f"{API}/files/{doc['id']}", headers=h).json()["file"]["page_count"] == 2
+    for fmt in ("docx", "pdf", "md"):
+        assert client.post(f"{API}/files/{doc['id']}/export", json={"format": fmt}, headers=h).status_code == 200
+    assert client.delete(f"{API}/files/{doc['id']}", headers=h).status_code == 200
+    assert client.get(f"{API}/files/{doc['id']}", headers=h).status_code == 404
+
+
+def test_a_scan_keeps_its_own_page_count_when_saved(client):
+    _, h = _user("alice@example.com")
+    folder = _folder(client, h)
+    got = _ready_file(client, h, folder["id"], data=_pdf(2), filename="two.pdf", content_type="application/pdf")
+    assert got["file"]["has_original"] is True
+    one = {"pages": [got["content"]["pages"][0]]}
+    assert client.put(f"{API}/files/{got['file']['id']}/content", json={"content": one, "base_version": 1}, headers=h).status_code == 200
+    assert client.get(f"{API}/files/{got['file']['id']}", headers=h).json()["file"]["page_count"] == 2
+
+
+@pytest.mark.parametrize("body, status", [
+    ({"name": "x", "content": {"pages": []}}, 400),
+    ({"name": "   ", "content": _letter_content()}, 422),
+    ({"content": _letter_content()}, 422),
+])
+def test_a_new_document_needs_a_name_and_a_page(client, body, status):
+    _, h = _user("alice@example.com")
+    folder = _folder(client, h)
+    assert client.post(f"{API}/folders/{folder['id']}/documents", json=body, headers=h).status_code == status
+
+
+def test_documents_go_only_into_the_owners_folders(client):
+    _, alice = _user("alice@example.com")
+    _, bob = _user("bob@example.com")
+    folder = _folder(client, alice)
+    r = client.post(f"{API}/folders/{folder['id']}/documents", json={"name": "x", "content": _letter_content()}, headers=bob)
+    assert r.status_code == 404
+    assert client.post(f"{API}/folders/nope/documents", json={"name": "x", "content": _letter_content()}, headers=alice).status_code == 404
+
+
+def test_borderless_tables_have_no_lines_in_pdf_and_word(tmp_path):
+    from docx import Document
+    from services.workspace_export import build_docx, build_pdf_html
+
+    content = _letter_content()
+    html = build_pdf_html(content, "Letter")
+    table_html = html[html.index("<table"):html.index("</table>")]
+    assert "border: none" in table_html and "solid" not in table_html
+    path = tmp_path / "letter.docx"
+    build_docx(content, "Letter", path)
+    table = Document(str(path)).tables[0]
+    assert table.style is None or table.style.name != "Table Grid"
+    assert [c.text for c in table.rows[0].cells] == ["ភាគី ក", "ភាគី ខ"]
+
+    # A table with lines keeps them.
+    content["pages"][0]["blocks"][2]["table"].pop("borderless")
+    html = build_pdf_html(content, "Letter")
+    assert "border: 1px solid" in html[html.index("<table"):html.index("</table>")]
+
+
+
+# ---------------------------------------------------------------- pictures: elements and uploads
+
+def _rgba_png(size=(300, 120)) -> bytes:
+    buf = io.BytesIO()
+    Image.new("RGBA", size, (200, 30, 30, 128)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def _image_bytes(fmt, size=(120, 80), mode="RGB") -> bytes:
+    buf = io.BytesIO()
+    Image.new(mode, size, "navy").save(buf, format=fmt)
+    return buf.getvalue()
+
+
+def _upload_asset(client, headers, data, filename="logo.png", content_type="image/png"):
+    return client.post(f"{API}/assets", files={"file": (filename, data, content_type)}, headers=headers)
+
+
+def test_built_in_elements(client):
+    assert client.get(f"{API}/elements").status_code == 401
+    _, h = _user("alice@example.com")
+    manifest = client.get(f"{API}/elements", headers=h).json()
+    by_name = {e["name"]: e for e in manifest["elements"]}
+    assert {c["id"] for c in manifest["categories"]} >= {"placeholder", "ornament", "frame", "icon"}
+    assert len(by_name) >= 50
+    assert by_name["lotus"]["recolor"] is True and by_name["flag-cambodia"]["recolor"] is False
+    assert by_name["frame-double"]["stretch"] is True
+    assert abs(by_name["frame-kbach-landscape"]["aspect"] - 297 / 210) < 0.01
+    # No real seal or emblem ships: only placeholders for an institution's own.
+    assert not any("ministry" in n or "royal-arms" in n for n in by_name)
+
+    # The files are public (an <img> sends no token) and can't run scripts.
+    r = client.get(f"{API}/elements/lotus.svg")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("image/svg+xml")
+    assert "default-src 'none'" in r.headers["content-security-policy"]
+    assert b"currentColor" in r.content
+    for bad in ("nothing-here.svg", "..%2Fmanifest.svg", "Lotus.svg"):
+        assert client.get(f"{API}/elements/{bad}").status_code == 404
+
+
+def test_uploaded_pictures(client):
+    from services import workspace_assets
+
+    _, h = _user("alice@example.com")
+    _, h2 = _user("bob@example.com")
+
+    png = _upload_asset(client, h, _rgba_png(), "Ministry logo.png")
+    assert png.status_code == 200, png.text
+    logo = png.json()
+    assert logo["mime_type"] == "image/png" and (logo["width"], logo["height"]) == (300, 120)
+    assert logo["name"] == "Ministry logo.png"
+
+    # WebP becomes PNG (Word can't embed WebP); JPEG stays JPEG; big pictures are scaled down.
+    webp = _upload_asset(client, h, _image_bytes("WEBP"), "a.webp", "image/webp").json()
+    assert webp["mime_type"] == "image/png"
+    big = _upload_asset(client, h, _image_bytes("JPEG", size=(4000, 1000)), "b.jpg", "image/jpeg").json()
+    assert big["mime_type"] == "image/jpeg" and (big["width"], big["height"]) == (2000, 500)
+
+    # Only pictures: no SVG (scripts), PDF or junk.
+    svg = b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'
+    assert _upload_asset(client, h, svg, "x.svg", "image/svg+xml").status_code == 415
+    assert _upload_asset(client, h, _pdf(1), "x.pdf", "application/pdf").status_code == 415
+    assert _upload_asset(client, h, b"", "x.png").status_code == 400
+
+    listed = client.get(f"{API}/assets", headers=h).json()
+    assert {a["id"] for a in listed} == {logo["id"], webp["id"], big["id"]}
+    assert client.get(f"{API}/assets", headers=h2).json() == []
+
+    got = client.get(f"{API}/assets/{logo['id']}", headers=h)
+    assert got.status_code == 200 and got.headers["content-type"] == "image/png"
+    assert got.headers["content-security-policy"] == "sandbox"
+    with Image.open(io.BytesIO(got.content)) as im:
+        assert im.mode == "RGBA"
+    # Someone else's picture doesn't exist for you.
+    assert client.get(f"{API}/assets/{logo['id']}", headers=h2).status_code == 404
+    assert client.delete(f"{API}/assets/{logo['id']}", headers=h2).status_code == 404
+
+    stored = list((client.ws_root).rglob(f"{logo['id']}.png"))
+    assert len(stored) == 1 and "assets" in stored[0].parts
+    assert client.delete(f"{API}/assets/{logo['id']}", headers=h).json() == {"status": "ok"}
+    assert not stored[0].exists()
+    assert client.get(f"{API}/assets/{logo['id']}", headers=h).status_code == 404
+
+    # A limit per person.
+    original = workspace_assets.MAX_ASSETS_PER_OWNER
+    workspace_assets.MAX_ASSETS_PER_OWNER = 2
+    try:
+        assert _upload_asset(client, h, _rgba_png()).status_code == 409
+    finally:
+        workspace_assets.MAX_ASSETS_PER_OWNER = original
+
+
+def _picture_content(asset_id=None):
+    shapes = [
+        {"id": "p1", "kind": "image", "src": "element:lotus", "box": [0.05, 0.03, 0.12, 0.09],
+         "stroke": "#000000", "fill": "#9F1D20", "strokeWidth": 0, "opacity": 0.5},
+        {"id": "p2", "kind": "image", "src": "element:frame-double", "box": [0, 0, 1, 1],
+         "stroke": "#000000", "fill": None, "strokeWidth": 0, "behind": True, "stretch": True},
+        {"id": "r1", "kind": "rect", "box": [0.1, 0.5, 0.2, 0.1], "stroke": "#000000", "fill": None, "strokeWidth": 1},
+    ]
+    if asset_id:
+        shapes.append({"id": "p3", "kind": "image", "src": f"asset:{asset_id}", "box": [0.7, 0.03, 0.2, 0.08],
+                       "stroke": "#B8860B", "fill": None, "strokeWidth": 2})
+    return {
+        "paper": {"size": "A4", "orientation": "portrait", "margin": 20},
+        "pages": [{"index": 0, "width": None, "height": None, "shapes": shapes, "blocks": [
+            {"id": "b1", "type": "body", "html": "ព្រះរាជាណាចក្រកម្ពុជា", "box": None, "script": "khmer", "style": {}},
+        ]}],
+    }
+
+
+def test_image_shapes_are_validated(client):
+    _, h = _user("alice@example.com")
+    folder = _folder(client, h)
+    doc = client.post(f"{API}/folders/{folder['id']}/documents", json={"name": "Letter", "content": _picture_content()}, headers=h)
+    assert doc.status_code == 200, doc.text
+    fid = doc.json()["id"]
+    saved = client.get(f"{API}/files/{fid}", headers=h).json()["content"]["pages"][0]["shapes"]
+    assert saved[0]["src"] == "element:lotus" and saved[0]["opacity"] == 0.5 and saved[0]["fill"] == "#9F1D20"
+    assert saved[1]["behind"] is True and saved[1]["stretch"] is True
+    assert saved[2].get("src") is None  # only pictures carry a picture
+
+    def save(shape):
+        content = _picture_content()
+        content["pages"][0]["shapes"] = [shape]
+        return client.put(f"{API}/files/{fid}/content", json={"content": content, "base_version": None}, headers=h)
+
+    base = {"id": "x", "kind": "image", "box": [0.1, 0.1, 0.2, 0.2], "stroke": "#000000", "fill": None, "strokeWidth": 0}
+    assert save({**base}).status_code == 422  # no src
+    assert save({**base, "src": "element:no-such-thing"}).status_code == 422
+    for bad in ("https://evil.example/x.png", "asset:../../etc", "element:Lotus", "javascript:alert(1)", "data:image/png;base64,AA"):
+        assert save({**base, "src": bad}).status_code == 422, bad
+    assert save({**base, "src": "element:lotus", "opacity": 0}).status_code == 422
+
+
+def test_pictures_in_pdf_and_word(client, tmp_path):
+    import zipfile
+
+    from services import workspace_assets
+    from services.workspace_export import build_docx, build_pdf_html
+
+    logo = tmp_path / "logo.png"
+    logo.write_bytes(_rgba_png())
+    images = workspace_assets.ImageSource({"a" * 32: logo})
+    content = _picture_content("a" * 32)
+
+    html = build_pdf_html(content, "Letter", images)
+    assert "img-src data:" in html
+    pics = html.split('<img class="pic"')[1:]
+    assert len(pics) == 3
+    assert "data:image/svg+xml;base64," in pics[0] and "opacity: 0.5" in pics[0] and "z-index: 3" in pics[0]
+    import base64 as b64
+    lotus = b64.b64decode(pics[0].split("base64,")[1].split('"')[0]).decode()
+    assert 'color="#9F1D20"' in lotus  # recoloured
+    assert "z-index: 0" in pics[1] and "object-fit: fill" in pics[1]  # a frame behind the text, stretched
+    assert "data:image/png;base64," in pics[2] and "outline:" in pics[2]
+    # Without a picture source (or for another owner's upload) nothing is embedded.
+    assert '<img class="pic"' not in build_pdf_html(content, "Letter")
+    assert html.count('<img class="pic"') == 3
+    assert build_pdf_html(content, "Letter", workspace_assets.ImageSource({})).count('<img class="pic"') == 2
+
+    # Word: elements are drawn to PNG (Chrome is faked here), uploads go in as they are.
+    drawn = tmp_path / "drawn.png"
+    drawn.write_bytes(_rgba_png((100, 100)))
+    original = workspace_assets.rasterize_svg
+    workspace_assets.rasterize_svg = lambda svg, w, h, stretch=False: drawn
+    try:
+        path = tmp_path / "letter.docx"
+        build_docx(content, "Letter", path, images)
+    finally:
+        workspace_assets.rasterize_svg = original
+    with zipfile.ZipFile(path) as z:
+        xml = z.read("word/document.xml").decode()
+        media = [n for n in z.namelist() if n.startswith("word/media/")]
+    assert xml.count("<wp:anchor") == 3 and "<wp:inline" not in xml
+    assert 'behindDoc="1"' in xml and 'behindDoc="0"' in xml
+    assert 'relativeFrom="page"' in xml and "alphaModFix" in xml and "<a:ln" in xml
+    assert len(media) >= 2
+    assert "ព្រះរាជាណាចក្រកម្ពុជា" in xml
+
+
+def test_export_only_embeds_the_owners_uploads(client, monkeypatch):
+    from services import workspace_export
+
+    _, h = _user("alice@example.com")
+    _, h2 = _user("bob@example.com")
+    mine = _upload_asset(client, h, _rgba_png()).json()
+    theirs = _upload_asset(client, h2, _rgba_png()).json()
+    folder = _folder(client, h)
+    content = _picture_content(mine["id"])
+    content["pages"][0]["shapes"].append({**content["pages"][0]["shapes"][-1], "id": "p4", "src": f"asset:{theirs['id']}"})
+    fid = client.post(f"{API}/folders/{folder['id']}/documents", json={"name": "Letter", "content": content}, headers=h).json()["id"]
+
+    seen = {}
+
+    def fake_export(content, title, fmt, images=None):
+        seen["assets"] = set(images.assets) if images else None
+        return {"download_url": "/api/documents/generated/x", "filename": "Letter.pdf"}
+
+    monkeypatch.setattr(workspace_export, "export_content", fake_export)
+    r = client.post(f"{API}/files/{fid}/export", json={"format": "pdf"}, headers=h)
+    assert r.status_code == 200, r.text
+    assert seen["assets"] == {mine["id"]}
+
+
+def test_a_picture_that_fails_to_draw_is_left_out_of_word(client, tmp_path, monkeypatch):
+    import zipfile
+
+    from services import workspace_assets
+    from services.workspace_export import build_docx
+
+    def broken(*_args, **_kwargs):
+        raise OSError("Invalid cross-device link")
+
+    monkeypatch.setattr(workspace_assets, "rasterize_svg", broken)
+    path = tmp_path / "letter.docx"
+    build_docx(_picture_content(), "Letter", path, workspace_assets.ImageSource({}))
+    with zipfile.ZipFile(path) as z:
+        xml = z.read("word/document.xml").decode()
+    assert "ព្រះរាជាណាចក្រកម្ពុជា" in xml and "<wp:anchor" not in xml

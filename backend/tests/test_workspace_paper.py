@@ -434,7 +434,9 @@ def _export(client, h, fid, fmt):
     assert r.status_code == 200, r.text
     body = r.json()
     assert set(body) == {"download_url", "filename"} and body["filename"].endswith(f".{fmt}")
-    dl = client.get(body["download_url"])
+    # Downloads are private: the exported file needs the same login as the export.
+    assert client.get(body["download_url"]).status_code == 401
+    dl = client.get(body["download_url"], headers=h)
     assert dl.status_code == 200
     return dl.content
 
@@ -524,7 +526,7 @@ def test_pdf_export_prints_the_paper_with_chrome(client, monkeypatch):
     pdf = _export(client, h, fid, "pdf")
     assert pdf.startswith(b"%PDF")
     assert "size: 210mm 148mm" in printed["html"] and "ព្រះរាជាណាចក្រកម្ពុជា" in printed["html"]
-    assert "Sastra AI Sovereign Document" not in printed["html"]  # not the chat document template
+    assert "Sastra AI Document" not in printed["html"]  # not the chat document template
 
     # Chrome failing falls back to the plain document PDF.
     def broken_chrome(cmd, **_):
@@ -581,3 +583,66 @@ def test_table_keeps_the_models_cell_alignment():
     ], set())
     assert blocks[0]["type"] == "table"
     assert blocks[0]["style"]["align"] == "center"
+
+
+def test_paper_style_persists_and_exports_across_formats(client, tmp_path):
+    import zipfile
+    from services.workspace_export import build_docx, build_pdf_html
+    from services.workspace_styles import DOC_STYLE_IDS, get_doc_style
+
+    assert len(DOC_STYLE_IDS) == 9
+    assert get_doc_style("ministry-kbach")["frame"] == "kbach-emerald"
+
+    _, h = _user("alice@example.com")
+    styled_content = {
+        "paper": {"size": "A4", "orientation": "portrait", "margin": 20, "style": "ministry-kbach"},
+        "pages": [{
+            "index": 0,
+            "width": 794,
+            "height": 1123,
+            "blocks": [
+                {"id": "b1", "type": "heading", "html": "លិខិតផ្លូវការ", "script": "khmer", "style": {}},
+                {
+                    "id": "b2",
+                    "type": "table",
+                    "html": "",
+                    "script": "khmer",
+                    "style": {},
+                    "table": {
+                        "borders": True,
+                        "headerRow": True,
+                        "rows": [[{"html": "ល.រ", "header": True}, {"html": "បរិយាយ", "header": True}], [{"html": "១"}, {"html": "ទិន្នន័យ"}]],
+                    },
+                },
+            ],
+        }],
+    }
+    fid = _saved_file(client, h, styled_content)
+    saved = client.get(f"{API}/files/{fid}", headers=h).json()["content"]
+    assert saved["paper"]["style"] == "ministry-kbach"
+
+    # Unknown style id is rejected by PaperIn validation
+    bad_r = _save(client, h, fid, {**styled_content, "paper": {**styled_content["paper"], "style": "bogus-style"}}, version=2)
+    assert bad_r.status_code == 422
+
+    html = build_pdf_html(saved, "អាជ្ញាប័ណ្ណ")
+    assert "paper-frame" in html
+    assert "#14532D" in html
+    assert "#FDFCF8" in html
+
+    docx_path = tmp_path / "styled.docx"
+    build_docx(saved, "អាជ្ញាប័ណ្ណ", docx_path)
+    with zipfile.ZipFile(docx_path) as zf:
+        document_xml = zf.read("word/document.xml").decode("utf-8")
+    assert "w:pgBorders" in document_xml
+    assert "14532D" in document_xml
+
+    # Dark Kraing manuscript style exports dark surface + gold border + light ink
+    kraing_content = {
+        "paper": {"size": "A4", "orientation": "landscape", "margin": 20, "style": "kraing-black"},
+        "pages": [{"id": "p1", "blocks": [{"id": "b1", "type": "body", "html": "សាស្ត្រាក្រាំងខ្មៅ"}]}],
+    }
+    kraing_html = build_pdf_html(kraing_content, "ក្រាំងខ្មៅ")
+    assert "#1E221D" in kraing_html
+    assert "#F2ECE1" in kraing_html
+    assert "paper-frame" in kraing_html

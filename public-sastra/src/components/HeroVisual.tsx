@@ -34,17 +34,19 @@ interface QuickPrompt {
   docTitle: string;
 }
 
+// What the app really does: read a handwritten page, answer about Khmer history, write an official letter.
+// [0] plays on the computer screen, [1] on the phone; all three are in the playground.
 const SAMPLE_PROMPTS: QuickPrompt[] = [
   {
-    id: "legal",
-    icon: "⚖️",
-    titleKm: "ច្បាប់វិនិយោគ",
-    titleEn: "Investment Law",
-    queryKm: "សូមជួយវិភាគច្បាប់ស្ដីពីវិនិយោគថ្មី និងការលើកទឹកចិត្តពន្ធដារសម្រាប់សហគ្រាស",
-    queryEn: "Please analyze Cambodia\x27s new investment law and tax incentives for enterprises",
-    answerKm: "ផ្អែកលើច្បាប់ស្ដីពីការវិនិយោគថ្មី (QIP) សហគ្រាសមានសិទ្ធិទទួលបានការលើកលែងពន្ធលើប្រាក់ចំណូលរយៈពេល ៣ ទៅ ៩ ឆ្នាំ ព្រមទាំងការលើកលែងពន្ធគយ ១០០% លើការនាំចូលឧបករណ៍ផលិតកម្ម។",
-    answerEn: "Under Cambodia\x27s Investment Law, Qualified Investment Projects (QIP) receive 3 to 9 years of income tax exemption, plus 100% duty exemptions on imported production equipment.",
-    docTitle: "សេចក្តីសង្ខេប_ច្បាប់វិនិយោគ_២០២៦.docx",
+    id: "digitize",
+    icon: "📜",
+    titleKm: "បំលែងសំណេរដៃ",
+    titleEn: "Digitize a Page",
+    queryKm: "សូមបំលែងលិខិតសំណេរដៃនេះ ទៅជាអត្ថបទខ្មែរដែលអាចកែបាន",
+    queryEn: "Please turn this handwritten letter into editable Khmer text",
+    answerKm: "រួចរាល់! បានចម្លង ៣ កថាខណ្ឌ និងតារាងមួយ។ ពាក្យ ២ ដែលមិនប្រាកដត្រូវបានរំលេច សូមពិនិត្យវាក្នុងកម្មវិធីកែឯកសារ រួចនាំចេញជា Word។",
+    answerEn: "Done! 3 paragraphs and a table transcribed. 2 uncertain words are highlighted: check them in the editor, then export to Word.",
+    docTitle: "លិខិតសំណេរដៃ_បានបំលែង.docx",
   },
   {
     id: "heritage",
@@ -58,15 +60,15 @@ const SAMPLE_PROMPTS: QuickPrompt[] = [
     docTitle: "ឯកសារស្រាវជ្រាវ_ប្រវត្តិសាស្ត្រអង្គរ.pdf",
   },
   {
-    id: "business",
-    icon: "📊",
-    titleKm: "របាយការណ៍អាជីវកម្ម",
-    titleEn: "Business Report",
-    queryKm: "សូមរៀបចំគម្រោងផែនការយុទ្ធសាស្ត្រឌីជីថលសម្រាប់ក្រុមហ៊ុន Fintech នៅភ្នំពេញ",
-    queryEn: "Draft a digital strategic roadmap for a Fintech company expanding in Phnom Penh",
-    answerKm: "យុទ្ធសាស្ត្ររួមមាន៖ ការតភ្ជាប់ប្រព័ន្ធទូទាត់បាគង (Bakong KHQR), ការអនុវត្តសន្តិសុខទិន្នន័យស្របតាមធនាគារជាតិ និងការដាក់ឱ្យប្រើប្រាស់ AI Customer Service ជាភាសាខ្មែរ។",
-    answerEn: "Key pillars include: Bakong KHQR payment rails integration, National Bank cybersecurity compliance, and 24/7 native Khmer conversational AI customer support.",
-    docTitle: "ផែនការយុទ្ធសាស្ត្រ_Fintech_PhnomPenh.docx",
+    id: "letter",
+    icon: "📝",
+    titleKm: "លិខិតផ្លូវការ",
+    titleEn: "Official Letter",
+    queryKm: "សូមសរសេរលិខិតអញ្ជើញបុគ្គលិកចូលរួមកិច្ចប្រជុំប្រចាំខែ នៅថ្ងៃច័ន្ទ",
+    queryEn: "Write an official letter inviting staff to the monthly meeting on Monday",
+    answerKm: "នេះជាលិខិតតាមទម្រង់រដ្ឋបាលខ្មែរ៖ បាវចនាជាតិ «សូមគោរពជូន» កម្មវត្ថុ ខ្លឹមសារ កាលបរិច្ឆេទ និងហត្ថលេខា។ បើកវាក្នុងកម្មវិធីកែឯកសារ ដើម្បីបំពេញឈ្មោះ និងនាំចេញ។",
+    answerEn: "Here is your letter in Khmer administrative format: national motto, addressee, subject, body, date and signature. Open it in the editor to fill in the names and export it.",
+    docTitle: "លិខិតអញ្ជើញប្រជុំ.docx",
   },
 ];
 
@@ -267,7 +269,7 @@ export function HeroVisual() {
                 S
               </span>
               <span className="text-xs font-bold text-stone-200 font-heading hidden sm:inline">
-                Sastra Sovereign Studio
+                Sastra AI Studio
               </span>
             </div>
           </div>
@@ -354,10 +356,10 @@ export function HeroVisual() {
                   <Lock className="h-3 w-3 text-gold shrink-0" />
                   <span className="text-stone-300">sastra.ai</span>
                   <span className="text-stone-600">/</span>
-                  <span className="text-stone-400 truncate">workspace/khmer-legal-rag</span>
+                  <span className="text-stone-400 truncate">workspace/documents</span>
                 </div>
                 <span className="px-2 py-0.5 rounded-md bg-gold/10 border border-gold/30 text-[10px] text-gold shrink-0">
-                  Gemini 3.7 + MiniMax
+                  Gemini 4 Hydrogen
                 </span>
               </div>
 
@@ -389,9 +391,9 @@ export function HeroVisual() {
                       <div className="flex items-center justify-between text-[10.5px] text-stone-400 font-mono pb-1.5 mb-1.5 border-b border-[#251A0E]">
                         <span className="text-gold font-semibold flex items-center gap-1.5">
                           <Sparkles className="h-3 w-3 text-gold" />
-                          <span>សាស្ត្រា AI (Sovereign Engine)</span>
+                          <span>សាស្ត្រា AI</span>
                         </span>
-                        <span className="text-emerald-400">100% Khmer Verified</span>
+                        <span className="text-emerald-400">Khmer · English</span>
                       </div>
 
                       {computerAiStarted ? (
@@ -514,7 +516,7 @@ export function HeroVisual() {
                 <div className="flex justify-start pr-4">
                   <div className="rounded-2xl rounded-tl-xs bg-[#16110A] border border-[#322314] p-3 shadow-md w-full">
                     <div className="flex items-center justify-between text-[9.5px] text-stone-400 font-mono pb-1 mb-1.5 border-b border-[#261A0D]">
-                      <span className="text-gold font-semibold">លោកគ្រូ ពិសិដ្ឋ (Senior Educator)</span>
+                      <span className="text-gold font-semibold">សាស្ត្រាចារ្យ ច័ន្ទ (Senior Professor)</span>
                       <span className="text-emerald-400">Audio Playing</span>
                     </div>
 
@@ -658,7 +660,7 @@ export function HeroVisual() {
                     <FileText className="h-3.5 w-3.5 text-emerald-400" />
                     <span className="truncate max-w-[200px]">{selectedPrompt.docTitle}</span>
                   </div>
-                  <span className="text-gold font-mono text-[10px]">100% Native Script</span>
+                  <span className="text-gold font-mono text-[10px]">Word · PDF</span>
                 </div>
               </div>
 

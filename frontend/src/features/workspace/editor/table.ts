@@ -151,5 +151,13 @@ export function toggleHeaderRow(t: TableData): TableData {
   return { ...t, rows: t.rows.map((row, r) => (r === 0 ? row.map((cell) => (cell.covered ? cell : { ...cell, header: on || undefined })) : row)) };
 }
 
+/** Lines on or off (off: for laying things out side by side, like two signatures). */
+export function toggleBorders(t: TableData): TableData {
+  const next = { ...t };
+  if (t.borderless) delete next.borderless;
+  else next.borderless = true;
+  return next;
+}
+
 /** Every cell's html, row by row (for word counts and search). */
 export const cellHtmls = (t: TableData | undefined) => (t ? t.rows.flatMap((row) => row.filter((c) => !c.covered).map((c) => c.html)) : []);

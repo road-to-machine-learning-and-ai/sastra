@@ -1,17 +1,19 @@
 import {
   Sparkles,
-  Cpu,
+  ScanText,
+  MessageSquareText,
   FileText,
+  Languages,
+  Newspaper,
   Volume2,
-  Lock,
   Layers,
-  Database,
 } from "lucide-react";
 import { KhmerCardCorners } from "./KhmerOrnaments";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useScrollReveal } from "../hooks/useScrollReveal";
 
-const ICONS = [Sparkles, Cpu, FileText, Database, Volume2, Lock];
+// One per feature, in the order of t.features.items.
+const ICONS = [ScanText, MessageSquareText, FileText, Languages, Newspaper, Volume2];
 const BADGE_COLORS = [
   "border-gold/50 bg-gold/15 text-gold",
   "border-sky-500/50 bg-sky-500/15 text-sky-400",

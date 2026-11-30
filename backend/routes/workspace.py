@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator,
 
 from config import settings
 from routes.auth import require_user
-from services import workspace_ai, workspace_export
+from services import workspace_ai, workspace_assets, workspace_export
 from services.workspace_content import (
     MAX_TABLE_COLS,
     MAX_TABLE_ROWS,
@@ -75,6 +75,8 @@ class FolderBody(BaseModel):
 class FilePatch(BaseModel):
     name: Optional[str] = None
     folder_id: Optional[str] = Field(None, max_length=64)
+    # Let this file and the owner's corrections be used to improve Khmer reading.
+    training_consent: Optional[bool] = None
 
     @field_validator("name")
     @classmethod
@@ -92,6 +94,17 @@ def _num(lo: float, hi: float):
 
 Color = Annotated[str, Field(max_length=64, pattern=SAFE_COLOR.pattern)]
 PaperSize = Literal["A3", "A4", "A5", "B5", "Letter", "Legal"]  # = workspace_content.PAPER_SIZES_MM
+DocStyleId = Literal[
+    "official-state",
+    "ministry-kbach",
+    "royal-gold",
+    "ceremonial-crimson",
+    "modern-corporate",
+    "academic-editorial",
+    "palm-heritage",
+    "stone-stele",
+    "kraing-black",
+]
 
 
 def _unit_box(v: Optional[List[float]]) -> Optional[List[float]]:
@@ -101,6 +114,20 @@ def _unit_box(v: Optional[List[float]]) -> Optional[List[float]]:
     if len(v) != 4 or not all(math.isfinite(n) for n in v):
         raise ValueError("box must be [x, y, width, height] with numbers from 0 to 1.")
     return [min(max(float(n), 0.0), 1.0) for n in v]
+
+
+def _frame_box(v: Optional[List[float]]) -> Optional[List[float]]:
+    """A free-layout block's [x, y, width, height] on the paper: finite numbers, a little beyond
+    the sheet allowed (text taller than the page, a box nudged past an edge)."""
+    if v is None:
+        return None
+    if len(v) != 4 or not all(math.isfinite(n) for n in v):
+        raise ValueError("frame must be [x, y, width, height] as fractions of the paper.")
+    x, y, w, h = (float(n) for n in v)
+    if w <= 0:
+        raise ValueError("A frame needs a width.")
+    return [round(min(max(x, -0.5), 1.5), 5), round(min(max(y, -0.5), 3.0), 5),
+            round(min(w, 1.5), 5), round(min(max(h, 0.0), 3.0), 5)]
 
 
 class BlockStyleIn(BaseModel):
@@ -140,6 +167,8 @@ class TableIn(BaseModel):
 
     rows: List[Annotated[List[TableCellIn], Field(max_length=MAX_TABLE_COLS)]] = Field(..., max_length=MAX_TABLE_ROWS)
     colWidths: Optional[List[_num(1e-6, 1e6)]] = Field(None, max_length=1000)
+    # No lines: for laying things out side by side (signatures, label and value).
+    borderless: Optional[bool] = None
     _grid: List[List[dict]] = PrivateAttr(default_factory=list)
 
     @model_validator(mode="after")
@@ -156,6 +185,8 @@ class TableIn(BaseModel):
         out: dict = {"rows": self._grid}
         if self.colWidths is not None:
             out["colWidths"] = list(self.colWidths)
+        if self.borderless:
+            out["borderless"] = True
         return out
 
     def html_size(self) -> int:
@@ -172,14 +203,23 @@ class BlockIn(BaseModel):
     type: Literal["title", "heading", "body", "caption", "list_item", "table"]
     html: str = Field("", max_length=MAX_BLOCK_HTML)
     box: Optional[List[float]] = None
+    # Free layout (like a slide): the block's place on the new paper. None = it flows like a paragraph.
+    frame: Optional[List[float]] = None
     script: Literal["khmer", "latin", "mixed"]
     style: BlockStyleIn = Field(default_factory=BlockStyleIn)
     table: Optional[TableIn] = None
+    # Words the OCR wasn't sure of, highlighted until the user marks them as checked.
+    uncertain: Optional[List[Annotated[str, Field(min_length=1, max_length=100)]]] = Field(None, max_length=30)
 
     @field_validator("box")
     @classmethod
     def _box(cls, v: Optional[List[float]]) -> Optional[List[float]]:
         return _unit_box(v)
+
+    @field_validator("frame")
+    @classmethod
+    def _frame(cls, v: Optional[List[float]]) -> Optional[List[float]]:
+        return _frame_box(v)
 
     @model_validator(mode="after")
     def _table_only_for_tables(self):
@@ -196,17 +236,36 @@ class ShapeIn(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     id: str = Field(..., min_length=1, max_length=64, pattern=r"^[\w.:-]+$")
-    kind: Literal["rect", "ellipse", "line"]
+    kind: Literal["rect", "ellipse", "line", "image"]
     box: List[float]
     stroke: Color
+    # Images: the colour of a recolourable element (None keeps its own colours).
     fill: Optional[Color] = None
+    # Images: a border when above 0.
     strokeWidth: _num(0, 20)
     flip: Optional[bool] = None
+    # Images only: the picture ("element:<name>" built in, or "asset:<id>" uploaded), how see-through
+    # it is, whether it sits behind the text (a watermark), and whether it stretches to its box.
+    src: Optional[str] = Field(None, max_length=80, pattern=workspace_assets.SRC.pattern)
+    opacity: Optional[_num(0.05, 1)] = None
+    behind: Optional[bool] = None
+    stretch: Optional[bool] = None
 
     @field_validator("box")
     @classmethod
     def _box(cls, v: List[float]) -> List[float]:
         return _unit_box(v)
+
+    @model_validator(mode="after")
+    def _picture(self):
+        if self.kind == "image":
+            if not self.src:
+                raise ValueError('An image needs a src: "element:<name>" or "asset:<id>".')
+            if self.src.startswith("element:") and workspace_assets.element_path(self.src[8:]) is None:
+                raise ValueError(f"There is no element called {self.src[8:]!r}.")
+        else:
+            self.src = self.opacity = self.behind = self.stretch = None
+        return self
 
 
 class PageIn(BaseModel):
@@ -225,6 +284,7 @@ class PaperIn(BaseModel):
     size: PaperSize
     orientation: Literal["portrait", "landscape"]
     margin: _num(5, 40)
+    style: Optional[DocStyleId] = None
 
 
 class ContentIn(BaseModel):
@@ -246,6 +306,18 @@ class ContentIn(BaseModel):
 class SaveBody(BaseModel):
     content: ContentIn
     base_version: int = Field(..., ge=0)
+
+
+class DocumentBody(BaseModel):
+    """A new document written in the editor, e.g. from a template."""
+
+    name: str
+    content: ContentIn
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        return _clean_name(v, 200)
 
 
 class ExportBody(BaseModel):
@@ -273,6 +345,10 @@ def _stored_block(b: BlockIn) -> dict:
     }
     if b.table is not None:
         out["table"] = b.table.stored()
+    if b.uncertain:
+        out["uncertain"] = list(dict.fromkeys(b.uncertain))
+    if b.frame is not None:
+        out["frame"] = b.frame
     return out
 
 
@@ -280,6 +356,12 @@ def _stored_shape(s: ShapeIn) -> dict:
     out = {"id": s.id, "kind": s.kind, "box": s.box, "stroke": s.stroke, "fill": s.fill, "strokeWidth": s.strokeWidth}
     if s.flip is not None:
         out["flip"] = s.flip
+    if s.kind == "image":
+        out["src"] = s.src
+        for key in ("opacity", "behind", "stretch"):
+            value = getattr(s, key)
+            if value is not None:
+                out[key] = value
     return out
 
 
@@ -294,7 +376,7 @@ def _stored_content(content: ContentIn) -> dict:
         pages.append(page)
     out: dict = {"pages": pages}
     if content.paper is not None:
-        out["paper"] = content.paper.model_dump()
+        out["paper"] = content.paper.model_dump(exclude_none=True)
     return out
 
 
@@ -410,6 +492,22 @@ async def upload_file(
     return record
 
 
+@router.post("/folders/{folder_id}/documents")
+async def create_document(folder_id: str, body: DocumentBody, user: dict = Depends(require_user)):
+    """A document written in the editor (a template or a blank page): ready to edit at once,
+    with no uploaded original."""
+    owner = user["id"]
+    if await workspace_repo.get_folder(owner, folder_id) is None:
+        raise _not_found("Folder")
+    content = _stored_content(body.content)
+    if not content["pages"]:
+        raise HTTPException(status_code=400, detail="A document needs at least one page.")
+    return await workspace_repo.create_document(
+        file_id=new_id(), owner_id=owner, folder_id=folder_id, name=body.name,
+        content=content, word_count=count_words(content),
+    )
+
+
 # ---------------------------------------------------------------- files
 
 @router.get("/files")
@@ -427,6 +525,8 @@ async def get_file(file_id: str, user: dict = Depends(require_user)):
 @router.get("/files/{file_id}/original")
 async def get_original(file_id: str, user: dict = Depends(require_user)):
     rec = await _owned_file(user, file_id)
+    if not rec["storage_path"]:
+        raise _not_found("Original file")  # written in the editor
     try:
         path = resolve_storage_path(rec["storage_path"])
     except ValueError:
@@ -453,6 +553,8 @@ async def get_thumbnail(file_id: str, user: dict = Depends(require_user)):
     from services.workspace_files import thumbnail_for
 
     rec = await _owned_file(user, file_id)
+    if not rec["storage_path"]:
+        raise _not_found("Thumbnail")
     try:
         path = await run_in_threadpool(thumbnail_for, rec["storage_path"], rec["file"]["mime_type"])
     except (ValueError, OSError):
@@ -471,7 +573,13 @@ async def update_file(file_id: str, body: FilePatch, user: dict = Depends(requir
     owner = user["id"]
     if body.folder_id is not None and await workspace_repo.get_folder(owner, body.folder_id) is None:
         raise _not_found("Folder")
-    updated = await workspace_repo.update_file(owner, file_id, name=body.name, folder_id=body.folder_id)
+    if body.training_consent:
+        rec = await _owned_file(user, file_id)
+        if not rec["storage_path"]:
+            raise HTTPException(status_code=409, detail="A document written here has no scan to learn Khmer reading from.")
+    updated = await workspace_repo.update_file(
+        owner, file_id, name=body.name, folder_id=body.folder_id, training_consent=body.training_consent
+    )
     if updated is None:
         raise _not_found()
     return updated
@@ -493,6 +601,9 @@ async def save_content(file_id: str, body: SaveBody, user: dict = Depends(requir
 
 @router.post("/files/{file_id}/transcribe")
 async def retranscribe(file_id: str, background_tasks: BackgroundTasks, user: dict = Depends(require_user)):
+    rec = await _owned_file(user, file_id)
+    if not rec["storage_path"]:
+        raise HTTPException(status_code=409, detail="This document was written here, so there is no scan to read again.")
     res = await workspace_repo.restart_transcription(user["id"], file_id, workspace_ai.STALE_PROCESSING_SECONDS)
     if res is None:
         raise _not_found()
@@ -512,8 +623,17 @@ async def export_file(file_id: str, body: ExportBody, user: dict = Depends(requi
 
     current_user.set(user)
     title = _export_title(rec["file"]["name"])
+    # Only the owner's own uploads can appear in their export.
+    stored = await workspace_repo.asset_paths(user["id"], workspace_assets.asset_ids_in(rec["content"]))
+    assets = {}
+    for asset_id, storage_path in stored.items():
+        try:
+            assets[asset_id] = workspace_assets.resolve_asset_path(storage_path)
+        except ValueError:
+            continue
+    images = workspace_assets.ImageSource(assets)
     try:
-        meta = await run_in_threadpool(workspace_export.export_content, rec["content"], title, body.format)
+        meta = await run_in_threadpool(workspace_export.export_content, rec["content"], title, body.format, images)
     except Exception as e:
         logger.exception("Workspace export failed: %s", e)
         raise HTTPException(status_code=500, detail="The export failed. Try again or choose another format.")
@@ -528,6 +648,97 @@ async def delete_file(file_id: str, user: dict = Depends(require_user)):
     await run_in_threadpool(delete_stored, path)
     return {"status": "ok"}
 
+
+
+# ---------------------------------------------------------------- pictures for documents
+
+@router.get("/elements")
+async def list_elements(user: dict = Depends(require_user)):
+    """The built-in elements (ornaments, frames, dividers, icons, placeholders), by category."""
+    return workspace_assets.elements_manifest()
+
+
+@router.get("/elements/{name}.svg")
+async def get_element(name: str):
+    """A built-in element's SVG. Public: the files ship with the app and an <img> can't send a token."""
+    path = workspace_assets.element_path(name)
+    if path is None:
+        raise _not_found("Element")
+    return FileResponse(
+        path,
+        media_type="image/svg+xml",
+        headers={
+            "Cache-Control": "public, max-age=86400",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+        },
+    )
+
+
+@router.get("/assets")
+async def list_assets(user: dict = Depends(require_user)):
+    return await workspace_repo.list_assets(user["id"])
+
+
+@router.post("/assets")
+async def upload_asset(file: UploadFile = File(...), user: dict = Depends(require_user)):
+    """Add a picture (a logo, a signature, a photo) to the owner's uploads."""
+    owner = user["id"]
+    if await workspace_repo.count_assets(owner) >= workspace_assets.MAX_ASSETS_PER_OWNER:
+        raise HTTPException(
+            status_code=409,
+            detail=f"You have {workspace_assets.MAX_ASSETS_PER_OWNER} uploads, the most allowed. Delete some first.",
+        )
+    data = await file.read(workspace_assets.MAX_ASSET_BYTES + 1)
+    try:
+        encoded, mime, width, height = await run_in_threadpool(workspace_assets.normalize_asset, data)
+    except UploadRejected as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+    asset_id = new_id()
+    storage_path = workspace_assets.asset_storage_path(owner, asset_id, mime)
+    await run_in_threadpool(workspace_assets.write_asset, storage_path, encoded)
+    name = (file.filename or "").replace("\\", "/").rsplit("/", 1)[-1].strip()[:200] or "Picture"
+    try:
+        return await workspace_repo.create_asset(
+            asset_id=asset_id, owner_id=owner, name=name, mime_type=mime, width=width, height=height,
+            size_bytes=len(encoded), storage_path=storage_path,
+        )
+    except Exception:
+        await run_in_threadpool(workspace_assets.delete_asset_file, storage_path)
+        raise
+
+
+@router.get("/assets/{asset_id}")
+async def get_asset(asset_id: str, user: dict = Depends(require_user)):
+    rec = await workspace_repo.get_asset(user["id"], asset_id)
+    if rec is None:
+        raise _not_found("Picture")
+    try:
+        path = workspace_assets.resolve_asset_path(rec["storage_path"])
+    except ValueError:
+        raise _not_found("Picture")
+    if not path.is_file():
+        raise _not_found("Picture")
+    return FileResponse(
+        path,
+        media_type=rec["asset"]["mime_type"],
+        headers={
+            # An upload never changes (a new picture gets a new id).
+            "Cache-Control": "private, max-age=31536000, immutable",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "sandbox",
+        },
+    )
+
+
+@router.delete("/assets/{asset_id}")
+async def delete_asset(asset_id: str, user: dict = Depends(require_user)):
+    """Delete an upload. Documents that use it show an empty picture until it is replaced."""
+    path = await workspace_repo.delete_asset(user["id"], asset_id)
+    if path is None:
+        raise _not_found("Picture")
+    await run_in_threadpool(workspace_assets.delete_asset_file, path)
+    return {"status": "ok"}
 
 # ---------------------------------------------------------------- AI helpers
 

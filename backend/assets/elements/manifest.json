@@ -1,0 +1,686 @@
+{
+ "categories": [
+  {
+   "id": "placeholder",
+   "km": "ស្លាកសញ្ញា និងកន្លែងដាក់រូប",
+   "en": "Logos & placeholders"
+  },
+  {
+   "id": "emblem",
+   "km": "និមិត្តសញ្ញាខ្មែរ",
+   "en": "Khmer symbols"
+  },
+  {
+   "id": "ornament",
+   "km": "ក្បាច់ខ្មែរ",
+   "en": "Kbach ornaments"
+  },
+  {
+   "id": "frame",
+   "km": "ស៊ុម",
+   "en": "Frames & borders"
+  },
+  {
+   "id": "divider",
+   "km": "បន្ទាត់ខណ្ឌ",
+   "en": "Dividers"
+  },
+  {
+   "id": "badge",
+   "km": "ត្រារង្វាន់ និងខ្សែបូ",
+   "en": "Seals & ribbons"
+  },
+  {
+   "id": "ceremony",
+   "km": "ពិធីបុណ្យ",
+   "en": "Ceremonies"
+  },
+  {
+   "id": "icon",
+   "km": "រូបតំណាង",
+   "en": "Icons"
+  }
+ ],
+ "elements": [
+  {
+   "name": "logo-placeholder-round",
+   "category": "placeholder",
+   "km": "កន្លែងដាក់ស្លាកសញ្ញា (មូល)",
+   "en": "Logo placeholder (round)",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.13,
+   "tags": "logo emblem ស្លាកសញ្ញា"
+  },
+  {
+   "name": "logo-placeholder-square",
+   "category": "placeholder",
+   "km": "កន្លែងដាក់ស្លាកសញ្ញា (ការ៉េ)",
+   "en": "Logo placeholder (square)",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.13,
+   "tags": "logo ស្លាកសញ្ញា"
+  },
+  {
+   "name": "logo-placeholder-wide",
+   "category": "placeholder",
+   "km": "កន្លែងដាក់ស្លាកសញ្ញា (វែង)",
+   "en": "Logo placeholder (wide)",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.3,
+   "tags": "logo banner ស្លាកសញ្ញា"
+  },
+  {
+   "name": "seal-placeholder",
+   "category": "placeholder",
+   "km": "កន្លែងបោះត្រា",
+   "en": "Seal placeholder",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.16,
+   "tags": "seal stamp ត្រា"
+  },
+  {
+   "name": "photo-placeholder",
+   "category": "placeholder",
+   "km": "កន្លែងដាក់រូបថត ៣×៤",
+   "en": "Photo placeholder (3×4)",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.15,
+   "tags": "photo portrait រូបថត cv"
+  },
+  {
+   "name": "image-placeholder",
+   "category": "placeholder",
+   "km": "កន្លែងដាក់រូបភាព",
+   "en": "Picture placeholder",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.45,
+   "tags": "image picture រូបភាព"
+  },
+  {
+   "name": "signature-placeholder",
+   "category": "placeholder",
+   "km": "កន្លែងចុះហត្ថលេខា",
+   "en": "Signature line",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.3,
+   "tags": "signature ហត្ថលេខា"
+  },
+  {
+   "name": "qr-placeholder",
+   "category": "placeholder",
+   "km": "កន្លែងដាក់កូដ QR",
+   "en": "QR code placeholder",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.12,
+   "tags": "qr khqr code"
+  },
+  {
+   "name": "lotus",
+   "category": "emblem",
+   "km": "ផ្កាឈូក",
+   "en": "Lotus",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.16,
+   "tags": "lotus ឈូក buddhist"
+  },
+  {
+   "name": "lotus-bud",
+   "category": "emblem",
+   "km": "ផ្កាឈូកក្ដោប",
+   "en": "Lotus bud",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.07,
+   "tags": "lotus bud ឈូក"
+  },
+  {
+   "name": "angkor-wat",
+   "category": "emblem",
+   "km": "ប្រាសាទអង្គរវត្ត",
+   "en": "Angkor Wat",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.3,
+   "tags": "angkor temple ប្រាសាទ"
+  },
+  {
+   "name": "sugar-palm",
+   "category": "emblem",
+   "km": "ដើមត្នោត",
+   "en": "Sugar palm",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.1,
+   "tags": "palm tree ត្នោត"
+  },
+  {
+   "name": "stupa",
+   "category": "emblem",
+   "km": "ចេតិយ",
+   "en": "Stupa",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.08,
+   "tags": "stupa chedi pagoda ចេតិយ វត្ត"
+  },
+  {
+   "name": "dharma-wheel",
+   "category": "emblem",
+   "km": "ធម្មចក្រ",
+   "en": "Dharma wheel",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.12,
+   "tags": "dharma wheel buddhist ធម៌"
+  },
+  {
+   "name": "kbach-medallion",
+   "category": "emblem",
+   "km": "មេដាយក្បាច់ផ្កាឈូក",
+   "en": "Kbach medallion",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.14,
+   "tags": "medallion flower rosette ក្បាច់"
+  },
+  {
+   "name": "naga",
+   "category": "emblem",
+   "km": "នាគប្រាំក្បាល",
+   "en": "Five-headed naga",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.16,
+   "tags": "naga នាគ"
+  },
+  {
+   "name": "mkot-crown",
+   "category": "emblem",
+   "km": "មកុដ",
+   "en": "Crown (mkot)",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.08,
+   "tags": "crown royal មកុដ"
+  },
+  {
+   "name": "flag-cambodia",
+   "category": "emblem",
+   "km": "ទង់ជាតិខ្មែរ",
+   "en": "Flag of Cambodia",
+   "recolor": false,
+   "stretch": false,
+   "width": 0.14,
+   "tags": "flag ទង់ជាតិ"
+  },
+  {
+   "name": "kbach-corner-tl",
+   "category": "ornament",
+   "km": "ជ្រុងក្បាច់ (កំពូលឆ្វេង)",
+   "en": "Kbach corner (top left)",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.14,
+   "tags": "corner kbach ក្បាច់ ជ្រុង"
+  },
+  {
+   "name": "kbach-corner-tr",
+   "category": "ornament",
+   "km": "ជ្រុងក្បាច់ (កំពូលស្ដាំ)",
+   "en": "Kbach corner (top right)",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.14,
+   "tags": "corner kbach ក្បាច់ ជ្រុង"
+  },
+  {
+   "name": "kbach-corner-bl",
+   "category": "ornament",
+   "km": "ជ្រុងក្បាច់ (បាតឆ្វេង)",
+   "en": "Kbach corner (bottom left)",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.14,
+   "tags": "corner kbach ក្បាច់ ជ្រុង"
+  },
+  {
+   "name": "kbach-corner-br",
+   "category": "ornament",
+   "km": "ជ្រុងក្បាច់ (បាតស្ដាំ)",
+   "en": "Kbach corner (bottom right)",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.14,
+   "tags": "corner kbach ក្បាច់ ជ្រុង"
+  },
+  {
+   "name": "kbach-divider",
+   "category": "ornament",
+   "km": "បន្ទាត់ខណ្ឌក្បាច់",
+   "en": "Kbach divider",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.5,
+   "tags": "divider kbach ក្បាច់"
+  },
+  {
+   "name": "kbach-crest",
+   "category": "ornament",
+   "km": "ក្បាច់ក្បាលលិខិត",
+   "en": "Kbach header crest",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.3,
+   "tags": "crest header kbach ❧❀☙"
+  },
+  {
+   "name": "kbach-flame-band",
+   "category": "ornament",
+   "km": "ខ្សែក្បាច់ភ្ញី",
+   "en": "Flame-leaf band",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.8,
+   "tags": "band border kbach ភ្ញី"
+  },
+  {
+   "name": "kbach-floral-spray",
+   "category": "ornament",
+   "km": "ផ្កាក្បាច់ជ្រុង",
+   "en": "Floral spray",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.2,
+   "tags": "flower spray corner invitation"
+  },
+  {
+   "name": "kbach-vertical-band",
+   "category": "ornament",
+   "km": "ខ្សែក្បាច់បញ្ឈរ",
+   "en": "Vertical kbach band",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.05,
+   "tags": "border side band"
+  },
+  {
+   "name": "frame-double",
+   "category": "frame",
+   "km": "ស៊ុមបន្ទាត់ពីរ",
+   "en": "Double-line frame",
+   "recolor": true,
+   "stretch": true,
+   "width": 1.0,
+   "tags": "frame border ស៊ុម"
+  },
+  {
+   "name": "frame-rounded",
+   "category": "frame",
+   "km": "ស៊ុមជ្រុងមូល",
+   "en": "Rounded frame",
+   "recolor": true,
+   "stretch": true,
+   "width": 1.0,
+   "tags": "frame border rounded"
+  },
+  {
+   "name": "frame-kbach-portrait",
+   "category": "frame",
+   "km": "ស៊ុមក្បាច់ (បញ្ឈរ)",
+   "en": "Kbach frame (portrait)",
+   "recolor": true,
+   "stretch": false,
+   "width": 1.0,
+   "tags": "frame kbach ស៊ុម ក្បាច់"
+  },
+  {
+   "name": "frame-kbach-landscape",
+   "category": "frame",
+   "km": "ស៊ុមក្បាច់ (ផ្ដេក)",
+   "en": "Kbach frame (landscape)",
+   "recolor": true,
+   "stretch": false,
+   "width": 1.0,
+   "tags": "frame kbach certificate landscape"
+  },
+  {
+   "name": "frame-certificate",
+   "category": "frame",
+   "km": "ស៊ុមវិញ្ញាបនបត្រ",
+   "en": "Certificate frame",
+   "recolor": true,
+   "stretch": false,
+   "width": 1.0,
+   "tags": "certificate frame award វិញ្ញាបនបត្រ"
+  },
+  {
+   "name": "frame-oval-photo",
+   "category": "frame",
+   "km": "ស៊ុមរូបថតរាងពងក្រពើ",
+   "en": "Oval photo frame",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.2,
+   "tags": "photo frame oval wedding funeral"
+  },
+  {
+   "name": "divider-line",
+   "category": "divider",
+   "km": "បន្ទាត់",
+   "en": "Line",
+   "recolor": true,
+   "stretch": true,
+   "width": 0.6,
+   "tags": "line divider rule"
+  },
+  {
+   "name": "divider-double",
+   "category": "divider",
+   "km": "បន្ទាត់ពីរ",
+   "en": "Double line",
+   "recolor": true,
+   "stretch": true,
+   "width": 0.6,
+   "tags": "double line divider"
+  },
+  {
+   "name": "divider-lotus",
+   "category": "divider",
+   "km": "បន្ទាត់ផ្កាឈូក",
+   "en": "Lotus divider",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.45,
+   "tags": "lotus divider"
+  },
+  {
+   "name": "divider-diamond",
+   "category": "divider",
+   "km": "បន្ទាត់ពេជ្រ",
+   "en": "Diamond divider",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.45,
+   "tags": "diamond divider"
+  },
+  {
+   "name": "divider-dots",
+   "category": "divider",
+   "km": "បន្ទាត់ចំណុច",
+   "en": "Dotted divider",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.45,
+   "tags": "dots divider"
+  },
+  {
+   "name": "divider-flourish",
+   "category": "divider",
+   "km": "បន្ទាត់ក្បាច់រួញ",
+   "en": "Flourish divider",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.45,
+   "tags": "flourish divider ❧"
+  },
+  {
+   "name": "rosette-seal",
+   "category": "badge",
+   "km": "ត្រាខ្សែបូរង្វាន់",
+   "en": "Award rosette",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.14,
+   "tags": "award seal rosette certificate"
+  },
+  {
+   "name": "ribbon-banner",
+   "category": "badge",
+   "km": "ខ្សែបូចំណងជើង",
+   "en": "Title ribbon",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.5,
+   "tags": "ribbon banner title"
+  },
+  {
+   "name": "starburst",
+   "category": "badge",
+   "km": "ស្លាកផ្កាយ",
+   "en": "Starburst badge",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.12,
+   "tags": "badge star sale new"
+  },
+  {
+   "name": "laurel-wreath",
+   "category": "badge",
+   "km": "កម្រងស្លឹកឈើ",
+   "en": "Laurel wreath",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.2,
+   "tags": "laurel wreath award"
+  },
+  {
+   "name": "corner-ribbon",
+   "category": "badge",
+   "km": "ខ្សែបូជ្រុង",
+   "en": "Corner ribbon",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.12,
+   "tags": "corner ribbon"
+  },
+  {
+   "name": "candles-incense",
+   "category": "ceremony",
+   "km": "ទៀន និងធូប",
+   "en": "Candles and incense",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.15,
+   "tags": "candle incense buddhist merit ទៀន ធូប បុណ្យ"
+  },
+  {
+   "name": "lotus-candle",
+   "category": "ceremony",
+   "km": "ទៀនលើផ្កាឈូក",
+   "en": "Lotus candle",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.12,
+   "tags": "lotus candle merit funeral បុណ្យ"
+  },
+  {
+   "name": "wedding-hearts",
+   "category": "ceremony",
+   "km": "បេះដូងមង្គលការ",
+   "en": "Wedding hearts",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.14,
+   "tags": "wedding hearts love អាពាហ៍ពិពាហ៍"
+  },
+  {
+   "name": "wedding-garland",
+   "category": "ceremony",
+   "km": "កម្រងផ្កា",
+   "en": "Flower garland",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.5,
+   "tags": "garland flowers wedding celebration"
+  },
+  {
+   "name": "khmer-house",
+   "category": "ceremony",
+   "km": "ផ្ទះខ្មែរ",
+   "en": "Khmer house",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.15,
+   "tags": "house housewarming ឡើងផ្ទះ"
+  },
+  {
+   "name": "offering-tray",
+   "category": "ceremony",
+   "km": "បាយសី / ស្លាធម៌",
+   "en": "Offering tray (bay sei)",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.12,
+   "tags": "offering bay sei kathen ceremony បាយសី"
+  },
+  {
+   "name": "buddhist-flag",
+   "category": "ceremony",
+   "km": "ទង់ព្រះពុទ្ធសាសនា",
+   "en": "Buddhist flag",
+   "recolor": false,
+   "stretch": false,
+   "width": 0.16,
+   "tags": "buddhist flag ពុទ្ធសាសនា"
+  },
+  {
+   "name": "mourning-ribbon",
+   "category": "ceremony",
+   "km": "ខ្សែបូកាន់ទុក្ខ",
+   "en": "Mourning ribbon",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.08,
+   "tags": "mourning funeral ribbon បុណ្យសព"
+  },
+  {
+   "name": "icon-phone",
+   "category": "icon",
+   "km": "ទូរស័ព្ទ",
+   "en": "Phone",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.04,
+   "tags": "icon phone ទូរស័ព្ទ"
+  },
+  {
+   "name": "icon-email",
+   "category": "icon",
+   "km": "អ៊ីមែល",
+   "en": "Email",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.04,
+   "tags": "icon email អ៊ីមែល"
+  },
+  {
+   "name": "icon-location",
+   "category": "icon",
+   "km": "ទីតាំង",
+   "en": "Location",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.04,
+   "tags": "icon location ទីតាំង"
+  },
+  {
+   "name": "icon-globe",
+   "category": "icon",
+   "km": "គេហទំព័រ",
+   "en": "Website",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.04,
+   "tags": "icon website គេហទំព័រ"
+  },
+  {
+   "name": "icon-calendar",
+   "category": "icon",
+   "km": "កាលបរិច្ឆេទ",
+   "en": "Calendar",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.04,
+   "tags": "icon calendar កាលបរិច្ឆេទ"
+  },
+  {
+   "name": "icon-clock",
+   "category": "icon",
+   "km": "ម៉ោង",
+   "en": "Clock",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.04,
+   "tags": "icon clock ម៉ោង"
+  },
+  {
+   "name": "icon-user",
+   "category": "icon",
+   "km": "មនុស្ស",
+   "en": "Person",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.04,
+   "tags": "icon person មនុស្ស"
+  },
+  {
+   "name": "icon-building",
+   "category": "icon",
+   "km": "អគារ",
+   "en": "Building",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.04,
+   "tags": "icon building អគារ"
+  },
+  {
+   "name": "icon-check",
+   "category": "icon",
+   "km": "សញ្ញាធីក",
+   "en": "Check mark",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.04,
+   "tags": "icon check mark សញ្ញាធីក"
+  },
+  {
+   "name": "icon-star",
+   "category": "icon",
+   "km": "ផ្កាយ",
+   "en": "Star",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.04,
+   "tags": "icon star ផ្កាយ"
+  },
+  {
+   "name": "icon-facebook",
+   "category": "icon",
+   "km": "Facebook",
+   "en": "Facebook",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.04,
+   "tags": "icon facebook Facebook"
+  },
+  {
+   "name": "icon-telegram",
+   "category": "icon",
+   "km": "Telegram",
+   "en": "Telegram",
+   "recolor": true,
+   "stretch": false,
+   "width": 0.04,
+   "tags": "icon telegram Telegram"
+  }
+ ]
+}

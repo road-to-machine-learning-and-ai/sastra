@@ -213,3 +213,85 @@ def test_missing_jwt_secret_is_generated_once_and_reused(monkeypatch, tmp_path):
 
     monkeypatch.setattr(settings, "jwt_secret", "from-env")
     assert auth_service._load_jwt_secret() == "from-env"
+
+
+# ---------------------------------------------------------------- image service limits
+
+class _Refused(Exception):
+    def __init__(self, code, body=b""):
+        super().__init__(f"HTTP Error {code}")
+        self.code = code
+        self._body = body
+
+    def read(self):
+        return self._body
+
+
+@pytest.fixture
+def images(monkeypatch, tmp_path):
+    from services import image_service as module
+
+    monkeypatch.setattr(module, "_free_at", 0.0)
+    monkeypatch.setattr(module, "GENERATED_DIR", tmp_path)
+    monkeypatch.setattr(module.settings, "pollinations_api_key", "")
+    monkeypatch.setattr(module.image_service, "api_key", "")  # no Gemini prompt expansion
+    calls = []
+
+    def respond(result):
+        def fake(req, timeout):
+            calls.append(req)
+            if isinstance(result, Exception):
+                raise result
+            return result
+        monkeypatch.setattr(module, "_download", fake)
+
+    return module, calls, respond
+
+
+def test_the_free_image_limit_is_a_plain_message_not_an_http_error(images):
+    import asyncio
+
+    module, calls, respond = images
+    respond(_Refused(402, b'{"error":{"code":"FREE_LIMIT","message":"Free limit reached: 1 image every 45 seconds per IP. Retry after 42s"}}'))
+    res = asyncio.run(module.image_service.generate_image("a lotus flower", language="km"))
+    assert res["success"] is False and res["error"] == "free_limit"
+    assert "HTTP" not in res["markdown"] and "Payment" not in res["markdown"]
+    assert "៤២" in res["markdown"]  # the wait, in Khmer digits
+    assert len(calls) == 1  # the other engines share the limit: not tried
+
+    # While waiting, nothing is sent; the message says how long is left.
+    res = asyncio.run(module.image_service.generate_image("a lotus flower", language="en"))
+    assert res["error"] == "free_limit" and "try again in about" in res["markdown"]
+    assert len(calls) == 1
+
+
+def test_an_unavailable_image_service_is_explained_in_the_reply_language(images):
+    import asyncio
+
+    module, calls, respond = images
+    respond(_Refused(503))
+    res = asyncio.run(module.image_service.generate_image("a lotus flower", language="en"))
+    assert res["error"] == "unavailable"
+    assert res["markdown"].startswith("❌ The picture couldn't be made right now")
+    assert "503" not in res["markdown"]
+    assert len(calls) == 1  # without a key, one request per picture, to the free endpoint
+    assert calls[0].full_url.startswith("https://image.pollinations.ai/prompt/")
+    assert calls[0].get_header("Authorization") is None
+
+
+def test_an_api_key_is_sent_and_lets_every_engine_be_tried(images, monkeypatch):
+    import asyncio
+
+    module, calls, respond = images
+    monkeypatch.setattr(module.settings, "pollinations_api_key", "pk_test")
+    respond(_Refused(503))
+    asyncio.run(module.image_service.generate_image("a lotus flower", language="en"))
+    # Pollinations' current API with the key; Flux, then Flux Schnell.
+    assert [req.full_url.split("model=")[-1] for req in calls] == ["flux", "black-forest-labs%2Fflux.1-schnell"]
+    assert all(req.full_url.startswith("https://gen.pollinations.ai/image/") for req in calls)
+    assert all(req.get_header("Authorization") == "Bearer pk_test" for req in calls)
+
+    respond(b"\x89PNG" + b"0" * 64)
+    res = asyncio.run(module.image_service.generate_image("a lotus flower", language="en"))
+    assert res["success"] is True and module._free_at == 0.0  # no free-tier wait with a key
+

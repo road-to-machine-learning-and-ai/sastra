@@ -8,6 +8,10 @@ import { setResponseLanguage } from "../features/chat/chatSlice";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 import WelcomeScreen from "./WelcomeScreen";
+import NewsPanel from "../features/news/NewsPanel";
+import { setPanelOpen } from "../features/agent/agentSlice";
+import { togglePin } from "../features/pin/pinSlice";
+import { SidebarControlContext } from "../lib/sidebarControl";
 
 const member: UserProfile = { id: "usr-1", email: "dara@example.com", name: "Dara Sok", role: "member", createdAt: 0 };
 
@@ -58,13 +62,20 @@ describe("Sidebar", () => {
   const renderSidebar = (store: ReturnType<typeof makeStore>) =>
     render(
       <Provider store={store}>
-        <Sidebar open collapsed={false} onClose={noop} onToggleCollapse={noop} onOpenDocs={noop} onOpenPins={noop} />
+        <Sidebar open collapsed={false} onClose={noop} onToggleCollapse={noop} onOpenDocs={noop} />
       </Provider>,
     );
 
   it("invites the first conversation when there are none", () => {
     renderSidebar(setup());
     expect(screen.getByText("Your conversations will appear here.")).toBeTruthy();
+  });
+
+  it("keeps pinned messages out of the main navigation (they're in the chat's top bar)", () => {
+    const store = setup();
+    store.dispatch(togglePin({ role: "assistant", content: "Pinned answer", timestamp: "2026-11-29T10:00:00Z" }));
+    renderSidebar(store);
+    expect(screen.queryByRole("button", { name: /Bookmarks|Pinned/ })).toBeNull();
   });
 
   it("lists recent conversations, newest activity first, each deletable by name", () => {
@@ -83,7 +94,15 @@ describe("Sidebar", () => {
     expect(titles[0]).toContain("About Angkor again");
     expect(titles[1]).toContain("Khmer grammar");
 
+    // Today's conversations sit under a "Today" heading, not a raw date.
+    expect(within(list).getByText("Today")).toBeTruthy();
+
+    // Deleting asks first: Cancel keeps the conversation, Delete removes it.
     fireEvent.click(screen.getByRole("button", { name: /Delete conversation: Khmer grammar/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(store.getState().conversations.list).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: /Delete conversation: Khmer grammar/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     expect(store.getState().conversations.list.map((c) => c.sessionId)).toEqual(["s1"]);
   });
 
@@ -100,6 +119,7 @@ describe("Sidebar", () => {
     fireEvent.change(screen.getByRole("searchbox", { name: "Search conversations" }), { target: { value: "research" } });
     expect(screen.getByTestId("conversation-entry").textContent).toContain("My research");
     fireEvent.change(screen.getByRole("searchbox", { name: "Search conversations" }), { target: { value: "missing" } });
+    expect(screen.getByText("No conversations match your search.")).toBeTruthy();
     expect(screen.queryByTestId("conversation-entry")).toBeNull();
   });
 });
@@ -137,8 +157,56 @@ describe("Topbar", () => {
     expect(store.getState().auth.authMode).toBe("signup");
   });
 
+  it("shows pinned messages only once something is pinned", () => {
+    const store = setup();
+    const openPins = vi.fn();
+    const { rerender } = render(
+      <Provider store={store}>
+        <Topbar onToggleMobileSidebar={noop} onToggleCollapse={noop} sidebarCollapsed={false} onOpenDocs={noop} onOpenPins={openPins} />
+      </Provider>,
+    );
+    expect(screen.queryByRole("button", { name: /Pinned messages/ })).toBeNull();
+    store.dispatch(togglePin({ role: "assistant", content: "Pinned answer", timestamp: "2026-11-29T10:00:00Z" }));
+    store.dispatch(togglePin({ role: "user", content: "Pinned question", timestamp: "2026-11-29T10:01:00Z" }));
+    rerender(
+      <Provider store={store}>
+        <Topbar onToggleMobileSidebar={noop} onToggleCollapse={noop} sidebarCollapsed={false} onOpenDocs={noop} onOpenPins={openPins} />
+      </Provider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Pinned messages (2)" }));
+    expect(openPins).toHaveBeenCalledOnce();
+  });
+
   it("has no notification bell (there are no notifications)", () => {
     renderTopbar(setup());
     expect(screen.queryByRole("button", { name: /notification/i })).toBeNull();
+  });
+});
+
+describe("NewsPanel", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("keeps a sidebar toggle in its header, because it covers the Topbar", async () => {
+    vi.stubGlobal("fetch", async () =>
+      new Response(JSON.stringify({ fetched_at: new Date().toISOString(), stories: [] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    const store = setup();
+    store.dispatch(setPanelOpen(true));
+    const toggle = vi.fn();
+    render(
+      <Provider store={store}>
+        <SidebarControlContext.Provider value={{ collapsed: true, toggle }}>
+          <NewsPanel sidebarCollapsed />
+        </SidebarControlContext.Provider>
+      </Provider>,
+    );
+    await screen.findByText("No stories match your filters.");
+    const button = screen.getByRole("button", { name: "Expand sidebar" });
+    expect(button.className).not.toMatch(/md:hidden/); // visible on desktop while collapsed
+    fireEvent.click(button);
+    expect(toggle).toHaveBeenCalledTimes(1);
   });
 });

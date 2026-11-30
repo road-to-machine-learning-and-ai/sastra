@@ -21,6 +21,15 @@ class Message(BaseModel):
     content: str
 
 
+class ContextRef(BaseModel):
+    """A news story or lesson the user mentioned with "@" in the chat box."""
+
+    kind: Literal["news", "lesson"]
+    # A news story's id, or a lesson's "<major>/<topic>".
+    id: Annotated[str, StringConstraints(pattern=r"^[a-z0-9-]{1,64}(/[a-z0-9-]{1,64})?$")]
+    attached: bool = Field(default=False, description="Came with this very message (the others were mentioned earlier in the conversation).")
+
+
 class ChatRequest(BaseModel):
     message: str = Field(default="", max_length=16000)
     session_id: Optional[str] = None
@@ -59,7 +68,21 @@ class ChatRequest(BaseModel):
         max_length=5,
         description="Files-workspace documents of this user whose full transcribed text the model reads (e.g. to summarise them).",
     )
+    attached_file_ids: List[Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_-]{1,64}$")]] = Field(
+        default_factory=list,
+        max_length=5,
+        description="The workspace_file_ids attached to this very message (the others were attached earlier in the conversation). A short request like 'summarise' refers to these.",
+    )
+    context_refs: List[ContextRef] = Field(
+        default_factory=list,
+        max_length=10,
+        description="News stories and lessons the user mentioned with \"@\"; the model reads them.",
+    )
     use_tools: bool = Field(default=False, description="Enable tool calling for this turn.")
+    regenerate: bool = Field(
+        default=False,
+        description="Write a new answer to the session's latest message: the previous answer is replaced, not kept as context.",
+    )
     history: Optional[List[Message]] = Field(default=None, deprecated=True)
 
     class Config:
@@ -70,6 +93,23 @@ class ChatRequest(BaseModel):
 
     def get_document_ids(self) -> List[str]:
         return self.selected_document_ids if self.selected_document_ids is not None else self.document_ids
+
+
+ReplyLanguage = Literal["auto", "km", "en", "fr", "zh"]
+
+
+class SuggestionsRequest(BaseModel):
+    """Suggestions for the latest turn of one of the user's conversations."""
+    session_id: str = Field(..., min_length=1, max_length=64)
+    # The start of the latest user message on the user's screen: suggestions are only made when
+    # the server's latest turn is that one (never for an older or another conversation's turn).
+    user_message_start: str = Field(default="", max_length=1000)
+    reply_language: ReplyLanguage = "auto"
+    refresh: bool = False
+    # Questions already shown for this turn, so a refresh offers new ones.
+    exclude: List[Annotated[str, StringConstraints(max_length=300)]] = Field(default_factory=list, max_length=15)
+    # What the conversation involves, so only actions that make sense are offered.
+    context: List[Literal["documents", "images"]] = Field(default_factory=list, max_length=2)
 
 
 class ToolCallRecord(BaseModel):

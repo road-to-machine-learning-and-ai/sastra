@@ -1,0 +1,1000 @@
+{
+ "id": "art",
+ "en": "Art and Design",
+ "km": "សិល្បៈ និងការរចនា",
+ "children": [
+  {
+   "id": "drawing",
+   "en": "Drawing fundamentals",
+   "km": "មូលដ្ឋានគ្រឹះនៃការគូរ",
+   "children": [
+    {
+     "id": "seeing-and-line",
+     "en": "Seeing and line",
+     "km": "ការសង្កេត និងបន្ទាត់",
+     "children": [
+      {
+       "id": "drawing-tools",
+       "en": "Drawing tools and materials",
+       "km": "ឧបករណ៍ និងសម្ភារៈគូរ"
+      },
+      {
+       "id": "lines-shapes",
+       "en": "Lines, shapes and forms",
+       "km": "បន្ទាត់ រាង និងទម្រង់"
+      },
+      {
+       "id": "observational-drawing",
+       "en": "Drawing from observation",
+       "km": "ការគូរពីការសង្កេត"
+      },
+      {
+       "id": "gesture-drawing",
+       "en": "Gesture and quick sketching",
+       "km": "ការគូរព្រាងរហ័ស (Gesture drawing)"
+      }
+     ]
+    },
+    {
+     "id": "form-and-light",
+     "en": "Form, light and space",
+     "km": "ទម្រង់ ពន្លឺ និងលំហ",
+     "children": [
+      {
+       "id": "light-shadow",
+       "en": "Light, shadow and shading",
+       "km": "ពន្លឺ ស្រមោល និងការដាក់ស្រមោល"
+      },
+      {
+       "id": "texture",
+       "en": "Texture and mark-making",
+       "km": "វាយនភាព (Texture) និងការធ្វើស្នាម"
+      },
+      {
+       "id": "perspective",
+       "en": "Perspective and vanishing points",
+       "km": "ការគូរឱ្យមានជម្រៅ (Perspective) និងចំណុចបាត់"
+      }
+     ]
+    },
+    {
+     "id": "figures-subjects",
+     "en": "Figures and subjects",
+     "km": "រូបមនុស្ស និងប្រធានបទ",
+     "children": [
+      {
+       "id": "figure-proportion",
+       "en": "Proportion and the human figure",
+       "km": "សមាមាត្រ និងរូបរាងមនុស្ស"
+      },
+      {
+       "id": "portraits",
+       "en": "Faces and portraits",
+       "km": "ការគូរមុខមនុស្ស (Portrait)"
+      },
+      {
+       "id": "still-life-landscape",
+       "en": "Still life and landscape",
+       "km": "គំនូររូបវត្ថុ (Still life) និងទេសភាព"
+      },
+      {
+       "id": "sketchbook-habit",
+       "en": "Keeping a sketchbook",
+       "km": "ការរក្សាសៀវភៅគូរព្រាង (Sketchbook)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "colour-composition",
+   "en": "Colour and composition",
+   "km": "ពណ៌ និងសមាសភាព",
+   "children": [
+    {
+     "id": "colour-theory",
+     "en": "Colour theory",
+     "km": "ទ្រឹស្តីពណ៌",
+     "children": [
+      {
+       "id": "colour-wheel",
+       "en": "The colour wheel and colour harmony",
+       "km": "រង្វង់ពណ៌ និងភាពសុខដុមនៃពណ៌"
+      },
+      {
+       "id": "hue-value-saturation",
+       "en": "Hue, value and saturation",
+       "km": "ពណ៌ (Hue) កម្រិតពន្លឺ (Value) និងភាពឆ្អែត (Saturation)"
+      },
+      {
+       "id": "colour-meaning",
+       "en": "Colour meaning and culture in Cambodia",
+       "km": "អត្ថន័យពណ៌ និងវប្បធម៌នៅកម្ពុជា"
+      },
+      {
+       "id": "screen-print-colour",
+       "en": "Colour on screen and in print: RGB, CMYK and hex",
+       "km": "ពណ៌លើអេក្រង់ និងលើក្រដាស៖ RGB CMYK និង Hex"
+      }
+     ]
+    },
+    {
+     "id": "painting",
+     "en": "Painting",
+     "km": "គំនូរលាបពណ៌",
+     "children": [
+      {
+       "id": "watercolour",
+       "en": "Watercolour",
+       "km": "ពណ៌ទឹក"
+      },
+      {
+       "id": "acrylic-oil",
+       "en": "Acrylic and oil painting",
+       "km": "គំនូរពណ៌អាគ្រីលីក និងពណ៌ប្រេង"
+      }
+     ]
+    },
+    {
+     "id": "composition",
+     "en": "Composition",
+     "km": "សមាសភាព",
+     "children": [
+      {
+       "id": "elements-of-design",
+       "en": "The elements of design",
+       "km": "ធាតុនៃការរចនា"
+      },
+      {
+       "id": "balance-contrast",
+       "en": "Balance, contrast and emphasis",
+       "km": "តុល្យភាព ភាពផ្ទុយ និងការសង្កត់ធ្ងន់"
+      },
+      {
+       "id": "rule-of-thirds",
+       "en": "Rule of thirds, framing and focal points",
+       "km": "ច្បាប់មួយភាគបី ការដាក់ស៊ុម និងចំណុចផ្តោត"
+      },
+      {
+       "id": "hierarchy-whitespace",
+       "en": "Visual hierarchy and white space",
+       "km": "លំដាប់ថ្នាក់នៃការមើលឃើញ និងចន្លោះទំនេរ"
+      },
+      {
+       "id": "gestalt",
+       "en": "Gestalt: how we see groups and patterns",
+       "km": "គោលការណ៍ Gestalt៖ របៀបដែលភ្នែកមើលឃើញក្រុម និងលំនាំ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "art-history",
+   "en": "Art history",
+   "km": "ប្រវត្តិសិល្បៈ",
+   "children": [
+    {
+     "id": "ancient-art",
+     "en": "Ancient and classical art",
+     "km": "សិល្បៈសម័យបុរាណ",
+     "children": [
+      {
+       "id": "prehistoric-ancient",
+       "en": "Prehistoric and ancient art",
+       "km": "សិល្បៈសម័យមុនប្រវត្តិសាស្ត្រ និងសម័យបុរាណ"
+      },
+      {
+       "id": "greek-roman",
+       "en": "Greek and Roman art",
+       "km": "សិល្បៈក្រិក និងរ៉ូម៉ាំង"
+      },
+      {
+       "id": "asian-art",
+       "en": "Art of India, China and Japan",
+       "km": "សិល្បៈឥណ្ឌា ចិន និងជប៉ុន"
+      }
+     ]
+    },
+    {
+     "id": "renaissance-to-impressionism",
+     "en": "From the Renaissance to Impressionism",
+     "km": "ពីសម័យរ៉េណេសង់ ដល់ Impressionism",
+     "children": [
+      {
+       "id": "renaissance",
+       "en": "The Renaissance",
+       "km": "សម័យរ៉េណេសង់ (Renaissance)"
+      },
+      {
+       "id": "baroque-romanticism",
+       "en": "From Baroque to Romanticism",
+       "km": "ពីសិល្បៈបារ៉ូក ដល់រ៉ូមែនទិកនិយម"
+      },
+      {
+       "id": "impressionism",
+       "en": "Impressionism and Post-Impressionism",
+       "km": "ចលនាសិល្បៈ Impressionism និង Post-Impressionism"
+      }
+     ]
+    },
+    {
+     "id": "modern-contemporary",
+     "en": "Modern and contemporary art",
+     "km": "សិល្បៈទំនើប និងសហសម័យ",
+     "children": [
+      {
+       "id": "modern-movements",
+       "en": "Modern movements: from Cubism to Surrealism",
+       "km": "ចលនាសិល្បៈទំនើប៖ ពី Cubism ដល់ Surrealism"
+      },
+      {
+       "id": "bauhaus-modernism",
+       "en": "The Bauhaus and modernist design",
+       "km": "Bauhaus និងការរចនាបែបទំនើបនិយម"
+      },
+      {
+       "id": "pop-contemporary",
+       "en": "Pop art and contemporary art",
+       "km": "Pop art និងសិល្បៈសហសម័យ"
+      },
+      {
+       "id": "graphic-design-history",
+       "en": "A short history of graphic design",
+       "km": "ប្រវត្តិសង្ខេបនៃការរចនាក្រាហ្វិក"
+      },
+      {
+       "id": "art-critique",
+       "en": "How to describe and critique a work of art",
+       "km": "របៀបពិពណ៌នា និងរិះគន់ស្នាដៃសិល្បៈ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "khmer-art",
+   "en": "Khmer art and heritage",
+   "km": "សិល្បៈ និងបេតិកភណ្ឌខ្មែរ",
+   "children": [
+    {
+     "id": "angkor-art",
+     "en": "Angkorian art",
+     "km": "សិល្បៈសម័យអង្គរ",
+     "children": [
+      {
+       "id": "pre-angkor",
+       "en": "Pre-Angkorian art: Funan and Chenla",
+       "km": "សិល្បៈមុនសម័យអង្គរ៖ ហ្វូណន និងចេនឡា"
+      },
+      {
+       "id": "angkor-temples",
+       "en": "The Angkor temples and their architecture",
+       "km": "ប្រាសាទអង្គរ និងស្ថាបត្យកម្មរបស់វា"
+      },
+      {
+       "id": "temple-carvings",
+       "en": "Temple bas-reliefs and Apsaras",
+       "km": "ចម្លាក់លើជញ្ជាំងប្រាសាទ និងរូបអប្សរា"
+      },
+      {
+       "id": "khmer-sculpture",
+       "en": "Khmer sculpture and its styles",
+       "km": "ចម្លាក់ខ្មែរ និងរចនាប័ទ្មតាមសម័យ"
+      }
+     ]
+    },
+    {
+     "id": "kbach",
+     "en": "Khmer ornament (Kbach)",
+     "km": "ក្បាច់ខ្មែរ",
+     "children": [
+      {
+       "id": "kbach-basics",
+       "en": "Kbach: the basics of Khmer ornament",
+       "km": "មូលដ្ឋាននៃក្បាច់ខ្មែរ"
+      },
+      {
+       "id": "drawing-kbach",
+       "en": "Drawing Kbach step by step",
+       "km": "ការគូរក្បាច់ខ្មែរម្តងមួយជំហាន"
+      },
+      {
+       "id": "kbach-modern-design",
+       "en": "Using Kbach in modern design",
+       "km": "ការប្រើក្បាច់ខ្មែរក្នុងការរចនាសម័យថ្មី"
+      }
+     ]
+    },
+    {
+     "id": "living-arts",
+     "en": "Living arts and crafts",
+     "km": "សិល្បៈ និងសិប្បកម្មដែលនៅរស់រវើក",
+     "children": [
+      {
+       "id": "silk-weaving",
+       "en": "Khmer silk and weaving: hol and phamuong",
+       "km": "សូត្រខ្មែរ និងការត្បាញ៖ ហូល និងផាមួង"
+      },
+      {
+       "id": "crafts",
+       "en": "Silverwork, pottery and other crafts",
+       "km": "គ្រឿងប្រាក់ គ្រឿងស្មូន និងសិប្បកម្មផ្សេងៗ"
+      },
+      {
+       "id": "sbek-thom",
+       "en": "Sbek Thom: Khmer shadow theatre",
+       "km": "ល្ខោនស្បែកធំ"
+      },
+      {
+       "id": "modern-cambodian-art",
+       "en": "Modern and contemporary Cambodian art",
+       "km": "សិល្បៈកម្ពុជាសម័យទំនើប និងសហសម័យ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "typography",
+   "en": "Typography",
+   "km": "ការរចនាអក្សរ (Typography)",
+   "children": [
+    {
+     "id": "type-basics",
+     "en": "Type basics",
+     "km": "មូលដ្ឋាននៃពុម្ពអក្សរ",
+     "children": [
+      {
+       "id": "anatomy-of-type",
+       "en": "The anatomy of a letter",
+       "km": "កាយវិភាគនៃតួអក្សរ"
+      },
+      {
+       "id": "type-classification",
+       "en": "Serif, sans-serif and other type families",
+       "km": "ពុម្ពអក្សរ Serif Sans-serif និងប្រភេទផ្សេងទៀត"
+      },
+      {
+       "id": "pairing-fonts",
+       "en": "Choosing and pairing fonts",
+       "km": "ការជ្រើសរើស និងផ្គូផ្គងពុម្ពអក្សរ"
+      }
+     ]
+    },
+    {
+     "id": "setting-type",
+     "en": "Setting text",
+     "km": "ការរៀបចំអត្ថបទ",
+     "children": [
+      {
+       "id": "size-spacing",
+       "en": "Size, spacing, leading and kerning",
+       "km": "ទំហំ គម្លាត Leading និង Kerning"
+      },
+      {
+       "id": "readability",
+       "en": "Readability and line length",
+       "km": "ភាពងាយអាន និងប្រវែងបន្ទាត់"
+      },
+      {
+       "id": "type-hierarchy",
+       "en": "Typographic hierarchy",
+       "km": "លំដាប់ថ្នាក់ក្នុងការរៀបចំអក្សរ"
+      }
+     ]
+    },
+    {
+     "id": "khmer-type",
+     "en": "Khmer typography",
+     "km": "ការរចនាអក្សរខ្មែរ",
+     "children": [
+      {
+       "id": "khmer-script-structure",
+       "en": "How Khmer script is built: consonants, subscripts and vowels",
+       "km": "រចនាសម្ព័ន្ធអក្សរខ្មែរ៖ ព្យញ្ជនៈ ជើងអក្សរ និងស្រៈ"
+      },
+      {
+       "id": "khmer-letter-styles",
+       "en": "Khmer letter styles: Chrieng, Chhor and Mul",
+       "km": "ទម្រង់អក្សរខ្មែរ៖ អក្សរជ្រៀង អក្សរឈរ និងអក្សរមូល"
+      },
+      {
+       "id": "khmer-latin-mix",
+       "en": "Setting Khmer and Latin text together",
+       "km": "ការរៀបចំអក្សរខ្មែរ និងអក្សរឡាតាំងជាមួយគ្នា"
+      },
+      {
+       "id": "khmer-fonts",
+       "en": "Khmer fonts on screen and in print",
+       "km": "ពុម្ពអក្សរខ្មែរលើអេក្រង់ និងការបោះពុម្ព"
+      }
+     ]
+    },
+    {
+     "id": "lettering",
+     "en": "Lettering and type design",
+     "km": "ការសរសេរអក្សរសិល្បៈ និងការរចនាពុម្ពអក្សរ",
+     "children": [
+      {
+       "id": "hand-lettering",
+       "en": "Hand lettering and calligraphy",
+       "km": "ការសរសេរអក្សរសិល្បៈដោយដៃ"
+      },
+      {
+       "id": "designing-a-typeface",
+       "en": "Designing your own typeface",
+       "km": "ការរចនាពុម្ពអក្សរផ្ទាល់ខ្លួន"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "graphic-design",
+   "en": "Graphic design and branding",
+   "km": "ការរចនាក្រាហ្វិក និងការកសាងម៉ាក",
+   "children": [
+    {
+     "id": "design-tools",
+     "en": "Design tools",
+     "km": "ឧបករណ៍រចនា",
+     "children": [
+      {
+       "id": "raster-vector",
+       "en": "Raster and vector images",
+       "km": "រូបភាព Raster និង Vector"
+      },
+      {
+       "id": "design-software",
+       "en": "Design software: Illustrator, Photoshop, Inkscape and Canva",
+       "km": "កម្មវិធីរចនា៖ Illustrator Photoshop Inkscape និង Canva"
+      },
+      {
+       "id": "file-formats",
+       "en": "File formats, resolution and exporting",
+       "km": "ទម្រង់ឯកសារ គុណភាពបង្ហាញ (Resolution) និងការនាំចេញ"
+      }
+     ]
+    },
+    {
+     "id": "layout-print",
+     "en": "Layout and print",
+     "km": "ការរៀបចំប្លង់ និងការបោះពុម្ព",
+     "children": [
+      {
+       "id": "grids-layout",
+       "en": "Grids and page layout",
+       "km": "ក្រឡាចត្រង្គ (Grid) និងការរៀបចំប្លង់ទំព័រ"
+      },
+      {
+       "id": "posters-flyers",
+       "en": "Posters and flyers",
+       "km": "ផ្ទាំងរូបភាព (Poster) និងខិត្តប័ណ្ណ"
+      },
+      {
+       "id": "editorial-design",
+       "en": "Books, magazines and editorial design",
+       "km": "ការរចនាសៀវភៅ និងទស្សនាវដ្តី"
+      },
+      {
+       "id": "packaging",
+       "en": "Packaging design",
+       "km": "ការរចនាវេចខ្ចប់"
+      },
+      {
+       "id": "print-production",
+       "en": "Preparing files for print",
+       "km": "ការរៀបចំឯកសារសម្រាប់បោះពុម្ព"
+      }
+     ]
+    },
+    {
+     "id": "branding",
+     "en": "Branding",
+     "km": "ការកសាងម៉ាក (Branding)",
+     "children": [
+      {
+       "id": "logo-design",
+       "en": "Logo design",
+       "km": "ការរចនាឡូហ្គោ"
+      },
+      {
+       "id": "brand-identity",
+       "en": "Brand identity and style guides",
+       "km": "អត្តសញ្ញាណម៉ាក និងសៀវភៅណែនាំរចនាប័ទ្ម"
+      },
+      {
+       "id": "cafe-brand-case-study",
+       "en": "Case study: branding a Cambodian café",
+       "km": "ករណីសិក្សា៖ ការកសាងម៉ាកសម្រាប់ហាងកាហ្វេខ្មែរ"
+      }
+     ]
+    },
+    {
+     "id": "social-media-design",
+     "en": "Design for social media",
+     "km": "ការរចនាសម្រាប់បណ្តាញសង្គម",
+     "children": [
+      {
+       "id": "social-media-graphics",
+       "en": "Social media graphics",
+       "km": "រូបភាពសម្រាប់បណ្តាញសង្គម"
+      },
+      {
+       "id": "infographics",
+       "en": "Infographics and data visualisation",
+       "km": "Infographic និងការបង្ហាញទិន្នន័យជារូបភាព"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "digital-art",
+   "en": "Digital art and illustration",
+   "km": "សិល្បៈឌីជីថល និងគំនូរបង្ហាញ",
+   "children": [
+    {
+     "id": "digital-painting",
+     "en": "Digital painting",
+     "km": "ការគូរលាបពណ៌ឌីជីថល",
+     "children": [
+      {
+       "id": "digital-setup",
+       "en": "Tablets, apps and brushes: Krita and Procreate",
+       "km": "Tablet កម្មវិធី និងជក់៖ Krita និង Procreate"
+      },
+      {
+       "id": "layers-blending",
+       "en": "Layers, masks and blending modes",
+       "km": "Layer Mask និង Blending mode"
+      },
+      {
+       "id": "digital-painting-process",
+       "en": "From sketch to finished digital painting",
+       "km": "ពីការគូរព្រាង ដល់គំនូរឌីជីថលពេញលេញ"
+      }
+     ]
+    },
+    {
+     "id": "illustration",
+     "en": "Illustration",
+     "km": "គំនូរបង្ហាញ (Illustration)",
+     "children": [
+      {
+       "id": "illustration-styles",
+       "en": "Illustration styles",
+       "km": "រចនាប័ទ្មគំនូរបង្ហាញ"
+      },
+      {
+       "id": "character-design",
+       "en": "Character design",
+       "km": "ការរចនាតួអង្គ"
+      },
+      {
+       "id": "comics-storyboards",
+       "en": "Comics and storyboards",
+       "km": "រឿងគំនូរ (Comics) និង Storyboard"
+      },
+      {
+       "id": "childrens-books",
+       "en": "Illustrating children's books",
+       "km": "ការគូររូបសម្រាប់សៀវភៅកុមារ"
+      },
+      {
+       "id": "vector-illustration",
+       "en": "Vector illustration and icons",
+       "km": "គំនូរ Vector និងរូបតំណាង (Icons)"
+      }
+     ]
+    },
+    {
+     "id": "photo-editing",
+     "en": "Photo editing",
+     "km": "ការកែរូបថត",
+     "children": [
+      {
+       "id": "retouching",
+       "en": "Retouching and colour correction",
+       "km": "ការកែលម្អរូបថត និងការកែតម្រូវពណ៌"
+      },
+      {
+       "id": "compositing",
+       "en": "Photo compositing",
+       "km": "ការផ្គុំរូបថត (Compositing)"
+      }
+     ]
+    },
+    {
+     "id": "ai-art",
+     "en": "AI and art",
+     "km": "AI និងសិល្បៈ",
+     "children": [
+      {
+       "id": "ai-image-tools",
+       "en": "AI image tools in a designer's workflow",
+       "km": "ឧបករណ៍ AI បង្កើតរូបភាពក្នុងការងាររបស់អ្នករចនា"
+      },
+      {
+       "id": "ai-art-ethics",
+       "en": "AI art: ethics and ownership",
+       "km": "សិល្បៈ AI៖ ក្រមសីលធម៌ និងភាពជាម្ចាស់"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "photo-motion",
+   "en": "Photography, video and motion",
+   "km": "ការថតរូប វីដេអូ និងចលនា",
+   "children": [
+    {
+     "id": "photography",
+     "en": "Photography",
+     "km": "ការថតរូប",
+     "children": [
+      {
+       "id": "camera-basics",
+       "en": "Camera basics: aperture, shutter speed and ISO",
+       "km": "មូលដ្ឋានកាមេរ៉ា៖ Aperture Shutter speed និង ISO"
+      },
+      {
+       "id": "photo-composition-light",
+       "en": "Composition and light in photography",
+       "km": "សមាសភាព និងពន្លឺក្នុងការថតរូប"
+      },
+      {
+       "id": "phone-photography",
+       "en": "Great photos with a phone",
+       "km": "ការថតរូបឱ្យស្អាតដោយទូរស័ព្ទ"
+      },
+      {
+       "id": "product-photography",
+       "en": "Product and food photography",
+       "km": "ការថតរូបផលិតផល និងម្ហូបអាហារ"
+      }
+     ]
+    },
+    {
+     "id": "video",
+     "en": "Video",
+     "km": "វីដេអូ",
+     "children": [
+      {
+       "id": "video-shooting",
+       "en": "Shooting video: shots and angles",
+       "km": "ការថតវីដេអូ៖ ប្រភេទស៊ុត និងមុំថត"
+      },
+      {
+       "id": "video-editing",
+       "en": "Video editing with CapCut and DaVinci Resolve",
+       "km": "ការកាត់តវីដេអូជាមួយ CapCut និង DaVinci Resolve"
+      },
+      {
+       "id": "sound-music",
+       "en": "Sound and music for video",
+       "km": "សំឡេង និងតន្ត្រីសម្រាប់វីដេអូ"
+      },
+      {
+       "id": "short-video",
+       "en": "Short videos for TikTok and Facebook",
+       "km": "វីដេអូខ្លីសម្រាប់ TikTok និង Facebook"
+      }
+     ]
+    },
+    {
+     "id": "motion-design",
+     "en": "Motion design",
+     "km": "ការរចនាចលនា (Motion design)",
+     "children": [
+      {
+       "id": "animation-principles",
+       "en": "The 12 principles of animation",
+       "km": "គោលការណ៍ទាំង ១២ នៃចលនា (Animation)"
+      },
+      {
+       "id": "motion-graphics",
+       "en": "Motion graphics and animated text",
+       "km": "Motion graphics និងអក្សរមានចលនា"
+      },
+      {
+       "id": "2d-animation",
+       "en": "2D animation basics",
+       "km": "មូលដ្ឋានចលនា 2D"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ux-ui",
+   "en": "UX and UI design",
+   "km": "ការរចនា UX និង UI",
+   "children": [
+    {
+     "id": "understanding-users",
+     "en": "Understanding users",
+     "km": "ការយល់ពីអ្នកប្រើ",
+     "children": [
+      {
+       "id": "what-is-ux",
+       "en": "What UX and UI design are",
+       "km": "អ្វីទៅជាការរចនា UX និង UI"
+      },
+      {
+       "id": "user-research",
+       "en": "User research and interviews",
+       "km": "ការស្រាវជ្រាវអ្នកប្រើ និងការសម្ភាស"
+      },
+      {
+       "id": "personas-journeys",
+       "en": "Personas and user journeys",
+       "km": "Persona និងដំណើររបស់អ្នកប្រើ (User journey)"
+      }
+     ]
+    },
+    {
+     "id": "structure-flow",
+     "en": "Structure and flow",
+     "km": "រចនាសម្ព័ន្ធ និងលំហូរ",
+     "children": [
+      {
+       "id": "information-architecture",
+       "en": "Information architecture",
+       "km": "ស្ថាបត្យកម្មព័ត៌មាន"
+      },
+      {
+       "id": "user-flows",
+       "en": "User flows",
+       "km": "លំហូរអ្នកប្រើ (User flow)"
+      },
+      {
+       "id": "wireframes",
+       "en": "Wireframes",
+       "km": "Wireframe"
+      }
+     ]
+    },
+    {
+     "id": "interface-design",
+     "en": "Interface design",
+     "km": "ការរចនាចំណុចប្រទាក់",
+     "children": [
+      {
+       "id": "figma-basics",
+       "en": "Figma basics",
+       "km": "មូលដ្ឋាន Figma"
+      },
+      {
+       "id": "ui-components",
+       "en": "UI components and patterns",
+       "km": "Component និងលំនាំ UI"
+      },
+      {
+       "id": "design-systems",
+       "en": "Design systems",
+       "km": "ប្រព័ន្ធរចនា (Design system)"
+      },
+      {
+       "id": "responsive-ui",
+       "en": "Designing for mobile and desktop",
+       "km": "ការរចនាសម្រាប់ទូរស័ព្ទ និងកុំព្យូទ័រ"
+      },
+      {
+       "id": "accessible-design",
+       "en": "Accessible design",
+       "km": "ការរចនាដែលមនុស្សគ្រប់គ្នាអាចប្រើបាន"
+      },
+      {
+       "id": "khmer-ui",
+       "en": "Designing interfaces in Khmer",
+       "km": "ការរចនាចំណុចប្រទាក់ជាភាសាខ្មែរ"
+      }
+     ]
+    },
+    {
+     "id": "prototype-test",
+     "en": "Prototyping and testing",
+     "km": "គំរូសាកល្បង និងការធ្វើតេស្ត",
+     "children": [
+      {
+       "id": "prototyping",
+       "en": "Interactive prototypes",
+       "km": "គំរូសាកល្បងអន្តរកម្ម (Prototype)"
+      },
+      {
+       "id": "usability-testing",
+       "en": "Usability testing",
+       "km": "ការធ្វើតេស្តភាពងាយស្រួលប្រើ"
+      },
+      {
+       "id": "design-handoff",
+       "en": "Handing designs to developers",
+       "km": "ការប្រគល់ការរចនាទៅអ្នកអភិវឌ្ឍ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "3d",
+   "en": "3D modelling and animation",
+   "km": "ការបង្កើតម៉ូដែល 3D និងចលនា",
+   "children": [
+    {
+     "id": "3d-basics",
+     "en": "3D basics in Blender",
+     "km": "មូលដ្ឋាន 3D ក្នុង Blender",
+     "children": [
+      {
+       "id": "3d-space",
+       "en": "3D space: vertices, edges and faces",
+       "km": "លំហ 3D៖ Vertex Edge និង Face"
+      },
+      {
+       "id": "blender-interface",
+       "en": "Getting around Blender",
+       "km": "ការស្គាល់កម្មវិធី Blender"
+      },
+      {
+       "id": "transforms-modifiers",
+       "en": "Moving, scaling and modifiers",
+       "km": "ការផ្លាស់ទី ការពង្រីក និង Modifier"
+      }
+     ]
+    },
+    {
+     "id": "modelling",
+     "en": "Modelling",
+     "km": "ការបង្កើតម៉ូដែល",
+     "children": [
+      {
+       "id": "hard-surface",
+       "en": "Hard-surface modelling",
+       "km": "ការបង្កើតម៉ូដែលវត្ថុរឹង (Hard-surface)"
+      },
+      {
+       "id": "sculpting",
+       "en": "Sculpting organic shapes",
+       "km": "ការឆ្លាក់រាងធម្មជាតិ (Sculpting)"
+      },
+      {
+       "id": "tuk-tuk-project",
+       "en": "Project: modelling a tuk-tuk",
+       "km": "គម្រោង៖ ការបង្កើតម៉ូដែលរ៉ឺម៉ក (Tuk-tuk)"
+      }
+     ]
+    },
+    {
+     "id": "materials-rendering",
+     "en": "Materials, light and rendering",
+     "km": "Material ពន្លឺ និងការ Render",
+     "children": [
+      {
+       "id": "materials-textures",
+       "en": "Materials and textures",
+       "km": "Material និង Texture"
+      },
+      {
+       "id": "uv-unwrapping",
+       "en": "UV unwrapping",
+       "km": "UV unwrapping"
+      },
+      {
+       "id": "lighting-3d",
+       "en": "Lighting a 3D scene",
+       "km": "ការដាក់ពន្លឺក្នុងឈុត 3D"
+      },
+      {
+       "id": "rendering",
+       "en": "Cameras and rendering",
+       "km": "កាមេរ៉ា និងការ Render"
+      }
+     ]
+    },
+    {
+     "id": "3d-animation",
+     "en": "3D animation",
+     "km": "ចលនា 3D",
+     "children": [
+      {
+       "id": "keyframes",
+       "en": "Keyframes and the timeline",
+       "km": "Keyframe និង Timeline"
+      },
+      {
+       "id": "rigging",
+       "en": "Rigging and character animation",
+       "km": "Rigging និងចលនាតួអង្គ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "career",
+   "en": "Portfolio and creative career",
+   "km": "Portfolio និងអាជីពច្នៃប្រឌិត",
+   "children": [
+    {
+     "id": "creative-process",
+     "en": "The creative process",
+     "km": "ដំណើរការច្នៃប្រឌិត",
+     "children": [
+      {
+       "id": "creative-brief",
+       "en": "Working from a brief",
+       "km": "ការធ្វើការតាមសេចក្តីណែនាំគម្រោង (Brief)"
+      },
+      {
+       "id": "ideas-moodboards",
+       "en": "Ideas, research and moodboards",
+       "km": "គំនិត ការស្រាវជ្រាវ និង Moodboard"
+      },
+      {
+       "id": "critique-feedback",
+       "en": "Critique: giving and taking feedback",
+       "km": "ការរិះគន់៖ ការផ្តល់ និងទទួលមតិកែលម្អ"
+      }
+     ]
+    },
+    {
+     "id": "portfolio",
+     "en": "Portfolio",
+     "km": "Portfolio",
+     "children": [
+      {
+       "id": "building-portfolio",
+       "en": "Building a portfolio",
+       "km": "ការបង្កើត Portfolio"
+      },
+      {
+       "id": "presenting-work",
+       "en": "Presenting your work as case studies",
+       "km": "ការបង្ហាញស្នាដៃជាករណីសិក្សា"
+      },
+      {
+       "id": "online-presence",
+       "en": "Your online presence: Behance, Dribbble and Instagram",
+       "km": "វត្តមានអនឡាញ៖ Behance Dribbble និង Instagram"
+      }
+     ]
+    },
+    {
+     "id": "working-as-a-designer",
+     "en": "Working as a designer",
+     "km": "ការងារជាអ្នករចនា",
+     "children": [
+      {
+       "id": "design-jobs-cambodia",
+       "en": "Design jobs in Cambodia",
+       "km": "ការងាររចនានៅកម្ពុជា"
+      },
+      {
+       "id": "freelancing",
+       "en": "Freelancing: clients, quotes and contracts",
+       "km": "ការងារឯករាជ្យ៖ អតិថិជន សម្រង់តម្លៃ និងកិច្ចសន្យា"
+      },
+      {
+       "id": "pricing-work",
+       "en": "Pricing your work",
+       "km": "ការកំណត់តម្លៃស្នាដៃ"
+      },
+      {
+       "id": "copyright-licensing",
+       "en": "Copyright, licences and using others' work",
+       "km": "សិទ្ធិអ្នកនិពន្ធ អាជ្ញាប័ណ្ណ និងការប្រើស្នាដៃអ្នកដទៃ"
+      },
+      {
+       "id": "exhibiting-selling",
+       "en": "Exhibiting and selling art",
+       "km": "ការតាំងពិព័រណ៍ និងការលក់ស្នាដៃសិល្បៈ"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

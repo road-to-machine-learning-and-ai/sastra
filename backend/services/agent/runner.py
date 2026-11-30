@@ -23,6 +23,7 @@ from services.agent.plan import Plan
 from services.agent.prompts import build_agent_prompt
 from services.agent.toolset import build_toolset
 from services.agent.workspace import Workspace, WorkspaceError, get_workspace
+from services.gemini_config import build_generate_config
 
 logger = logging.getLogger("cambo.agent.runner")
 
@@ -35,7 +36,7 @@ SENTINEL = object()
 FALLBACK_MODELS = [
     "gemini-3.5-flash-lite",
     "gemini-3.6-flash",
-    "gemini-3.5-flash",
+    "gemini-3.8-flash",
 ]
 RETRYABLE = ("503", "429", "404", "resource_exhausted", "quota", "unavailable",
              "high demand", "overloaded", "internal error")
@@ -138,7 +139,8 @@ class AgentRun:
                         "stop exploring and call `finish` once you can summarise."
                     )
 
-                config = types.GenerateContentConfig(
+                config = build_generate_config(
+                    active_model,
                     temperature=0.15,           # low: this is engineering, not prose
                     max_output_tokens=settings.gemini_max_tokens,
                     system_instruction=build_agent_prompt(

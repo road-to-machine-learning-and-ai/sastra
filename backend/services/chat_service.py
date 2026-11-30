@@ -4,6 +4,7 @@ Orchestrates multi-modal reasoning, intent classification, RAG retrieval groundi
 provider execution, tool dispatching, and streaming responses.
 """
 
+import asyncio
 import re
 import logging
 from datetime import datetime, timezone
@@ -22,6 +23,59 @@ import httpx
 logger = logging.getLogger("cambo.services.chat")
 
 
+# Asking to read the text in an image or document (OCR): never a request to make an image.
+READ_TEXT_PATTERNS = (
+    r"\b(ocr|transcribe|transcription|extract( all)?( the)? text|read text|read this|scan|convert to text|recognize text)\b",
+    r"(ស្រង់អក្សរ|ស្រង់អត្ថបទ|អានអក្សរ|អានអត្ថបទ|អានរូប|អានរូបភាព|បកប្រែរូប|ស្កេន|មើលអក្សរ|អក្សរក្នុងរូប|អានស្លឹករឹត)",
+)
+
+# Khmer words that contain រូប ("picture") without meaning one: formula, physics, currency, matter,
+# shape. "Please explain this formula" isn't a request for an image.
+NOT_PICTURE_WORDS = re.compile(r"រូបមន្ត|រូបវិទ្យា|រូបិយ|រូបធាតុ|រូបរាង")
+
+# The message talks about a picture rather than asking for one: explaining or describing it, or
+# about someone's artwork ("explain the drawing in more detail"). Answered in words, never by
+# generating an image.
+EXPLAINING = re.compile(
+    r"ពន្យល់|អធិប្បាយ|វិភាគ|សង្ខេប|រៀបរាប់|លម្អិត|ស្នាដៃ|អត្ថន័យ|អក្ខរាវិរុទ្ធ|វេយ្យាករណ៍|"
+    r"\b(?:explain|describe|summari[sz]e|analy[sz]e|interpret|tell me about|meaning|spelling|grammar)\b"
+)
+# Question words. Before a request ("what images can you make?") they ask about pictures; after
+# it ("an image showing how rice is planted") they're part of what to draw.
+QUESTION = re.compile(
+    r"អ្វី|ហេតុអ្វី|ដូចម្ដេច|ដូចម្តេច|យ៉ាងម៉េច|ប៉ុន្មាន|ណាខ្លះ|មួយណា|របៀប|"
+    r"\b(?:what|why|how|who|which|whose)\b"
+)
+
+# Asking for a picture: a verb right before the picture word. "បង្កើតរូបភាព" / "generate an image"
+# are clear requests; "គូររូប" (draw) and "draw …" are requests only outside a question, and never
+# "ក្នុងការគូររូប" ("in the drawing").
+MAKE_PICTURE = (
+    r"(?:បង្កើត|រចនា|ផលិត|ធ្វើ|ផ្ញើ|ចង់បាន|សុំ)\s*(?:ជា|នូវ)?\s*(?:រូបភាព|រូបថត|រូបគំនូរ|ផ្ទាំងគំនូរ|គំនូរ)",
+    r"\b(?:generate|create|make|render|produce|design)\b.{0,40}?\b(?:image|picture|photo|illustration|artwork|portrait|wallpaper|poster|logo|drawing|painting)s?\b",
+    r"\b(?:image|picture|photo)\s+(?:generation|generator)\b",
+)
+DRAW_PICTURE = (
+    r"(?<!ការ)(?:គូរ|កែ|កែប្រែ|ថត)\s*(?:ជា|នូវ)?\s*(?:រូបភាព|រូបថត|រូប|គំនូរ)",
+    r"^\s*(?:please\s+|can you\s+|could you\s+)?(?:draw|paint|sketch|illustrate)\b",
+)
+# With a picture attached: changing it.
+EDIT_PICTURE = re.compile(
+    r"\b(?:edit|change|modify|transform|turn (?:it|this|him|her)|make (?:it|this|him|her))\b|កែ|ប្តូរ|ប្ដូរ|ស្លៀក|ដាក់|បន្ថែម"
+)
+
+# A follow-up about the conversation's previous answer ("explain your previous answer in more
+# detail", the chat's quick actions): searching the web for these words finds nothing about it.
+PREVIOUS_ANSWER_PATTERNS = (
+    r"\b(your|the|that|this) (previous|last|earlier|above) (answer|response|reply)\b",
+    r"\byour (answer|response|reply)\b",
+    r"\bwhat you (just )?(said|wrote|explained)\b",
+    r"(ចម្លើយមុន|ចម្លើយខាងលើ|ចម្លើយរបស់អ្នក|អ្វីដែលអ្នកបាននិយាយ)",
+    r"\b(votre|ta) (réponse|explication)( précédente)?\b|\bréponse précédente\b",
+    r"(上一个.{0,40}回答|上面的回答|你的回答|你刚才说)",
+)
+
+
 class ChatService:
     def __init__(self):
         self.providers = provider_factory
@@ -29,18 +83,21 @@ class ChatService:
     @staticmethod
     def is_image_query(message: str, image_data: Optional[List[str]] = None) -> bool:
         """Determines if the turn is an image generation or image editing request."""
-        m = message.lower().strip()
-        image_patterns = [
-            r"\b(generate|create|make|draw|paint|render|edit|modify|transform|produce)\b.*\b(image|picture|photo|illustration|drawing|artwork|portrait|wallpaper)\b",
-            r"\b(image|picture|photo|illustration|drawing|artwork|portrait)\b.*\b(generation|generator|editor|editing|of|about)\b",
-            r"(បង្កើត|គូរ|កែ|កែប្រែ|ធ្វើ|រចនា|ថត).*(រូប|រូបភាព|រូបថត|ផ្ទាំងគំនូរ|គំនូរ)",
-            r"(ចង់បាន|សូម).*(រូប|រូបភាព|រូបថត)",
-        ]
-        if any(re.search(p, m) for p in image_patterns):
+        m = NOT_PICTURE_WORDS.sub(" ", message.lower().strip())
+        if any(re.search(p, m) for p in READ_TEXT_PATTERNS):
+            return False  # "extract the text from the image" reads an image, it doesn't make one
+        if EXPLAINING.search(m) or ChatService.refers_to_previous_answer(m):
+            return False  # explaining a picture (or the last answer) is answered in words
+        question = QUESTION.search(m)
+        for p in MAKE_PICTURE:
+            found = re.search(p, m)
+            if found and not (question and question.start() < found.start()):
+                return True
+        if question:
+            return False  # "what did he use in drawing it?" asks about a picture
+        if any(re.search(p, m) for p in DRAW_PICTURE):
             return True
-        if image_data and any(w in m for w in ["edit", "change", "modify", "transform", "កែ", "ប្តូរ", "បន្ថែម", "ស្លៀក", "ដាក់"]):
-            return True
-        return False
+        return bool(image_data) and bool(EDIT_PICTURE.search(m))
 
     @staticmethod
     def is_doc_query(message: str) -> bool:
@@ -52,6 +109,45 @@ class ChatService:
             r"(បង្កើត|ទាញយក|ធ្វើ|សរសេរ).*(ឯកសារ|សេចក្តីរាយការណ៍|របាយការណ៍|pdf|docx|word)",
         ]
         return any(re.search(p, m) for p in patterns)
+
+    # Asking for the result AS a file ("… as PDF", "into Word", "ជា PDF"), not about one ("this pdf").
+    OUTPUT_FORMAT = re.compile(
+        r"\b(?:as|in|into|to|a|new)\s+(?:an?\s+)?(?:pdf|docx|word)\b|\b(?:pdf|docx|word)\s+(?:file|format|version)\b"
+        r"|(?:ជា|ទម្រង់|ជាឯកសារ)\s*(?:pdf|word|docx)",
+        re.I,
+    )
+
+    @classmethod
+    def wants_file(cls, message: str, mode: str, attached: Optional[str]) -> bool:
+        """Should this turn draft and export a file (rather than answer in chat)?
+
+        With documents attached, "write a summary of this pdf" is a question about them; a new
+        file is made only when the wording asks for the result as a file ("generate my CV as pdf").
+        """
+        if mode == "document":
+            return True
+        if not cls.is_doc_query(message):
+            return False
+        return not attached or bool(cls.OUTPUT_FORMAT.search(message))
+
+    @staticmethod
+    def document_context(history: Optional[List[Dict[str, Any]]], attached: Optional[str], limit: int = 24_000) -> str:
+        """What a drafted file can draw on: the conversation so far, then the attached documents.
+
+        A CV asked for after the user gave their details must use those details, not invent them."""
+        parts: List[str] = []
+        lines = []
+        for turn in (history or [])[-16:]:
+            text = str(turn.get("content") or "").strip()
+            if text:
+                who = "User" if turn.get("role") == "user" else "Assistant"
+                lines.append(f"{who}: {text}")
+        if lines:
+            convo = "\n\n".join(lines)
+            parts.append("CONVERSATION SO FAR:\n" + convo[-(limit // 2):])
+        if attached:
+            parts.append("ATTACHED DOCUMENTS:\n" + attached[: limit // 2])
+        return "\n\n".join(parts)
 
     @staticmethod
     def is_creator_query(message: str) -> bool:
@@ -86,19 +182,57 @@ class ChatService:
         """Determines if the query is an OCR, document transcription, or visual reading request."""
         has_image = bool((image_data and len(image_data) > 0) or (image_urls and len(image_urls) > 0))
         m = message.lower().strip()
-        ocr_patterns = [
-            r"\b(ocr|transcribe|transcription|extract text|read text|read this|scan|convert to text|recognize text)\b",
-            r"(ស្រង់អក្សរ|ស្រង់អត្ថបទ|អានអក្សរ|អានអត្ថបទ|អានរូប|អានរូបភាព|បកប្រែរូប|ស្កេន|មើលអក្សរ|អក្សរក្នុងរូប|អានស្លឹករឹត)",
-        ]
-        if any(re.search(p, m) for p in ocr_patterns):
+        if any(re.search(p, m) for p in READ_TEXT_PATTERNS):
             return True
-        if has_image:
-            explicit_web_search = any(
-                w in m for w in ["search web", "google", "ស្វែងរកលើបណ្ដាញ", "ព័ត៌មានទាន់ហេតុការណ៍", "breaking news", "latest news"]
-            )
-            if not explicit_web_search:
-                return True
-        return False
+        if not has_image:
+            return False
+        explicit_web_search = any(
+            w in m for w in ["search web", "google", "ស្វែងរកលើបណ្ដាញ", "ព័ត៌មានទាន់ហេតុការណ៍", "breaking news", "latest news"]
+        )
+        if explicit_web_search:
+            return False
+        # With an image, reading its text is the default (this is a digitization assistant)...
+        text_words = (
+            r"\b(say|says|said|written|writing|text|letters?|document|handwriting|handwritten|words?|read|"
+            r"copy|extract|digiti[sz]e|type (it|this) out|form|receipt|invoice|page|note)\b"
+        )
+        if re.search(text_words, m) or any(w in m for w in ("អក្សរ", "អត្ថបទ", "សរសេរ", "ឯកសារ", "អាន", "ស្រង់", "ចម្លង", "សំណេរ")):
+            return True
+        if len(re.findall(r"\w+", m)) <= 3:
+            return True  # "", "?", "this", "ជួយផង"
+        # ...unless the question is about the picture itself ("What temple is this?").
+        visual_question = (
+            r"\b(what('s| is) (this|that|in)|who is|where is|where was|which (temple|place|building|animal|plant|food)|"
+            r"identify|describe|how many|what colou?r|is this an?|what (temple|place|animal|plant|food|building|kind))\b"
+        )
+        if re.search(visual_question, m) or any(w in m for w in ("នេះជាអ្វី", "តើនេះជា", "ប្រាសាទអ្វី", "កន្លែងណា", "ពិពណ៌នា", "រៀបរាប់អំពីរូប")):
+            return False
+        return True
+
+    @staticmethod
+    def prepare_ocr_images(image_data: Optional[List[str]]) -> Optional[List[str]]:
+        """Give chat images the same clean-up as Files uploads before OCR: EXIF rotation, upscaling
+        of small photos, contrast and sharpening. An image that can't be processed is sent as is."""
+        if not image_data:
+            return image_data
+        import base64
+        from services import workspace_files
+
+        prepared = []
+        for item in image_data:
+            try:
+                b64 = item.partition(",")[2] if item.startswith("data:") else item
+                raw = base64.b64decode(b64)
+                mime = workspace_files.sniff_mime(raw)
+                if mime not in ("image/png", "image/jpeg", "image/webp") or len(raw) > workspace_files.MAX_INLINE_BYTES:
+                    prepared.append(item)
+                    continue
+                part = workspace_files._image_part(raw, mime)
+                prepared.append(f"data:{part.mime_type};base64,{base64.b64encode(part.data).decode('ascii')}")
+            except Exception as e:
+                logger.debug("OCR image preparation skipped: %s", e)
+                prepared.append(item)
+        return prepared
 
     @staticmethod
     def build_grounding_context(query: str) -> str:
@@ -147,28 +281,50 @@ class ChatService:
             "\n\n--- LIVE SEARCH & VERIFIED KNOWLEDGE GROUNDING ---\n"
             + "\n\n".join(parts)
             + "\n\nGROUNDING RULES:\n"
-            "- Answer using the verified directory data, official websites, and social media URLs above.\n"
+            "- These results were found by searching for the user's latest message. Use them only where they "
+            "help answer it in the context of this conversation; ignore results that are off-topic.\n"
+            "- When you use them, prefer the verified directory data, official websites and social media URLs above.\n"
             "- Format official websites and social links as clean markdown links e.g. [Domain](https://...).\n"
             "- Never guess or hallucinate details if factual information is provided above.\n"
             "--- END GROUNDING ---\n"
         )
 
     @staticmethod
-    async def build_news_context(query: str) -> str:
-        if not is_news_query(query):
+    def refers_to_previous_answer(message: str) -> bool:
+        """The message is about the conversation's previous answer, e.g. "explain your previous
+        answer in more detail": it's answered from the conversation, not from a web search."""
+        m = message.casefold()
+        return any(re.search(p, m) for p in PREVIOUS_ANSWER_PATTERNS)
+
+    @staticmethod
+    def wants_web_search(message: str, mode: str = "chat") -> bool:
+        """The user explicitly asked to look something up online."""
+        m = message.casefold()
+        return mode == "search" or bool(
+            re.search(
+                r"\b(search (the )?(web|internet|online)|google it|look (it |this )?up online|on the web|online sources?"
+                r"|sur (le )?web|sur internet)\b",
+                m,
+            )
+        ) or any(term in m for term in (
+            "ស្វែងរកលើបណ្ដាញ", "ស្វែងរកលើអ៊ីនធឺណិត", "ស្វែងរកតាមអ៊ីនធឺណិត", "在网上搜索", "网上搜索", "上网搜索",
+        ))
+
+    @staticmethod
+    async def build_news_context(query: str, has_documents: bool = False) -> str:
+        if not is_news_query(query, has_documents=has_documents):
             return ""
-        current_query = bool(re.search(r"\b(new|latest|recent|today|release|released|launch|launched|out yet)\b", query.casefold()))
+        current_query = bool(re.search(r"\b(latest|recent|today|release|released|launch|launched|out yet|come out)\b", query.casefold()))
         live_stories = []
         if current_query:
             try:
                 search_query = re.sub(r"\b(please|tell me|about|the|new|of|what|is|when|will|be)\b", " ", query, flags=re.I)
-                search_query = re.sub(r"\bGTA\s*6\b", "GTA VI", search_query, flags=re.I)
                 search_query = " ".join(search_query.split())[:120]
                 async with httpx.AsyncClient(timeout=12, follow_redirects=True) as client:
                     region = "Cambodia" if any(term in query.casefold() for term in ("cambodia", "cambodian", "khmer", "កម្ពុជា", "ខ្មែរ")) else "World"
                     live_stories = await fetch_feed(client, region, "current", f"{search_query} when:14d")
+                # Headlines that report the current status (it's out / it's dated) first, newest first.
                 live_stories.sort(key=lambda item: (
-                    item["source"].casefold() in ("rockstar games", "take-two interactive software, inc."),
                     any(term in item["title"].casefold() for term in ("now available", "out now", "release date", "released")),
                     item["published_at"],
                 ), reverse=True)
@@ -181,7 +337,11 @@ class ChatService:
             logger.warning("Stored news lookup failed: %s", error)
             return ""
         if not stories and not live_stories:
-            return "\nCURRENT NEWS: No matching recent source was available. Say that current status cannot be verified; do not invent a release date or recent event.\n"
+            return (
+                "\nCURRENT NEWS: No recent news source matched this question. If the user is asking about "
+                "recent events, say you couldn't find a current source and don't guess dates or events; "
+                "otherwise ignore this note.\n"
+            )
         lines = [
             f"\n=== CURRENT NEWS EVIDENCE (checked {datetime.now(timezone.utc).isoformat()}) ===",
             "Use the most recent relevant source first, especially an official publisher. Cite URLs and dates.",
@@ -200,6 +360,24 @@ class ChatService:
             )
         lines.append("=== END CURRENT NEWS EVIDENCE ===")
         return "\n".join(lines)
+
+    async def _add_live_context(self, message: str, context: str, mode: str) -> str:
+        """Add web/knowledge grounding and news evidence to the model's context.
+
+        With documents attached the answer should come from them, so the web and news are only
+        added when the user explicitly asks for them. The grounding lookups make blocking network
+        calls, so they run in a worker thread instead of stalling the server for every user.
+        """
+        has_documents = bool(context.strip())
+        about_previous_answer = self.refers_to_previous_answer(message)
+        if (not has_documents and not about_previous_answer) or self.wants_web_search(message, mode):
+            grounding = await asyncio.to_thread(self.build_grounding_context, message)
+            if grounding:
+                context = (context + "\n" + grounding).strip()
+        news_context = await self.build_news_context(message, has_documents=has_documents)
+        if news_context:
+            context = (context + "\n" + news_context).strip()
+        return context
 
     def retrieve_rag_context(self, document_ids: List[str], query: str) -> Dict[str, Any]:
         """Retrieves and packages RAG knowledge context."""
@@ -224,19 +402,30 @@ class ChatService:
         document_ids: Optional[List[str]] = None,
         use_tools: bool = False,
         response_language: Optional[str] = "km",
+        rag_context: Optional[str] = None,
+        attachment_note: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """Processes a single conversational turn."""
-        if self.is_doc_query(message) or mode == "document":
+        """Processes a single conversational turn.
+
+        `rag_context` is text the user attached (their documents). With it, "write/make … this
+        document" is a question about that document, answered from it — not a request to draft
+        a new file from the wording alone, which would ignore what they attached.
+        """
+        attached = rag_context or ""
+        if self.wants_file(message, mode, attached):
             from services.document_creation import create_from_prompt, document_block
 
             fmt = "docx" if re.search(r"\b(word|docx)\b", message, re.I) else "md" if re.search(r"\bmarkdown\b", message, re.I) else "pdf"
-            meta = await create_from_prompt(message, format=fmt, provider=provider, model=model, response_language=response_language)
+            meta = await create_from_prompt(
+                message, format=fmt, provider=provider, model=model, response_language=response_language,
+                context=self.document_context(history, attached),
+            )
             return {"answer": f"Your {meta['format'].upper()} document is ready and saved in My files.\n\n{document_block(meta)}", "model": model or provider, "tokens_used": 0, "tool_calls": [], "citations": []}
 
         # 1. Image Generation Intent
         if self.is_image_query(message, image_data) or mode == "image":
             ref_image = image_data[0] if (image_data and len(image_data) > 0) else None
-            res = await image_service.generate_image(prompt=message, reference_image_data=ref_image)
+            res = await image_service.generate_image(prompt=message, reference_image_data=ref_image, language=response_language or "km")
             return {
                 "answer": res.get("markdown", ""),
                 "model": "flux-sastra-v1",
@@ -247,23 +436,20 @@ class ChatService:
 
         # 2. RAG Context Retrieval & Live Knowledge Grounding
         rag_data = self.retrieve_rag_context(document_ids or [], message)
-        rag_context = rag_data.get("context") or ""
+        rag_context = "\n\n".join(p for p in (attached, rag_data.get("context") or "") if p)
         is_ocr = self.is_ocr_query(message, image_data=image_data, image_urls=image_urls) or mode == "ocr"
+        if is_ocr and image_data:
+            image_data = await asyncio.to_thread(self.prepare_ocr_images, image_data)
         if not is_ocr:
-            grounding = self.build_grounding_context(message)
-            if grounding:
-                rag_context = (rag_context + "\n" + grounding).strip()
-            news_context = await self.build_news_context(message)
-            if news_context:
-                rag_context = (rag_context + "\n" + news_context).strip()
+            rag_context = await self._add_live_context(message, rag_context, mode)
 
-        # 3. Tool Calling & Document Intent
-        is_doc = self.is_doc_query(message)
+        # 3. Tool Calling & Document Intent (not when the user is asking about attached documents)
+        is_doc = self.is_doc_query(message) and not attached
         effective_tools = use_tools or mode == "search" or is_doc or self.is_creator_query(message)
 
         prov = self.providers.get(provider, model=model)
         res = await prov.ask(
-            message=message,
+            message=self._for_model(message, attachment_note),
             history=history,
             mode=mode,
             image_data=image_data,
@@ -299,10 +485,21 @@ class ChatService:
         rag_context: Optional[str] = None,
         use_tools: bool = False,
         response_language: Optional[str] = "km",
+        attachment_note: Optional[str] = None,
     ) -> AsyncGenerator[str, None]:
-        """Streams turn chunks incrementally with live grounding."""
-        if self.is_doc_query(message) or mode == "document":
-            result = await self.execute_turn(message=message, mode=mode, provider=provider, model=model, response_language=response_language)
+        """Streams turn chunks incrementally with live grounding.
+
+        `attachment_note` (e.g. "[Attached to this message: «report.pdf»]") goes on the model's
+        copy of the message only. Intent checks below read the user's own words: a file name
+        such as "photo of angkor.jpg" must not turn "make it shorter" into an image request.
+        """
+        # With documents attached, "write/make … this document" is about them, unless the result
+        # is asked for as a file (see wants_file). A file draws on the conversation and attachments.
+        if self.wants_file(message, mode, rag_context):
+            result = await self.execute_turn(
+                message=message, history=history, mode=mode, provider=provider, model=model,
+                response_language=response_language, rag_context=rag_context,
+            )
             yield result["answer"]
             return
 
@@ -312,7 +509,7 @@ class ChatService:
             action_name = "កែប្រែរូបភាព (Editing Reference Image)" if ref_image else "បង្កើតរូបភាព (Generating Khmer Cultural Image)"
             yield f"🎨 *កំពុងដំណើរការ{action_name} តាមការបញ្ជា...*\n\n"
 
-            res = await image_service.generate_image(prompt=message, reference_image_data=ref_image)
+            res = await image_service.generate_image(prompt=message, reference_image_data=ref_image, language=response_language or "km")
             yield res.get("markdown", "")
             return
 
@@ -323,16 +520,13 @@ class ChatService:
             effective_rag = rag_data.get("context") or ""
 
         is_ocr = self.is_ocr_query(message, image_data=image_data, image_urls=image_urls) or mode == "ocr"
+        if is_ocr and image_data:
+            image_data = await asyncio.to_thread(self.prepare_ocr_images, image_data)
         if not is_ocr:
-            grounding = self.build_grounding_context(message)
-            if grounding:
-                effective_rag = (effective_rag + "\n" + grounding).strip()
-            news_context = await self.build_news_context(message)
-            if news_context:
-                effective_rag = (effective_rag + "\n" + news_context).strip()
+            effective_rag = await self._add_live_context(message, effective_rag, mode)
 
         # 3. Document or Search Intent
-        if self.is_doc_query(message) or mode == "search":
+        if mode == "search":  # (a file request returned above)
             turn_res = await self.execute_turn(
                 message=message,
                 history=history,
@@ -344,6 +538,8 @@ class ChatService:
                 document_ids=document_ids,
                 use_tools=True,
                 response_language=response_language,
+                rag_context=rag_context,  # Search mode still answers from attached documents
+                attachment_note=attachment_note,
             )
             yield turn_res.get("answer", "")
             return
@@ -352,7 +548,7 @@ class ChatService:
         prov = self.providers.get(provider, model=model)
         accumulated: List[str] = []
         async for chunk in prov.ask_stream(
-            message=message,
+            message=self._for_model(message, attachment_note),
             history=history,
             mode=mode,
             image_data=image_data,
@@ -373,6 +569,10 @@ class ChatService:
                 extra = await self._fetch_topic_image(message, response_language)
                 if extra:
                     yield extra
+
+    @staticmethod
+    def _for_model(message: str, attachment_note: Optional[str]) -> str:
+        return f"{message}\n\n{attachment_note}" if attachment_note else message
 
     def _wants_image(self, query: str) -> bool:
         """True when the question is educational/explanatory and would benefit
@@ -433,7 +633,7 @@ class ChatService:
         elif fmt == "csv":
             meta = doc_generator.generate_csv(title=title, content=answer_text)
         else:
-            meta = doc_generator.generate_pdf(title=title, content=answer_text, subtitle="Generated by Sastra AI Sovereign Assistant")
+            meta = doc_generator.generate_pdf(title=title, content=answer_text, subtitle="Generated by Sastra AI")
 
         doc_block = (
             f"\n\n[DOCUMENT_GENERATED]\n"

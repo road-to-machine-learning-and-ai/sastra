@@ -6,7 +6,7 @@ import { makeStore } from "../../store";
 import { setAuthCredentials, type UserProfile } from "../../features/auth/authSlice";
 import { setResponseLanguage } from "../../features/chat/chatSlice";
 import KhmerSanctuaryBackdrop from "../KhmerSanctuaryBackdrop";
-import SettingsModal from "../SettingsModal";
+import SettingsPage from "../SettingsPage";
 import Topbar from "../Topbar";
 import ChatInput from "../ChatInput";
 
@@ -29,7 +29,7 @@ describe("reply language", () => {
     expect(store.getState().chat.replyLanguage).toBe("auto");
     render(
       <Provider store={store}>
-        <SettingsModal open onClose={noop} />
+        <SettingsPage />
       </Provider>,
     );
     // Opens on General, which says what it's for.
@@ -44,15 +44,18 @@ describe("reply language", () => {
   });
 });
 
-describe("SettingsModal", () => {
-  it("describes each tab in the header", () => {
+describe("SettingsPage", () => {
+  it("describes each tab in the header and gives it its own address", () => {
     render(
       <Provider store={setup()}>
-        <SettingsModal open onClose={noop} />
+        <SettingsPage />
       </Provider>,
     );
     fireEvent.click(screen.getByRole("tab", { name: /Privacy/ }));
     expect(screen.getByText("What's stored and how to delete it")).toBeTruthy();
+    // Settings is a page: each tab has its own address, so Back and links work.
+    expect(window.location.hash).toBe("#/settings/privacy");
+    expect(screen.getByRole("tab", { name: /Privacy/ }).getAttribute("aria-selected")).toBe("true");
     expect(screen.getByText(/administrators of this Sastra AI installation can see them/)).toBeTruthy();
   });
 
@@ -60,7 +63,7 @@ describe("SettingsModal", () => {
     const store = setup();
     render(
       <Provider store={store}>
-        <SettingsModal open onClose={noop} initialTab="account" />
+        <SettingsPage tab="account" />
       </Provider>,
     );
     expect(screen.queryByText(/Save Profile/i)).toBeNull();
@@ -74,7 +77,7 @@ describe("SettingsModal", () => {
     store.dispatch({ type: "conversations/saveConversation", payload: { messages: [{ role: "user", content: "hi", timestamp: "" }], sessionId: "s1" } });
     render(
       <Provider store={store}>
-        <SettingsModal open onClose={noop} initialTab="privacy" />
+        <SettingsPage tab="privacy" />
       </Provider>,
     );
     fireEvent.click(screen.getByRole("button", { name: /Delete all conversations/ }));
@@ -103,7 +106,7 @@ describe("Appearance background and wallpaper", () => {
     render(
       <Provider store={store}>
         <Topbar onToggleMobileSidebar={noop} onToggleCollapse={noop} sidebarCollapsed={false} onOpenDocs={noop} onOpenPins={noop} />
-        <SettingsModal open onClose={noop} initialTab="appearance" />
+        <SettingsPage tab="appearance" />
       </Provider>,
     );
 
@@ -129,7 +132,7 @@ describe("Appearance background and wallpaper", () => {
     const { container } = render(
       <Provider store={store}>
         <KhmerSanctuaryBackdrop />
-        <SettingsModal open onClose={noop} initialTab="appearance" />
+        <SettingsPage tab="appearance" />
       </Provider>,
     );
 

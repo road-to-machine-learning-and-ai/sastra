@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { API_BASE, authHeaders } from "../../config/api";
-import type { SaveResult, WorkspaceContent, WorkspaceFile, WorkspaceFolder } from "./types";
+import type { ElementsManifest, SaveResult, WorkspaceAsset, WorkspaceContent, WorkspaceFile, WorkspaceFolder } from "./types";
 
 /** Client for /api/workspace (see ./types.ts for the contract). */
 export const workspaceApi = createApi({
@@ -12,7 +12,7 @@ export const workspaceApi = createApi({
       return headers;
     },
   }),
-  tagTypes: ["Folders", "Files", "File"],
+  tagTypes: ["Folders", "Files", "File", "Assets"],
   endpoints: (b) => ({
     listFolders: b.query<WorkspaceFolder[], void>({
       query: () => "/folders",
@@ -46,13 +46,18 @@ export const workspaceApi = createApi({
       },
       invalidatesTags: (_r, _e, { folderId }) => [{ type: "Files", id: folderId }, { type: "Files" }, "Folders"],
     }),
+    createDocument: b.mutation<WorkspaceFile, { folderId: string; name: string; content: WorkspaceContent }>({
+      query: ({ folderId, ...body }) => ({ url: `/folders/${folderId}/documents`, method: "POST", body }),
+      invalidatesTags: (_r, _e, { folderId }) => [{ type: "Files", id: folderId }, { type: "Files" }, "Folders"],
+    }),
     getFile: b.query<{ file: WorkspaceFile; content: WorkspaceContent | null }, string>({
       query: (id) => `/files/${id}`,
       providesTags: (_r, _e, id) => [{ type: "File", id }],
     }),
-    updateFile: b.mutation<WorkspaceFile, { id: string; name?: string; folder_id?: string }>({
+    updateFile: b.mutation<WorkspaceFile, { id: string; name?: string; folder_id?: string; training_consent?: boolean }>({
       query: ({ id, ...body }) => ({ url: `/files/${id}`, method: "PATCH", body }),
-      invalidatesTags: (r) => (r ? [{ type: "Files", id: r.folder_id }, { type: "File", id: r.id }, "Folders"] : []),
+      // A move changes two folders and the all-files list, so refresh every file list.
+      invalidatesTags: (r) => (r ? [{ type: "Files" }, { type: "File", id: r.id }, "Folders"] : []),
     }),
     deleteFile: b.mutation<{ status: string }, { id: string; folderId: string }>({
       query: ({ id }) => ({ url: `/files/${id}`, method: "DELETE" }),
@@ -74,6 +79,27 @@ export const workspaceApi = createApi({
     translate: b.mutation<{ text: string }, { text: string; target: "km" | "en" | "fr" | "zh" }>({
       query: (body) => ({ url: "/ai/translate", method: "POST", body }),
     }),
+    /* Pictures for documents */
+    getElements: b.query<ElementsManifest, void>({
+      query: () => "/elements",
+      keepUnusedDataFor: 3600,
+    }),
+    listAssets: b.query<WorkspaceAsset[], void>({
+      query: () => "/assets",
+      providesTags: ["Assets"],
+    }),
+    uploadAsset: b.mutation<WorkspaceAsset, File>({
+      query: (file) => {
+        const body = new FormData();
+        body.append("file", file);
+        return { url: "/assets", method: "POST", body };
+      },
+      invalidatesTags: ["Assets"],
+    }),
+    deleteAsset: b.mutation<{ status: string }, string>({
+      query: (id) => ({ url: `/assets/${id}`, method: "DELETE" }),
+      invalidatesTags: ["Assets"],
+    }),
   }),
 });
 
@@ -85,6 +111,7 @@ export const {
   useListFilesQuery,
   useListAllFilesQuery,
   useUploadFileMutation,
+  useCreateDocumentMutation,
   useGetFileQuery,
   useUpdateFileMutation,
   useDeleteFileMutation,
@@ -93,6 +120,10 @@ export const {
   useExportFileMutation,
   useRewriteMutation,
   useTranslateMutation,
+  useGetElementsQuery,
+  useListAssetsQuery,
+  useUploadAssetMutation,
+  useDeleteAssetMutation,
 } = workspaceApi;
 
 /** The error message to show for a failed workspace request. */

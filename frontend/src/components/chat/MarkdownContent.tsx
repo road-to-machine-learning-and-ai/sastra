@@ -1,6 +1,7 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks";
+import remarkSafeHtml from "./remarkSafeHtml";
 import { ExternalLink } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { CodeBlock } from "./CodeBlock";
@@ -24,7 +25,9 @@ export function MarkdownContent({ content }: { content: string }) {
   return (
     <ReactMarkdown
       urlTransform={chatUrlTransform}
-      remarkPlugins={math ? [remarkGfm, math.remarkMath, remarkBreaks] : [remarkGfm, remarkBreaks]}
+      // remarkSafeHtml: <br>, lists and bold/italic tags the AI writes (e.g. in table cells) become
+      // formatting instead of showing as text; no HTML ever reaches the page.
+      remarkPlugins={math ? [remarkGfm, remarkSafeHtml, math.remarkMath, remarkBreaks] : [remarkGfm, remarkSafeHtml, remarkBreaks]}
       rehypePlugins={math ? [[math.rehypeKatex, { throwOnError: false, strict: false }]] : []}
       components={{
         p({ children }) {

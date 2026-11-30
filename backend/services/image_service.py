@@ -22,6 +22,7 @@ from google import genai
 from google.genai import types
 from config import settings
 from prompts.cultural_rules import enrich_cultural_prompt
+from services.gemini_config import build_generate_config
 
 logger = logging.getLogger("cambo.services.image")
 
@@ -43,6 +44,50 @@ REFUSAL_MESSAGE = (
     "សូមអភ័យទោស មិនអាចបង្កើតរូបភាពអាសអាភាស ឬរូបភាពអាក្រាតបានទេ។ "
     "(Sorry, Sastra AI can't create nude or sexual images.)"
 )
+
+
+# The free tier: one picture every FREE_INTERVAL seconds per server. Until _free_at, a request
+# without a key would only be refused, so none is sent.
+FREE_INTERVAL = 45
+_free_at = 0.0
+
+LIMIT_MESSAGES = {
+    "km": "⏳ សេវាបង្កើតរូបភាពឥតគិតថ្លៃ អនុញ្ញាតតែរូបភាពមួយ ក្នុងរយៈពេល ៤៥ វិនាទី។ សូមព្យាយាមម្ដងទៀតក្នុងរយៈពេលប្រហែល {n} វិនាទីទៀត។",
+    "en": "⏳ The free image service makes one picture every 45 seconds. Please try again in about {n} seconds.",
+    "fr": "⏳ Le service d'images gratuit ne crée qu'une image toutes les 45 secondes. Réessayez dans environ {n} secondes.",
+    "zh": "⏳ 免费图片服务每 45 秒只能生成一张图片。请约 {n} 秒后再试。",
+}
+UNAVAILABLE_MESSAGES = {
+    "km": "❌ មិនអាចបង្កើតរូបភាពបានទេនៅពេលនេះ ព្រោះសេវាបង្កើតរូបភាពមិនឆ្លើយតប។ សូមព្យាយាមម្ដងទៀតបន្តិចទៀត។",
+    "en": "❌ The picture couldn't be made right now because the image service isn't responding. Please try again in a little while.",
+    "fr": "❌ L'image n'a pas pu être créée : le service d'images ne répond pas. Réessayez dans un moment.",
+    "zh": "❌ 图片服务暂时没有响应，无法生成图片。请稍后再试。",
+}
+_KHMER_DIGITS = str.maketrans("0123456789", "០១២៣៤៥៦៧៨៩")
+
+
+def limit_message(language: str, seconds: float) -> str:
+    n = str(max(1, int(round(seconds))))
+    lang = language if language in LIMIT_MESSAGES else "en"
+    return LIMIT_MESSAGES[lang].format(n=n.translate(_KHMER_DIGITS) if lang == "km" else n)
+
+
+def unavailable_message(language: str) -> str:
+    return UNAVAILABLE_MESSAGES.get(language, UNAVAILABLE_MESSAGES["en"])
+
+
+def _retry_after(error: Exception) -> Optional[float]:
+    """Seconds to wait when the service refused for its free limit (HTTP 402/429), else None."""
+    code = getattr(error, "code", None)
+    if code not in (402, 429):
+        return None
+    body = ""
+    try:
+        body = error.read().decode("utf-8", "replace")  # type: ignore[attr-defined]
+    except Exception:
+        pass
+    found = re.search(r"retry after (\d+)\s*s", body, re.IGNORECASE)
+    return float(found.group(1)) if found else float(FREE_INTERVAL)
 
 
 def is_blocked_image_prompt(prompt: str) -> bool:
@@ -80,6 +125,7 @@ class ImageService:
                         f"in 2 sentences in English, focused on helping apply this user edit: '{user_prompt}'."
                     ),
                 ],
+                config=build_generate_config(settings.gemini_model, thinking_level="low"),
             )
             return resp.text.strip() if resp.text else "uploaded image subject"
         except Exception as e:
@@ -106,6 +152,7 @@ class ImageService:
                 resp = client.models.generate_content(
                     model=settings.gemini_model,
                     contents=prompt_task,
+                    config=build_generate_config(settings.gemini_model, thinking_level="low"),
                 )
                 if resp.text and len(resp.text.strip()) > 30:
                     expanded = resp.text.strip()
@@ -123,10 +170,23 @@ class ImageService:
         style: str = "photorealistic",
         aspect_ratio: str = "1:1",
         reference_image_data: Optional[str] = None,
+        language: str = "km",
     ) -> Dict[str, Any]:
-        """Generates or edits an image and saves it to GENERATED_DIR with high photographic fidelity."""
+        """Generates or edits an image and saves it to GENERATED_DIR with high photographic fidelity.
+
+        Failures come back as a short message in `language` (never the service's raw error).
+        """
+        global _free_at
         image_desc = ""
         is_edit = bool(reference_image_data)
+
+        def failed(code: str, message: str, final_prompt: str = "") -> Dict[str, Any]:
+            return {"success": False, "url": None, "file_path": None, "prompt": prompt, "final_prompt": final_prompt,
+                    "is_edit": is_edit, "error": code, "markdown": message}
+
+        key = (settings.pollinations_api_key or "").strip()
+        if not key and time.time() < _free_at:
+            return failed("free_limit", limit_message(language, _free_at - time.time()))
 
         if is_blocked_image_prompt(prompt):
             logger.warning("Refused image prompt that requests sexual/nude content")
@@ -166,13 +226,22 @@ class ImageService:
         encoded_prompt = urllib.parse.quote(final_prompt)
         seed = int(time.time() * 1000) % 10000000
 
-        # State-of-the-art multi-engine fallback list (Flux.1 / Realism prioritized)
-        engine_configs = [
-            {"model": "flux", "url": f"https://image.pollinations.ai/prompt/{encoded_prompt}?width={width}&height={height}&model=flux&nologo=true&safe=true&seed={seed}"},
-            {"model": "flux-realism", "url": f"https://image.pollinations.ai/prompt/{encoded_prompt}?width={width}&height={height}&model=flux-realism&nologo=true&safe=true&seed={seed}"},
-            {"model": "flux-pro", "url": f"https://image.pollinations.ai/prompt/{encoded_prompt}?width={width}&height={height}&model=flux-pro&nologo=true&safe=true&seed={seed}"},
-            {"model": "turbo", "url": f"https://image.pollinations.ai/prompt/{encoded_prompt}?width={width}&height={height}&model=turbo&nologo=true&enhance=true&safe=true&seed={seed}"},
-        ]
+        # With a key: Pollinations' current API (no free-tier wait), Flux, then the fast Flux Schnell.
+        # Without one: the free endpoint, one picture every 45 seconds per server, so one engine only.
+        query = f"width={width}&height={height}&nologo=true&safe=true&seed={seed}"
+        if key:
+            engine_configs = [
+                {"model": model, "url": f"https://gen.pollinations.ai/image/{encoded_prompt}?{query}&model={urllib.parse.quote(model, safe='')}"}
+                for model in ("flux", "black-forest-labs/flux.1-schnell")
+            ]
+        else:
+            engine_configs = [{"model": "flux", "url": f"https://image.pollinations.ai/prompt/{encoded_prompt}?{query}&model=flux"}]
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36 SastraAI/2.0",
+            "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
+        }
+        if key:
+            headers["Authorization"] = f"Bearer {key}"
 
         last_error = None
         data = None
@@ -180,17 +249,12 @@ class ImageService:
 
         for config in engine_configs:
             engine_name = config["model"]
-            url = config["url"]
             try:
-                req = urllib.request.Request(
-                    url,
-                    headers={
-                        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36 SastraAI/2.0",
-                        "Accept": "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
-                    }
-                )
+                req = urllib.request.Request(config["url"], headers=headers)
                 # Run the blocking download in a thread so other requests aren't stalled.
                 raw = await asyncio.to_thread(_download, req, 35.0)
+                if not key:
+                    _free_at = time.time() + FREE_INTERVAL
                 if len(raw) > 5:
                     data = raw
                     used_model = f"Flux.1 {engine_name.capitalize()} Realism Engine"
@@ -198,21 +262,18 @@ class ImageService:
                     break
             except Exception as e:
                 last_error = e
+                wait = _retry_after(e)
+                if wait is not None:
+                    # The service's limit applies to every engine: trying the others only fails too.
+                    _free_at = time.time() + wait
+                    logger.warning("Image service limit reached (engine %s); retry in %.0fs", engine_name, wait)
+                    return failed("free_limit", limit_message(language, wait), final_prompt)
                 logger.warning("Engine %s encounter: %s, attempting next tier...", engine_name, e)
                 continue
 
         if not data:
             logger.error("All image generation engines failed: %s", last_error)
-            return {
-                "success": False,
-                "url": None,
-                "file_path": None,
-                "prompt": prompt,
-                "final_prompt": final_prompt,
-                "is_edit": is_edit,
-                "error": str(last_error),
-                "markdown": f"❌ មិនអាចបង្កើតរូបភាពបានទេនៅពេលនេះ (Error generating realistic image: {str(last_error)})",
-            }
+            return failed("unavailable", unavailable_message(language), final_prompt)
 
         out_path.write_bytes(data)
         public_url = f"/generated/{img_id}"

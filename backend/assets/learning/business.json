@@ -1,0 +1,958 @@
+{
+ "id": "business",
+ "en": "Business Administration",
+ "km": "គ្រប់គ្រងពាណិជ្ជកម្ម",
+ "children": [
+  {
+   "id": "foundations",
+   "en": "Business foundations",
+   "km": "មូលដ្ឋានគ្រឹះអាជីវកម្ម",
+   "children": [
+    {
+     "id": "what-is-business",
+     "en": "What a business is",
+     "km": "អ្វីទៅជាអាជីវកម្ម",
+     "children": [
+      {
+       "id": "business-basics",
+       "en": "Businesses, profit and value",
+       "km": "អាជីវកម្ម ប្រាក់ចំណេញ និងតម្លៃ"
+      },
+      {
+       "id": "business-types",
+       "en": "Types of business: sole proprietor, partnership and company",
+       "km": "ប្រភេទអាជីវកម្ម៖ សហគ្រាសឯកបុគ្គល ក្រុមហ៊ុនសហកម្មសិទ្ធិ និងក្រុមហ៊ុន"
+      },
+      {
+       "id": "business-functions",
+       "en": "Business functions: how a company is organised",
+       "km": "មុខងារអាជីវកម្ម៖ របៀបរៀបចំក្រុមហ៊ុន"
+      },
+      {
+       "id": "stakeholders",
+       "en": "Stakeholders",
+       "km": "ភាគីពាក់ព័ន្ធ"
+      }
+     ]
+    },
+    {
+     "id": "economics-for-business",
+     "en": "Economics for business",
+     "km": "សេដ្ឋកិច្ចសម្រាប់អាជីវកម្ម",
+     "children": [
+      {
+       "id": "supply-demand",
+       "en": "Supply and demand",
+       "km": "ការផ្គត់ផ្គង់ និងតម្រូវការ"
+      },
+      {
+       "id": "market-structures",
+       "en": "Competition and market structures",
+       "km": "ការប្រកួតប្រជែង និងរចនាសម្ព័ន្ធទីផ្សារ"
+      },
+      {
+       "id": "macroeconomics",
+       "en": "Inflation, interest rates and exchange rates",
+       "km": "អតិផរណា អត្រាការប្រាក់ និងអត្រាប្ដូរប្រាក់"
+      },
+      {
+       "id": "cambodian-economy",
+       "en": "The Cambodian economy",
+       "km": "សេដ្ឋកិច្ចកម្ពុជា"
+      }
+     ]
+    },
+    {
+     "id": "business-environment",
+     "en": "The business environment",
+     "km": "បរិស្ថានអាជីវកម្ម",
+     "children": [
+      {
+       "id": "pestel",
+       "en": "PESTEL analysis",
+       "km": "ការវិភាគ PESTEL"
+      },
+      {
+       "id": "globalisation-trade",
+       "en": "Globalisation and trade: ASEAN and the WTO",
+       "km": "សកលភាវូបនីយកម្ម និងពាណិជ្ជកម្ម៖ ASEAN និង WTO"
+      },
+      {
+       "id": "business-ethics",
+       "en": "Business ethics and corporate social responsibility",
+       "km": "ក្រមសីលធម៌អាជីវកម្ម និងការទទួលខុសត្រូវសង្គមរបស់សាជីវកម្ម"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "management",
+   "en": "Management and leadership",
+   "km": "ការគ្រប់គ្រង និងភាពជាអ្នកដឹកនាំ",
+   "children": [
+    {
+     "id": "management-principles",
+     "en": "Principles of management",
+     "km": "គោលការណ៍គ្រប់គ្រង",
+     "children": [
+      {
+       "id": "management-functions",
+       "en": "Planning, organising, leading and controlling",
+       "km": "ការធ្វើផែនការ ការរៀបចំ ការដឹកនាំ និងការត្រួតពិនិត្យ"
+      },
+      {
+       "id": "management-theories",
+       "en": "Management theories from Taylor to today",
+       "km": "ទ្រឹស្តីគ្រប់គ្រង ពី Taylor ដល់បច្ចុប្បន្ន"
+      },
+      {
+       "id": "organisational-structure",
+       "en": "Organisational structure",
+       "km": "រចនាសម្ព័ន្ធស្ថាប័ន"
+      },
+      {
+       "id": "decision-making",
+       "en": "Decision making",
+       "km": "ការសម្រេចចិត្ត"
+      }
+     ]
+    },
+    {
+     "id": "leadership-teams",
+     "en": "Leadership and teams",
+     "km": "ភាពជាអ្នកដឹកនាំ និងក្រុមការងារ",
+     "children": [
+      {
+       "id": "leadership-styles",
+       "en": "Leadership styles",
+       "km": "រចនាប័ទ្មដឹកនាំ"
+      },
+      {
+       "id": "motivation",
+       "en": "Motivation theories",
+       "km": "ទ្រឹស្តីលើកទឹកចិត្ត"
+      },
+      {
+       "id": "teamwork",
+       "en": "Building effective teams",
+       "km": "ការកសាងក្រុមការងារមានប្រសិទ្ធភាព"
+      },
+      {
+       "id": "business-communication",
+       "en": "Business communication",
+       "km": "ការទំនាក់ទំនងក្នុងអាជីវកម្ម"
+      },
+      {
+       "id": "conflict-negotiation",
+       "en": "Conflict and negotiation",
+       "km": "ជម្លោះ និងការចរចា"
+      }
+     ]
+    },
+    {
+     "id": "organisations-change",
+     "en": "Organisations and change",
+     "km": "ស្ថាប័ន និងការផ្លាស់ប្តូរ",
+     "children": [
+      {
+       "id": "organisational-culture",
+       "en": "Organisational culture",
+       "km": "វប្បធម៌ស្ថាប័ន"
+      },
+      {
+       "id": "change-management",
+       "en": "Managing change",
+       "km": "ការគ្រប់គ្រងការផ្លាស់ប្តូរ"
+      },
+      {
+       "id": "time-productivity",
+       "en": "Time management and productivity",
+       "km": "ការគ្រប់គ្រងពេលវេលា និងផលិតភាព"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "accounting",
+   "en": "Accounting basics",
+   "km": "មូលដ្ឋានគណនេយ្យ",
+   "children": [
+    {
+     "id": "financial-accounting",
+     "en": "Financial accounting",
+     "km": "គណនេយ្យហិរញ្ញវត្ថុ",
+     "children": [
+      {
+       "id": "accounting-equation",
+       "en": "The accounting equation",
+       "km": "សមីការគណនេយ្យ"
+      },
+      {
+       "id": "double-entry",
+       "en": "Double-entry bookkeeping: debits and credits",
+       "km": "ការកត់ត្រាទ្វេ៖ ឥណពន្ធ និងឥណទាន"
+      },
+      {
+       "id": "journals-ledgers",
+       "en": "Journals, ledgers and the trial balance",
+       "km": "ទិនានុប្បវត្តិ សៀវភៅធំ និងតារាងតុល្យភាពសាកល្បង"
+      },
+      {
+       "id": "income-statement",
+       "en": "The income statement",
+       "km": "របាយការណ៍លទ្ធផល"
+      },
+      {
+       "id": "balance-sheet",
+       "en": "The balance sheet",
+       "km": "តារាងតុល្យការ"
+      },
+      {
+       "id": "cash-flow-statement",
+       "en": "The cash flow statement",
+       "km": "របាយការណ៍លំហូរសាច់ប្រាក់"
+      },
+      {
+       "id": "accounting-standards",
+       "en": "Accounting standards: IFRS and CIFRS",
+       "km": "ស្តង់ដារគណនេយ្យ៖ IFRS និង CIFRS"
+      },
+      {
+       "id": "auditing",
+       "en": "Auditing and internal control",
+       "km": "សវនកម្ម និងការត្រួតពិនិត្យផ្ទៃក្នុង"
+      }
+     ]
+    },
+    {
+     "id": "management-accounting",
+     "en": "Management accounting",
+     "km": "គណនេយ្យគ្រប់គ្រង",
+     "children": [
+      {
+       "id": "costs",
+       "en": "Fixed, variable and total costs",
+       "km": "ថ្លៃដើមថេរ ថ្លៃដើមអថេរ និងថ្លៃដើមសរុប"
+      },
+      {
+       "id": "break-even",
+       "en": "Break-even analysis",
+       "km": "ការវិភាគចំណុចរួចខ្លួន"
+      },
+      {
+       "id": "budgeting",
+       "en": "Budgeting",
+       "km": "ការធ្វើថវិកា"
+      },
+      {
+       "id": "costing-pricing",
+       "en": "Costing and pricing products",
+       "km": "ការគណនាថ្លៃដើម និងការកំណត់តម្លៃផលិតផល"
+      }
+     ]
+    },
+    {
+     "id": "tax-cambodia",
+     "en": "Tax in Cambodia",
+     "km": "ពន្ធដារនៅកម្ពុជា",
+     "children": [
+      {
+       "id": "tax-system",
+       "en": "The Cambodian tax system",
+       "km": "ប្រព័ន្ធពន្ធដារកម្ពុជា"
+      },
+      {
+       "id": "vat",
+       "en": "Value added tax (VAT)",
+       "km": "អាករលើតម្លៃបន្ថែម (VAT)"
+      },
+      {
+       "id": "income-salary-tax",
+       "en": "Tax on income and salary tax",
+       "km": "ពន្ធលើប្រាក់ចំណូល និងពន្ធលើប្រាក់បៀវត្សរ៍"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "finance",
+   "en": "Business finance",
+   "km": "ហិរញ្ញវត្ថុអាជីវកម្ម",
+   "children": [
+    {
+     "id": "financial-analysis",
+     "en": "Financial analysis",
+     "km": "ការវិភាគហិរញ្ញវត្ថុ",
+     "children": [
+      {
+       "id": "financial-ratios",
+       "en": "Financial ratios",
+       "km": "អនុបាតហិរញ្ញវត្ថុ"
+      },
+      {
+       "id": "working-capital",
+       "en": "Working capital and cash management",
+       "km": "ដើមទុនបង្វិល និងការគ្រប់គ្រងសាច់ប្រាក់"
+      },
+      {
+       "id": "financial-forecasting",
+       "en": "Financial forecasting",
+       "km": "ការព្យាករហិរញ្ញវត្ថុ"
+      }
+     ]
+    },
+    {
+     "id": "corporate-finance",
+     "en": "Corporate finance",
+     "km": "ហិរញ្ញវត្ថុសាជីវកម្ម",
+     "children": [
+      {
+       "id": "time-value-of-money",
+       "en": "The time value of money",
+       "km": "តម្លៃពេលវេលានៃប្រាក់"
+      },
+      {
+       "id": "investment-appraisal",
+       "en": "Investment appraisal: NPV, IRR and payback",
+       "km": "ការវាយតម្លៃគម្រោងវិនិយោគ៖ NPV, IRR និងរយៈពេលសងដើម"
+      },
+      {
+       "id": "sources-of-finance",
+       "en": "Sources of finance: loans, investors and leasing",
+       "km": "ប្រភពហិរញ្ញប្បទាន៖ ប្រាក់កម្ចី វិនិយោគិន និងភតិសន្យា"
+      },
+      {
+       "id": "risk-return",
+       "en": "Risk and return",
+       "km": "ហានិភ័យ និងផលចំណេញ"
+      },
+      {
+       "id": "business-valuation",
+       "en": "Valuing a business",
+       "km": "ការវាយតម្លៃអាជីវកម្ម"
+      }
+     ]
+    },
+    {
+     "id": "banks-markets",
+     "en": "Banks and markets",
+     "km": "ធនាគារ និងទីផ្សារ",
+     "children": [
+      {
+       "id": "banking-cambodia",
+       "en": "Banking and microfinance in Cambodia",
+       "km": "ធនាគារ និងមីក្រូហិរញ្ញវត្ថុនៅកម្ពុជា"
+      },
+      {
+       "id": "stock-markets",
+       "en": "Stock markets and the CSX",
+       "km": "ទីផ្សារភាគហ៊ុន និងផ្សារមូលបត្រកម្ពុជា (CSX)"
+      },
+      {
+       "id": "digital-payments",
+       "en": "Digital payments: KHQR and Bakong",
+       "km": "ការទូទាត់ឌីជីថល៖ KHQR និងបាគង"
+      },
+      {
+       "id": "personal-finance",
+       "en": "Personal finance basics",
+       "km": "មូលដ្ឋានហិរញ្ញវត្ថុផ្ទាល់ខ្លួន"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "marketing",
+   "en": "Marketing",
+   "km": "ការធ្វើទីផ្សារ",
+   "children": [
+    {
+     "id": "marketing-principles",
+     "en": "Marketing principles",
+     "km": "គោលការណ៍ទីផ្សារ",
+     "children": [
+      {
+       "id": "marketing-concept",
+       "en": "What marketing is: needs, wants and value",
+       "km": "អ្វីទៅជាទីផ្សារ៖ សេចក្តីត្រូវការ បំណងប្រាថ្នា និងតម្លៃ"
+      },
+      {
+       "id": "marketing-mix",
+       "en": "The marketing mix: 4Ps and 7Ps",
+       "km": "ល្បាយទីផ្សារ៖ 4Ps និង 7Ps"
+      },
+      {
+       "id": "stp",
+       "en": "Segmentation, targeting and positioning",
+       "km": "ការបែងចែកផ្នែកទីផ្សារ ការកំណត់គោលដៅ និងការកំណត់ជំហរ"
+      },
+      {
+       "id": "consumer-behaviour",
+       "en": "Consumer behaviour",
+       "km": "ឥរិយាបថអ្នកប្រើប្រាស់"
+      },
+      {
+       "id": "market-research",
+       "en": "Market research",
+       "km": "ការស្រាវជ្រាវទីផ្សារ"
+      }
+     ]
+    },
+    {
+     "id": "products-brands-prices",
+     "en": "Products, brands and prices",
+     "km": "ផលិតផល ម៉ាកយីហោ និងតម្លៃ",
+     "children": [
+      {
+       "id": "branding",
+       "en": "Building a brand",
+       "km": "ការកសាងម៉ាកយីហោ"
+      },
+      {
+       "id": "product-life-cycle",
+       "en": "Product life cycle and new products",
+       "km": "វដ្តជីវិតផលិតផល និងផលិតផលថ្មី"
+      },
+      {
+       "id": "pricing-strategies",
+       "en": "Pricing strategies",
+       "km": "យុទ្ធសាស្ត្រកំណត់តម្លៃ"
+      }
+     ]
+    },
+    {
+     "id": "digital-marketing",
+     "en": "Digital marketing",
+     "km": "ទីផ្សារឌីជីថល",
+     "children": [
+      {
+       "id": "social-media-marketing",
+       "en": "Social media marketing: Facebook, TikTok and Telegram",
+       "km": "ទីផ្សារលើបណ្តាញសង្គម៖ Facebook, TikTok និង Telegram"
+      },
+      {
+       "id": "content-marketing",
+       "en": "Content marketing",
+       "km": "ទីផ្សារតាមរយៈមាតិកា"
+      },
+      {
+       "id": "search-online-ads",
+       "en": "Search and online ads",
+       "km": "ការស្វែងរក (SEO) និងការផ្សាយពាណិជ្ជកម្មអនឡាញ"
+      },
+      {
+       "id": "marketing-analytics",
+       "en": "Measuring marketing results",
+       "km": "ការវាស់វែងលទ្ធផលទីផ្សារ"
+      }
+     ]
+    },
+    {
+     "id": "sales-customers",
+     "en": "Sales and customers",
+     "km": "ការលក់ និងអតិថិជន",
+     "children": [
+      {
+       "id": "selling-skills",
+       "en": "Selling skills",
+       "km": "ជំនាញលក់"
+      },
+      {
+       "id": "customer-service",
+       "en": "Customer service and loyalty",
+       "km": "សេវាអតិថិជន និងភាពស្មោះត្រង់របស់អតិថិជន"
+      },
+      {
+       "id": "crm",
+       "en": "Customer relationship management (CRM)",
+       "km": "ការគ្រប់គ្រងទំនាក់ទំនងអតិថិជន (CRM)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hrm",
+   "en": "Human resource management",
+   "km": "ការគ្រប់គ្រងធនធានមនុស្ស",
+   "children": [
+    {
+     "id": "hiring-developing",
+     "en": "Hiring and developing people",
+     "km": "ការជ្រើសរើស និងការអភិវឌ្ឍបុគ្គលិក",
+     "children": [
+      {
+       "id": "workforce-planning",
+       "en": "Workforce planning and job design",
+       "km": "ការធ្វើផែនការកម្លាំងពលកម្ម និងការរៀបចំការងារ"
+      },
+      {
+       "id": "recruitment",
+       "en": "Recruitment and selection",
+       "km": "ការជ្រើសរើសបុគ្គលិក"
+      },
+      {
+       "id": "training-development",
+       "en": "Onboarding, training and development",
+       "km": "ការណែនាំបុគ្គលិកថ្មី ការបណ្តុះបណ្តាល និងការអភិវឌ្ឍ"
+      },
+      {
+       "id": "performance-management",
+       "en": "Performance management",
+       "km": "ការគ្រប់គ្រងលទ្ធផលការងារ"
+      },
+      {
+       "id": "diversity-wellbeing",
+       "en": "Diversity, inclusion and wellbeing",
+       "km": "ភាពចម្រុះ បរិយាប័ន្ន និងសុខុមាលភាព"
+      }
+     ]
+    },
+    {
+     "id": "pay-employment-law",
+     "en": "Pay and employment law",
+     "km": "ប្រាក់បៀវត្សរ៍ និងច្បាប់ការងារ",
+     "children": [
+      {
+       "id": "pay-benefits",
+       "en": "Pay and benefits",
+       "km": "ប្រាក់បៀវត្សរ៍ និងអត្ថប្រយោជន៍"
+      },
+      {
+       "id": "labour-law",
+       "en": "Cambodian labour law basics",
+       "km": "មូលដ្ឋានច្បាប់ការងារកម្ពុជា"
+      },
+      {
+       "id": "nssf",
+       "en": "Social security (NSSF)",
+       "km": "របបសន្តិសុខសង្គម (ប.ស.ស.)"
+      },
+      {
+       "id": "employee-relations",
+       "en": "Employee relations and workplace safety",
+       "km": "ទំនាក់ទំនងបុគ្គលិក និងសុវត្ថិភាពការងារ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "operations",
+   "en": "Operations and supply chain",
+   "km": "ប្រតិបត្តិការ និងខ្សែសង្វាក់ផ្គត់ផ្គង់",
+   "children": [
+    {
+     "id": "operations-management",
+     "en": "Operations management",
+     "km": "ការគ្រប់គ្រងប្រតិបត្តិការ",
+     "children": [
+      {
+       "id": "operations-basics",
+       "en": "Inputs, processes and outputs",
+       "km": "ធាតុចូល ដំណើរការ និងលទ្ធផល"
+      },
+      {
+       "id": "process-improvement",
+       "en": "Process improvement: Lean and Six Sigma",
+       "km": "ការកែលម្អដំណើរការ៖ Lean និង Six Sigma"
+      },
+      {
+       "id": "quality-management",
+       "en": "Quality management",
+       "km": "ការគ្រប់គ្រងគុណភាព"
+      },
+      {
+       "id": "capacity-scheduling",
+       "en": "Capacity and scheduling",
+       "km": "សមត្ថភាពផលិត និងការរៀបចំកាលវិភាគ"
+      },
+      {
+       "id": "service-operations",
+       "en": "Service operations",
+       "km": "ប្រតិបត្តិការសេវាកម្ម"
+      }
+     ]
+    },
+    {
+     "id": "supply-chain",
+     "en": "Supply chain and logistics",
+     "km": "ខ្សែសង្វាក់ផ្គត់ផ្គង់ និងភស្តុភារ",
+     "children": [
+      {
+       "id": "supply-chain-basics",
+       "en": "How supply chains work",
+       "km": "របៀបដែលខ្សែសង្វាក់ផ្គត់ផ្គង់ដំណើរការ"
+      },
+      {
+       "id": "inventory",
+       "en": "Inventory management",
+       "km": "ការគ្រប់គ្រងសារពើភ័ណ្ឌ (ស្តុក)"
+      },
+      {
+       "id": "procurement",
+       "en": "Procurement and suppliers",
+       "km": "លទ្ធកម្ម និងអ្នកផ្គត់ផ្គង់"
+      },
+      {
+       "id": "logistics-trade",
+       "en": "Logistics, import and export",
+       "km": "ភស្តុភារ ការនាំចូល និងការនាំចេញ"
+      }
+     ]
+    },
+    {
+     "id": "project-management",
+     "en": "Project management",
+     "km": "ការគ្រប់គ្រងគម្រោង",
+     "children": [
+      {
+       "id": "project-basics",
+       "en": "Project scope, time and cost",
+       "km": "វិសាលភាព ពេលវេលា និងថ្លៃដើមគម្រោង"
+      },
+      {
+       "id": "project-planning",
+       "en": "Planning tools: WBS and Gantt charts",
+       "km": "ឧបករណ៍ធ្វើផែនការ៖ WBS និងតារាង Gantt"
+      },
+      {
+       "id": "agile-scrum",
+       "en": "Agile and Scrum",
+       "km": "Agile និង Scrum"
+      },
+      {
+       "id": "risk-management",
+       "en": "Risk management",
+       "km": "ការគ្រប់គ្រងហានិភ័យ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "strategy",
+   "en": "Strategy",
+   "km": "យុទ្ធសាស្ត្រ",
+   "children": [
+    {
+     "id": "strategic-analysis",
+     "en": "Strategic analysis",
+     "km": "ការវិភាគយុទ្ធសាស្ត្រ",
+     "children": [
+      {
+       "id": "vision-mission",
+       "en": "Vision, mission and goals",
+       "km": "ចក្ខុវិស័យ បេសកកម្ម និងគោលដៅ"
+      },
+      {
+       "id": "swot",
+       "en": "SWOT analysis",
+       "km": "ការវិភាគ SWOT"
+      },
+      {
+       "id": "five-forces",
+       "en": "Porter's five forces",
+       "km": "កម្លាំងទាំងប្រាំរបស់ Porter"
+      },
+      {
+       "id": "value-chain",
+       "en": "Value chain and core competences",
+       "km": "ខ្សែសង្វាក់តម្លៃ និងសមត្ថភាពស្នូល"
+      }
+     ]
+    },
+    {
+     "id": "strategic-choices",
+     "en": "Strategic choices",
+     "km": "ជម្រើសយុទ្ធសាស្ត្រ",
+     "children": [
+      {
+       "id": "competitive-strategy",
+       "en": "Competitive strategies: cost, differentiation and focus",
+       "km": "យុទ្ធសាស្ត្រប្រកួតប្រជែង៖ ថ្លៃដើម ភាពខុសប្លែក និងការផ្តោត"
+      },
+      {
+       "id": "growth-strategies",
+       "en": "Growth strategies: the Ansoff matrix",
+       "km": "យុទ្ធសាស្ត្រកំណើន៖ ម៉ាទ្រីស Ansoff"
+      },
+      {
+       "id": "business-models",
+       "en": "Business models",
+       "km": "គំរូអាជីវកម្ម"
+      },
+      {
+       "id": "blue-ocean-innovation",
+       "en": "Blue ocean strategy and innovation",
+       "km": "យុទ្ធសាស្ត្រ Blue Ocean និងនវានុវត្តន៍"
+      },
+      {
+       "id": "mergers-partnerships",
+       "en": "Mergers, acquisitions and partnerships",
+       "km": "ការរួមបញ្ចូលគ្នា ការទិញយកក្រុមហ៊ុន និងភាពជាដៃគូ"
+      }
+     ]
+    },
+    {
+     "id": "strategy-execution",
+     "en": "Making strategy work",
+     "km": "ការអនុវត្តយុទ្ធសាស្ត្រ",
+     "children": [
+      {
+       "id": "okrs-kpis",
+       "en": "Goals and KPIs: OKRs and the balanced scorecard",
+       "km": "គោលដៅ និង KPI៖ OKR និង Balanced Scorecard"
+      },
+      {
+       "id": "sustainability-esg",
+       "en": "Sustainability and ESG",
+       "km": "និរន្តរភាព និង ESG"
+      },
+      {
+       "id": "international-business",
+       "en": "Going international",
+       "km": "ការពង្រីកអាជីវកម្មទៅអន្តរជាតិ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "entrepreneurship",
+   "en": "Entrepreneurship",
+   "km": "សហគ្រិនភាព",
+   "children": [
+    {
+     "id": "starting-up",
+     "en": "Starting a business",
+     "km": "ការចាប់ផ្តើមអាជីវកម្ម",
+     "children": [
+      {
+       "id": "business-ideas",
+       "en": "Finding and testing business ideas",
+       "km": "ការស្វែងរក និងសាកល្បងគំនិតអាជីវកម្ម"
+      },
+      {
+       "id": "business-model-canvas",
+       "en": "The business model canvas",
+       "km": "Business Model Canvas"
+      },
+      {
+       "id": "lean-startup",
+       "en": "Lean startup and the MVP",
+       "km": "Lean Startup និង MVP"
+      },
+      {
+       "id": "business-plan",
+       "en": "Writing a business plan",
+       "km": "ការសរសេរផែនការអាជីវកម្ម"
+      }
+     ]
+    },
+    {
+     "id": "legal-steps-cambodia",
+     "en": "Legal steps in Cambodia",
+     "km": "នីតិវិធីច្បាប់នៅកម្ពុជា",
+     "children": [
+      {
+       "id": "company-registration",
+       "en": "Registering a company with the Ministry of Commerce",
+       "km": "ការចុះបញ្ជីក្រុមហ៊ុននៅក្រសួងពាណិជ្ជកម្ម"
+      },
+      {
+       "id": "tax-registration",
+       "en": "Tax registration and keeping records",
+       "km": "ការចុះបញ្ជីពន្ធដារ និងការរក្សាទុកកំណត់ត្រា"
+      },
+      {
+       "id": "contracts-trademarks",
+       "en": "Contracts and trademarks",
+       "km": "កិច្ចសន្យា និងម៉ាកពាណិជ្ជកម្ម"
+      }
+     ]
+    },
+    {
+     "id": "growing-small-business",
+     "en": "Growing a small business",
+     "km": "ការពង្រីកអាជីវកម្មខ្នាតតូច",
+     "children": [
+      {
+       "id": "startup-funding",
+       "en": "Funding a start-up",
+       "km": "ការរកដើមទុនសម្រាប់ Start-up"
+      },
+      {
+       "id": "smes-cambodia",
+       "en": "SMEs in Cambodia: support and challenges",
+       "km": "សហគ្រាសធុនតូច និងមធ្យមនៅកម្ពុជា៖ ការគាំទ្រ និងបញ្ហាប្រឈម"
+      },
+      {
+       "id": "family-business",
+       "en": "Running a family business",
+       "km": "ការគ្រប់គ្រងអាជីវកម្មគ្រួសារ"
+      },
+      {
+       "id": "social-enterprise",
+       "en": "Social enterprises",
+       "km": "សហគ្រាសសង្គម"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "business-law",
+   "en": "Business law",
+   "km": "ច្បាប់អាជីវកម្ម",
+   "children": [
+    {
+     "id": "law-for-business",
+     "en": "Law for business",
+     "km": "ច្បាប់សម្រាប់អាជីវកម្ម",
+     "children": [
+      {
+       "id": "legal-system-cambodia",
+       "en": "The Cambodian legal system",
+       "km": "ប្រព័ន្ធច្បាប់កម្ពុជា"
+      },
+      {
+       "id": "contract-law",
+       "en": "Contract law",
+       "km": "ច្បាប់កិច្ចសន្យា"
+      },
+      {
+       "id": "company-law-governance",
+       "en": "Company law and corporate governance",
+       "km": "ច្បាប់សហគ្រាសពាណិជ្ជកម្ម និងអភិបាលកិច្ចសាជីវកម្ម"
+      },
+      {
+       "id": "dispute-resolution",
+       "en": "Resolving disputes: courts and arbitration",
+       "km": "ការដោះស្រាយវិវាទ៖ តុលាការ និងអាជ្ញាកណ្តាល"
+      }
+     ]
+    },
+    {
+     "id": "business-regulation",
+     "en": "Rules businesses follow",
+     "km": "បទប្បញ្ញត្តិដែលអាជីវកម្មត្រូវគោរព",
+     "children": [
+      {
+       "id": "consumer-competition",
+       "en": "Consumer protection and competition",
+       "km": "កិច្ចការពារអ្នកប្រើប្រាស់ និងការប្រកួតប្រជែង"
+      },
+      {
+       "id": "investment-law",
+       "en": "Investment law and QIPs",
+       "km": "ច្បាប់វិនិយោគ និងគម្រោងវិនិយោគមានលក្ខណៈសម្បត្តិគ្រប់គ្រាន់ (QIP)"
+      },
+      {
+       "id": "ecommerce-data-law",
+       "en": "E-commerce law and data privacy",
+       "km": "ច្បាប់ពាណិជ្ជកម្មអេឡិចត្រូនិក និងឯកជនភាពទិន្នន័យ"
+      },
+      {
+       "id": "compliance-anticorruption",
+       "en": "Compliance and anti-corruption",
+       "km": "អនុលោមភាព និងការប្រឆាំងអំពើពុករលួយ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "data-technology-careers",
+   "en": "Data, technology and careers",
+   "km": "ទិន្នន័យ បច្ចេកវិទ្យា និងអាជីព",
+   "children": [
+    {
+     "id": "business-analytics",
+     "en": "Business analytics",
+     "km": "ការវិភាគអាជីវកម្ម",
+     "children": [
+      {
+       "id": "business-statistics",
+       "en": "Statistics for business",
+       "km": "ស្ថិតិសម្រាប់អាជីវកម្ម"
+      },
+      {
+       "id": "excel-for-business",
+       "en": "Excel for business",
+       "km": "Excel សម្រាប់អាជីវកម្ម"
+      },
+      {
+       "id": "dashboards-storytelling",
+       "en": "Dashboards and data storytelling",
+       "km": "ផ្ទាំងទិន្នន័យ និងការបង្ហាញទិន្នន័យ"
+      },
+      {
+       "id": "data-driven-decisions",
+       "en": "Making decisions with data",
+       "km": "ការសម្រេចចិត្តដោយផ្អែកលើទិន្នន័យ"
+      }
+     ]
+    },
+    {
+     "id": "digital-business",
+     "en": "Digital business",
+     "km": "អាជីវកម្មឌីជីថល",
+     "children": [
+      {
+       "id": "ecommerce",
+       "en": "E-commerce and selling online",
+       "km": "ពាណិជ្ជកម្មអេឡិចត្រូនិក និងការលក់អនឡាញ"
+      },
+      {
+       "id": "business-systems",
+       "en": "Business systems: ERP and accounting software",
+       "km": "ប្រព័ន្ធអាជីវកម្ម៖ ERP និងកម្មវិធីគណនេយ្យ"
+      },
+      {
+       "id": "ai-in-business",
+       "en": "AI in business",
+       "km": "AI ក្នុងអាជីវកម្ម"
+      },
+      {
+       "id": "online-safety-business",
+       "en": "Keeping a business safe online",
+       "km": "សុវត្ថិភាពអាជីវកម្មលើអនឡាញ"
+      }
+     ]
+    },
+    {
+     "id": "skills-careers",
+     "en": "Skills and careers",
+     "km": "ជំនាញ និងអាជីព",
+     "children": [
+      {
+       "id": "business-writing",
+       "en": "Business writing: emails, reports and proposals",
+       "km": "ការសរសេរអាជីវកម្ម៖ អ៊ីមែល របាយការណ៍ និងសំណើ"
+      },
+      {
+       "id": "presenting-pitching",
+       "en": "Presenting and pitching",
+       "km": "ការធ្វើបទបង្ហាញ និងការ Pitch"
+      },
+      {
+       "id": "case-analysis",
+       "en": "How to analyse a business case",
+       "km": "របៀបវិភាគករណីសិក្សាអាជីវកម្ម"
+      },
+      {
+       "id": "business-careers",
+       "en": "Careers in business",
+       "km": "អាជីពក្នុងវិស័យអាជីវកម្ម"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

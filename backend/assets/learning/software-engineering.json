@@ -1,0 +1,1028 @@
+{
+ "id": "se",
+ "en": "Software Engineering",
+ "km": "វិស្វកម្មសូហ្វវែរ",
+ "children": [
+  {
+   "id": "foundations",
+   "en": "Programming foundations",
+   "km": "មូលដ្ឋានគ្រឹះនៃការសរសេរកម្មវិធី",
+   "children": [
+    {
+     "id": "what-is-se",
+     "en": "What software engineers do",
+     "km": "អ្វីដែលវិស្វករសូហ្វវែរធ្វើ",
+     "children": [
+      {
+       "id": "software-lifecycle",
+       "en": "The software development life cycle",
+       "km": "វដ្តនៃការអភិវឌ្ឍសូហ្វវែរ (SDLC)"
+      },
+      {
+       "id": "team-roles",
+       "en": "Roles in a software team",
+       "km": "តួនាទីក្នុងក្រុមការងារសូហ្វវែរ"
+      },
+      {
+       "id": "how-programs-run",
+       "en": "How programs run: compilers and interpreters",
+       "km": "របៀបដែលកម្មវិធីដំណើរការ៖ Compiler និង Interpreter"
+      }
+     ]
+    },
+    {
+     "id": "python-basics",
+     "en": "Programming with Python",
+     "km": "ការសរសេរកម្មវិធីជាមួយ Python",
+     "children": [
+      {
+       "id": "variables-types",
+       "en": "Variables, data types and operators",
+       "km": "អថេរ ប្រភេទទិន្នន័យ និងប្រមាណវិធី"
+      },
+      {
+       "id": "control-flow",
+       "en": "Conditions and loops",
+       "km": "លក្ខខណ្ឌ និងរង្វិលជុំ (Loops)"
+      },
+      {
+       "id": "functions",
+       "en": "Functions and scope",
+       "km": "អនុគមន៍ (Functions) និងវិសាលភាព (Scope)"
+      },
+      {
+       "id": "collections",
+       "en": "Lists, dictionaries and sets",
+       "km": "បញ្ជី (List) វចនានុក្រម (Dictionary) និងសំណុំ (Set)"
+      },
+      {
+       "id": "errors-exceptions",
+       "en": "Errors and exceptions",
+       "km": "កំហុស និងករណីលើកលែង (Exceptions)"
+      },
+      {
+       "id": "files-io",
+       "en": "Reading and writing files",
+       "km": "ការអាន និងសរសេរឯកសារ"
+      }
+     ]
+    },
+    {
+     "id": "oop",
+     "en": "Object-oriented programming",
+     "km": "ការសរសេរកម្មវិធីតម្រង់វត្ថុ (OOP)",
+     "children": [
+      {
+       "id": "classes-objects",
+       "en": "Classes and objects",
+       "km": "ថ្នាក់ (Class) និងវត្ថុ (Object)"
+      },
+      {
+       "id": "inheritance-composition",
+       "en": "Inheritance, composition and polymorphism",
+       "km": "ការទទួលមរតក (Inheritance) ការផ្សំ (Composition) និងពហុរូបភាព (Polymorphism)"
+      }
+     ]
+    },
+    {
+     "id": "everyday-algorithms",
+     "en": "Algorithms for everyday code",
+     "km": "ក្បួនដោះស្រាយសម្រាប់កូដប្រចាំថ្ងៃ",
+     "children": [
+      {
+       "id": "big-o",
+       "en": "Complexity and Big-O",
+       "km": "ភាពស្មុគស្មាញ និង Big-O"
+      },
+      {
+       "id": "choosing-data-structures",
+       "en": "Choosing the right data structure",
+       "km": "ការជ្រើសរើសរចនាសម្ព័ន្ធទិន្នន័យឱ្យត្រូវ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tools",
+   "en": "Developer tools and workflow",
+   "km": "ឧបករណ៍ និងលំហូរការងាររបស់អ្នកអភិវឌ្ឍ",
+   "children": [
+    {
+     "id": "command-line",
+     "en": "The command line",
+     "km": "បន្ទាត់បញ្ជា (Command line)",
+     "children": [
+      {
+       "id": "shell-basics",
+       "en": "Shell basics: files, folders and commands",
+       "km": "មូលដ្ឋាន Shell៖ ឯកសារ ថត និងពាក្យបញ្ជា"
+      },
+      {
+       "id": "shell-scripting",
+       "en": "Shell scripts and automation",
+       "km": "ការសរសេរស្គ្រីប Shell និងស្វ័យប្រវត្តិកម្ម"
+      },
+      {
+       "id": "ssh-servers",
+       "en": "SSH and working on remote servers",
+       "km": "SSH និងការធ្វើការលើម៉ាស៊ីនមេពីចម្ងាយ"
+      }
+     ]
+    },
+    {
+     "id": "editors-debugging",
+     "en": "Editors and debugging",
+     "km": "កម្មវិធីកែកូដ និងការស្វែងរកកំហុស",
+     "children": [
+      {
+       "id": "code-editors",
+       "en": "Code editors and IDEs: VS Code",
+       "km": "កម្មវិធីកែកូដ និង IDE៖ VS Code"
+      },
+      {
+       "id": "debugging",
+       "en": "Debugging step by step",
+       "km": "ការស្វែងរក និងកែកំហុសម្តងមួយជំហាន (Debugging)"
+      },
+      {
+       "id": "reading-errors",
+       "en": "Reading error messages, stack traces and logs",
+       "km": "ការអានសារកំហុស Stack trace និង Log"
+      }
+     ]
+    },
+    {
+     "id": "git",
+     "en": "Version control with Git",
+     "km": "ការគ្រប់គ្រងកំណែជាមួយ Git",
+     "children": [
+      {
+       "id": "git-basics",
+       "en": "Git basics: commits and history",
+       "km": "មូលដ្ឋាន Git៖ Commit និងប្រវត្តិ"
+      },
+      {
+       "id": "branching-merging",
+       "en": "Branching, merging and conflicts",
+       "km": "Branch ការបញ្ចូលគ្នា (Merge) និងការដោះស្រាយ Conflict"
+      },
+      {
+       "id": "github-pull-requests",
+       "en": "GitHub and pull requests",
+       "km": "GitHub និង Pull request"
+      },
+      {
+       "id": "git-team-workflows",
+       "en": "Team workflows and good commit messages",
+       "km": "លំហូរការងារជាក្រុម និងសារ Commit ល្អ"
+      }
+     ]
+    },
+    {
+     "id": "packages-environments",
+     "en": "Packages and environments",
+     "km": "កញ្ចប់ (Packages) និងបរិស្ថាន",
+     "children": [
+      {
+       "id": "package-managers",
+       "en": "Package managers: pip, npm and lock files",
+       "km": "កម្មវិធីគ្រប់គ្រងកញ្ចប់៖ pip npm និង Lock file"
+      },
+      {
+       "id": "environments-config",
+       "en": "Virtual environments and configuration",
+       "km": "Virtual environment និងការកំណត់រចនាសម្ព័ន្ធ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "code-quality",
+   "en": "Writing good code",
+   "km": "ការសរសេរកូដល្អ",
+   "children": [
+    {
+     "id": "clean-code",
+     "en": "Clean code",
+     "km": "កូដស្អាត (Clean code)",
+     "children": [
+      {
+       "id": "naming",
+       "en": "Naming things well",
+       "km": "ការដាក់ឈ្មោះឱ្យល្អ"
+      },
+      {
+       "id": "small-functions",
+       "en": "Small functions and clear structure",
+       "km": "អនុគមន៍តូចៗ និងរចនាសម្ព័ន្ធច្បាស់លាស់"
+      },
+      {
+       "id": "comments-docstrings",
+       "en": "Comments and docstrings",
+       "km": "មតិយោបល់ក្នុងកូដ (Comments) និង Docstring"
+      },
+      {
+       "id": "formatting-linting",
+       "en": "Formatting and linting",
+       "km": "ការរៀបចំទម្រង់កូដ (Formatting) និង Linting"
+      }
+     ]
+    },
+    {
+     "id": "design-principles",
+     "en": "Design principles",
+     "km": "គោលការណ៍រចនា",
+     "children": [
+      {
+       "id": "dry-kiss-yagni",
+       "en": "DRY, KISS and YAGNI",
+       "km": "DRY KISS និង YAGNI"
+      },
+      {
+       "id": "solid",
+       "en": "SOLID principles",
+       "km": "គោលការណ៍ SOLID"
+      },
+      {
+       "id": "coupling-cohesion",
+       "en": "Coupling and cohesion",
+       "km": "Coupling និង Cohesion"
+      }
+     ]
+    },
+    {
+     "id": "design-patterns",
+     "en": "Design patterns",
+     "km": "លំនាំរចនា (Design patterns)",
+     "children": [
+      {
+       "id": "creational-patterns",
+       "en": "Creational patterns: factory and builder",
+       "km": "លំនាំបង្កើត៖ Factory និង Builder"
+      },
+      {
+       "id": "structural-patterns",
+       "en": "Structural patterns: adapter, facade and decorator",
+       "km": "លំនាំរចនាសម្ព័ន្ធ៖ Adapter Facade និង Decorator"
+      },
+      {
+       "id": "behavioural-patterns",
+       "en": "Behavioural patterns: strategy, observer and command",
+       "km": "លំនាំឥរិយាបថ៖ Strategy Observer និង Command"
+      }
+     ]
+    },
+    {
+     "id": "refactoring",
+     "en": "Refactoring",
+     "km": "ការកែលម្អរចនាសម្ព័ន្ធកូដ (Refactoring)",
+     "children": [
+      {
+       "id": "code-smells",
+       "en": "Code smells",
+       "km": "សញ្ញានៃកូដមិនល្អ (Code smells)"
+      },
+      {
+       "id": "safe-refactoring",
+       "en": "Refactoring safely, step by step",
+       "km": "ការ Refactor ដោយសុវត្ថិភាព ម្តងមួយជំហាន"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "testing",
+   "en": "Testing and quality",
+   "km": "ការធ្វើតេស្ត និងគុណភាព",
+   "children": [
+    {
+     "id": "testing-basics",
+     "en": "Testing basics",
+     "km": "មូលដ្ឋាននៃការធ្វើតេស្ត",
+     "children": [
+      {
+       "id": "why-test",
+       "en": "Why we test: the testing pyramid",
+       "km": "ហេតុអ្វីត្រូវធ្វើតេស្ត៖ ពីរ៉ាមីតនៃការធ្វើតេស្ត"
+      },
+      {
+       "id": "unit-tests",
+       "en": "Unit tests with pytest",
+       "km": "ការធ្វើតេស្តឯកតា (Unit testing) ជាមួយ pytest"
+      },
+      {
+       "id": "test-cases",
+       "en": "Good test cases: edge cases and boundaries",
+       "km": "ករណីតេស្តល្អ៖ ករណីពិសេស និងតម្លៃព្រំដែន"
+      }
+     ]
+    },
+    {
+     "id": "beyond-unit-tests",
+     "en": "Beyond unit tests",
+     "km": "លើសពីការធ្វើតេស្តឯកតា",
+     "children": [
+      {
+       "id": "mocks-fakes",
+       "en": "Mocks, stubs and fakes",
+       "km": "Mock Stub និង Fake"
+      },
+      {
+       "id": "integration-tests",
+       "en": "Integration tests",
+       "km": "ការធ្វើតេស្តសមាហរណកម្ម (Integration testing)"
+      },
+      {
+       "id": "end-to-end-tests",
+       "en": "End-to-end tests with Playwright",
+       "km": "ការធ្វើតេស្តពីដើមដល់ចប់ (End-to-end) ជាមួយ Playwright"
+      }
+     ]
+    },
+    {
+     "id": "tdd",
+     "en": "Test-driven development",
+     "km": "ការអភិវឌ្ឍដោយផ្អែកលើតេស្ត (TDD)",
+     "children": [
+      {
+       "id": "tdd-cycle",
+       "en": "The TDD cycle: red, green, refactor",
+       "km": "វដ្ត TDD៖ ក្រហម បៃតង Refactor"
+      },
+      {
+       "id": "testing-existing-code",
+       "en": "Adding tests to existing code",
+       "km": "ការបន្ថែមតេស្តទៅកូដដែលមានស្រាប់"
+      }
+     ]
+    },
+    {
+     "id": "team-quality",
+     "en": "Quality in a team",
+     "km": "គុណភាពក្នុងក្រុមការងារ",
+     "children": [
+      {
+       "id": "code-review",
+       "en": "Giving and receiving code review",
+       "km": "ការផ្តល់ និងទទួលការពិនិត្យកូដ (Code review)"
+      },
+      {
+       "id": "static-analysis",
+       "en": "Coverage, static analysis and type checking",
+       "km": "Coverage ការវិភាគកូដ (Static analysis) និងការពិនិត្យប្រភេទ"
+      },
+      {
+       "id": "profiling",
+       "en": "Performance testing and profiling",
+       "km": "ការធ្វើតេស្តប្រសិទ្ធភាព និង Profiling"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "frontend",
+   "en": "Frontend development",
+   "km": "ការអភិវឌ្ឍផ្នែកខាងមុខ (Frontend)",
+   "children": [
+    {
+     "id": "web-basics",
+     "en": "How the web works",
+     "km": "របៀបដែលគេហទំព័រដំណើរការ",
+     "children": [
+      {
+       "id": "browsers-http",
+       "en": "Browsers, HTTP and DNS",
+       "km": "កម្មវិធីរុករក (Browser) HTTP និង DNS"
+      },
+      {
+       "id": "html",
+       "en": "HTML and semantic markup",
+       "km": "HTML និងការប្រើស្លាកតាមអត្ថន័យ (Semantic HTML)"
+      },
+      {
+       "id": "css-layout",
+       "en": "CSS layout: Flexbox and Grid",
+       "km": "ការរៀបចំប្លង់ដោយ CSS៖ Flexbox និង Grid"
+      },
+      {
+       "id": "responsive-design",
+       "en": "Responsive design",
+       "km": "ការរចនាឆ្លើយតប (Responsive design)"
+      }
+     ]
+    },
+    {
+     "id": "javascript",
+     "en": "JavaScript and TypeScript",
+     "km": "JavaScript និង TypeScript",
+     "children": [
+      {
+       "id": "modern-javascript",
+       "en": "Modern JavaScript",
+       "km": "JavaScript ទំនើប"
+      },
+      {
+       "id": "dom-events",
+       "en": "The DOM and events",
+       "km": "DOM និងព្រឹត្តិការណ៍ (Events)"
+      },
+      {
+       "id": "async-javascript",
+       "en": "Asynchronous JavaScript: promises, async and fetch",
+       "km": "JavaScript អសមកាល៖ Promise async និង fetch"
+      },
+      {
+       "id": "typescript",
+       "en": "TypeScript",
+       "km": "TypeScript"
+      }
+     ]
+    },
+    {
+     "id": "react",
+     "en": "React",
+     "km": "React",
+     "children": [
+      {
+       "id": "react-components",
+       "en": "Components, props and JSX",
+       "km": "Component Props និង JSX"
+      },
+      {
+       "id": "react-state",
+       "en": "State, hooks and effects",
+       "km": "State Hook និង Effect"
+      },
+      {
+       "id": "react-data-routing",
+       "en": "Fetching data and routing",
+       "km": "ការទាញទិន្នន័យ និង Routing"
+      }
+     ]
+    },
+    {
+     "id": "frontend-quality",
+     "en": "Accessibility, speed and Khmer",
+     "km": "ភាពងាយប្រើ ល្បឿន និងអក្សរខ្មែរ",
+     "children": [
+      {
+       "id": "accessibility",
+       "en": "Accessibility",
+       "km": "ភាពងាយស្រួលចូលប្រើ (Accessibility)"
+      },
+      {
+       "id": "web-performance",
+       "en": "Web performance",
+       "km": "ប្រសិទ្ធភាពគេហទំព័រ"
+      },
+      {
+       "id": "khmer-web",
+       "en": "Khmer text, fonts and translations on the web",
+       "km": "អក្សរខ្មែរ ពុម្ពអក្សរ និងការបកប្រែលើគេហទំព័រ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "backend",
+   "en": "Backend development",
+   "km": "ការអភិវឌ្ឍផ្នែកខាងក្រោយ (Backend)",
+   "children": [
+    {
+     "id": "apis",
+     "en": "APIs",
+     "km": "API",
+     "children": [
+      {
+       "id": "http-in-depth",
+       "en": "HTTP in depth: methods, status codes and headers",
+       "km": "HTTP ស៊ីជម្រៅ៖ Method Status code និង Header"
+      },
+      {
+       "id": "rest-api-design",
+       "en": "Designing REST APIs",
+       "km": "ការរចនា REST API"
+      },
+      {
+       "id": "openapi",
+       "en": "Documenting APIs with OpenAPI",
+       "km": "ការសរសេរឯកសារ API ជាមួយ OpenAPI"
+      },
+      {
+       "id": "graphql-grpc",
+       "en": "GraphQL and gRPC",
+       "km": "GraphQL និង gRPC"
+      }
+     ]
+    },
+    {
+     "id": "building-servers",
+     "en": "Building a server",
+     "km": "ការបង្កើតម៉ាស៊ីនមេ",
+     "children": [
+      {
+       "id": "fastapi",
+       "en": "Building an API with FastAPI",
+       "km": "ការបង្កើត API ជាមួយ FastAPI"
+      },
+      {
+       "id": "node-express",
+       "en": "Node.js and Express",
+       "km": "Node.js និង Express"
+      },
+      {
+       "id": "validation-errors",
+       "en": "Validation and error handling",
+       "km": "ការផ្ទៀងផ្ទាត់ទិន្នន័យ និងការគ្រប់គ្រងកំហុស"
+      },
+      {
+       "id": "background-jobs",
+       "en": "Background jobs and scheduled tasks",
+       "km": "ការងារនៅផ្ទៃខាងក្រោយ និងកិច្ចការតាមកាលវិភាគ"
+      }
+     ]
+    },
+    {
+     "id": "auth",
+     "en": "Authentication and authorization",
+     "km": "ការផ្ទៀងផ្ទាត់អត្តសញ្ញាណ និងការផ្តល់សិទ្ធិ",
+     "children": [
+      {
+       "id": "passwords-sessions",
+       "en": "Passwords, sessions and cookies",
+       "km": "ពាក្យសម្ងាត់ Session និង Cookie"
+      },
+      {
+       "id": "tokens-oauth",
+       "en": "Tokens, JWT and OAuth",
+       "km": "Token JWT និង OAuth"
+      },
+      {
+       "id": "roles-permissions",
+       "en": "Roles and permissions",
+       "km": "តួនាទី និងសិទ្ធិ"
+      }
+     ]
+    },
+    {
+     "id": "secure-coding",
+     "en": "Secure coding",
+     "km": "ការសរសេរកូដប្រកបដោយសុវត្ថិភាព",
+     "children": [
+      {
+       "id": "owasp-top-10",
+       "en": "The OWASP Top 10",
+       "km": "OWASP Top 10"
+      },
+      {
+       "id": "secrets-personal-data",
+       "en": "Secrets and personal data",
+       "km": "ព័ត៌មានសម្ងាត់ និងទិន្នន័យផ្ទាល់ខ្លួន"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "databases",
+   "en": "Data and databases",
+   "km": "ទិន្នន័យ និងមូលដ្ឋានទិន្នន័យ",
+   "children": [
+    {
+     "id": "sql",
+     "en": "SQL",
+     "km": "SQL",
+     "children": [
+      {
+       "id": "relational-model",
+       "en": "The relational model: tables and keys",
+       "km": "គំរូទំនាក់ទំនង៖ តារាង និង Key"
+      },
+      {
+       "id": "select-queries",
+       "en": "Querying with SELECT",
+       "km": "ការសួរទិន្នន័យជាមួយ SELECT"
+      },
+      {
+       "id": "joins-aggregates",
+       "en": "Joins, grouping and aggregates",
+       "km": "Join ការដាក់ជាក្រុម និង Aggregate"
+      },
+      {
+       "id": "changing-data",
+       "en": "Changing data: INSERT, UPDATE and DELETE",
+       "km": "ការកែប្រែទិន្នន័យ៖ INSERT UPDATE និង DELETE"
+      }
+     ]
+    },
+    {
+     "id": "database-design",
+     "en": "Database design",
+     "km": "ការរចនាមូលដ្ឋានទិន្នន័យ",
+     "children": [
+      {
+       "id": "data-modelling",
+       "en": "Data modelling and ER diagrams",
+       "km": "ការធ្វើគំរូទិន្នន័យ និងដ្យាក្រាម ER"
+      },
+      {
+       "id": "normalization",
+       "en": "Normalization",
+       "km": "ការធ្វើ Normalization"
+      },
+      {
+       "id": "migrations",
+       "en": "Schema migrations",
+       "km": "ការផ្លាស់ប្តូរ Schema (Migrations)"
+      }
+     ]
+    },
+    {
+     "id": "databases-in-apps",
+     "en": "Databases in applications",
+     "km": "មូលដ្ឋានទិន្នន័យក្នុងកម្មវិធី",
+     "children": [
+      {
+       "id": "orm",
+       "en": "ORMs: SQLAlchemy and Prisma",
+       "km": "ORM៖ SQLAlchemy និង Prisma"
+      },
+      {
+       "id": "indexes",
+       "en": "Indexes and query performance",
+       "km": "Index និងប្រសិទ្ធភាពនៃការសួរទិន្នន័យ"
+      },
+      {
+       "id": "transactions",
+       "en": "Transactions and concurrency",
+       "km": "Transaction និងការដំណើរការស្របពេល (Concurrency)"
+      }
+     ]
+    },
+    {
+     "id": "beyond-sql",
+     "en": "Beyond SQL",
+     "km": "លើសពី SQL",
+     "children": [
+      {
+       "id": "nosql",
+       "en": "NoSQL: document and key-value stores",
+       "km": "NoSQL៖ Document store និង Key-value store"
+      },
+      {
+       "id": "redis-caching",
+       "en": "Caching with Redis",
+       "km": "ការរក្សាទុកបណ្តោះអាសន្ន (Caching) ជាមួយ Redis"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mobile",
+   "en": "Mobile development",
+   "km": "ការអភិវឌ្ឍកម្មវិធីទូរស័ព្ទ",
+   "children": [
+    {
+     "id": "mobile-basics",
+     "en": "Mobile basics",
+     "km": "មូលដ្ឋាននៃកម្មវិធីទូរស័ព្ទ",
+     "children": [
+      {
+       "id": "native-cross-platform",
+       "en": "Native, cross-platform and web apps",
+       "km": "កម្មវិធី Native Cross-platform និង Web app"
+      },
+      {
+       "id": "mobile-ui",
+       "en": "Mobile UI design and navigation",
+       "km": "ការរចនា UI ទូរស័ព្ទ និងការរុករក"
+      }
+     ]
+    },
+    {
+     "id": "flutter",
+     "en": "Flutter",
+     "km": "Flutter",
+     "children": [
+      {
+       "id": "dart",
+       "en": "Dart basics",
+       "km": "មូលដ្ឋាន Dart"
+      },
+      {
+       "id": "flutter-widgets",
+       "en": "Widgets and layout",
+       "km": "Widget និងប្លង់"
+      },
+      {
+       "id": "flutter-state",
+       "en": "State management",
+       "km": "ការគ្រប់គ្រង State"
+      }
+     ]
+    },
+    {
+     "id": "react-native",
+     "en": "React Native",
+     "km": "React Native",
+     "children": [
+      {
+       "id": "react-native-basics",
+       "en": "React Native basics",
+       "km": "មូលដ្ឋាន React Native"
+      },
+      {
+       "id": "expo",
+       "en": "Building and running apps with Expo",
+       "km": "ការបង្កើត និងដំណើរការកម្មវិធីជាមួយ Expo"
+      }
+     ]
+    },
+    {
+     "id": "app-features",
+     "en": "Real-world app features",
+     "km": "មុខងារកម្មវិធីក្នុងការប្រើប្រាស់ជាក់ស្តែង",
+     "children": [
+      {
+       "id": "mobile-apis-offline",
+       "en": "Calling APIs and working offline",
+       "km": "ការហៅ API និងការដំណើរការដោយគ្មានអ៊ីនធឺណិត"
+      },
+      {
+       "id": "device-features",
+       "en": "Camera, location and notifications",
+       "km": "កាមេរ៉ា ទីតាំង និងការជូនដំណឹង"
+      },
+      {
+       "id": "khqr-payments",
+       "en": "Payments in Cambodian apps: KHQR and Bakong",
+       "km": "ការទូទាត់ក្នុងកម្មវិធីនៅកម្ពុជា៖ KHQR និងបាគង (Bakong)"
+      },
+      {
+       "id": "app-store-release",
+       "en": "Publishing to Google Play and the App Store",
+       "km": "ការបោះផ្សាយទៅ Google Play និង App Store"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "architecture",
+   "en": "Software architecture and system design",
+   "km": "ស្ថាបត្យកម្មសូហ្វវែរ និងការរចនាប្រព័ន្ធ",
+   "children": [
+    {
+     "id": "architecture-styles",
+     "en": "Architecture styles",
+     "km": "រចនាប័ទ្មស្ថាបត្យកម្ម",
+     "children": [
+      {
+       "id": "layered-clean",
+       "en": "Layered and clean architecture",
+       "km": "ស្ថាបត្យកម្មជាស្រទាប់ និង Clean architecture"
+      },
+      {
+       "id": "monolith-microservices",
+       "en": "Monoliths and microservices",
+       "km": "Monolith និង Microservices"
+      },
+      {
+       "id": "event-driven",
+       "en": "Event-driven architecture",
+       "km": "ស្ថាបត្យកម្មផ្អែកលើព្រឹត្តិការណ៍ (Event-driven)"
+      }
+     ]
+    },
+    {
+     "id": "system-design",
+     "en": "System design",
+     "km": "ការរចនាប្រព័ន្ធ",
+     "children": [
+      {
+       "id": "scalability",
+       "en": "Scaling up and scaling out",
+       "km": "ការពង្រីកប្រព័ន្ធ៖ បញ្ឈរ និងផ្តេក"
+      },
+      {
+       "id": "load-balancing-cdn",
+       "en": "Load balancing and CDNs",
+       "km": "ការបែងចែកបន្ទុក (Load balancing) និង CDN"
+      },
+      {
+       "id": "caching-strategies",
+       "en": "Caching strategies",
+       "km": "យុទ្ធសាស្ត្រ Caching"
+      },
+      {
+       "id": "message-queues",
+       "en": "Message queues and streaming",
+       "km": "Message queue និង Streaming"
+      },
+      {
+       "id": "reliability",
+       "en": "Reliability: failures, retries and backups",
+       "km": "ភាពជឿជាក់៖ ការបរាជ័យ ការព្យាយាមឡើងវិញ និងការបម្រុងទុក"
+      }
+     ]
+    },
+    {
+     "id": "designing-a-system",
+     "en": "Designing a system",
+     "km": "ការរចនាប្រព័ន្ធមួយ",
+     "children": [
+      {
+       "id": "requirements-tradeoffs",
+       "en": "Requirements and trade-offs",
+       "km": "តម្រូវការ និងការថ្លឹងថ្លែងជម្រើស"
+      },
+      {
+       "id": "architecture-docs",
+       "en": "Architecture diagrams and decision records",
+       "km": "ដ្យាក្រាមស្ថាបត្យកម្ម និងកំណត់ត្រាការសម្រេចចិត្ត"
+      },
+      {
+       "id": "delivery-app-case-study",
+       "en": "Case study: designing a food delivery app",
+       "km": "ករណីសិក្សា៖ ការរចនាកម្មវិធីដឹកជញ្ជូនម្ហូបអាហារ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "devops",
+   "en": "DevOps and cloud",
+   "km": "DevOps និង Cloud",
+   "children": [
+    {
+     "id": "containers",
+     "en": "Containers",
+     "km": "Container",
+     "children": [
+      {
+       "id": "docker-basics",
+       "en": "Docker basics",
+       "km": "មូលដ្ឋាន Docker"
+      },
+      {
+       "id": "dockerfiles",
+       "en": "Writing Dockerfiles",
+       "km": "ការសរសេរ Dockerfile"
+      },
+      {
+       "id": "docker-compose",
+       "en": "Docker Compose",
+       "km": "Docker Compose"
+      }
+     ]
+    },
+    {
+     "id": "ci-cd",
+     "en": "CI/CD",
+     "km": "CI/CD",
+     "children": [
+      {
+       "id": "continuous-integration",
+       "en": "Continuous integration with GitHub Actions",
+       "km": "ការរួមបញ្ចូលជាបន្តបន្ទាប់ (CI) ជាមួយ GitHub Actions"
+      },
+      {
+       "id": "continuous-delivery",
+       "en": "Continuous delivery and release strategies",
+       "km": "ការចេញផ្សាយជាបន្តបន្ទាប់ (CD) និងយុទ្ធសាស្ត្រចេញផ្សាយ"
+      }
+     ]
+    },
+    {
+     "id": "cloud",
+     "en": "Cloud and deployment",
+     "km": "Cloud និងការដាក់ឱ្យដំណើរការ (Deployment)",
+     "children": [
+      {
+       "id": "cloud-basics",
+       "en": "Cloud basics: IaaS, PaaS and SaaS",
+       "km": "មូលដ្ឋាន Cloud៖ IaaS PaaS និង SaaS"
+      },
+      {
+       "id": "deploy-web-app",
+       "en": "Deploying a web app: domains and HTTPS",
+       "km": "ការដាក់ Web app ឱ្យដំណើរការ៖ Domain និង HTTPS"
+      },
+      {
+       "id": "infrastructure-as-code",
+       "en": "Infrastructure as code",
+       "km": "Infrastructure as code"
+      }
+     ]
+    },
+    {
+     "id": "production",
+     "en": "Running software in production",
+     "km": "ការដំណើរការសូហ្វវែរក្នុង Production",
+     "children": [
+      {
+       "id": "monitoring-logging",
+       "en": "Monitoring, logging and alerts",
+       "km": "ការតាមដាន Log និងការជូនដំណឹង"
+      },
+      {
+       "id": "incidents",
+       "en": "Incidents and postmortems",
+       "km": "ការដោះស្រាយឧប្បត្តិហេតុ និង Postmortem"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "practice",
+   "en": "Professional practice and career",
+   "km": "ការអនុវត្តវិជ្ជាជីវៈ និងអាជីព",
+   "children": [
+    {
+     "id": "process",
+     "en": "How teams build software",
+     "km": "របៀបដែលក្រុមបង្កើតសូហ្វវែរ",
+     "children": [
+      {
+       "id": "user-stories",
+       "en": "Requirements and user stories",
+       "km": "តម្រូវការ និង User story"
+      },
+      {
+       "id": "agile-scrum-kanban",
+       "en": "Agile, Scrum and Kanban",
+       "km": "Agile Scrum និង Kanban"
+      },
+      {
+       "id": "estimation-planning",
+       "en": "Estimating and planning work",
+       "km": "ការប៉ាន់ស្មាន និងការរៀបចំផែនការការងារ"
+      },
+      {
+       "id": "technical-writing",
+       "en": "Technical writing: READMEs and docs",
+       "km": "ការសរសេរបច្ចេកទេស៖ README និងឯកសារ"
+      }
+     ]
+    },
+    {
+     "id": "ai-for-developers",
+     "en": "AI for developers",
+     "km": "AI សម្រាប់អ្នកអភិវឌ្ឍ",
+     "children": [
+      {
+       "id": "ai-coding-assistants",
+       "en": "Coding with AI assistants",
+       "km": "ការសរសេរកូដជាមួយជំនួយការ AI"
+      },
+      {
+       "id": "llm-apps",
+       "en": "Building apps with LLM APIs",
+       "km": "ការបង្កើតកម្មវិធីជាមួយ LLM API"
+      }
+     ]
+    },
+    {
+     "id": "career",
+     "en": "Career",
+     "km": "អាជីព",
+     "children": [
+      {
+       "id": "portfolio-projects",
+       "en": "Portfolio projects",
+       "km": "គម្រោងសម្រាប់ Portfolio"
+      },
+      {
+       "id": "open-source",
+       "en": "Contributing to open source",
+       "km": "ការចូលរួមក្នុង Open source"
+      },
+      {
+       "id": "developer-cv",
+       "en": "A developer's CV and job search",
+       "km": "CV អ្នកអភិវឌ្ឍ និងការស្វែងរកការងារ"
+      },
+      {
+       "id": "technical-interviews",
+       "en": "Coding and system design interviews",
+       "km": "ការសម្ភាសការងារ៖ ការសរសេរកូដ និងការរចនាប្រព័ន្ធ"
+      },
+      {
+       "id": "tech-jobs-cambodia",
+       "en": "Working in Cambodia's tech industry and freelancing",
+       "km": "ការងារក្នុងវិស័យបច្ចេកវិទ្យានៅកម្ពុជា និងការងារឯករាជ្យ"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

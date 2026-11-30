@@ -147,7 +147,7 @@ export function TelemetryView({ stats, loading }: TelemetryViewProps) {
           <div className="space-y-4">
             <div>
               <div className="flex justify-between text-xs mb-1.5">
-                <span className="font-semibold text-stone-200">Google Gemini 3.7 Flash</span>
+                <span className="font-semibold text-stone-200">Google Gemini 4 Hydrogen</span>
                 <span className="font-mono text-gold font-bold">81.4% (35 queries)</span>
               </div>
               <div className="h-2.5 w-full rounded-full bg-[#1A140D] overflow-hidden p-0.5 border border-[#2B2013]">

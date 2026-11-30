@@ -1,0 +1,979 @@
+{
+ "id": "ai",
+ "en": "Artificial Intelligence and Data Science",
+ "km": "បញ្ញាសិប្បនិម្មិត និងវិទ្យាសាស្ត្រទិន្នន័យ",
+ "children": [
+  {
+   "id": "foundations",
+   "en": "AI and data foundations",
+   "km": "មូលដ្ឋានគ្រឹះ AI និងទិន្នន័យ",
+   "children": [
+    {
+     "id": "ai-landscape",
+     "en": "The AI landscape",
+     "km": "ទិដ្ឋភាពទូទៅនៃ AI",
+     "children": [
+      {
+       "id": "what-is-ai",
+       "en": "What AI, machine learning and data science are",
+       "km": "អ្វីទៅជា AI ការរៀនរបស់ម៉ាស៊ីន និងវិទ្យាសាស្ត្រទិន្នន័យ"
+      },
+      {
+       "id": "ai-history",
+       "en": "A short history of AI",
+       "km": "ប្រវត្តិសង្ខេបនៃ AI"
+      },
+      {
+       "id": "data-science-workflow",
+       "en": "The data science workflow",
+       "km": "លំហូរការងារវិទ្យាសាស្ត្រទិន្នន័យ"
+      }
+     ]
+    },
+    {
+     "id": "python-for-data",
+     "en": "Python for data",
+     "km": "Python សម្រាប់ទិន្នន័យ",
+     "children": [
+      {
+       "id": "python-refresher",
+       "en": "Python refresher for data work",
+       "km": "រំលឹក Python សម្រាប់ការងារទិន្នន័យ"
+      },
+      {
+       "id": "jupyter-colab",
+       "en": "Jupyter notebooks and Google Colab",
+       "km": "Jupyter Notebook និង Google Colab"
+      },
+      {
+       "id": "numpy",
+       "en": "NumPy arrays",
+       "km": "Array ក្នុង NumPy"
+      },
+      {
+       "id": "pandas",
+       "en": "pandas DataFrames",
+       "km": "DataFrame ក្នុង pandas"
+      }
+     ]
+    },
+    {
+     "id": "maths-for-ml",
+     "en": "Maths for machine learning",
+     "km": "គណិតវិទ្យាសម្រាប់ការរៀនរបស់ម៉ាស៊ីន",
+     "children": [
+      {
+       "id": "vectors-matrices",
+       "en": "Vectors and matrices for ML",
+       "km": "វ៉ិចទ័រ និងម៉ាទ្រីសសម្រាប់ ML"
+      },
+      {
+       "id": "derivatives-gradients",
+       "en": "Derivatives and gradients",
+       "km": "ដេរីវេ និង Gradient"
+      },
+      {
+       "id": "probability-for-ml",
+       "en": "Probability for ML",
+       "km": "ប្រូបាបសម្រាប់ ML"
+      },
+      {
+       "id": "statistics-for-ml",
+       "en": "Statistics for ML",
+       "km": "ស្ថិតិសម្រាប់ ML"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "data-handling",
+   "en": "Working with data",
+   "km": "ការធ្វើការជាមួយទិន្នន័យ",
+   "children": [
+    {
+     "id": "getting-data",
+     "en": "Getting data",
+     "km": "ការទទួលបានទិន្នន័យ",
+     "children": [
+      {
+       "id": "data-sources",
+       "en": "Data sources and file formats: CSV, JSON and Excel",
+       "km": "ប្រភពទិន្នន័យ និងទម្រង់ឯកសារ៖ CSV JSON និង Excel"
+      },
+      {
+       "id": "sql-for-data",
+       "en": "SQL for data analysis",
+       "km": "SQL សម្រាប់ការវិភាគទិន្នន័យ"
+      },
+      {
+       "id": "apis-scraping",
+       "en": "APIs and web scraping",
+       "km": "API និងការទាញទិន្នន័យពីគេហទំព័រ (Web scraping)"
+      },
+      {
+       "id": "open-data-cambodia",
+       "en": "Open data about Cambodia",
+       "km": "ទិន្នន័យបើកចំហអំពីកម្ពុជា"
+      },
+      {
+       "id": "data-at-scale",
+       "en": "Data at scale: Polars, Spark and the cloud",
+       "km": "ទិន្នន័យទ្រង់ទ្រាយធំ៖ Polars Spark និង Cloud"
+      }
+     ]
+    },
+    {
+     "id": "cleaning",
+     "en": "Cleaning and preparing data",
+     "km": "ការសម្អាត និងរៀបចំទិន្នន័យ",
+     "children": [
+      {
+       "id": "data-cleaning",
+       "en": "Data cleaning: missing values and duplicates",
+       "km": "ការសម្អាតទិន្នន័យ៖ តម្លៃបាត់ និងទិន្នន័យស្ទួន"
+      },
+      {
+       "id": "reshaping-merging",
+       "en": "Reshaping, merging and grouping data",
+       "km": "ការប្តូររាង ការបញ្ចូលគ្នា និងការដាក់ជាក្រុមទិន្នន័យ"
+      },
+      {
+       "id": "dates-text-categories",
+       "en": "Dates, text and categorical data",
+       "km": "កាលបរិច្ឆេទ អត្ថបទ និងទិន្នន័យប្រភេទ (Categorical)"
+      },
+      {
+       "id": "khmer-text-data",
+       "en": "Cleaning Khmer text data",
+       "km": "ការសម្អាតទិន្នន័យអត្ថបទខ្មែរ"
+      }
+     ]
+    },
+    {
+     "id": "exploring-data",
+     "en": "Exploring data",
+     "km": "ការរុករកទិន្នន័យ",
+     "children": [
+      {
+       "id": "eda",
+       "en": "Exploratory data analysis",
+       "km": "ការវិភាគរុករកទិន្នន័យ (EDA)"
+      },
+      {
+       "id": "visualisation",
+       "en": "Data visualisation with Matplotlib and seaborn",
+       "km": "ការបង្ហាញទិន្នន័យជារូបភាពជាមួយ Matplotlib និង seaborn"
+      },
+      {
+       "id": "dashboards-storytelling",
+       "en": "Dashboards and storytelling with data",
+       "km": "Dashboard និងការនិទានរឿងដោយទិន្នន័យ"
+      },
+      {
+       "id": "ab-testing",
+       "en": "A/B tests and experiments",
+       "km": "ការធ្វើតេស្ត A/B និងការពិសោធន៍"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ml-basics",
+   "en": "Machine learning basics",
+   "km": "មូលដ្ឋាននៃការរៀនរបស់ម៉ាស៊ីន",
+   "children": [
+    {
+     "id": "how-machines-learn",
+     "en": "How machines learn",
+     "km": "របៀបដែលម៉ាស៊ីនរៀន",
+     "children": [
+      {
+       "id": "types-of-ml",
+       "en": "Supervised, unsupervised and reinforcement learning",
+       "km": "ការរៀនមានការត្រួតពិនិត្យ គ្មានការត្រួតពិនិត្យ និងការរៀនពង្រឹង"
+      },
+      {
+       "id": "train-test-split",
+       "en": "Training, validation and test sets",
+       "km": "សំណុំទិន្នន័យហ្វឹកហាត់ ផ្ទៀងផ្ទាត់ និងតេស្ត"
+      },
+      {
+       "id": "overfitting",
+       "en": "Overfitting, underfitting and the bias-variance trade-off",
+       "km": "Overfitting Underfitting និងតុល្យភាព Bias-Variance"
+      },
+      {
+       "id": "first-model-sklearn",
+       "en": "Your first model with scikit-learn",
+       "km": "ម៉ូដែលដំបូងរបស់អ្នកជាមួយ scikit-learn"
+      },
+      {
+       "id": "sklearn-pipelines",
+       "en": "Preprocessing pipelines in scikit-learn",
+       "km": "Pipeline រៀបចំទិន្នន័យក្នុង scikit-learn"
+      }
+     ]
+    },
+    {
+     "id": "regression",
+     "en": "Regression",
+     "km": "តម្រែតម្រង់ (Regression)",
+     "children": [
+      {
+       "id": "linear-regression",
+       "en": "Linear regression",
+       "km": "តម្រែតម្រង់លីនេអ៊ែរ"
+      },
+      {
+       "id": "gradient-descent",
+       "en": "Gradient descent",
+       "km": "Gradient descent"
+      },
+      {
+       "id": "regularisation",
+       "en": "Regularisation: ridge and lasso",
+       "km": "Regularisation៖ Ridge និង Lasso"
+      }
+     ]
+    },
+    {
+     "id": "classification",
+     "en": "Classification",
+     "km": "ការចាត់ថ្នាក់ (Classification)",
+     "children": [
+      {
+       "id": "logistic-regression",
+       "en": "Logistic regression",
+       "km": "តម្រែតម្រង់ Logistic"
+      },
+      {
+       "id": "knn",
+       "en": "k-nearest neighbours",
+       "km": "k-nearest neighbours (k-NN)"
+      },
+      {
+       "id": "naive-bayes",
+       "en": "Naive Bayes",
+       "km": "Naive Bayes"
+      },
+      {
+       "id": "svm",
+       "en": "Support vector machines (SVM)",
+       "km": "Support vector machines (SVM)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ml-advanced",
+   "en": "More machine learning",
+   "km": "ការរៀនរបស់ម៉ាស៊ីនកម្រិតខ្ពស់",
+   "children": [
+    {
+     "id": "trees-ensembles",
+     "en": "Trees and ensembles",
+     "km": "ដើមឈើសម្រេចចិត្ត និង Ensemble",
+     "children": [
+      {
+       "id": "decision-trees",
+       "en": "Decision trees",
+       "km": "ដើមឈើសម្រេចចិត្ត (Decision tree)"
+      },
+      {
+       "id": "random-forests",
+       "en": "Random forests",
+       "km": "Random forest"
+      },
+      {
+       "id": "gradient-boosting",
+       "en": "Gradient boosting: XGBoost and LightGBM",
+       "km": "Gradient boosting៖ XGBoost និង LightGBM"
+      }
+     ]
+    },
+    {
+     "id": "unsupervised-learning",
+     "en": "Unsupervised learning",
+     "km": "ការរៀនគ្មានការត្រួតពិនិត្យ",
+     "children": [
+      {
+       "id": "clustering",
+       "en": "Clustering: k-means and DBSCAN",
+       "km": "ការដាក់ជាក្រុម (Clustering)៖ k-means និង DBSCAN"
+      },
+      {
+       "id": "dimensionality-reduction",
+       "en": "Dimensionality reduction: PCA and t-SNE",
+       "km": "ការកាត់បន្ថយវិមាត្រ៖ PCA និង t-SNE"
+      },
+      {
+       "id": "anomaly-detection",
+       "en": "Anomaly detection",
+       "km": "ការរកឃើញភាពមិនប្រក្រតី (Anomaly detection)"
+      }
+     ]
+    },
+    {
+     "id": "evaluation",
+     "en": "Evaluating and improving models",
+     "km": "ការវាយតម្លៃ និងកែលម្អម៉ូដែល",
+     "children": [
+      {
+       "id": "classification-metrics",
+       "en": "Accuracy, precision, recall and F1",
+       "km": "Accuracy Precision Recall និង F1"
+      },
+      {
+       "id": "regression-metrics",
+       "en": "Regression metrics: MAE, RMSE and R²",
+       "km": "រង្វាស់តម្រែតម្រង់៖ MAE RMSE និង R²"
+      },
+      {
+       "id": "cross-validation",
+       "en": "Cross-validation and hyperparameter tuning",
+       "km": "Cross-validation និងការកែតម្រូវ Hyperparameter"
+      },
+      {
+       "id": "feature-engineering",
+       "en": "Feature engineering",
+       "km": "វិស្វកម្មលក្ខណៈ (Feature engineering)"
+      },
+      {
+       "id": "imbalanced-data",
+       "en": "Imbalanced data",
+       "km": "ទិន្នន័យមិនស្មើគ្នា (Imbalanced data)"
+      }
+     ]
+    },
+    {
+     "id": "time-series",
+     "en": "Time series",
+     "km": "ស៊េរីពេលវេលា (Time series)",
+     "children": [
+      {
+       "id": "trend-seasonality",
+       "en": "Time series: trend and seasonality",
+       "km": "ស៊េរីពេលវេលា៖ និន្នាការ និងរដូវកាល"
+      },
+      {
+       "id": "forecasting",
+       "en": "Forecasting",
+       "km": "ការព្យាករណ៍ (Forecasting)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deep-learning",
+   "en": "Deep learning",
+   "km": "ការរៀនស៊ីជម្រៅ (Deep learning)",
+   "children": [
+    {
+     "id": "neural-networks",
+     "en": "Neural networks",
+     "km": "បណ្តាញណឺរ៉ូន (Neural networks)",
+     "children": [
+      {
+       "id": "perceptron",
+       "en": "From neuron to perceptron",
+       "km": "ពីណឺរ៉ូន ដល់ Perceptron"
+      },
+      {
+       "id": "multi-layer-networks",
+       "en": "Multi-layer networks and activation functions",
+       "km": "បណ្តាញច្រើនស្រទាប់ និង Activation function"
+      },
+      {
+       "id": "backpropagation",
+       "en": "Backpropagation",
+       "km": "Backpropagation"
+      },
+      {
+       "id": "optimisers-dropout",
+       "en": "Optimisers, learning rates and dropout",
+       "km": "Optimiser Learning rate និង Dropout"
+      }
+     ]
+    },
+    {
+     "id": "frameworks",
+     "en": "Deep learning frameworks",
+     "km": "Framework សម្រាប់ការរៀនស៊ីជម្រៅ",
+     "children": [
+      {
+       "id": "pytorch-basics",
+       "en": "PyTorch basics: tensors and autograd",
+       "km": "មូលដ្ឋាន PyTorch៖ Tensor និង Autograd"
+      },
+      {
+       "id": "training-loop",
+       "en": "Writing a training loop",
+       "km": "ការសរសេរ Training loop"
+      },
+      {
+       "id": "gpus-cloud",
+       "en": "GPUs and training in the cloud",
+       "km": "GPU និងការហ្វឹកហាត់ម៉ូដែលលើ Cloud"
+      }
+     ]
+    },
+    {
+     "id": "architectures",
+     "en": "Architectures",
+     "km": "ស្ថាបត្យកម្មម៉ូដែល",
+     "children": [
+      {
+       "id": "cnns",
+       "en": "Convolutional neural networks",
+       "km": "បណ្តាញណឺរ៉ូន Convolutional (CNN)"
+      },
+      {
+       "id": "rnns-lstms",
+       "en": "Recurrent networks and LSTMs",
+       "km": "បណ្តាញ Recurrent (RNN) និង LSTM"
+      },
+      {
+       "id": "attention-transformers",
+       "en": "Attention and transformers",
+       "km": "Attention និង Transformer"
+      },
+      {
+       "id": "transfer-learning",
+       "en": "Transfer learning and fine-tuning",
+       "km": "Transfer learning និង Fine-tuning"
+      }
+     ]
+    },
+    {
+     "id": "reinforcement-learning",
+     "en": "Reinforcement learning",
+     "km": "ការរៀនពង្រឹង (Reinforcement learning)",
+     "children": [
+      {
+       "id": "q-learning",
+       "en": "Agents, rewards and Q-learning",
+       "km": "Agent រង្វាន់ និង Q-learning"
+      },
+      {
+       "id": "deep-rl",
+       "en": "Deep reinforcement learning",
+       "km": "ការរៀនពង្រឹងស៊ីជម្រៅ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "computer-vision",
+   "en": "Computer vision",
+   "km": "ចក្ខុវិស័យកុំព្យូទ័រ (Computer vision)",
+   "children": [
+    {
+     "id": "images",
+     "en": "Working with images",
+     "km": "ការធ្វើការជាមួយរូបភាព",
+     "children": [
+      {
+       "id": "images-as-data",
+       "en": "Images as data: pixels and channels",
+       "km": "រូបភាពជាទិន្នន័យ៖ Pixel និង Channel"
+      },
+      {
+       "id": "opencv",
+       "en": "Image processing with OpenCV",
+       "km": "ដំណើរការរូបភាពជាមួយ OpenCV"
+      },
+      {
+       "id": "labelling-images",
+       "en": "Collecting and labelling image data",
+       "km": "ការប្រមូល និងដាក់ស្លាកទិន្នន័យរូបភាព"
+      },
+      {
+       "id": "data-augmentation",
+       "en": "Data augmentation",
+       "km": "ការបង្កើនទិន្នន័យ (Data augmentation)"
+      }
+     ]
+    },
+    {
+     "id": "vision-tasks",
+     "en": "Vision tasks",
+     "km": "កិច្ចការចក្ខុវិស័យ",
+     "children": [
+      {
+       "id": "image-classification",
+       "en": "Image classification",
+       "km": "ការចាត់ថ្នាក់រូបភាព"
+      },
+      {
+       "id": "object-detection",
+       "en": "Object detection",
+       "km": "ការរកឃើញវត្ថុ (Object detection)"
+      },
+      {
+       "id": "segmentation",
+       "en": "Image segmentation",
+       "km": "ការបែងចែករូបភាព (Segmentation)"
+      },
+      {
+       "id": "vision-transformers",
+       "en": "Vision transformers",
+       "km": "Vision transformer"
+      }
+     ]
+    },
+    {
+     "id": "text-in-images",
+     "en": "Reading text in images",
+     "km": "ការអានអក្សរក្នុងរូបភាព",
+     "children": [
+      {
+       "id": "ocr",
+       "en": "Optical character recognition (OCR)",
+       "km": "ការស្គាល់តួអក្សរពីរូបភាព (OCR)"
+      },
+      {
+       "id": "khmer-ocr",
+       "en": "Khmer OCR and handwriting recognition",
+       "km": "OCR អក្សរខ្មែរ និងការស្គាល់អក្សរសរសេរដោយដៃ"
+      },
+      {
+       "id": "document-ai",
+       "en": "Document AI: forms, tables and layouts",
+       "km": "Document AI៖ ទម្រង់បែបបទ តារាង និងប្លង់"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nlp",
+   "en": "Natural language processing",
+   "km": "ដំណើរការភាសាធម្មជាតិ (NLP)",
+   "children": [
+    {
+     "id": "text-as-data",
+     "en": "Text as data",
+     "km": "អត្ថបទជាទិន្នន័យ",
+     "children": [
+      {
+       "id": "tokenization",
+       "en": "Tokenization",
+       "km": "ការបំបែកពាក្យ (Tokenization)"
+      },
+      {
+       "id": "bag-of-words-tfidf",
+       "en": "Bag of words and TF-IDF",
+       "km": "Bag of words និង TF-IDF"
+      },
+      {
+       "id": "text-classification",
+       "en": "Text classification and sentiment analysis",
+       "km": "ការចាត់ថ្នាក់អត្ថបទ និងការវិភាគមនោសញ្ចេតនា (Sentiment)"
+      }
+     ]
+    },
+    {
+     "id": "embeddings-models",
+     "en": "Embeddings and language models",
+     "km": "Embedding និងម៉ូដែលភាសា",
+     "children": [
+      {
+       "id": "word-embeddings",
+       "en": "Word embeddings",
+       "km": "វ៉ិចទ័រពាក្យ (Embeddings)"
+      },
+      {
+       "id": "sentence-embeddings",
+       "en": "Sentence embeddings and semantic search",
+       "km": "Embedding ប្រយោគ និងការស្វែងរកតាមអត្ថន័យ"
+      },
+      {
+       "id": "bert",
+       "en": "BERT and encoder models",
+       "km": "BERT និងម៉ូដែល Encoder"
+      },
+      {
+       "id": "ner",
+       "en": "Named entity recognition (NER)",
+       "km": "ការស្គាល់ឈ្មោះមនុស្ស ទីកន្លែង និងអង្គការ (NER)"
+      },
+      {
+       "id": "summarisation-qa",
+       "en": "Summarisation and question answering",
+       "km": "ការសង្ខេប និងការឆ្លើយសំណួរ"
+      }
+     ]
+    },
+    {
+     "id": "khmer-nlp",
+     "en": "Khmer language AI",
+     "km": "AI សម្រាប់ភាសាខ្មែរ",
+     "children": [
+      {
+       "id": "khmer-word-segmentation",
+       "en": "Khmer word segmentation",
+       "km": "ការកាត់ពាក្យខ្មែរ (Word segmentation)"
+      },
+      {
+       "id": "khmer-datasets",
+       "en": "Khmer datasets and the low-resource problem",
+       "km": "សំណុំទិន្នន័យខ្មែរ និងបញ្ហាភាសាដែលមានធនធានតិច"
+      },
+      {
+       "id": "machine-translation",
+       "en": "Machine translation for Khmer",
+       "km": "ការបកប្រែដោយម៉ាស៊ីនសម្រាប់ភាសាខ្មែរ"
+      },
+      {
+       "id": "speech-ai",
+       "en": "Speech recognition and text-to-speech",
+       "km": "ការស្គាល់សំឡេងនិយាយ និងការបម្លែងអត្ថបទជាសំឡេង"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "generative-ai",
+   "en": "Large language models and generative AI",
+   "km": "ម៉ូដែលភាសាធំ (LLM) និង Generative AI",
+   "children": [
+    {
+     "id": "how-llms-work",
+     "en": "How LLMs work",
+     "km": "របៀបដែល LLM ដំណើរការ",
+     "children": [
+      {
+       "id": "llm-basics",
+       "en": "How large language models work",
+       "km": "របៀបដែលម៉ូដែលភាសាធំ (LLM) ដំណើរការ"
+      },
+      {
+       "id": "pretraining-rlhf",
+       "en": "Pre-training, fine-tuning and RLHF",
+       "km": "Pre-training Fine-tuning និង RLHF"
+      },
+      {
+       "id": "tokens-context-sampling",
+       "en": "Tokens, context windows and sampling",
+       "km": "Token Context window និងការជ្រើសរើសពាក្យ (Sampling)"
+      },
+      {
+       "id": "diffusion-models",
+       "en": "Image generation and diffusion models",
+       "km": "ការបង្កើតរូបភាព និងម៉ូដែល Diffusion"
+      },
+      {
+       "id": "multimodal-models",
+       "en": "Multimodal models: text, images and audio",
+       "km": "ម៉ូដែលពហុទម្រង់៖ អត្ថបទ រូបភាព និងសំឡេង"
+      }
+     ]
+    },
+    {
+     "id": "using-llms",
+     "en": "Using LLMs",
+     "km": "ការប្រើប្រាស់ LLM",
+     "children": [
+      {
+       "id": "prompt-engineering",
+       "en": "Prompt engineering",
+       "km": "វិស្វកម្ម Prompt"
+      },
+      {
+       "id": "llm-apis",
+       "en": "Calling LLM APIs",
+       "km": "ការហៅ LLM API"
+      },
+      {
+       "id": "structured-output-tools",
+       "en": "Structured output and tool calling",
+       "km": "លទ្ធផលមានរចនាសម្ព័ន្ធ និងការហៅឧបករណ៍ (Tool calling)"
+      }
+     ]
+    },
+    {
+     "id": "building-llm-apps",
+     "en": "Building LLM applications",
+     "km": "ការបង្កើតកម្មវិធី LLM",
+     "children": [
+      {
+       "id": "rag",
+       "en": "Retrieval-augmented generation (RAG)",
+       "km": "ការបង្កើតខ្លឹមសារដោយផ្អែកលើការទាញយក (RAG)"
+      },
+      {
+       "id": "vector-databases",
+       "en": "Vector databases",
+       "km": "មូលដ្ឋានទិន្នន័យវ៉ិចទ័រ (Vector database)"
+      },
+      {
+       "id": "ai-agents",
+       "en": "AI agents",
+       "km": "ភ្នាក់ងារ AI (AI agents)"
+      },
+      {
+       "id": "lora-fine-tuning",
+       "en": "Fine-tuning open models with LoRA",
+       "km": "ការ Fine-tune ម៉ូដែលបើកចំហជាមួយ LoRA"
+      },
+      {
+       "id": "evaluating-llm-apps",
+       "en": "Evaluating LLM applications",
+       "km": "ការវាយតម្លៃកម្មវិធី LLM"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mlops",
+   "en": "Deploying AI",
+   "km": "ការដាក់ AI ឱ្យដំណើរការ",
+   "children": [
+    {
+     "id": "serving-models",
+     "en": "Serving models",
+     "km": "ការផ្តល់សេវាម៉ូដែល",
+     "children": [
+      {
+       "id": "saving-models",
+       "en": "Saving and loading models",
+       "km": "ការរក្សាទុក និងការផ្ទុកម៉ូដែល"
+      },
+      {
+       "id": "model-api",
+       "en": "Serving a model with FastAPI",
+       "km": "ការដាក់ម៉ូដែលឱ្យដំណើរការជាមួយ FastAPI"
+      },
+      {
+       "id": "demo-apps",
+       "en": "Demo apps with Streamlit and Gradio",
+       "km": "កម្មវិធីសាកល្បងជាមួយ Streamlit និង Gradio"
+      },
+      {
+       "id": "docker-for-ml",
+       "en": "Docker for machine learning",
+       "km": "Docker សម្រាប់ការរៀនរបស់ម៉ាស៊ីន"
+      }
+     ]
+    },
+    {
+     "id": "mlops-practice",
+     "en": "MLOps",
+     "km": "MLOps",
+     "children": [
+      {
+       "id": "experiment-tracking",
+       "en": "Experiment tracking",
+       "km": "ការតាមដានការពិសោធន៍"
+      },
+      {
+       "id": "data-model-versioning",
+       "en": "Data and model versioning",
+       "km": "ការគ្រប់គ្រងកំណែទិន្នន័យ និងម៉ូដែល"
+      },
+      {
+       "id": "ml-pipelines",
+       "en": "ML pipelines",
+       "km": "Pipeline សម្រាប់ ML"
+      },
+      {
+       "id": "monitoring-drift",
+       "en": "Monitoring models and data drift",
+       "km": "ការតាមដានម៉ូដែល និងការរំកិលទិន្នន័យ (Data drift)"
+      }
+     ]
+    },
+    {
+     "id": "efficient-ai",
+     "en": "Efficient AI",
+     "km": "AI ដែលមានប្រសិទ្ធភាព",
+     "children": [
+      {
+       "id": "quantisation",
+       "en": "Quantisation and smaller models",
+       "km": "Quantisation និងម៉ូដែលតូចៗ"
+      },
+      {
+       "id": "on-device-ai",
+       "en": "Running models on phones and laptops",
+       "km": "ការដំណើរការម៉ូដែលលើទូរស័ព្ទ និងកុំព្យូទ័រយួរដៃ"
+      },
+      {
+       "id": "inference-cost",
+       "en": "Speed and cost of running models",
+       "km": "ល្បឿន និងថ្លៃដើមនៃការដំណើរការម៉ូដែល"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "responsible-ai",
+   "en": "Responsible AI",
+   "km": "AI ប្រកបដោយការទទួលខុសត្រូវ",
+   "children": [
+    {
+     "id": "fairness-safety",
+     "en": "Fairness and safety",
+     "km": "យុត្តិធម៌ និងសុវត្ថិភាព",
+     "children": [
+      {
+       "id": "bias-fairness",
+       "en": "Bias and fairness",
+       "km": "ភាពលម្អៀង និងយុត្តិធម៌"
+      },
+      {
+       "id": "explainability",
+       "en": "Explaining model decisions: SHAP and LIME",
+       "km": "ការពន្យល់ការសម្រេចរបស់ម៉ូដែល៖ SHAP និង LIME"
+      },
+      {
+       "id": "hallucinations-safety",
+       "en": "Hallucinations, misuse and AI safety",
+       "km": "ការប្រឌិតព័ត៌មាន (Hallucination) ការប្រើខុស និងសុវត្ថិភាព AI"
+      },
+      {
+       "id": "deepfakes",
+       "en": "Deepfakes and misinformation",
+       "km": "Deepfake និងព័ត៌មានមិនពិត"
+      }
+     ]
+    },
+    {
+     "id": "security-governance",
+     "en": "AI security and governance",
+     "km": "សន្តិសុខ AI និងអភិបាលកិច្ច",
+     "children": [
+      {
+       "id": "prompt-injection",
+       "en": "Prompt injection and AI security",
+       "km": "Prompt injection និងសន្តិសុខ AI"
+      },
+      {
+       "id": "model-cards",
+       "en": "Model cards and AI governance",
+       "km": "Model card និងអភិបាលកិច្ច AI"
+      }
+     ]
+    },
+    {
+     "id": "data-ethics",
+     "en": "Data ethics and law",
+     "km": "ក្រមសីលធម៌ទិន្នន័យ និងច្បាប់",
+     "children": [
+      {
+       "id": "privacy",
+       "en": "Privacy and personal data",
+       "km": "ឯកជនភាព និងទិន្នន័យផ្ទាល់ខ្លួន"
+      },
+      {
+       "id": "ai-law-policy",
+       "en": "AI law and policy in Cambodia and the world",
+       "km": "ច្បាប់ និងគោលនយោបាយ AI នៅកម្ពុជា និងពិភពលោក"
+      },
+      {
+       "id": "ai-and-society",
+       "en": "AI, jobs and society",
+       "km": "AI ការងារ និងសង្គម"
+      },
+      {
+       "id": "ai-environment",
+       "en": "The environmental cost of AI",
+       "km": "ផលប៉ះពាល់បរិស្ថានរបស់ AI"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "projects-career",
+   "en": "Projects and career",
+   "km": "គម្រោង និងអាជីព",
+   "children": [
+    {
+     "id": "projects",
+     "en": "Projects",
+     "km": "គម្រោង",
+     "children": [
+      {
+       "id": "house-prices-project",
+       "en": "Project: predicting house prices in Phnom Penh",
+       "km": "គម្រោង៖ ការព្យាករណ៍តម្លៃផ្ទះនៅភ្នំពេញ"
+      },
+      {
+       "id": "rice-yield-project",
+       "en": "Project: forecasting rice yields",
+       "km": "គម្រោង៖ ការព្យាករណ៍ទិន្នផលស្រូវ"
+      },
+      {
+       "id": "khmer-sentiment-project",
+       "en": "Project: a Khmer sentiment classifier",
+       "km": "គម្រោង៖ ម៉ូដែលចាត់ថ្នាក់មនោសញ្ចេតនាអត្ថបទខ្មែរ"
+      },
+      {
+       "id": "khmer-rag-chatbot-project",
+       "en": "Project: a Khmer question-answering chatbot with RAG",
+       "km": "គម្រោង៖ Chatbot ឆ្លើយសំណួរជាភាសាខ្មែរជាមួយ RAG"
+      },
+      {
+       "id": "kaggle",
+       "en": "Competitions: Kaggle and beyond",
+       "km": "ការប្រកួតប្រជែង៖ Kaggle និងផ្សេងៗទៀត"
+      }
+     ]
+    },
+    {
+     "id": "research-skills",
+     "en": "Research skills",
+     "km": "ជំនាញស្រាវជ្រាវ",
+     "children": [
+      {
+       "id": "reading-papers",
+       "en": "Reading AI research papers",
+       "km": "ការអានអត្ថបទស្រាវជ្រាវ AI"
+      },
+      {
+       "id": "sharing-models",
+       "en": "Reproducing results and sharing models on Hugging Face",
+       "km": "ការធ្វើលទ្ធផលឡើងវិញ និងការចែករំលែកម៉ូដែលលើ Hugging Face"
+      }
+     ]
+    },
+    {
+     "id": "ai-careers",
+     "en": "Careers",
+     "km": "អាជីព",
+     "children": [
+      {
+       "id": "ai-roles",
+       "en": "Roles: data analyst, data scientist and ML engineer",
+       "km": "តួនាទី៖ អ្នកវិភាគទិន្នន័យ អ្នកវិទ្យាសាស្ត្រទិន្នន័យ និងវិស្វករ ML"
+      },
+      {
+       "id": "ai-portfolio",
+       "en": "Building a data and AI portfolio",
+       "km": "ការបង្កើត Portfolio ទិន្នន័យ និង AI"
+      },
+      {
+       "id": "ai-interviews",
+       "en": "Data science and ML interviews",
+       "km": "ការសម្ភាសការងារវិទ្យាសាស្ត្រទិន្នន័យ និង ML"
+      },
+      {
+       "id": "ai-jobs-cambodia",
+       "en": "AI and data jobs in Cambodia",
+       "km": "ការងារ AI និងទិន្នន័យនៅកម្ពុជា"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

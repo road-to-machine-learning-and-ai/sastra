@@ -94,12 +94,15 @@ function stripMarkdown(text: string): string {
     // remove list bullets
     .replace(/^\s*[-*+]\s+/gm, "")
     .replace(/^\s*\d+\.\s+/gm, "")
-    // clean excess whitespace
-    .replace(/\s+/g, " ")
+    // Tidy spaces but keep line breaks: the server turns each line (heading, list item,
+    // paragraph) into its own sentence so the voice pauses there like a person would.
+    .replace(/[^\S\n]+/g, " ")
+    .replace(/\n\s*\n+/g, "\n")
     .trim();
 
-  // Apply phonetic reading for Khmer voice or mixed Khmer text
-  if (/[\u1780-\u17FF]/.test(cleaned) || /\b(Mr|Ms|Mrs|Dr|Prof|PNC|SKAI|ABA|EDC|RUPP|ITC)\b/i.test(cleaned)) {
+  // Khmer phonetic readings only for Khmer text; English is read by an English voice,
+  // which says "Dr." or "PDF" properly on its own.
+  if (/[\u1780-\u17FF]/.test(cleaned)) {
     cleaned = normalizeSpeechKhmer(cleaned);
   }
 

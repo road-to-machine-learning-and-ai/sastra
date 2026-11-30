@@ -13,7 +13,6 @@ const AgentPanel = lazy(() => import("../features/news/NewsPanel"));
 const AuthModal = lazy(() => import("../features/auth/AuthModal"));
 const DocumentsPanel = lazy(() => import("../features/documents/DocumentsPanel"));
 const PinnedMessagesDrawer = lazy(() => import("../features/pin/PinnedMessagesDrawer"));
-const SettingsModal = lazy(() => import("./SettingsModal"));
 
 /** Renders nothing until `open` first becomes true, then keeps `children` mounted for good. */
 function MountOnceOpened({ open, children }: { open: boolean; children: ReactNode }) {
@@ -57,14 +56,6 @@ export function LazyPinnedMessagesDrawer(props: ComponentProps<typeof PinnedMess
   return (
     <MountOnceOpened open={props.open}>
       <PinnedMessagesDrawer {...props} />
-    </MountOnceOpened>
-  );
-}
-
-export function LazySettingsModal(props: ComponentProps<typeof SettingsModal>) {
-  return (
-    <MountOnceOpened open={props.open}>
-      <SettingsModal {...props} />
     </MountOnceOpened>
   );
 }

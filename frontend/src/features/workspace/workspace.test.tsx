@@ -8,6 +8,7 @@ vi.mock("../../config/api", () => ({
   AUTH_TOKEN_KEY: "sastra_auth_token",
   authHeaders: (extra: Record<string, string> = {}) => ({ ...extra, Authorization: "Bearer tok" }),
   resolveApiBase: () => "",
+  downloadAuthenticated: vi.fn(async () => undefined),
 }));
 
 import { makeStore } from "../../store";
@@ -16,6 +17,7 @@ import { parseHash, routeToHash } from "../../lib/route";
 import { countWords, detectScript, sanitizeHtml } from "./editor/blocks";
 import EditorView from "./editor/EditorView";
 import FilesView from "./FilesView";
+import { SidebarControlContext } from "../../lib/sidebarControl";
 import type { WorkspaceContent, WorkspaceFile } from "./types";
 
 const file: WorkspaceFile = {
@@ -49,6 +51,7 @@ const json = (data: unknown, status = 200) => new Response(JSON.stringify(data),
 
 beforeEach(() => {
   localStorage.clear();
+  localStorage.setItem("sastra_editor_tour", "1"); // the first-visit tour has its own tests
   Element.prototype.scrollIntoView = vi.fn(); // not implemented by jsdom
   URL.createObjectURL = vi.fn(() => "blob:original");
   URL.revokeObjectURL = vi.fn();
@@ -70,6 +73,12 @@ describe("routes", () => {
     expect(parseHash("#/edit/f_1")).toEqual({ name: "edit", fileId: "f_1" });
     expect(parseHash("#/edit/../../etc")).toEqual({ name: "chat" });
     expect(routeToHash({ name: "files" })).toBe("#/files");
+    // Settings is a page; each tab has its own link, and unknown tabs fall back to General.
+    expect(parseHash("#/settings")).toEqual({ name: "settings" });
+    expect(parseHash("#/settings/appearance")).toEqual({ name: "settings", tab: "appearance" });
+    expect(parseHash("#/settings/nope")).toEqual({ name: "settings" });
+    expect(routeToHash({ name: "settings", tab: "privacy" })).toBe("#/settings/privacy");
+    expect(routeToHash({ name: "settings", tab: "general" })).toBe("#/settings");
   });
 });
 
@@ -228,6 +237,23 @@ describe("EditorView", () => {
     expect(screen.getAllByText("Saved").length).toBeGreaterThan(0);
   });
 
+  it("lets the owner allow their document and corrections to be used to improve Khmer reading", async () => {
+    const calls = mockFetch({
+      "GET /api/workspace/files/f1": () => json({ file, content }),
+      "GET /api/workspace/files/f1/original": () => new Response(new Uint8Array([137, 80, 78, 71])),
+      "GET /api/workspace/folders": () => json([]),
+      "PATCH /api/workspace/files/f1": () => json({ ...file, training_consent: true }),
+    });
+    render(<Provider store={setup()}><EditorView fileId="f1" /></Provider>);
+    const consent = await screen.findByRole("checkbox", { name: "Help improve Khmer reading" });
+    expect((consent as HTMLInputElement).checked).toBe(false); // off unless the owner turns it on
+    expect(consent.getAttribute("aria-describedby")).toBeTruthy();
+    expect(screen.getByText(/can't be taken back out/)).toBeTruthy(); // says what it means before they choose
+    fireEvent.click(consent);
+    await waitFor(() => expect(calls.some((c) => c.method === "PATCH")).toBe(true));
+    expect(calls.find((c) => c.method === "PATCH")!.body).toEqual({ training_consent: true });
+  });
+
   it("asks to reload instead of overwriting a newer version", async () => {
     mockFetch({
       "GET /api/workspace/files/f1": () => json({ file, content }),
@@ -365,7 +391,390 @@ describe("EditorView", () => {
   });
 });
 
+describe("EditorView free layout", () => {
+  const t = { on: "Free layout: move blocks anywhere, like a slide", off: "Back to document layout" };
+  const frameOf = (id: string) => {
+    const el = document.querySelector(`[data-frame-id="${id}"]`);
+    if (!el) throw new Error(`no frame for ${id}`);
+    return el as HTMLElement;
+  };
+  const lastSaved = (calls: { method: string; body: unknown }[]) =>
+    (calls.filter((c) => c.method === "PUT").at(-1)?.body as { content: WorkspaceContent } | undefined)?.content;
+
+  it("edits a page like a slide: move, nudge, duplicate, delete, type, and back to a document", async () => {
+    const calls = mockFetch({
+      "GET /api/workspace/files/f1": () => json({ file, content: { ...content, paper: { size: "A4", orientation: "portrait", margin: 20 } } }),
+      "GET /api/workspace/files/f1/original": () => new Response(new Uint8Array([137, 80, 78, 71])),
+      "GET /api/workspace/folders": () => json([]),
+      "PUT /api/workspace/files/f1/content": () => json({ version: 4, updated_at: 1764200100, word_count: 4 }),
+    });
+    render(<Provider store={setup()}><EditorView fileId="f1" /></Provider>);
+    await screen.findByRole("textbox", { name: "Title" });
+
+    // One switch turns every block into a box on the page, in the same order.
+    fireEvent.click(screen.getByRole("button", { name: t.on, pressed: false }));
+    const b2 = await waitFor(() => frameOf("b2"));
+    expect(screen.getByRole("button", { name: t.off, pressed: true })).toBeTruthy();
+    expect(screen.getAllByText(/Drag to move/).length).toBeGreaterThan(0);
+
+    // Drag a box down the page (the layer is 200 × 283 on screen).
+    const layer = b2.parentElement as HTMLElement;
+    layer.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 283, right: 200, bottom: 283, x: 0, y: 0, toJSON: () => ({}) });
+    fireEvent.pointerDown(b2, { button: 0, clientX: 100, clientY: 40, pointerId: 1 });
+    fireEvent.pointerMove(b2, { clientX: 100, clientY: 80, pointerId: 1 });
+    fireEvent.pointerUp(b2, { clientX: 100, clientY: 80, pointerId: 1 });
+    // Selected, it has the keyboard: Shift+↓ nudges 10 px.
+    await waitFor(() => expect(document.activeElement).toBe(frameOf("b2")));
+    fireEvent.keyDown(frameOf("b2"), { key: "ArrowDown", shiftKey: true });
+
+    // Ctrl+D duplicates (the copy is selected), Delete removes it.
+    fireEvent.keyDown(frameOf("b2"), { key: "d", ctrlKey: true });
+    expect(document.querySelectorAll("[data-frame-id]")).toHaveLength(3);
+    const copy = [...document.querySelectorAll<HTMLElement>("[data-frame-id]")].find((el) => !["b1", "b2"].includes(el.dataset.frameId!))!;
+    await waitFor(() => expect(document.activeElement).toBe(copy));
+    fireEvent.keyDown(copy, { key: "Delete" });
+    expect(document.querySelectorAll("[data-frame-id]")).toHaveLength(2);
+
+    // Double-click to type in a box; Escape stops typing and keeps it selected.
+    fireEvent.doubleClick(frameOf("b1"), { clientX: 50, clientY: 20 });
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Title" })));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await waitFor(() => expect(document.activeElement).toBe(frameOf("b1")));
+
+    // Saved: every block has a frame; b2 moved by the drag (40 / 283 of the page) and the nudge (10 px of 1123).
+    await waitFor(() => {
+      const saved = lastSaved(calls);
+      expect(saved?.pages[0].blocks).toHaveLength(2);
+      expect(saved!.pages[0].blocks[1].frame![1]).toBeCloseTo(0.1173 + 40 / 283 + 10 / 1122.5, 3);
+    }, { timeout: 4000 });
+    const [f1, f2] = lastSaved(calls)!.pages[0].blocks.map((b) => b.frame!);
+    expect(f1[1]).toBeLessThan(f2[1]);
+    expect(f2[0]).toBeCloseTo(f1[0]); // still on the left margin
+
+    // Back to a document: the boxes go, the blocks flow top to bottom.
+    fireEvent.click(screen.getByRole("button", { name: t.off, pressed: true }));
+    await waitFor(() => expect(document.querySelector("[data-frame-id]")).toBeNull());
+    await waitFor(() => {
+      const blocks = lastSaved(calls)!.pages[0].blocks;
+      expect(blocks.map((b) => b.id)).toEqual(["b1", "b2"]);
+      expect(blocks.every((b) => !b.frame)).toBe(true);
+    }, { timeout: 4000 });
+  });
+});
+
+describe("Templates", () => {
+  const written: WorkspaceFile = { ...file, id: "w1", name: "លិខិតរដ្ឋបាល", mime_type: "application/vnd.sastra.document", size_bytes: 0, version: 1, has_original: false };
+
+  it("makes a new document from a template and opens it", async () => {
+    const calls = mockFetch({
+      "GET /api/workspace/folders": () => json([{ id: "d1", name: "Research", file_count: 0, created_at: 0, updated_at: 0 }]),
+      "GET /api/workspace/files": () => json([]),
+      "GET /api/workspace/folders/d1/files": () => json([]),
+      "POST /api/workspace/folders/d1/documents": () => json(written),
+    });
+    window.location.hash = "#/files/d1";
+    render(<Provider store={setup()}><SidebarControlContext.Provider value={{ collapsed: false, toggle: vi.fn() }}><FilesView folderId="d1" /></SidebarControlContext.Provider></Provider>);
+    await screen.findByRole("heading", { name: "Research" });
+
+    fireEvent.click(screen.getAllByRole("button", { name: "New document" })[0]);
+    const dialog = await screen.findByRole("dialog", { name: "Templates" });
+    fireEvent.click(within(dialog).getByRole("button", { name: /^Official letter\s*លិខិតរដ្ឋបាល/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Use this template" }));
+
+    await waitFor(() => expect(window.location.hash).toBe("#/edit/w1"));
+    const post = calls.find((c) => c.method === "POST")!;
+    const body = post.body as { name: string; content: WorkspaceContent };
+    expect(body.name).toBe("Official letter");
+    expect(body.content.paper).toEqual({ size: "A4", orientation: "portrait", margin: 20 });
+    expect(body.content.pages[0].blocks.map((b) => b.html).slice(0, 2)).toEqual(["ព្រះរាជាណាចក្រកម្ពុជា", "ជាតិ សាសនា ព្រះមហាក្សត្រ"]);
+  });
+
+  it("edits a document written here: no scan, and templates added or swapped in (Ctrl+Z undoes)", async () => {
+    const letter: WorkspaceContent = {
+      paper: { size: "A4", orientation: "portrait", margin: 20 },
+      pages: [{ index: 0, width: null, height: null, blocks: [{ id: "b1", type: "title", html: "លិខិត", box: null, script: "khmer", style: {} }] }],
+    };
+    const calls = mockFetch({
+      "GET /api/workspace/files/w1": () => json({ file: written, content: letter }),
+      "GET /api/workspace/folders": () => json([]),
+      "PUT /api/workspace/files/w1/content": () => json({ version: 2, updated_at: 1764200100, word_count: 9 }),
+    });
+    render(<Provider store={setup()}><EditorView fileId="w1" /></Provider>);
+    await screen.findByRole("textbox", { name: "Title" });
+
+    // Nothing that needs a scan.
+    expect(calls.some((c) => c.url.endsWith("/original"))).toBe(false);
+    expect(screen.queryByRole("radio", { name: "Original" })).toBeNull();
+    expect(screen.queryByRole("radio", { name: /Region/ })).toBeNull();
+    expect(screen.queryByText("Help improve Khmer reading")).toBeNull();
+    fireEvent.keyDown(document.body, { key: "r" }); // the Region shortcut does nothing
+    expect(screen.queryByRole("radio", { name: /Region/ })).toBeNull();
+
+    // Add a two-page contract after the letter.
+    fireEvent.click(screen.getByRole("button", { name: "Templates" }));
+    let dialog = await screen.findByRole("dialog", { name: "Templates" });
+    fireEvent.click(within(dialog).getByRole("button", { name: /Contract/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add as new pages" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(await screen.findByRole("article", { name: "Page 3" })).toBeTruthy();
+
+    // Replace everything with an invitation; Ctrl+Z brings the three pages back.
+    fireEvent.click(screen.getByRole("button", { name: "Templates" }));
+    dialog = await screen.findByRole("dialog", { name: "Templates" });
+    fireEvent.click(within(dialog).getByRole("button", { name: /Invitation/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Replace this document" }));
+    await waitFor(() => expect(screen.queryByRole("article", { name: "Page 2" })).toBeNull());
+    expect(screen.queryByRole("textbox", { name: "Title" })).not.toBeNull(); // the invitation's title
+    fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
+    expect(await screen.findByRole("article", { name: "Page 3" })).toBeTruthy();
+
+    await waitFor(() => expect(calls.some((c) => c.method === "PUT")).toBe(true), { timeout: 4000 });
+    const saved = (calls.filter((c) => c.method === "PUT").at(-1)!.body as { content: WorkspaceContent }).content;
+    expect(saved.pages.map((p) => p.index)).toEqual([0, 1, 2]);
+    expect(saved.pages[0].blocks[0].id).toBe("b1");
+  });
+
+  it("supports keyboard zoom shortcuts and zoom presets in the editor", async () => {
+    mockFetch({
+      "GET /api/workspace/files/f1": () => json({ file, content }),
+      "GET /api/workspace/files/f1/original": () => new Response(new Uint8Array([137, 80, 78, 71])),
+      "GET /api/workspace/folders": () => json([]),
+    });
+    render(<Provider store={setup()}><EditorView fileId="f1" /></Provider>);
+    await screen.findByRole("textbox", { name: "Title" });
+
+    fireEvent.keyDown(document.body, { key: "=", ctrlKey: true });
+    expect(screen.getByRole("button", { name: /Zoom: 110%/ })).toBeTruthy();
+
+    fireEvent.keyDown(document.body, { key: "0", ctrlKey: true });
+    expect(screen.getByRole("button", { name: /Zoom: 100%/ })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Zoom: 100%/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "150%" }));
+    expect(screen.getByRole("button", { name: /Zoom: 150%/ })).toBeTruthy();
+  });
+});
+
+describe("Editor tour", () => {
+  // jsdom lays nothing out: give every element a size, except those a test hides.
+  function layOut(hidden: string[] = []) {
+    return vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const gone = hidden.some((name) => this.closest(`[data-tour="${name}"]`));
+      const w = gone ? 0 : 120, h = gone ? 0 : 32;
+      return { x: 40, y: 60, left: 40, top: 60, width: w, height: h, right: 40 + w, bottom: 60 + h, toJSON: () => ({}) } as DOMRect;
+    });
+  }
+  afterEach(() => vi.restoreAllMocks());
+
+  it("starts by itself the first time, walks through every place on screen, and doesn't start again", async () => {
+    localStorage.removeItem("sastra_editor_tour");
+    layOut(["ask-ai"]); // e.g. a window too narrow for the Ask AI button
+    mockFetch({
+      "GET /api/workspace/files/f1": () => json({ file, content }),
+      "GET /api/workspace/files/f1/original": () => new Response(new Uint8Array([137, 80, 78, 71])),
+      "GET /api/workspace/folders": () => json([]),
+    });
+    const view = render(<Provider store={setup()}><EditorView fileId="f1" /></Provider>);
+    await screen.findByRole("textbox", { name: "Title" });
+
+    let tour = await screen.findByRole("dialog", { name: "Welcome to the document editor" }, { timeout: 3000 });
+    expect(within(tour).getByText("1 of 20")).toBeTruthy(); // 21 stops, less the hidden Ask AI button
+    expect(document.activeElement).toBe(within(tour).getByRole("button", { name: "Next" }));
+
+    fireEvent.click(within(tour).getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("dialog", { name: "Your document" })).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    expect(screen.getByRole("dialog", { name: "Original and text" })).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: "ArrowLeft" });
+    expect(screen.getByRole("dialog", { name: "Your document" })).toBeTruthy();
+
+    // The editor's shortcuts wait while the tour is open.
+    fireEvent.keyDown(document.body, { key: "r" });
+    expect(screen.getByRole("radio", { name: /Region/ }).getAttribute("aria-checked")).toBe("false");
+
+    const titles: string[] = [];
+    for (let i = 0; i < 30; i++) {
+      tour = screen.getByRole("dialog");
+      titles.push(within(tour).getByRole("heading").textContent ?? "");
+      const done = within(tour).queryByRole("button", { name: "Done" });
+      if (done) break;
+      fireEvent.click(within(tour).getByRole("button", { name: "Next" }));
+    }
+    expect(titles).toHaveLength(19); // from "Your document" to the end
+    expect(titles).not.toContain("Ask AI about this document");
+    expect(titles).toEqual(expect.arrayContaining(["Templates", "Elements & logos", "Free layout", "Text formatting", "Design panel", "Export", "Zoom"]));
+    expect(titles.at(-1)).toBe("Take the tour again anytime");
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Done" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(localStorage.getItem("sastra_editor_tour")).toBe("1");
+
+    // Shortcuts work again, and opening the editor again doesn't start the tour.
+    fireEvent.keyDown(document.body, { key: "r" });
+    expect(screen.getByRole("radio", { name: /Region/ }).getAttribute("aria-checked")).toBe("true");
+    view.unmount();
+    render(<Provider store={setup()}><EditorView fileId="f1" /></Provider>);
+    await screen.findByRole("textbox", { name: "Title" });
+    await new Promise((r) => setTimeout(r, 1200));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("can be taken again from the header, skips what a written document doesn't have, and Esc closes it", async () => {
+    layOut();
+    const written: WorkspaceFile = { ...file, id: "w1", name: "Letter", mime_type: "application/vnd.sastra.document", size_bytes: 0, has_original: false };
+    mockFetch({
+      "GET /api/workspace/files/w1": () => json({ file: written, content: { pages: [{ index: 0, width: null, height: null, blocks: content.pages[0].blocks }] } }),
+      "GET /api/workspace/folders": () => json([]),
+    });
+    render(<Provider store={setup()}><EditorView fileId="w1" /></Provider>);
+    await screen.findByRole("textbox", { name: "Title" });
+    expect(screen.queryByRole("dialog")).toBeNull(); // already seen
+
+    fireEvent.click(screen.getByRole("button", { name: "Take the tour" }));
+    const tour = await screen.findByRole("dialog", { name: "Welcome to the document editor" });
+    expect(within(tour).getByText("1 of 18")).toBeTruthy(); // no view switch, scan or scan tools
+    fireEvent.click(within(tour).getByRole("button", { name: "Next" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("dialog", { name: "Insert" })).toBeTruthy();
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("Pictures (elements and uploads)", () => {
+  const written: WorkspaceFile = { ...file, id: "w1", name: "Letter", mime_type: "application/vnd.sastra.document", size_bytes: 0, has_original: false };
+  const letter: WorkspaceContent = {
+    paper: { size: "A4", orientation: "portrait", margin: 20 },
+    pages: [{ index: 0, width: null, height: null, blocks: [{ id: "b1", type: "title", html: "លិខិត", box: null, script: "khmer", style: {} }] }],
+  };
+  const manifest = {
+    categories: [{ id: "emblem", km: "និមិត្តសញ្ញាខ្មែរ", en: "Khmer symbols" }, { id: "placeholder", km: "កន្លែងដាក់រូប", en: "Logos & placeholders" }],
+    elements: [
+      { name: "lotus", category: "emblem", km: "ផ្កាឈូក", en: "Lotus", recolor: true, stretch: false, width: 0.16, aspect: 120 / 90, tags: "lotus" },
+      { name: "angkor-wat", category: "emblem", km: "ប្រាសាទអង្គរវត្ត", en: "Angkor Wat", recolor: true, stretch: false, width: 0.3, aspect: 200 / 110, tags: "temple" },
+      { name: "logo-placeholder-round", category: "placeholder", km: "កន្លែងដាក់ស្លាកសញ្ញា", en: "Logo placeholder (round)", recolor: true, stretch: false, width: 0.13, aspect: 1, tags: "logo" },
+    ],
+  };
+  const logo = { id: "a".repeat(32), name: "Ministry logo.png", mime_type: "image/png", width: 300, height: 100, size_bytes: 1234, created_at: 1 };
+
+  function routes(extra: Record<string, Handler> = {}) {
+    return mockFetch({
+      "GET /api/workspace/files/w1": () => json({ file: written, content: letter }),
+      "GET /api/workspace/folders": () => json([]),
+      "GET /api/workspace/elements": () => json(manifest),
+      "GET /api/workspace/assets": () => json([logo]),
+      [`GET /api/workspace/assets/${logo.id}`]: () => new Response(new Uint8Array([137, 80, 78, 71]), { headers: { "Content-Type": "image/png" } }),
+      "PUT /api/workspace/files/w1/content": () => json({ version: 2, updated_at: 1764200100, word_count: 1 }),
+      ...extra,
+    });
+  }
+  const savedShapes = async (calls: { method: string; body: unknown }[]) => {
+    await waitFor(() => expect(calls.some((c) => c.method === "PUT")).toBe(true), { timeout: 4000 });
+    return (calls.filter((c) => c.method === "PUT").at(-1)!.body as { content: WorkspaceContent }).content.pages[0].shapes ?? [];
+  };
+
+  it("adds a Khmer element from the panel and changes its colour, opacity and layer", async () => {
+    const calls = routes();
+    render(<Provider store={setup()}><EditorView fileId="w1" /></Provider>);
+    await screen.findByRole("textbox", { name: "Title" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Elements" }));
+    const panel = await screen.findByRole("complementary", { name: "Elements" });
+    expect(await within(panel).findByRole("heading", { name: "Khmer symbols" })).toBeTruthy();
+    // Search narrows the grid.
+    fireEvent.change(within(panel).getByRole("searchbox", { name: "Search elements" }), { target: { value: "temple" } });
+    expect(within(panel).queryByRole("button", { name: "Lotus" })).toBeNull();
+    fireEvent.change(within(panel).getByRole("searchbox", { name: "Search elements" }), { target: { value: "" } });
+    fireEvent.click(within(panel).getByRole("button", { name: "Lotus" }));
+
+    // It lands on the page, selected, at its own proportions.
+    fireEvent.click(screen.getByRole("button", { name: "Design" })); // the settings panel (closed on narrow screens)
+    const picture = await screen.findByRole("img", { name: "Lotus" });
+    expect(picture).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Picture: Lotus" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Colour"), { target: { value: "#9f1d20" } });
+    fireEvent.change(screen.getByRole("slider", { name: "Opacity" }), { target: { value: "60" } });
+    fireEvent.click(screen.getByRole("switch", { name: "Behind text" }));
+
+    const [shape] = await savedShapes(calls);
+    expect(shape).toMatchObject({ kind: "image", src: "element:lotus", fill: "#9f1d20", opacity: 0.6, behind: true, strokeWidth: 0 });
+    const [, , w, h] = shape.box;
+    expect(w).toBeCloseTo(0.16, 3);
+    expect((w * 794) / (h * 1123)).toBeCloseTo(120 / 90, 2); // the lotus's own proportions on A4
+  });
+
+  it("uploads a logo, adds it, and swaps a placeholder for it", async () => {
+    const calls = routes({
+      "POST /api/workspace/assets": () => json({ ...logo, id: "b".repeat(32), name: "New logo.png" }),
+    });
+    render(<Provider store={setup()}><EditorView fileId="w1" /></Provider>);
+    await screen.findByRole("textbox", { name: "Title" });
+
+    // Insert → Picture or logo opens the uploads.
+    fireEvent.click(screen.getByRole("button", { name: "Insert" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Picture or logo" }));
+    const panel = await screen.findByRole("complementary", { name: "Elements" });
+    expect(within(panel).getByRole("tab", { name: "My pictures" }).getAttribute("aria-selected")).toBe("true");
+    const input = panel.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File([new Uint8Array([137, 80, 78, 71])], "New logo.png", { type: "image/png" })] } });
+    await waitFor(() => expect(calls.some((c) => c.method === "POST" && c.url === "/api/workspace/assets")).toBe(true));
+
+    // A placeholder from the elements, then "Replace picture" with the uploaded logo.
+    fireEvent.click(within(panel).getByRole("tab", { name: "Elements" }));
+    fireEvent.click(await within(panel).findByRole("button", { name: "Logo placeholder (round)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Design" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Replace picture" }));
+    expect(within(panel).getByRole("status").textContent).toContain("Pick a picture to replace");
+    fireEvent.click(within(panel).getByRole("tab", { name: "My pictures" }));
+    fireEvent.click(await within(panel).findByRole("button", { name: "Ministry logo.png" }));
+
+    const shapes = await savedShapes(calls);
+    await waitFor(async () => expect((await savedShapes(calls))[0].src).toBe(`asset:${logo.id}`));
+    const [shape] = await savedShapes(calls);
+    expect(shapes).toHaveLength(1);
+    // Same place and width as the placeholder, the logo's own 3:1 proportions; no recolouring.
+    expect(shape.box[2]).toBeCloseTo(0.13, 3);
+    expect((shape.box[2] * 794) / (shape.box[3] * 1123)).toBeCloseTo(3, 2);
+    expect(shape.fill).toBeNull();
+    expect(within(panel).queryByRole("status")).toBeNull();
+  });
+});
+
 describe("FilesView", () => {
+  it("offers a way back to the navigation after the sidebar is collapsed", async () => {
+    mockFetch({
+      "GET /api/workspace/folders": () => json([{ id: "d1", name: "Research", file_count: 0, created_at: 0, updated_at: 0 }]),
+      "GET /api/workspace/files": () => json([]),
+      "GET /api/workspace/folders/d1/files": () => json([]),
+    });
+    const toggle = vi.fn();
+    const store = setup();
+    const view = (collapsed: boolean, folderId?: string) => (
+      <Provider store={store}>
+        <SidebarControlContext.Provider value={{ collapsed, toggle }}>
+          <FilesView folderId={folderId} />
+        </SidebarControlContext.Provider>
+      </Provider>
+    );
+
+    // Home: the toggle sits in the page header and is visible on desktop while collapsed.
+    const { rerender } = render(view(true));
+    await screen.findByRole("heading", { name: "Documents" });
+    const button = screen.getByRole("button", { name: "Expand sidebar" });
+    expect(button.className).not.toMatch(/md:hidden/);
+    fireEvent.click(button);
+    expect(toggle).toHaveBeenCalledTimes(1);
+
+    // Inside a folder it sits beside the breadcrumb.
+    rerender(view(true, "d1"));
+    await screen.findByRole("heading", { name: "Research" });
+    expect(screen.getByRole("button", { name: "Expand sidebar" }).className).not.toMatch(/md:hidden/);
+
+    // With the sidebar expanded, desktop hides it; phones still get it to open the drawer.
+    rerender(view(false, "d1"));
+    expect(screen.getByRole("button", { name: "Expand sidebar" }).className).toMatch(/md:hidden/);
+  });
+
   it("rejects files that aren't PDFs or images before uploading", async () => {
     const calls = mockFetch({
       "GET /api/workspace/folders": () => json([{ id: "d1", name: "Research", file_count: 0, created_at: 0, updated_at: 0 }]),

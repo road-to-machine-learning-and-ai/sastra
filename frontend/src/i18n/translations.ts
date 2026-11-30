@@ -9,6 +9,30 @@
 
 export type Locale = "km" | "en" | "fr" | "zh";
 
+/** The places the editor tour stops at, in order. */
+export type EditorTourStep =
+  | "welcome"
+  | "document"
+  | "view"
+  | "original"
+  | "tools"
+  | "insert"
+  | "templates"
+  | "elements"
+  | "freeLayout"
+  | "undo"
+  | "format"
+  | "ai"
+  | "askAi"
+  | "page"
+  | "panel"
+  | "paper"
+  | "export"
+  | "more"
+  | "pages"
+  | "zoom"
+  | "help";
+
 export interface TranslationSchema {
   common: {
     appName: string;
@@ -34,7 +58,6 @@ export interface TranslationSchema {
   nav: {
     home: string;
     history: string;
-    bookmarks: string;
     documents: string;
     news: string;
     settings: string;
@@ -48,6 +71,53 @@ export interface TranslationSchema {
     recent: string;
     conversationsHint: string;
     deleteConversation: string;
+    /** Recent-conversation groups and the empty search result. */
+    today: string;
+    yesterday: string;
+    previous7Days: string;
+    previous30Days: string;
+    noConversationsMatch: string;
+    learning: string;
+  };
+  /** The Learning page: majors, their roadmap as a mind map, and AI lessons. */
+  learning: {
+    title: string;
+    subtitle: string;
+    start: string;
+    comingSoon: string;
+    lessonsCount: string;
+    progress: string;
+    allMajors: string;
+    mapHint: string;
+    expandAll: string;
+    collapseAll: string;
+    fit: string;
+    zoomIn: string;
+    zoomOut: string;
+    openBranch: string;
+    closeBranch: string;
+    overview: string;
+    lessonLoading: string;
+    lessonSlow: string;
+    resizePanel: string;
+    lessonFailed: string;
+    retry: string;
+    markDone: string;
+    doneLabel: string;
+    nextTopic: string;
+    askPlaceholder: string;
+    send: string;
+    you: string;
+    tutor: string;
+    closeLesson: string;
+    loadFailed: string;
+    lessonFrom: string;
+    askSimpler: string;
+    askExample: string;
+    askQuiz: string;
+    askRealWorld: string;
+    thinking: string;
+    stop: string;
   };
   topics: {
     angkor: { title: string; sub: string; prompt: string };
@@ -112,6 +182,21 @@ export interface TranslationSchema {
     askingAbout: string;
     removeDoc: string;
     docsHint: string;
+    mentionTitle: string;
+    mentionDocuments: string;
+    mentionDocumentsHint: string;
+    mentionNews: string;
+    mentionNewsHint: string;
+    mentionLearning: string;
+    mentionLearningHint: string;
+    mentionLessonReady: string;
+    mentionNoDocs: string;
+    mentionNoNews: string;
+    mentionLimit: string;
+    mentionLoadFailed: string;
+    mentionKindDoc: string;
+    mentionKindNews: string;
+    mentionKindLesson: string;
   };
   files: {
     navMyFiles: string;
@@ -140,6 +225,9 @@ export interface TranslationSchema {
     open: string;
     pagesCount: string;
     wordsCount: string;
+    trainingConsent: string;
+    trainingConsentHelp: string;
+    trainingConsentFailed: string;
     filesCount: string;
     uploadFailed: string;
     unsupported: string;
@@ -173,6 +261,88 @@ export interface TranslationSchema {
     underline: string;
     textColor: string;
     highlight: string;
+    textSection: string;
+    paragraphSection: string;
+    customColour: string;
+    colourNames: { ink: string; grey: string; gold: string; red: string; blue: string; green: string; yellow: string; mint: string; pink: string; sky: string };
+    freeLayout: string;
+    freeLayoutOn: string;
+    freeLayoutOff: string;
+    freeHint: string;
+    arrange: string;
+    posX: string;
+    posY: string;
+    boxWidth: string;
+    boxHeight: string;
+    alignToPage: string;
+    bringForward: string;
+    sendBackward: string;
+    duplicate: string;
+    freeLayoutTip: string;
+    freeLayoutWordNote: string;
+    alignPage: { left: string; center: string; right: string; top: string; middle: string; bottom: string };
+    templates: string;
+    templatesIntro: string;
+    newDocument: string;
+    templateSearch: string;
+    templateAll: string;
+    useTemplate: string;
+    addTemplatePages: string;
+    replaceWithTemplate: string;
+    templateUndoNote: string;
+    templateNone: string;
+    templatePick: string;
+    templateCreating: string;
+    /** Pictures: the elements panel, uploads and the picture's settings. */
+    shapeImage: string;
+    elements: string;
+    elementsSearch: string;
+    elementsAll: string;
+    elementsTab: string;
+    uploadsTab: string;
+    uploadPicture: string;
+    uploadHint: string;
+    pictureUploading: string;
+    uploadsEmpty: string;
+    pictureUploadFailed: string;
+    deletePicture: string;
+    deletePictureConfirm: string;
+    noElements: string;
+    pictureSection: string;
+    pictureColour: string;
+    originalColours: string;
+    opacity: string;
+    behindText: string;
+    border: string;
+    borderColour: string;
+    replacePicture: string;
+    replacingHint: string;
+    cancelReplace: string;
+    insertPicture: string;
+    dragHint: string;
+    closeElements: string;
+    /** The guided tour of the editor. */
+    tour: {
+      start: string;
+      next: string;
+      back: string;
+      skip: string;
+      done: string;
+      /** "{n} of {total}" */
+      stepOf: string;
+      steps: Record<EditorTourStep, { title: string; body: string }>;
+    };
+    templateCreateFailed: string;
+    templateApplied: string;
+    templateTooManyPages: string;
+    templateNotIncluded: string;
+    templatePreviewHint: string;
+    templateExpandPreview: string;
+    templateCollapsePreview: string;
+    templateClearSearch: string;
+    writtenDocument: string;
+    tableBorders: string;
+    templateCategories: { blank: string; legal: string; office: string; ceremony: string; career: string; business: string; agreement: string; heritage: string; publishing: string };
     align: string;
     alignLeft: string;
     alignCenter: string;
@@ -206,6 +376,10 @@ export interface TranslationSchema {
     page: string;
     zoomIn: string;
     zoomOut: string;
+    zoomFitWidth: string;
+    zoomFitPage: string;
+    zoomActualSize: string;
+    zoomLevel: string;
     stillProcessing: string;
     failedHere: string;
     infoName: string;
@@ -312,6 +486,7 @@ export interface TranslationSchema {
     landscape: string;
     marginMm: string;
     pageSettings: string;
+    documentStyle: string;
     pageOverflow: string;
     tableSection: string;
     rowAbove: string;
@@ -334,6 +509,10 @@ export interface TranslationSchema {
     deleteShape: string;
     tableNoAi: string;
     folderActions: string;
+    uncertainBanner: string;
+    uncertainNext: string;
+    uncertainBlockDone: string;
+    uncertainAllDone: string;
   };
   message: {
     thinking: string;
@@ -345,6 +524,33 @@ export interface TranslationSchema {
     stopped: string;
     retry: string;
     serviceNotice: string;
+    regenerate: string;
+  };
+  suggestions: {
+    quickActionsTitle: string;
+    followUpsTitle: string;
+    refresh: string;
+    refreshing: string;
+    loading: string;
+    failed: string;
+    tryAgain: string;
+    limitReached: string;
+    translateTo: string;
+    askQuestion: string;
+    actions: {
+      explain_more: string;
+      summarize: string;
+      create_table: string;
+      find_sources: string;
+      translate: string;
+      get_examples: string;
+      generate_code: string;
+      create_quiz: string;
+      compare: string;
+      create_document: string;
+      extract_text: string;
+    };
+    languageNames: { km: string; en: string; fr: string; zh: string };
   };
   modes: {
     chat: { name: string; desc: string };
@@ -353,6 +559,8 @@ export interface TranslationSchema {
     code: { name: string; desc: string };
     image: { name: string; desc: string };
   };
+  /** The mode picker in the chat box. */
+  modeMenu: { title: string; hint: string };
   welcome: {
     greeting: string;
     headlineStart: string;
@@ -455,6 +663,81 @@ export interface TranslationSchema {
     subtitle: string;
     noPins: string;
   };
+  /** The News page. */
+  newsPanel: {
+    title: string;
+    subtitle: string;
+    searchPlaceholder: string;
+    openSearch: string;
+    closeSearch: string;
+    refresh: string;
+    categoriesLabel: string;
+    allNews: string;
+    languageLabel: string;
+    langAll: string;
+    langKhmer: string;
+    langEnglish: string;
+    clearDate: string;
+    loading: string;
+    empty: string;
+    featured: string;
+    readDetails: string;
+    askAI: string;
+    bookmark: string;
+    removeBookmark: string;
+    latest: string;
+    page: string;
+    moreSoon: string;
+    prevPage: string;
+    nextPage: string;
+    pageN: string;
+    filterByDate: string;
+    trending: string;
+    updated: string;
+    prevMonth: string;
+    nextMonth: string;
+    clearFilter: string;
+    today: string;
+    back: string;
+    aiSummary: string;
+    generating: string;
+    summaryFailed: string;
+    readOriginal: string;
+    readFull: string;
+    basisExcerpt: string;
+    basisHeadline: string;
+    loadFailed: string;
+    justNow: string;
+    preparing: string;
+    askPrompt: string;
+    keyPoints: string;
+    translation: string;
+    basisArticle: string;
+    translatedFrom: string;
+    aiCaution: string;
+    showSources: string;
+    hideSources: string;
+    fromArticle: string;
+    unchecked: string;
+    alsoReported: string;
+    askAboutNews: string;
+    readOriginalShort: string;
+    share: string;
+    linkCopied: string;
+    shareFailed: string;
+    fullArticle: string;
+    openingNote: string;
+    continueReading: string;
+    noOpening: string;
+    relatedNews: string;
+    viewAll: string;
+    photoCredit: string;
+    video: string;
+    videoCredit: string;
+    moreVideos: string;
+    categories: Record<string, string>;
+    regions: { Cambodia: string; World: string };
+  };
 }
 
 export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
@@ -486,7 +769,6 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     nav: {
       home: "ទំព័រដើម",
       history: "ប្រវត្តិសន្ទនា",
-      bookmarks: "ចំណាំទុក",
       documents: "ឯកសារយោង",
       news: "ព័ត៌មាន",
       settings: "ការកំណត់",
@@ -499,7 +781,52 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       recent: "ការសន្ទនាថ្មីៗ",
       conversationsHint: "ការសន្ទនារបស់អ្នកនឹងបង្ហាញនៅទីនេះ។",
       deleteConversation: "លុបការសន្ទនា",
+      today: "ថ្ងៃនេះ",
+      yesterday: "ម្សិលមិញ",
+      previous7Days: "៧ ថ្ងៃកន្លងមក",
+      previous30Days: "៣០ ថ្ងៃកន្លងមក",
+      noConversationsMatch: "រកមិនឃើញការសន្ទនាដែលត្រូវគ្នាទេ។",
+      learning: "ការសិក្សា",
       clearAll: "លុបទាំងអស់",
+    },
+    learning: {
+      title: "ការសិក្សា",
+      subtitle: "ជ្រើសរើសមុខជំនាញ ហើយរៀនតាមផែនទីបង្ហាញផ្លូវរបស់វា។ ចុចលើប្រធានបទណាមួយ ដើម្បីទទួលមេរៀនពី Sastra AI រួចសួរសំណួរបន្ថែមបាន។",
+      start: "ចាប់ផ្ដើមរៀន",
+      comingSoon: "នឹងមកដល់ឆាប់ៗ",
+      lessonsCount: "{n} មេរៀន",
+      progress: "បានរៀនរួច {done} ក្នុងចំណោម {total}",
+      allMajors: "មុខជំនាញទាំងអស់",
+      mapHint: "ចុចលើប្រធានបទ ដើម្បីរៀន។ ចុចព្រួញ ដើម្បីបើក ឬបិទមែក។ អូសដើម្បីផ្លាស់ទី និងរំកិលដើម្បីពង្រីក។",
+      expandAll: "បើកទាំងអស់",
+      collapseAll: "បិទទាំងអស់",
+      fit: "សមនឹងអេក្រង់",
+      zoomIn: "ពង្រីក",
+      zoomOut: "បង្រួម",
+      openBranch: "បើកមែក៖ {name}",
+      closeBranch: "បិទមែក៖ {name}",
+      overview: "ទិដ្ឋភាពទូទៅ",
+      lessonLoading: "កំពុងសរសេរមេរៀនរបស់អ្នក…",
+      lessonSlow: "មេរៀនថ្មីអាចត្រូវការពេល ១ ទៅ ២ នាទី ដើម្បីសរសេរជាលើកដំបូង។ បន្ទាប់មក វានឹងបើកភ្លាមៗ។",
+      resizePanel: "ប្តូរទំហំផ្ទាំងមេរៀន (អូស ឬប្រើគ្រាប់ចុចព្រួញ · ចុចពីរដងដើម្បីកំណត់ឡើងវិញ)",
+      lessonFailed: "មិនអាចសរសេរមេរៀននេះបានទេនៅពេលនេះ។",
+      retry: "ព្យាយាមម្ដងទៀត",
+      markDone: "សម្គាល់ថារៀនរួច",
+      doneLabel: "រៀនរួច",
+      nextTopic: "ប្រធានបទបន្ទាប់",
+      askPlaceholder: "សួរអំពីមេរៀននេះ…",
+      send: "ផ្ញើ",
+      you: "អ្នក",
+      tutor: "Sastra AI",
+      closeLesson: "បិទមេរៀន",
+      loadFailed: "មិនអាចផ្ទុកផែនទីបានទេ។",
+      lessonFrom: "មេរៀនដែលបានរក្សាទុក",
+      askSimpler: "ពន្យល់ឱ្យងាយជាងនេះ",
+      askExample: "ផ្ដល់ឧទាហរណ៍មួយទៀត",
+      askQuiz: "តេស្តចំណេះដឹងខ្ញុំ",
+      askRealWorld: "តើវាប្រើក្នុងជីវិតពិតនៅឯណា?",
+      thinking: "កំពុងគិត…",
+      stop: "បញ្ឈប់",
     },
     topics: {
       angkor: {
@@ -563,7 +890,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     },
     input: {
       placeholder: "សួរ Sastra AI អ្វីក៏បាន…",
-      shortcuts: "ចុច Enter ដើម្បីផ្ញើ · Shift + Enter ដើម្បីចុះបន្ទាត់ · វាយ / សម្រាប់ផ្លូវកាត់",
+      shortcuts: "ចុច Enter ដើម្បីផ្ញើ · Shift + Enter ដើម្បីចុះបន្ទាត់ · វាយ / សម្រាប់ផ្លូវកាត់ · វាយ @ ដើម្បីភ្ជាប់ឯកសារ ព័ត៌មាន ឬមេរៀន",
       shortcutsHelp: "↑ ↓ ជ្រើសរើស · Enter បញ្ជាក់ · Esc បិទ",
       attachImages: "ភ្ជាប់រូបភាព",
       voiceInput: "បញ្ចូលសំឡេង",
@@ -582,8 +909,23 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       docsNoMatch: "រកមិនឃើញ «{q}» ទេ។",
       summarizeDoc: "សូមសង្ខេបឯកសារ «{name}»៖ ចំណុចសំខាន់ៗ ព័ត៌មានគន្លឹះ (ឈ្មោះ កាលបរិច្ឆេទ លេខ) និងគោលបំណងរបស់ឯកសារ។",
       askingAbout: "កំពុងសួរអំពី",
-      removeDoc: "ដកឯកសារចេញ",
+      removeDoc: "ដកចេញ",
       docsHint: "វាយ / ដើម្បីជ្រើសឯកសារពីថតរបស់អ្នក",
+      mentionTitle: "បន្ថែមទៅសាររបស់អ្នក",
+      mentionDocuments: "ឯកសារ",
+      mentionDocumentsHint: "ឯកសារក្នុងថតរបស់អ្នក",
+      mentionNews: "ព័ត៌មាន",
+      mentionNewsHint: "ព័ត៌មានថ្មីៗ",
+      mentionLearning: "ការសិក្សា",
+      mentionLearningHint: "មេរៀនតាមជំនាញនីមួយៗ",
+      mentionLessonReady: "មានមេរៀនរួចហើយ",
+      mentionNoDocs: "មិនទាន់មានឯកសារទេ។",
+      mentionNoNews: "មិនទាន់មានព័ត៌មានទេ។",
+      mentionLimit: "សារមួយអាចភ្ជាប់បានតែ {n} ធាតុប៉ុណ្ណោះ។",
+      mentionLoadFailed: "មិនអាចផ្ទុកបញ្ជីនេះបានទេ។",
+      mentionKindDoc: "ឯកសារ",
+      mentionKindNews: "ព័ត៌មាន",
+      mentionKindLesson: "មេរៀន",
     },
     files: {
       navMyFiles: "ឯកសារ",
@@ -612,6 +954,9 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       open: "បើក",
       pagesCount: "{n} ទំព័រ",
       wordsCount: "{n} ពាក្យ",
+      trainingConsent: "ជួយកែលម្អការអានអក្សរខ្មែរ",
+      trainingConsentHelp: "អនុញ្ញាតឱ្យ Sastra AI ប្រើឯកសារនេះ និងការកែតម្រូវរបស់អ្នក ដើម្បីសាកល្បង និងបណ្តុះបណ្តាលការអានអក្សរខ្មែររបស់វា។ បិទជាលំនាំដើម ហើយអ្នកអាចបិទវិញបានគ្រប់ពេល ប៉ុន្តែឯកសារដែលបានប្រើក្នុងការបណ្តុះបណ្តាលរួចហើយ មិនអាចដកចេញពីម៉ូដែលដែលបានបណ្តុះបណ្តាលបានទេ។",
+      trainingConsentFailed: "មិនអាចរក្សាទុកជម្រើសនេះបានទេ។",
       filesCount: "{n} ឯកសារ",
       uploadFailed: "មិនអាចផ្ទុកឡើង {name} បានទេ៖ {reason}",
       unsupported: "{name} មិនមែនជា PDF ឬរូបភាពទេ។",
@@ -645,6 +990,107 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       underline: "គូសបន្ទាត់ក្រោម",
       textColor: "ពណ៌អក្សរ",
       highlight: "ពណ៌បន្លិច",
+      textSection: "តួអក្សរ",
+      paragraphSection: "កថាខណ្ឌ",
+      customColour: "ពណ៌ផ្សេងទៀត",
+      colourNames: { ink: "ខ្មៅ", grey: "ប្រផេះ", gold: "មាស", red: "ក្រហម", blue: "ខៀវ", green: "បៃតង", yellow: "លឿង", mint: "បៃតងខ្ចី", pink: "ផ្កាឈូក", sky: "ខៀវខ្ចី" },
+      freeLayout: "ប្លង់សេរី",
+      freeLayoutOn: "ប្លង់សេរី៖ ផ្លាស់ទីប្លុកបានគ្រប់ទីកន្លែង ដូចស្លាយ",
+      freeLayoutOff: "ត្រឡប់ទៅប្លង់ឯកសារ",
+      freeHint: "អូសដើម្បីផ្លាស់ទី · ចុចពីរដងដើម្បីកែអត្ថបទ · គ្រាប់ចុចព្រួញដើម្បីរំកិល",
+      arrange: "ទីតាំង និងទំហំ",
+      posX: "ទីតាំងផ្ដេក (X)",
+      posY: "ទីតាំងបញ្ឈរ (Y)",
+      boxWidth: "ទទឹង",
+      boxHeight: "កម្ពស់",
+      alignToPage: "តម្រឹមនឹងទំព័រ",
+      bringForward: "នាំទៅមុខ",
+      sendBackward: "បញ្ជូនទៅក្រោយ",
+      duplicate: "ចម្លង",
+      freeLayoutTip: "ចង់ផ្លាស់ទីចំណងជើង តារាង ឬអត្ថបទទៅកន្លែងណាក៏បាន ដូចកែស្លាយក្នុង Canva ឬ PowerPoint? បើកប្លង់សេរី។",
+      freeLayoutWordNote: "PDF រក្សាទីតាំងនេះពិតប្រាកដ។ Word និង Markdown រៀបប្លុកពីលើចុះក្រោម។",
+      alignPage: { left: "តម្រឹមឆ្វេង", center: "ចំកណ្ដាលផ្ដេក", right: "តម្រឹមស្ដាំ", top: "តម្រឹមលើ", middle: "ចំកណ្ដាលបញ្ឈរ", bottom: "តម្រឹមក្រោម" },
+      templates: "ពុម្ពឯកសារ",
+      templatesIntro: "ចាប់ផ្ដើមពីឯកសារខ្មែរដែលរៀបចំរួចជាស្រេច ហើយបំពេញកន្លែងចុចៗ។",
+      newDocument: "ឯកសារថ្មី",
+      templateSearch: "ស្វែងរកពុម្ព",
+      templateAll: "ទាំងអស់",
+      useTemplate: "ប្រើពុម្ពនេះ",
+      addTemplatePages: "បន្ថែមជាទំព័រថ្មី",
+      replaceWithTemplate: "ជំនួសឯកសារនេះ",
+      templateUndoNote: "ការជំនួសអាចត្រឡប់វិញដោយចុច Ctrl+Z។",
+      templateNone: "រកមិនឃើញពុម្ពដែលត្រូវគ្នា។",
+      templatePick: "ជ្រើសរើសពុម្ពមួយ",
+      templateCreating: "កំពុងបង្កើត…",
+      shapeImage: "រូបភាព",
+      elements: "ធាតុរចនា",
+      elementsSearch: "ស្វែងរកធាតុរចនា",
+      elementsAll: "ទាំងអស់",
+      elementsTab: "ធាតុរចនា",
+      uploadsTab: "រូបរបស់ខ្ញុំ",
+      uploadPicture: "ផ្ទុករូបភាពឡើង",
+      uploadHint: "PNG, JPEG ឬ WebP មិនលើស ៨ MB៖ ស្លាកសញ្ញា ហត្ថលេខា ឬរូបថតរបស់អ្នក។ មានតែអ្នកទេដែលឃើញរូបភាពទាំងនេះ។",
+      pictureUploading: "កំពុងផ្ទុកឡើង…",
+      uploadsEmpty: "មិនទាន់មានរូបភាពទេ។ ផ្ទុកស្លាកសញ្ញាស្ថាប័នរបស់អ្នកម្ដង ហើយប្រើវាក្នុងគ្រប់ឯកសារ។",
+      pictureUploadFailed: "មិនអាចផ្ទុករូបភាពឡើងបានទេ។",
+      deletePicture: "លុបរូបភាព",
+      deletePictureConfirm: "លុប «{name}» ចេញពីរូបភាពរបស់អ្នក? ឯកសារដែលប្រើវា នឹងបង្ហាញរូបភាពទទេ។",
+      noElements: "គ្មានអ្វីត្រូវនឹង «{q}» ទេ។",
+      pictureSection: "រូបភាព",
+      pictureColour: "ពណ៌",
+      originalColours: "ពណ៌ដើម",
+      opacity: "ភាពស្រអាប់",
+      behindText: "នៅពីក្រោយអក្សរ",
+      border: "ស៊ុម",
+      borderColour: "ពណ៌ស៊ុម",
+      replacePicture: "ប្ដូររូបភាព",
+      replacingHint: "ជ្រើសរូបភាពមួយ ដើម្បីជំនួសរូបភាពដែលបានជ្រើស។",
+      cancelReplace: "បោះបង់",
+      insertPicture: "រូបភាព ឬស្លាកសញ្ញា",
+      dragHint: "ចុចដើម្បីបន្ថែម ឬអូសទៅលើទំព័រ។",
+      closeElements: "បិទ",
+      tour: {
+        start: "មើលការណែនាំ",
+        next: "បន្ទាប់",
+        back: "ថយក្រោយ",
+        skip: "រំលង",
+        done: "រួចរាល់",
+        stepOf: "{n} នៃ {total}",
+        steps: {
+          welcome: { title: "សូមស្វាគមន៍មកកាន់កម្មវិធីកែឯកសារ", body: "តោះមើលកន្លែងសំខាន់ៗ ក្នុងរយៈពេលប្រហែលមួយនាទី។ អ្នកអាចរំលងបានគ្រប់ពេល ឬចុច ← → លើក្ដារចុច។" },
+          document: { title: "ឯកសាររបស់អ្នក", body: "ឈ្មោះឯកសារ លេខកំណែ និងស្ថានភាពរក្សាទុក។ ការកែប្រែត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិ ឬចុច Ctrl+S ដើម្បីរក្សាទុកភ្លាមៗ។" },
+          view: { title: "ច្បាប់ដើម និងអត្ថបទ", body: "បង្ហាញរូបភាពស្កេនដើម អត្ថបទដែលបានកែ ឬទាំងពីរទន្ទឹមគ្នា។ បើក «បង្ហាញប្រអប់» ដើម្បីមើលកន្លែងដែលបន្ទាត់នីមួយៗត្រូវបានអាន។" },
+          original: { title: "រូបភាពស្កេនដើម", body: "ចុចលើប្រអប់មួយ ដើម្បីលោតទៅកាន់អត្ថបទរបស់វា។ ប្រើឧបករណ៍ «កំណត់តំបន់» ដើម្បីគូរ ផ្លាស់ទី ឬប្ដូរទំហំប្រអប់។" },
+          tools: { title: "ឧបករណ៍សម្រាប់ស្កេន", body: "«ជ្រើសរើស» (V) ជ្រើសប្រអប់ ឬប្លុក «កំណត់តំបន់» (R) គូរប្រអប់ថ្មីលើស្កេន ហើយ «អត្ថបទ» (T) បន្ថែមអត្ថបទនៅកន្លែងដែលអ្នកចុច។" },
+          insert: { title: "បញ្ចូល", body: "បន្ថែមប្រអប់អត្ថបទ តារាង ឬរូបរាង៖ ចតុកោណ រង្វង់ពងក្រពើ ឬបន្ទាត់។" },
+          templates: { title: "ពុម្ពឯកសារ", body: "ចាប់ផ្ដើមពីឯកសារខ្មែរដែលរៀបចំរួចជាស្រេច៖ លិខិត កិច្ចសន្យា វិញ្ញាបនបត្រ របាយការណ៍ និងច្រើនទៀត។" },
+          elements: { title: "ធាតុរចនា និងស្លាកសញ្ញា", body: "បន្ថែមក្បាច់ខ្មែរ ស៊ុម បន្ទាត់ខណ្ឌ រូបតំណាង និងកន្លែងដាក់រូប ឬផ្ទុកស្លាកសញ្ញាស្ថាប័នរបស់អ្នកម្ដង ហើយប្រើវាក្នុងគ្រប់ឯកសារ។" },
+          freeLayout: { title: "ប្លង់សេរី", body: "ដាក់ប្លុកនៅកន្លែងណាក៏បាននៅលើទំព័រ ដូចស្លាយ។ អូសដើម្បីផ្លាស់ទី ទាញជ្រុងដើម្បីប្ដូរទំហំ ហើយចុចពីរដងដើម្បីកែអត្ថបទ។" },
+          undo: { title: "មិនធ្វើវិញ និងធ្វើវិញ", body: "ធ្វើខុស? ចុច Ctrl+Z ដើម្បីត្រឡប់ក្រោយ និង Ctrl+Y ដើម្បីធ្វើវិញ។" },
+          format: { title: "ទម្រង់អត្ថបទ", body: "ជ្រើសប្លុកអត្ថបទ រួចប្ដូរប្រភេទ ពុម្ពអក្សរ ទំហំ អក្សរដិត ពណ៌ ការរំលេចពណ៌ ការតម្រឹម ឬចំណុចបញ្ជី។" },
+          ai: { title: "ជំនួយការសរសេរដោយ AI", body: "បកប្រែអត្ថបទដែលបានជ្រើសទៅជាភាសាខ្មែរ អង់គ្លេស បារាំង ឬចិន ឬឱ្យ AI សរសេរឡើងវិញ។ អ្នកសម្រេចថាទទួលយក ឬបដិសេធលទ្ធផល។" },
+          askAi: { title: "សួរ AI អំពីឯកសារនេះ", body: "ផ្ញើឯកសារនេះទៅកាន់ការជជែក ហើយសួរសំណួរអំពីខ្លឹមសាររបស់វា។" },
+          page: { title: "ទំព័ររបស់អ្នក", body: "ចុចលើអត្ថបទណាមួយ ដើម្បីចាប់ផ្ដើមវាយ។ ប្លុកដែលបានជ្រើសមានស៊ុមព័ទ្ធជុំវិញ ហើយរបារឧបករណ៍ និងផ្ទាំងរចនាកែប្លុកនោះ។" },
+          panel: { title: "ផ្ទាំងរចនា", body: "កែលម្អប្លុកដែលបានជ្រើស៖ គម្លាត ការចូលបន្ទាត់ និងពណ៌។ នៅទីនេះក៏អាចប្ដូររចនាប័ទ្មឯកសារ កែតារាង និងរៀបចំប្លុកបានដែរ។" },
+          paper: { title: "ក្រដាស", body: "ជ្រើសទំហំក្រដាស (A4, Letter…) ហើយបង្វិលទំព័រឱ្យឈរ ឬផ្ដេក។" },
+          export: { title: "នាំចេញ", body: "ទាញយកឯកសាររបស់អ្នកជា Word (.docx) PDF Markdown ឬអត្ថបទធម្មតា។" },
+          more: { title: "ច្រើនទៀត", body: "ប្ដូរឈ្មោះ ស្វែងរក និងជំនួស របៀបផ្ដោតអារម្មណ៍ ចម្លងអត្ថបទទាំងអស់ និងភាសាផ្ទាំងកម្មវិធី។" },
+          pages: { title: "ទំព័រ", body: "ផ្លាស់ទីរវាងទំព័រ បន្ថែមទំព័រថ្មី និងបង្ហាញរូបតូចៗនៃទំព័រ។" },
+          zoom: { title: "ពង្រីក និងបង្រួម", body: "ពង្រីក ឬបង្រួម ធ្វើឱ្យទំព័រសមនឹងអេក្រង់ ឬបើកពេញអេក្រង់។" },
+          help: { title: "មើលការណែនាំម្ដងទៀតពេលណាក៏បាន", body: "អស់ហើយ! ចុចប៊ូតុងនេះ ដើម្បីមើលការណែនាំនេះម្ដងទៀត។" },
+        },
+      },
+      templateCreateFailed: "មិនអាចបង្កើតឯកសារបានទេ។",
+      templateApplied: "បានដាក់ពុម្ព។",
+      templateTooManyPages: "ឯកសារនេះនឹងលើសចំនួនទំព័រអតិបរមា។",
+      templateNotIncluded: "អត្តសញ្ញាណប័ណ្ណ សំបុត្រកំណើត លិខិតឆ្លងដែន ប្លង់ដី សញ្ញាបត្រ និងឯកសារផ្សេងទៀតដែលមានតែអាជ្ញាធរទេដែលចេញបាន មិនមានជាពុម្ពទេ។ ដើម្បីធ្វើឌីជីថល សូមបញ្ចូលរូបស្កេន។",
+      templatePreviewHint: "ចុចលើពុម្ពឯកសារណាមួយ ដើម្បីពង្រីកមើលអក្សរខ្មែរ ប្លង់ទំព័រ និងកន្លែងបំពេញឱ្យបានច្បាស់។",
+      templateExpandPreview: "ពង្រីកផ្ទាំងមើល",
+      templateCollapsePreview: "បង្រួមផ្ទាំងមើល",
+      templateClearSearch: "សម្អាតការស្វែងរក",
+      writtenDocument: "ឯកសារ",
+      tableBorders: "បន្ទាត់ស៊ុម",
+      templateCategories: { blank: "ទទេ", legal: "លិខិតបទដ្ឋានគតិយុត្ត", office: "លិខិតរដ្ឋបាល", ceremony: "ពិធីបុណ្យ និងសហគមន៍", career: "ការងារ និងវិញ្ញាបនបត្រ", business: "អាជីវកម្ម", agreement: "កិច្ចសន្យា", heritage: "ឯកសារបុរាណ", publishing: "ការបោះពុម្ពផ្សាយ" },
       align: "ការតម្រឹម",
       alignLeft: "តម្រឹមឆ្វេង",
       alignCenter: "តម្រឹមកណ្តាល",
@@ -678,6 +1124,10 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       page: "ទំព័រ {n}",
       zoomIn: "ពង្រីក",
       zoomOut: "បង្រួម",
+      zoomFitWidth: "សមនឹងទទឹង",
+      zoomFitPage: "សមនឹងទំព័រ",
+      zoomActualSize: "ទំហំដើម (១០០%)",
+      zoomLevel: "ពង្រីក-បង្រួម",
       stillProcessing: "Sastra AI កំពុងចម្លងអត្ថបទពីឯកសារនេះ…",
       failedHere: "ការចម្លងអត្ថបទបរាជ័យ៖ {error}",
       infoName: "ឈ្មោះ",
@@ -784,6 +1234,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       landscape: "ផ្តេក",
       marginMm: "រឹម (mm)",
       pageSettings: "ទំព័រ",
+      documentStyle: "រចនាប័ទ្មឯកសារ",
       pageOverflow: "អត្ថបទលើសចុងក្រដាស {size} — សូមបន្ថយទំហំអក្សរ ឬជ្រើសក្រដាសធំជាងនេះ។",
       tableSection: "តារាង",
       rowAbove: "បន្ថែមជួរខាងលើ",
@@ -806,6 +1257,10 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       deleteShape: "លុបរូបរាង",
       tableNoAi: "ការបកប្រែ និងសរសេរឡើងវិញ មិនទាន់ប្រើបានលើតារាងទេ។",
       folderActions: "សកម្មភាពថតឯកសារ",
+      uncertainBanner: "ពាក្យ {n} អាចអានខុស ហើយត្រូវបានគូសពណ៌លឿង។ សូមផ្ទៀងផ្ទាត់ជាមួយឯកសារដើម។",
+      uncertainNext: "បន្ទាប់",
+      uncertainBlockDone: "ប្លុកនេះបានពិនិត្យរួច",
+      uncertainAllDone: "សម្គាល់ថាបានពិនិត្យទាំងអស់",
     },
     message: {
       thinking: "កំពុងគិត…",
@@ -817,6 +1272,33 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       stopped: "បានបញ្ឈប់ការបង្កើតចម្លើយ",
       retry: "ព្យាយាមម្តងទៀត",
       serviceNotice: "សេចក្តីជូនដំណឹង",
+      regenerate: "បង្កើតចម្លើយម្តងទៀត",
+    },
+    suggestions: {
+      quickActionsTitle: "សកម្មភាពរហ័ស",
+      followUpsTitle: "សំណួរដែលអ្នកអាចសួរបន្ថែម",
+      refresh: "បង្កើតសំណួរថ្មី",
+      refreshing: "កំពុងបង្កើតសំណួរថ្មី…",
+      loading: "កំពុងរៀបចំសំណួរ…",
+      failed: "មិនអាចបង្កើតសំណួរបានទេ។",
+      tryAgain: "ព្យាយាមម្តងទៀត",
+      limitReached: "អ្នកបានបង្កើតសំណួរថ្មីច្រើនដងហើយសម្រាប់ចម្លើយនេះ។",
+      translateTo: "បកប្រែជា",
+      askQuestion: "សួរ៖ {question}",
+      actions: {
+        explain_more: "ពន្យល់បន្ថែម",
+        summarize: "សង្ខេបចម្លើយ",
+        create_table: "បង្កើតតារាង",
+        find_sources: "ស្វែងរកប្រភព",
+        translate: "បកប្រែ",
+        get_examples: "ផ្តល់ឧទាហរណ៍",
+        generate_code: "សរសេរកូដ",
+        create_quiz: "បង្កើតសំណួរសាកល្បង",
+        compare: "ប្រៀបធៀប",
+        create_document: "បង្កើតឯកសារ",
+        extract_text: "ស្រង់អត្ថបទ",
+      },
+      languageNames: { km: "ខ្មែរ", en: "អង់គ្លេស", fr: "បារាំង", zh: "ចិន" },
     },
     modes: {
       chat: {
@@ -840,6 +1322,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         desc: "បង្កើតរូបភាព ឬកែប្រែរូបថត",
       },
     },
+    modeMenu: { title: "របៀបសន្ទនា", hint: "ជ្រើសរើសរបៀបដែល Sastra AI ឆ្លើយ" },
     welcome: {
       greeting: "សួស្តី",
       headlineStart: "តោះ! ចាប់ផ្តើមស្វែងរក ចំណេះដឹងពី",
@@ -990,6 +1473,95 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       subtitle: "សារសំខាន់ៗដែលអ្នកបានរក្សាទុក",
       noPins: "មិនទាន់មានសារចំណាំនៅឡើយទេ",
     },
+    newsPanel: {
+      title: "ព័ត៌មាន",
+      subtitle: "ព័ត៌មានកម្ពុជា និងពិភពលោក សង្ខេបដោយ AI",
+      searchPlaceholder: "ស្វែងរកព័ត៌មាន…",
+      openSearch: "ស្វែងរកព័ត៌មាន",
+      closeSearch: "បិទការស្វែងរក",
+      refresh: "ផ្ទុកព័ត៌មានឡើងវិញ",
+      categoriesLabel: "ប្រភេទព័ត៌មាន",
+      allNews: "ព័ត៌មានទាំងអស់",
+      languageLabel: "ភាសាចំណងជើង",
+      langAll: "គ្រប់ភាសា",
+      langKhmer: "ខ្មែរ",
+      langEnglish: "អង់គ្លេស",
+      clearDate: "លុបតម្រងកាលបរិច្ឆេទ",
+      loading: "កំពុងផ្ទុកព័ត៌មាន…",
+      empty: "មិនមានព័ត៌មានត្រូវនឹងតម្រងរបស់អ្នកទេ។",
+      featured: "ពិសេស",
+      readDetails: "អានលម្អិត",
+      askAI: "សួរ AI",
+      bookmark: "រក្សាទុកព័ត៌មាន",
+      removeBookmark: "ដកចេញពីការរក្សាទុក",
+      latest: "ព័ត៌មានថ្មីៗ",
+      page: "ទំព័រ {page}/{pages}",
+      moreSoon: "ព័ត៌មានបន្ថែមនឹងមកដល់ឆាប់ៗ។",
+      prevPage: "ទំព័រមុន",
+      nextPage: "ទំព័របន្ទាប់",
+      pageN: "ទំព័រ {n}",
+      filterByDate: "ច្រោះតាមកាលបរិច្ឆេទ",
+      trending: "ពេញនិយម",
+      updated: "ធ្វើបច្ចុប្បន្នភាព {time} · ផ្ទុកឡើងវិញរៀងរាល់ ១៥ នាទី",
+      prevMonth: "ខែមុន",
+      nextMonth: "ខែបន្ទាប់",
+      clearFilter: "លុបតម្រង",
+      today: "ថ្ងៃនេះ",
+      back: "ត្រឡប់ទៅព័ត៌មាន",
+      aiSummary: "សេចក្តីសង្ខេបដោយ AI",
+      generating: "កំពុងអានអត្ថបទ និងសរសេរសេចក្តីសង្ខេប…",
+      summaryFailed: "មិនអាចបង្កើតសេចក្តីសង្ខេបបានទេ។",
+      readOriginal: "អានអត្ថបទដើម",
+      readFull: "អានអត្ថបទពេញ",
+      basisExcerpt: "សង្ខេបពីសេចក្តីដកស្រង់របស់អ្នកផ្សាយ ព្រោះមិនអាចបើកអត្ថបទពេញបាន។",
+      basisHeadline: "មិនអាចបើកអត្ថបទនេះបានទេ ដូច្នេះមិនមានសេចក្តីសង្ខេបដោយ AI ទេ។",
+      loadFailed: "មិនអាចផ្ទុកព័ត៌មានបានទេ។",
+      justNow: "មុននេះបន្តិច",
+      preparing: "កំពុងរៀបចំអត្ថបទសម្រាប់ការសន្ទនា…",
+      askPrompt: "សូមប្រាប់ខ្ញុំបន្ថែមអំពីព័ត៌មាននេះ និងមូលហេតុដែលវាសំខាន់។\n\nចំណងជើង៖ {title}\nប្រភព៖ {source} ({date})\nសេចក្តីសង្ខេប៖ {summary}\nតំណភ្ជាប់៖ {url}",
+      keyPoints: "ចំណុចសំខាន់ៗ",
+      translation: "ការបកប្រែ",
+      basisArticle: "សង្ខេបដោយ AI ពីអត្ថបទពេញនៅលើ {site}។",
+      translatedFrom: "បកប្រែពីភាសា{language}។",
+      aiCaution: "AI អាចមានកំហុស។ សូមពិនិត្យអត្ថបទដើមសម្រាប់ព័ត៌មានសំខាន់ៗ។",
+      showSources: "បង្ហាញប្រភពនៃចំណុចនីមួយៗ",
+      hideSources: "លាក់ប្រភព",
+      fromArticle: "ដកស្រង់ពីអត្ថបទ",
+      unchecked: "ចំណុចខ្លះមិនអាចផ្ទៀងផ្ទាត់ជាមួយអត្ថបទបានទេ ហើយត្រូវបានដកចេញ។ សូមអានអត្ថបទដើមមុននឹងពឹងផ្អែកលើសេចក្តីសង្ខេបនេះ។",
+      alsoReported: "ព័ត៌មាននេះក៏ត្រូវបានចុះផ្សាយដោយ",
+      askAboutNews: "សួរ AI អំពីព័ត៌មាននេះ",
+      readOriginalShort: "អានអត្ថបទដើម",
+      share: "ចែករំលែក",
+      linkCopied: "បានចម្លងតំណ",
+      shareFailed: "មិនអាចចែករំលែកព័ត៌មាននេះបានទេ។",
+      fullArticle: "អត្ថបទពេញ",
+      openingNote: "នេះជាផ្នែកដំបូងនៃអត្ថបទ។ អត្ថបទពេញមាននៅលើ {source}។",
+      continueReading: "អានបន្តនៅលើ {source}",
+      noOpening: "មិនមានអត្ថបទនៅទីនេះទេ។ សូមអាននៅលើ {source}។",
+      relatedNews: "ព័ត៌មានពាក់ព័ន្ធ",
+      viewAll: "មើលទាំងអស់",
+      photoCredit: "រូបថត៖ {source}",
+      video: "វីដេអូ",
+      videoCredit: "វីដេអូ៖ {source}",
+      moreVideos: "វីដេអូផ្សេងទៀតពីអត្ថបទ",
+      categories: {
+        general: "ទូទៅ",
+        politics: "នយោបាយ",
+        business: "ធុរកិច្ច",
+        startups: "ស្ទាតអាប់",
+        technology: "បច្ចេកវិទ្យា",
+        agriculture: "កសិកម្ម",
+        sports: "កីឡា",
+        health: "សុខភាព",
+        education: "អប់រំ",
+        environment: "បរិស្ថាន",
+        culture: "វប្បធម៌",
+        world: "ពិភពលោក",
+        region: "តំបន់",
+        government: "រដ្ឋាភិបាល",
+      },
+      regions: { Cambodia: "កម្ពុជា", World: "ពិភពលោក" },
+    },
   },
 
   // ─────────────────────────────────────────────────────────────
@@ -998,7 +1570,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
   en: {
     common: {
       appName: "Sastra AI",
-      tagline: "Cambodia's Sovereign AI Assistant",
+      tagline: "Your Assistant for Digitizing Khmer",
       wisdomQuote: "“Knowledge is Power”",
       wisdomSub: "Bridging ancient wisdom with modern intelligence",
       loading: "Processing...",
@@ -1020,7 +1592,6 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     nav: {
       home: "Home",
       history: "History",
-      bookmarks: "Bookmarks",
       documents: "Documents",
       news: "News",
       settings: "Settings",
@@ -1033,7 +1604,52 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       recent: "Recent",
       conversationsHint: "Your conversations will appear here.",
       deleteConversation: "Delete conversation",
+      today: "Today",
+      yesterday: "Yesterday",
+      previous7Days: "Previous 7 days",
+      previous30Days: "Previous 30 days",
+      noConversationsMatch: "No conversations match your search.",
+      learning: "Learning",
       clearAll: "Clear All",
+    },
+    learning: {
+      title: "Learning",
+      subtitle: "Pick a major and follow its roadmap. Click any topic for a lesson from Sastra AI, then ask anything about it.",
+      start: "Start learning",
+      comingSoon: "Coming soon",
+      lessonsCount: "{n} lessons",
+      progress: "{done} of {total} done",
+      allMajors: "All majors",
+      mapHint: "Click a topic to study it. Use the arrows to open or close a branch. Drag to move, scroll to zoom.",
+      expandAll: "Expand all",
+      collapseAll: "Collapse all",
+      fit: "Fit to screen",
+      zoomIn: "Zoom in",
+      zoomOut: "Zoom out",
+      openBranch: "Open branch: {name}",
+      closeBranch: "Close branch: {name}",
+      overview: "Overview",
+      lessonLoading: "Writing your lesson…",
+      lessonSlow: "A new lesson can take a minute or two to write the first time. After that, it opens at once.",
+      resizePanel: "Resize the lesson (drag, or use the arrow keys · double-click to reset)",
+      lessonFailed: "The lesson couldn't be written right now.",
+      retry: "Try again",
+      markDone: "Mark as done",
+      doneLabel: "Done",
+      nextTopic: "Next topic",
+      askPlaceholder: "Ask about this lesson…",
+      send: "Send",
+      you: "You",
+      tutor: "Sastra AI",
+      closeLesson: "Close lesson",
+      loadFailed: "The roadmap couldn't be loaded.",
+      lessonFrom: "Saved lesson",
+      askSimpler: "Explain it more simply",
+      askExample: "Give me another example",
+      askQuiz: "Quiz me",
+      askRealWorld: "Where is this used in real life?",
+      thinking: "Thinking…",
+      stop: "Stop",
     },
     topics: {
       angkor: {
@@ -1097,7 +1713,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     },
     input: {
       placeholder: "Ask Sastra AI anything…",
-      shortcuts: "Enter to send · Shift + Enter for new line · Type / for shortcuts",
+      shortcuts: "Enter to send · Shift + Enter for new line · Type / for shortcuts · @ to add a document, news or a lesson",
       shortcutsHelp: "↑ ↓ navigate · Enter select · Esc close",
       attachImages: "Attach images",
       voiceInput: "Voice input",
@@ -1116,8 +1732,23 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       docsNoMatch: "Nothing matches “{q}”.",
       summarizeDoc: "Summarise the document “{name}”: its main points, key facts (names, dates, numbers) and what it is for.",
       askingAbout: "Asking about",
-      removeDoc: "Remove document",
+      removeDoc: "Remove",
       docsHint: "Type / to pick a document from your folders",
+      mentionTitle: "Add to your message",
+      mentionDocuments: "Documents",
+      mentionDocumentsHint: "Files in your folders",
+      mentionNews: "News",
+      mentionNewsHint: "Latest stories",
+      mentionLearning: "Learning",
+      mentionLearningHint: "Lessons from each major",
+      mentionLessonReady: "Lesson written",
+      mentionNoDocs: "No documents yet.",
+      mentionNoNews: "No news yet.",
+      mentionLimit: "A message can carry up to {n} items.",
+      mentionLoadFailed: "Couldn't load this list.",
+      mentionKindDoc: "Document",
+      mentionKindNews: "News story",
+      mentionKindLesson: "Lesson",
     },
     files: {
       navMyFiles: "Documents",
@@ -1146,6 +1777,9 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       open: "Open",
       pagesCount: "{n} pages",
       wordsCount: "{n} words",
+      trainingConsent: "Help improve Khmer reading",
+      trainingConsentHelp: "Lets Sastra AI use this document and your corrections to test and train its Khmer reading. Off unless you turn it on, and you can turn it off at any time, but a document already used to train a model can't be taken back out of it.",
+      trainingConsentFailed: "Couldn't save this choice.",
       filesCount: "{n} files",
       uploadFailed: "Couldn't upload {name}: {reason}",
       unsupported: "{name} isn't a PDF or image.",
@@ -1179,6 +1813,107 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       underline: "Underline",
       textColor: "Text colour",
       highlight: "Highlight",
+      textSection: "Text",
+      paragraphSection: "Paragraph",
+      customColour: "Other colour",
+      colourNames: { ink: "Ink", grey: "Grey", gold: "Gold", red: "Red", blue: "Blue", green: "Green", yellow: "Yellow", mint: "Mint", pink: "Pink", sky: "Sky blue" },
+      freeLayout: "Free layout",
+      freeLayoutOn: "Free layout: move blocks anywhere, like a slide",
+      freeLayoutOff: "Back to document layout",
+      freeHint: "Drag to move · Double-click to edit text · Arrow keys nudge",
+      arrange: "Position & size",
+      posX: "X position",
+      posY: "Y position",
+      boxWidth: "Width",
+      boxHeight: "Height",
+      alignToPage: "Align to page",
+      bringForward: "Bring forward",
+      sendBackward: "Send backward",
+      duplicate: "Duplicate",
+      freeLayoutTip: "Want to move headings, tables and text anywhere on the page, like editing a slide in Canva or PowerPoint? Turn on free layout.",
+      freeLayoutWordNote: "PDF keeps this exact position. Word and Markdown list the blocks top to bottom.",
+      alignPage: { left: "Align left", center: "Centre horizontally", right: "Align right", top: "Align top", middle: "Centre vertically", bottom: "Align bottom" },
+      templates: "Templates",
+      templatesIntro: "Start from a ready-made Khmer document, then fill in the dotted blanks.",
+      newDocument: "New document",
+      templateSearch: "Search templates",
+      templateAll: "All",
+      useTemplate: "Use this template",
+      addTemplatePages: "Add as new pages",
+      replaceWithTemplate: "Replace this document",
+      templateUndoNote: "Replacing can be undone with Ctrl+Z.",
+      templateNone: "No template matches.",
+      templatePick: "Choose a template",
+      templateCreating: "Creating…",
+      shapeImage: "Picture",
+      elements: "Elements",
+      elementsSearch: "Search elements",
+      elementsAll: "All",
+      elementsTab: "Elements",
+      uploadsTab: "My pictures",
+      uploadPicture: "Upload a picture",
+      uploadHint: "PNG, JPEG or WebP up to 8 MB: your logo, a signature or a photo. Only you can see your pictures.",
+      pictureUploading: "Uploading…",
+      uploadsEmpty: "No pictures yet. Upload your institution's logo once and use it in every document.",
+      pictureUploadFailed: "The picture couldn't be uploaded.",
+      deletePicture: "Delete picture",
+      deletePictureConfirm: "Delete “{name}” from your pictures? Documents that use it will show an empty picture.",
+      noElements: "Nothing matches “{q}”.",
+      pictureSection: "Picture",
+      pictureColour: "Colour",
+      originalColours: "Original colours",
+      opacity: "Opacity",
+      behindText: "Behind text",
+      border: "Border",
+      borderColour: "Border colour",
+      replacePicture: "Replace picture",
+      replacingHint: "Pick a picture to replace the selected one.",
+      cancelReplace: "Cancel",
+      insertPicture: "Picture or logo",
+      dragHint: "Click to add, or drag onto the page.",
+      closeElements: "Close",
+      tour: {
+        start: "Take the tour",
+        next: "Next",
+        back: "Back",
+        skip: "Skip tour",
+        done: "Done",
+        stepOf: "{n} of {total}",
+        steps: {
+          welcome: { title: "Welcome to the document editor", body: "Here's a quick look at the important places. It takes about a minute. Skip it anytime, or use ← → on your keyboard." },
+          document: { title: "Your document", body: "Its name, version number and save status. Changes save by themselves, or press Ctrl+S to save right away." },
+          view: { title: "Original and text", body: "Show the original scan, your edited text, or both side by side. Turn on Show boxes to see where each line was read." },
+          original: { title: "The original scan", body: "Click a box to jump to its text. Use the Region tool to draw, move or resize boxes." },
+          tools: { title: "Tools for the scan", body: "Select (V) picks a box or block, Region (R) draws a new box on the scan, and Text (T) adds text where you click." },
+          insert: { title: "Insert", body: "Add a text box, a table or a shape: a rectangle, an ellipse or a line." },
+          templates: { title: "Templates", body: "Start from a ready-made Khmer document: letters, contracts, certificates, reports and more." },
+          elements: { title: "Elements & logos", body: "Add Khmer ornaments, frames, dividers, icons and placeholders, or upload your institution's logo once and use it in every document." },
+          freeLayout: { title: "Free layout", body: "Place blocks anywhere on the page, like a slide. Drag to move, pull a corner to resize, double-click to edit the text." },
+          undo: { title: "Undo and redo", body: "Made a mistake? Press Ctrl+Z to undo and Ctrl+Y to redo." },
+          format: { title: "Text formatting", body: "Select a block of text, then change its type, font, size, bold, colour, highlight, alignment or bullets." },
+          ai: { title: "AI writing help", body: "Translate the selected text into Khmer, English, French or Chinese, or let AI rewrite it. You decide whether to accept or reject the result." },
+          askAi: { title: "Ask AI about this document", body: "Send this document to the chat and ask questions about what it says." },
+          page: { title: "Your page", body: "Click any text to start typing. The selected block is outlined, and the toolbar and design panel change it." },
+          panel: { title: "Design panel", body: "Fine-tune the selected block: spacing, indents and colours. You can also change the document style, edit tables and arrange blocks here." },
+          paper: { title: "Paper", body: "Choose the paper size (A4, Letter…) and turn the page upright or sideways." },
+          export: { title: "Export", body: "Download your document as Word (.docx), PDF, Markdown or plain text." },
+          more: { title: "More", body: "Rename, find and replace, focus mode, copy all text and the interface language." },
+          pages: { title: "Pages", body: "Move between pages, add a new page and show the page thumbnails." },
+          zoom: { title: "Zoom", body: "Zoom in or out, fit the page to the screen, or go full screen." },
+          help: { title: "Take the tour again anytime", body: "That's everything! Press this button to see this tour again." },
+        },
+      },
+      templateCreateFailed: "Couldn't create the document.",
+      templateApplied: "Template added.",
+      templateTooManyPages: "That would go over the page limit.",
+      templateNotIncluded: "ID cards, birth certificates, passports, land titles, diplomas and other papers only the authorities issue aren't templates. To digitise one, upload a scan.",
+      templatePreviewHint: "Select any template to zoom in and inspect its Khmer typography, layout, and fillable blanks.",
+      templateExpandPreview: "Expand preview",
+      templateCollapsePreview: "Collapse preview",
+      templateClearSearch: "Clear search",
+      writtenDocument: "Document",
+      tableBorders: "Borders",
+      templateCategories: { blank: "Blank", legal: "Legal instruments", office: "Office letters", ceremony: "Ceremonies & community", career: "Jobs & certificates", business: "Business", agreement: "Agreements", heritage: "Heritage texts", publishing: "Publishing" },
       align: "Alignment",
       alignLeft: "Align left",
       alignCenter: "Centre",
@@ -1212,6 +1947,10 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       page: "Page {n}",
       zoomIn: "Zoom in",
       zoomOut: "Zoom out",
+      zoomFitWidth: "Fit width",
+      zoomFitPage: "Fit page",
+      zoomActualSize: "Actual size (100%)",
+      zoomLevel: "Zoom",
       stillProcessing: "Sastra AI is transcribing this file…",
       failedHere: "Transcription failed: {error}",
       infoName: "Name",
@@ -1318,6 +2057,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       landscape: "Landscape",
       marginMm: "Margins (mm)",
       pageSettings: "Page",
+      documentStyle: "Document style",
       pageOverflow: "The text runs past the end of the {size} page. Make the text smaller or choose a bigger paper.",
       tableSection: "Table",
       rowAbove: "Add row above",
@@ -1340,6 +2080,10 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       deleteShape: "Delete shape",
       tableNoAi: "Translate and Rewrite don't work on tables yet.",
       folderActions: "Folder actions",
+      uncertainBanner: "{n} words may be misread and are highlighted in yellow. Check them against the original.",
+      uncertainNext: "Next",
+      uncertainBlockDone: "This block is checked",
+      uncertainAllDone: "Mark all as checked",
     },
     message: {
       thinking: "Thinking…",
@@ -1351,6 +2095,33 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       stopped: "Generation stopped",
       retry: "Try again",
       serviceNotice: "Something went wrong",
+      regenerate: "Regenerate response",
+    },
+    suggestions: {
+      quickActionsTitle: "Continue with quick actions",
+      followUpsTitle: "Suggested follow-up questions",
+      refresh: "Refresh",
+      refreshing: "Finding new questions…",
+      loading: "Preparing questions…",
+      failed: "Couldn't suggest questions.",
+      tryAgain: "Try again",
+      limitReached: "That's all the new questions for this answer.",
+      translateTo: "Translate into",
+      askQuestion: "Ask: {question}",
+      actions: {
+        explain_more: "Explain more",
+        summarize: "Summarize",
+        create_table: "Create a table",
+        find_sources: "Find sources",
+        translate: "Translate",
+        get_examples: "Get examples",
+        generate_code: "Generate code",
+        create_quiz: "Create a quiz",
+        compare: "Compare",
+        create_document: "Create document",
+        extract_text: "Extract text",
+      },
+      languageNames: { km: "Khmer", en: "English", fr: "French", zh: "Chinese" },
     },
     modes: {
       chat: {
@@ -1374,11 +2145,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         desc: "Generate culturally rich visuals or edit photos",
       },
     },
+    modeMenu: { title: "Conversation mode", hint: "Choose how Sastra AI answers" },
     welcome: {
       greeting: "Hello",
       headlineStart: "Discover Knowledge with",
       headlineHighlight: "Sastra AI",
-      subtitle: "Cambodia's sovereign intelligence, driven by next-generation AI",
+      subtitle: "Digitize Khmer handwriting, chat with your documents, and catch up on the news",
       quickPromptsLabel: "Popular Prompts",
       cards: {
         angkor: {
@@ -1520,9 +2292,98 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       selectForChat: "Select for Chat",
     },
     bookmarksModal: {
-      title: "Bookmarked Messages",
-      subtitle: "Your saved insights and pinned turns",
+      title: "Pinned messages",
+      subtitle: "Questions and answers you pinned in chat",
       noPins: "No pinned messages yet",
+    },
+    newsPanel: {
+      title: "News",
+      subtitle: "Cambodian and world news, summarized by AI",
+      searchPlaceholder: "Search news…",
+      openSearch: "Search news",
+      closeSearch: "Close search",
+      refresh: "Refresh news",
+      categoriesLabel: "News categories",
+      allNews: "All News",
+      languageLabel: "Headline language",
+      langAll: "All languages",
+      langKhmer: "Khmer",
+      langEnglish: "English",
+      clearDate: "Clear date filter",
+      loading: "Loading news…",
+      empty: "No stories match your filters.",
+      featured: "Featured",
+      readDetails: "Read details",
+      askAI: "Ask AI",
+      bookmark: "Bookmark story",
+      removeBookmark: "Remove bookmark",
+      latest: "Latest News",
+      page: "Page {page}/{pages}",
+      moreSoon: "More news coming soon.",
+      prevPage: "Previous page",
+      nextPage: "Next page",
+      pageN: "Page {n}",
+      filterByDate: "Filter by date",
+      trending: "Trending",
+      updated: "Updated {time} · Refreshes every 15 minutes",
+      prevMonth: "Previous month",
+      nextMonth: "Next month",
+      clearFilter: "Clear filter",
+      today: "Today",
+      back: "Back to News",
+      aiSummary: "AI Summary",
+      generating: "Reading the article and writing a summary…",
+      summaryFailed: "Could not generate a summary.",
+      readOriginal: "Read the original article",
+      readFull: "Read full article",
+      basisExcerpt: "Summarized from the publisher's excerpt; the full article couldn't be opened.",
+      basisHeadline: "This article couldn't be opened, so there's no AI summary.",
+      loadFailed: "Could not load news.",
+      justNow: "Just now",
+      preparing: "Preparing the article for chat…",
+      askPrompt: "Tell me more about this news story and why it matters.\n\nHeadline: {title}\nSource: {source} ({date})\nSummary: {summary}\nLink: {url}",
+      keyPoints: "Key points",
+      translation: "Translation",
+      basisArticle: "Summarized by AI from the full article on {site}.",
+      translatedFrom: "Translated from {language}.",
+      aiCaution: "AI can make mistakes. Check the original article for anything important.",
+      showSources: "Show where each point comes from",
+      hideSources: "Hide sources",
+      fromArticle: "From the article",
+      unchecked: "Some points couldn't be matched to the article text and were removed. Read the original before relying on this summary.",
+      alsoReported: "Also reported by",
+      askAboutNews: "Ask AI about this news",
+      readOriginalShort: "Read original",
+      share: "Share",
+      linkCopied: "Link copied",
+      shareFailed: "Couldn't share this story.",
+      fullArticle: "Full Article",
+      openingNote: "This is the beginning of the article. The full text is on {source}.",
+      continueReading: "Continue reading on {source}",
+      noOpening: "The article's text isn't available here. Read it on {source}.",
+      relatedNews: "Related News",
+      viewAll: "View all",
+      photoCredit: "Photo: {source}",
+      video: "Video",
+      videoCredit: "Video: {source}",
+      moreVideos: "More videos from the article",
+      categories: {
+        general: "General",
+        politics: "Politics",
+        business: "Business",
+        startups: "Startups",
+        technology: "Technology",
+        agriculture: "Agriculture",
+        sports: "Sports",
+        health: "Health",
+        education: "Education",
+        environment: "Environment",
+        culture: "Culture",
+        world: "World",
+        region: "Region",
+        government: "Government",
+      },
+      regions: { Cambodia: "Cambodia", World: "World" },
     },
   },
 
@@ -1532,7 +2393,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
   fr: {
     common: {
       appName: "Sastra AI",
-      tagline: "Assistant IA souverain du Cambodge",
+      tagline: "Votre assistant pour numériser le khmer",
       wisdomQuote: "« Le Savoir est une Force »",
       wisdomSub: "Relier la sagesse ancestrale à l'intelligence moderne",
       loading: "Traitement en cours...",
@@ -1554,7 +2415,6 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     nav: {
       home: "Accueil",
       history: "Historique",
-      bookmarks: "Signets",
       documents: "Documents",
       news: "Actualités",
       settings: "Paramètres",
@@ -1567,7 +2427,52 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       recent: "Récents",
       conversationsHint: "Vos discussions apparaîtront ici.",
       deleteConversation: "Supprimer la discussion",
+      today: "Aujourd’hui",
+      yesterday: "Hier",
+      previous7Days: "7 derniers jours",
+      previous30Days: "30 derniers jours",
+      noConversationsMatch: "Aucune discussion ne correspond à votre recherche.",
+      learning: "Apprentissage",
       clearAll: "Tout effacer",
+    },
+    learning: {
+      title: "Apprentissage",
+      subtitle: "Choisissez une filière et suivez sa feuille de route. Cliquez sur un sujet pour une leçon de Sastra AI, puis posez vos questions.",
+      start: "Commencer",
+      comingSoon: "Bientôt disponible",
+      lessonsCount: "{n} leçons",
+      progress: "{done} sur {total} terminées",
+      allMajors: "Toutes les filières",
+      mapHint: "Cliquez sur un sujet pour l’étudier. Utilisez les flèches pour ouvrir ou fermer une branche. Faites glisser pour déplacer, faites défiler pour zoomer.",
+      expandAll: "Tout ouvrir",
+      collapseAll: "Tout fermer",
+      fit: "Ajuster à l’écran",
+      zoomIn: "Zoom avant",
+      zoomOut: "Zoom arrière",
+      openBranch: "Ouvrir la branche : {name}",
+      closeBranch: "Fermer la branche : {name}",
+      overview: "Vue d’ensemble",
+      lessonLoading: "Rédaction de votre leçon…",
+      lessonSlow: "Une nouvelle leçon peut prendre une à deux minutes à rédiger la première fois. Ensuite, elle s'ouvre immédiatement.",
+      resizePanel: "Redimensionner la leçon (faites glisser ou utilisez les flèches · double-clic pour réinitialiser)",
+      lessonFailed: "La leçon n’a pas pu être rédigée pour le moment.",
+      retry: "Réessayer",
+      markDone: "Marquer comme terminée",
+      doneLabel: "Terminée",
+      nextTopic: "Sujet suivant",
+      askPlaceholder: "Posez une question sur cette leçon…",
+      send: "Envoyer",
+      you: "Vous",
+      tutor: "Sastra AI",
+      closeLesson: "Fermer la leçon",
+      loadFailed: "La feuille de route n’a pas pu être chargée.",
+      lessonFrom: "Leçon enregistrée",
+      askSimpler: "Explique plus simplement",
+      askExample: "Donne-moi un autre exemple",
+      askQuiz: "Interroge-moi",
+      askRealWorld: "Où l’utilise-t-on dans la vraie vie ?",
+      thinking: "Réflexion…",
+      stop: "Arrêter",
     },
     topics: {
       angkor: {
@@ -1631,7 +2536,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     },
     input: {
       placeholder: "Demandez n'importe quoi à Sastra AI…",
-      shortcuts: "Entrée pour envoyer · Maj + Entrée pour un saut de ligne · Tapez / pour les raccourcis",
+      shortcuts: "Entrée pour envoyer · Maj + Entrée pour un saut de ligne · Tapez / pour les raccourcis · @ pour joindre un document, une actualité ou une leçon",
       shortcutsHelp: "↑ ↓ naviguer · Entrée sélectionner · Échap fermer",
       attachImages: "Joindre des images",
       voiceInput: "Saisie vocale",
@@ -1650,8 +2555,23 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       docsNoMatch: "Aucun résultat pour « {q} ».",
       summarizeDoc: "Résume le document « {name} » : ses points principaux, les informations clés (noms, dates, chiffres) et son objet.",
       askingAbout: "Question sur",
-      removeDoc: "Retirer le document",
+      removeDoc: "Retirer",
       docsHint: "Tapez / pour choisir un document dans vos dossiers",
+      mentionTitle: "Ajouter à votre message",
+      mentionDocuments: "Documents",
+      mentionDocumentsHint: "Fichiers de vos dossiers",
+      mentionNews: "Actualités",
+      mentionNewsHint: "Derniers articles",
+      mentionLearning: "Apprentissage",
+      mentionLearningHint: "Les leçons de chaque filière",
+      mentionLessonReady: "Leçon rédigée",
+      mentionNoDocs: "Aucun document pour l’instant.",
+      mentionNoNews: "Aucune actualité pour l’instant.",
+      mentionLimit: "Un message peut contenir jusqu’à {n} éléments.",
+      mentionLoadFailed: "Impossible de charger cette liste.",
+      mentionKindDoc: "Document",
+      mentionKindNews: "Article",
+      mentionKindLesson: "Leçon",
     },
     files: {
       navMyFiles: "Document",
@@ -1680,6 +2600,9 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       open: "Ouvrir",
       pagesCount: "{n} pages",
       wordsCount: "{n} mots",
+      trainingConsent: "Aider à améliorer la lecture du khmer",
+      trainingConsentHelp: "Autorise Sastra AI à utiliser ce document et vos corrections pour tester et entraîner sa lecture du khmer. Désactivé par défaut, vous pouvez le désactiver à tout moment, mais un document déjà utilisé pour entraîner un modèle ne peut pas en être retiré.",
+      trainingConsentFailed: "Impossible d'enregistrer ce choix.",
       filesCount: "{n} fichiers",
       uploadFailed: "Impossible d'importer {name} : {reason}",
       unsupported: "{name} n'est ni un PDF ni une image.",
@@ -1713,6 +2636,107 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       underline: "Souligné",
       textColor: "Couleur du texte",
       highlight: "Surlignage",
+      textSection: "Texte",
+      paragraphSection: "Paragraphe",
+      customColour: "Autre couleur",
+      colourNames: { ink: "Encre", grey: "Gris", gold: "Or", red: "Rouge", blue: "Bleu", green: "Vert", yellow: "Jaune", mint: "Menthe", pink: "Rose", sky: "Bleu ciel" },
+      freeLayout: "Mise en page libre",
+      freeLayoutOn: "Mise en page libre : déplacez les blocs n'importe où, comme une diapositive",
+      freeLayoutOff: "Revenir à la mise en page du document",
+      freeHint: "Glisser pour déplacer · Double-clic pour modifier le texte · Flèches pour ajuster",
+      arrange: "Position et taille",
+      posX: "Position X",
+      posY: "Position Y",
+      boxWidth: "Largeur",
+      boxHeight: "Hauteur",
+      alignToPage: "Aligner sur la page",
+      bringForward: "Avancer",
+      sendBackward: "Reculer",
+      duplicate: "Dupliquer",
+      freeLayoutTip: "Envie de placer titres, tableaux et texte n'importe où sur la page, comme une diapositive dans Canva ou PowerPoint ? Activez la mise en page libre.",
+      freeLayoutWordNote: "Le PDF garde cette position exacte. Word et Markdown listent les blocs de haut en bas.",
+      alignPage: { left: "Aligner à gauche", center: "Centrer horizontalement", right: "Aligner à droite", top: "Aligner en haut", middle: "Centrer verticalement", bottom: "Aligner en bas" },
+      templates: "Modèles",
+      templatesIntro: "Partez d'un document khmer prêt à l'emploi, puis remplissez les pointillés.",
+      newDocument: "Nouveau document",
+      templateSearch: "Rechercher un modèle",
+      templateAll: "Tous",
+      useTemplate: "Utiliser ce modèle",
+      addTemplatePages: "Ajouter comme nouvelles pages",
+      replaceWithTemplate: "Remplacer ce document",
+      templateUndoNote: "Le remplacement s'annule avec Ctrl+Z.",
+      templateNone: "Aucun modèle ne correspond.",
+      templatePick: "Choisissez un modèle",
+      templateCreating: "Création…",
+      shapeImage: "Image",
+      elements: "Éléments",
+      elementsSearch: "Rechercher des éléments",
+      elementsAll: "Tous",
+      elementsTab: "Éléments",
+      uploadsTab: "Mes images",
+      uploadPicture: "Importer une image",
+      uploadHint: "PNG, JPEG ou WebP jusqu’à 8 Mo : votre logo, une signature ou une photo. Vous seul voyez vos images.",
+      pictureUploading: "Importation…",
+      uploadsEmpty: "Aucune image pour l’instant. Importez une fois le logo de votre institution et utilisez-le dans tous vos documents.",
+      pictureUploadFailed: "L’image n’a pas pu être importée.",
+      deletePicture: "Supprimer l’image",
+      deletePictureConfirm: "Supprimer « {name} » de vos images ? Les documents qui l’utilisent afficheront une image vide.",
+      noElements: "Rien ne correspond à « {q} ».",
+      pictureSection: "Image",
+      pictureColour: "Couleur",
+      originalColours: "Couleurs d’origine",
+      opacity: "Opacité",
+      behindText: "Derrière le texte",
+      border: "Bordure",
+      borderColour: "Couleur de bordure",
+      replacePicture: "Remplacer l’image",
+      replacingHint: "Choisissez une image pour remplacer celle sélectionnée.",
+      cancelReplace: "Annuler",
+      insertPicture: "Image ou logo",
+      dragHint: "Cliquez pour ajouter, ou faites glisser sur la page.",
+      closeElements: "Fermer",
+      tour: {
+        start: "Visite guidée",
+        next: "Suivant",
+        back: "Retour",
+        skip: "Passer la visite",
+        done: "Terminé",
+        stepOf: "{n} sur {total}",
+        steps: {
+          welcome: { title: "Bienvenue dans l'éditeur de documents", body: "Voici un aperçu rapide des endroits importants. Cela prend environ une minute. Passez à tout moment, ou utilisez ← → au clavier." },
+          document: { title: "Votre document", body: "Son nom, son numéro de version et l'état de l'enregistrement. Les modifications s'enregistrent toutes seules, ou appuyez sur Ctrl+S pour enregistrer tout de suite." },
+          view: { title: "Original et texte", body: "Affichez le scan original, votre texte modifié, ou les deux côte à côte. Activez « Afficher les cadres » pour voir où chaque ligne a été lue." },
+          original: { title: "Le scan original", body: "Cliquez sur un cadre pour aller à son texte. L'outil Zone permet de dessiner, déplacer ou redimensionner les cadres." },
+          tools: { title: "Outils pour le scan", body: "Sélection (V) choisit un cadre ou un bloc, Zone (R) dessine un nouveau cadre sur le scan, et Texte (T) ajoute du texte là où vous cliquez." },
+          insert: { title: "Insérer", body: "Ajoutez une zone de texte, un tableau ou une forme : rectangle, ellipse ou ligne." },
+          templates: { title: "Modèles", body: "Partez d'un document khmer prêt à l'emploi : lettres, contrats, certificats, rapports et plus encore." },
+          elements: { title: "Éléments et logos", body: "Ajoutez des ornements khmers, des cadres, des séparateurs, des icônes et des emplacements, ou importez une fois le logo de votre institution pour l’utiliser dans tous vos documents." },
+          freeLayout: { title: "Mise en page libre", body: "Placez les blocs n'importe où sur la page, comme une diapositive. Faites glisser pour déplacer, tirez un coin pour redimensionner, double-cliquez pour modifier le texte." },
+          undo: { title: "Annuler et rétablir", body: "Une erreur ? Appuyez sur Ctrl+Z pour annuler et sur Ctrl+Y pour rétablir." },
+          format: { title: "Mise en forme du texte", body: "Sélectionnez un bloc de texte, puis changez son type, sa police, sa taille, le gras, la couleur, le surlignage, l'alignement ou les puces." },
+          ai: { title: "Aide à l'écriture par IA", body: "Traduisez le texte sélectionné en khmer, anglais, français ou chinois, ou laissez l'IA le réécrire. Vous décidez d'accepter ou de refuser le résultat." },
+          askAi: { title: "Interroger l'IA sur ce document", body: "Envoyez ce document dans le chat et posez des questions sur son contenu." },
+          page: { title: "Votre page", body: "Cliquez sur n'importe quel texte pour commencer à écrire. Le bloc sélectionné est encadré, et la barre d'outils et le panneau de mise en forme le modifient." },
+          panel: { title: "Panneau de mise en forme", body: "Ajustez le bloc sélectionné : espacements, retraits et couleurs. Vous pouvez aussi changer le style du document, modifier les tableaux et disposer les blocs ici." },
+          paper: { title: "Papier", body: "Choisissez le format du papier (A4, Letter…) et orientez la page en portrait ou en paysage." },
+          export: { title: "Exporter", body: "Téléchargez votre document en Word (.docx), PDF, Markdown ou texte brut." },
+          more: { title: "Plus", body: "Renommer, rechercher et remplacer, mode concentration, copier tout le texte et la langue de l'interface." },
+          pages: { title: "Pages", body: "Passez d'une page à l'autre, ajoutez une page et affichez les miniatures des pages." },
+          zoom: { title: "Zoom", body: "Zoomez ou dézoomez, ajustez la page à l'écran ou passez en plein écran." },
+          help: { title: "Revoir la visite à tout moment", body: "C'est tout ! Appuyez sur ce bouton pour revoir cette visite." },
+        },
+      },
+      templateCreateFailed: "Impossible de créer le document.",
+      templateApplied: "Modèle ajouté.",
+      templateTooManyPages: "Cela dépasserait le nombre maximal de pages.",
+      templateNotIncluded: "Les cartes d'identité, actes de naissance, passeports, titres fonciers, diplômes et autres papiers délivrés uniquement par les autorités ne sont pas des modèles. Pour en numériser un, importez un scan.",
+      templatePreviewHint: "Sélectionnez un modèle pour zoomer et inspecter la typographie khmère, la mise en page et les champs à remplir.",
+      templateExpandPreview: "Agrandir l'aperçu",
+      templateCollapsePreview: "Réduire l'aperçu",
+      templateClearSearch: "Effacer la recherche",
+      writtenDocument: "Document",
+      tableBorders: "Bordures",
+      templateCategories: { blank: "Vierge", legal: "Textes juridiques", office: "Courriers administratifs", ceremony: "Cérémonies et communauté", career: "Emploi et certificats", business: "Commerce", agreement: "Contrats", heritage: "Textes anciens", publishing: "Édition" },
       align: "Alignement",
       alignLeft: "Aligner à gauche",
       alignCenter: "Centrer",
@@ -1746,6 +2770,10 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       page: "Page {n}",
       zoomIn: "Zoom avant",
       zoomOut: "Zoom arrière",
+      zoomFitWidth: "Ajuster à la largeur",
+      zoomFitPage: "Ajuster à la page",
+      zoomActualSize: "Taille réelle (100 %)",
+      zoomLevel: "Zoom",
       stillProcessing: "Sastra AI transcrit ce fichier…",
       failedHere: "La transcription a échoué : {error}",
       infoName: "Nom",
@@ -1852,6 +2880,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       landscape: "Paysage",
       marginMm: "Marges (mm)",
       pageSettings: "Page",
+      documentStyle: "Style du document",
       pageOverflow: "Le texte dépasse la fin de la page {size}. Réduisez le texte ou choisissez un papier plus grand.",
       tableSection: "Tableau",
       rowAbove: "Ligne au-dessus",
@@ -1874,6 +2903,10 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       deleteShape: "Supprimer la forme",
       tableNoAi: "Traduire et Réécrire ne fonctionnent pas encore sur les tableaux.",
       folderActions: "Actions du dossier",
+      uncertainBanner: "{n} mots ont pu être mal lus et sont surlignés en jaune. Vérifiez-les par rapport à l'original.",
+      uncertainNext: "Suivant",
+      uncertainBlockDone: "Ce bloc est vérifié",
+      uncertainAllDone: "Tout marquer comme vérifié",
     },
     message: {
       thinking: "Réflexion…",
@@ -1885,6 +2918,33 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       stopped: "Génération arrêtée",
       retry: "Réessayer",
       serviceNotice: "Un problème est survenu",
+      regenerate: "Régénérer la réponse",
+    },
+    suggestions: {
+      quickActionsTitle: "Continuer avec des actions rapides",
+      followUpsTitle: "Questions de suivi suggérées",
+      refresh: "Actualiser",
+      refreshing: "Recherche de nouvelles questions…",
+      loading: "Préparation des questions…",
+      failed: "Impossible de suggérer des questions.",
+      tryAgain: "Réessayer",
+      limitReached: "Plus de nouvelles questions pour cette réponse.",
+      translateTo: "Traduire en",
+      askQuestion: "Demander : {question}",
+      actions: {
+        explain_more: "Expliquer davantage",
+        summarize: "Résumer",
+        create_table: "Créer un tableau",
+        find_sources: "Trouver des sources",
+        translate: "Traduire",
+        get_examples: "Exemples",
+        generate_code: "Générer du code",
+        create_quiz: "Créer un quiz",
+        compare: "Comparer",
+        create_document: "Créer un document",
+        extract_text: "Extraire le texte",
+      },
+      languageNames: { km: "Khmer", en: "Anglais", fr: "Français", zh: "Chinois" },
     },
     modes: {
       chat: {
@@ -1908,11 +2968,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         desc: "Créer des illustrations culturelles ou retoucher des photos",
       },
     },
+    modeMenu: { title: "Mode de conversation", hint: "Choisissez comment Sastra AI répond" },
     welcome: {
       greeting: "Bonjour",
       headlineStart: "Explorez le Savoir avec",
       headlineHighlight: "Sastra AI",
-      subtitle: "L'intelligence souveraine du Cambodge propulsée par l'IA de nouvelle génération",
+      subtitle: "Numérisez l'écriture khmère, discutez avec vos documents et suivez l'actualité en bref",
       quickPromptsLabel: "Requêtes populaires",
       cards: {
         angkor: {
@@ -2054,9 +3115,98 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       selectForChat: "Sélectionner pour la discussion",
     },
     bookmarksModal: {
-      title: "Messages enregistrés",
-      subtitle: "Vos réflexions et réponses favorites",
+      title: "Messages épinglés",
+      subtitle: "Questions et réponses épinglées dans le chat",
       noPins: "Aucun message épinglé pour le moment",
+    },
+    newsPanel: {
+      title: "Actualités",
+      subtitle: "Actualités du Cambodge et du monde, résumées par l'IA",
+      searchPlaceholder: "Rechercher des actualités…",
+      openSearch: "Rechercher des actualités",
+      closeSearch: "Fermer la recherche",
+      refresh: "Actualiser les actualités",
+      categoriesLabel: "Catégories d'actualités",
+      allNews: "Toutes les actualités",
+      languageLabel: "Langue des titres",
+      langAll: "Toutes les langues",
+      langKhmer: "Khmer",
+      langEnglish: "Anglais",
+      clearDate: "Effacer le filtre de date",
+      loading: "Chargement des actualités…",
+      empty: "Aucun article ne correspond à vos filtres.",
+      featured: "À la une",
+      readDetails: "Lire les détails",
+      askAI: "Demander à l'IA",
+      bookmark: "Enregistrer l'article",
+      removeBookmark: "Retirer des favoris",
+      latest: "Dernières actualités",
+      page: "Page {page}/{pages}",
+      moreSoon: "D'autres actualités arrivent bientôt.",
+      prevPage: "Page précédente",
+      nextPage: "Page suivante",
+      pageN: "Page {n}",
+      filterByDate: "Filtrer par date",
+      trending: "Tendances",
+      updated: "Mis à jour {time} · Actualisé toutes les 15 minutes",
+      prevMonth: "Mois précédent",
+      nextMonth: "Mois suivant",
+      clearFilter: "Effacer le filtre",
+      today: "Aujourd'hui",
+      back: "Retour aux actualités",
+      aiSummary: "Résumé par l'IA",
+      generating: "Lecture de l'article et rédaction du résumé…",
+      summaryFailed: "Impossible de générer un résumé.",
+      readOriginal: "Lire l'article original",
+      readFull: "Lire l'article complet",
+      basisExcerpt: "Résumé à partir de l'extrait de l'éditeur : l'article complet n'a pas pu être ouvert.",
+      basisHeadline: "Cet article n'a pas pu être ouvert : il n'y a donc pas de résumé par l'IA.",
+      loadFailed: "Impossible de charger les actualités.",
+      justNow: "À l'instant",
+      preparing: "Préparation de l'article pour le chat…",
+      askPrompt: "Dites-m'en plus sur cette actualité et pourquoi elle est importante.\n\nTitre : {title}\nSource : {source} ({date})\nRésumé : {summary}\nLien : {url}",
+      keyPoints: "Points clés",
+      translation: "Traduction",
+      basisArticle: "Résumé par l'IA à partir de l'article complet sur {site}.",
+      translatedFrom: "Langue d'origine : {language}.",
+      aiCaution: "L'IA peut se tromper. Vérifiez l'article original pour tout point important.",
+      showSources: "Afficher la source de chaque point",
+      hideSources: "Masquer les sources",
+      fromArticle: "Extrait de l'article",
+      unchecked: "Certains points n'ont pas pu être retrouvés dans l'article et ont été retirés. Lisez l'original avant de vous fier à ce résumé.",
+      alsoReported: "Également rapporté par",
+      askAboutNews: "Demander à l'IA à propos de cette actualité",
+      readOriginalShort: "Lire l'original",
+      share: "Partager",
+      linkCopied: "Lien copié",
+      shareFailed: "Impossible de partager cet article.",
+      fullArticle: "Article complet",
+      openingNote: "Voici le début de l'article. Le texte complet est sur {source}.",
+      continueReading: "Continuer la lecture sur {source}",
+      noOpening: "Le texte de l'article n'est pas disponible ici. Lisez-le sur {source}.",
+      relatedNews: "Actualités liées",
+      viewAll: "Tout voir",
+      photoCredit: "Photo : {source}",
+      video: "Vidéo",
+      videoCredit: "Vidéo : {source}",
+      moreVideos: "Autres vidéos de l'article",
+      categories: {
+        general: "Général",
+        politics: "Politique",
+        business: "Économie",
+        startups: "Startups",
+        technology: "Technologie",
+        agriculture: "Agriculture",
+        sports: "Sports",
+        health: "Santé",
+        education: "Éducation",
+        environment: "Environnement",
+        culture: "Culture",
+        world: "Monde",
+        region: "Région",
+        government: "Gouvernement",
+      },
+      regions: { Cambodia: "Cambodge", World: "Monde" },
     },
   },
 
@@ -2066,7 +3216,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
   zh: {
     common: {
       appName: "Sastra AI",
-      tagline: "柬埔寨主权人工智能助手",
+      tagline: "高棉文数字化助手",
       wisdomQuote: "“知识就是力量”",
       wisdomSub: "融合千年古老智慧与现代前沿智能",
       loading: "正在处理中...",
@@ -2088,7 +3238,6 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     nav: {
       home: "首页",
       history: "历史记录",
-      bookmarks: "我的书签",
       documents: "知识库文档",
       news: "新闻",
       settings: "系统设置",
@@ -2101,7 +3250,52 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       recent: "最近对话",
       conversationsHint: "你的对话会显示在这里。",
       deleteConversation: "删除对话",
+      today: "今天",
+      yesterday: "昨天",
+      previous7Days: "过去 7 天",
+      previous30Days: "过去 30 天",
+      noConversationsMatch: "没有匹配的对话。",
+      learning: "学习",
       clearAll: "清空所有记录",
+    },
+    learning: {
+      title: "学习",
+      subtitle: "选择一个专业并按其路线图学习。点击任意主题即可获得 Sastra AI 编写的课程，然后可以随时提问。",
+      start: "开始学习",
+      comingSoon: "即将推出",
+      lessonsCount: "{n} 节课",
+      progress: "已完成 {done}/{total}",
+      allMajors: "全部专业",
+      mapHint: "点击主题开始学习。使用箭头展开或收起分支。拖动可移动，滚动可缩放。",
+      expandAll: "全部展开",
+      collapseAll: "全部收起",
+      fit: "适应屏幕",
+      zoomIn: "放大",
+      zoomOut: "缩小",
+      openBranch: "展开分支：{name}",
+      closeBranch: "收起分支：{name}",
+      overview: "概览",
+      lessonLoading: "正在编写课程…",
+      lessonSlow: "新课程第一次编写可能需要一到两分钟，之后即可立即打开。",
+      resizePanel: "调整课程面板宽度（拖动或使用方向键 · 双击还原）",
+      lessonFailed: "暂时无法编写这节课。",
+      retry: "重试",
+      markDone: "标记为已完成",
+      doneLabel: "已完成",
+      nextTopic: "下一个主题",
+      askPlaceholder: "就这节课提问…",
+      send: "发送",
+      you: "你",
+      tutor: "Sastra AI",
+      closeLesson: "关闭课程",
+      loadFailed: "无法加载路线图。",
+      lessonFrom: "已保存的课程",
+      askSimpler: "讲得更简单些",
+      askExample: "再举一个例子",
+      askQuiz: "考考我",
+      askRealWorld: "现实生活中哪里会用到？",
+      thinking: "思考中…",
+      stop: "停止",
     },
     topics: {
       angkor: {
@@ -2165,7 +3359,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     },
     input: {
       placeholder: "向 Sastra AI 提问…",
-      shortcuts: "按 Enter 发送 · Shift + Enter 换行 · 输入 / 触发快捷菜单",
+      shortcuts: "按 Enter 发送 · Shift + Enter 换行 · 输入 / 触发快捷菜单 · 输入 @ 添加文档、新闻或课程",
       shortcutsHelp: "↑ ↓ 导航 · Enter 选择 · Esc 关闭",
       attachImages: "上传图片",
       voiceInput: "语音输入",
@@ -2184,8 +3378,23 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       docsNoMatch: "没有与“{q}”匹配的内容。",
       summarizeDoc: "请总结文档“{name}”：主要内容、关键信息（姓名、日期、数字）以及文档用途。",
       askingAbout: "正在询问",
-      removeDoc: "移除文档",
+      removeDoc: "移除",
       docsHint: "输入 / 从文件夹中选择文档",
+      mentionTitle: "添加到消息",
+      mentionDocuments: "文档",
+      mentionDocumentsHint: "文件夹中的文件",
+      mentionNews: "新闻",
+      mentionNewsHint: "最新报道",
+      mentionLearning: "学习",
+      mentionLearningHint: "各专业的课程",
+      mentionLessonReady: "课程已编写",
+      mentionNoDocs: "还没有文档。",
+      mentionNoNews: "还没有新闻。",
+      mentionLimit: "一条消息最多可附加 {n} 项。",
+      mentionLoadFailed: "无法加载此列表。",
+      mentionKindDoc: "文档",
+      mentionKindNews: "新闻",
+      mentionKindLesson: "课程",
     },
     files: {
       navMyFiles: "文档",
@@ -2214,6 +3423,9 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       open: "打开",
       pagesCount: "{n} 页",
       wordsCount: "{n} 个词",
+      trainingConsent: "帮助改进高棉文识别",
+      trainingConsentHelp: "允许 Sastra AI 使用此文档和您的修改来测试和训练其高棉文识别。默认关闭，您可以随时关闭，但已用于训练模型的文档无法从模型中移除。",
+      trainingConsentFailed: "无法保存此选择。",
       filesCount: "{n} 个文件",
       uploadFailed: "无法上传 {name}：{reason}",
       unsupported: "{name} 不是 PDF 或图片。",
@@ -2247,6 +3459,107 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       underline: "下划线",
       textColor: "文字颜色",
       highlight: "高亮",
+      textSection: "文字",
+      paragraphSection: "段落",
+      customColour: "其他颜色",
+      colourNames: { ink: "墨色", grey: "灰色", gold: "金色", red: "红色", blue: "蓝色", green: "绿色", yellow: "黄色", mint: "薄荷绿", pink: "粉色", sky: "天蓝色" },
+      freeLayout: "自由布局",
+      freeLayoutOn: "自由布局：像幻灯片一样随意移动内容块",
+      freeLayoutOff: "返回文档布局",
+      freeHint: "拖动以移动 · 双击编辑文字 · 方向键微调",
+      arrange: "位置和大小",
+      posX: "X 位置",
+      posY: "Y 位置",
+      boxWidth: "宽度",
+      boxHeight: "高度",
+      alignToPage: "与页面对齐",
+      bringForward: "上移一层",
+      sendBackward: "下移一层",
+      duplicate: "复制",
+      freeLayoutTip: "想像在 Canva 或 PowerPoint 中编辑幻灯片一样，把标题、表格和文字放到页面任意位置？请开启自由布局。",
+      freeLayoutWordNote: "PDF 会保留此确切位置。Word 和 Markdown 按从上到下的顺序排列内容块。",
+      alignPage: { left: "左对齐", center: "水平居中", right: "右对齐", top: "顶端对齐", middle: "垂直居中", bottom: "底端对齐" },
+      templates: "模板",
+      templatesIntro: "从现成的高棉语文档开始，然后填写虚线处。",
+      newDocument: "新建文档",
+      templateSearch: "搜索模板",
+      templateAll: "全部",
+      useTemplate: "使用此模板",
+      addTemplatePages: "添加为新页面",
+      replaceWithTemplate: "替换此文档",
+      templateUndoNote: "替换后可按 Ctrl+Z 撤销。",
+      templateNone: "没有匹配的模板。",
+      templatePick: "请选择一个模板",
+      templateCreating: "正在创建…",
+      shapeImage: "图片",
+      elements: "元素",
+      elementsSearch: "搜索元素",
+      elementsAll: "全部",
+      elementsTab: "元素",
+      uploadsTab: "我的图片",
+      uploadPicture: "上传图片",
+      uploadHint: "PNG、JPEG 或 WebP，最大 8 MB：您的标志、签名或照片。只有您能看到您的图片。",
+      pictureUploading: "正在上传…",
+      uploadsEmpty: "还没有图片。上传一次您机构的标志，即可在所有文档中使用。",
+      pictureUploadFailed: "无法上传图片。",
+      deletePicture: "删除图片",
+      deletePictureConfirm: "要从您的图片中删除“{name}”吗？使用它的文档将显示空白图片。",
+      noElements: "没有与“{q}”匹配的内容。",
+      pictureSection: "图片",
+      pictureColour: "颜色",
+      originalColours: "原始颜色",
+      opacity: "不透明度",
+      behindText: "置于文字下方",
+      border: "边框",
+      borderColour: "边框颜色",
+      replacePicture: "替换图片",
+      replacingHint: "选择一张图片以替换所选图片。",
+      cancelReplace: "取消",
+      insertPicture: "图片或标志",
+      dragHint: "点击添加，或拖到页面上。",
+      closeElements: "关闭",
+      tour: {
+        start: "功能导览",
+        next: "下一步",
+        back: "上一步",
+        skip: "跳过导览",
+        done: "完成",
+        stepOf: "{n} / {total}",
+        steps: {
+          welcome: { title: "欢迎使用文档编辑器", body: "快速了解编辑器的重要位置，大约需要一分钟。您可以随时跳过，或使用键盘上的 ← → 键。" },
+          document: { title: "您的文档", body: "文档名称、版本号和保存状态。更改会自动保存，也可以按 Ctrl+S 立即保存。" },
+          view: { title: "原件与文本", body: "显示原始扫描件、编辑后的文本，或两者并排显示。打开“显示框”可查看每行文字的识别位置。" },
+          original: { title: "原始扫描件", body: "点击一个框即可跳到对应的文本。使用“区域”工具可以绘制、移动或调整框的大小。" },
+          tools: { title: "扫描件工具", body: "“选择”(V) 选中框或文本块，“区域”(R) 在扫描件上绘制新框，“文本”(T) 在您点击的位置添加文字。" },
+          insert: { title: "插入", body: "添加文本框、表格或形状：矩形、椭圆或直线。" },
+          templates: { title: "模板", body: "从现成的高棉语文档开始：信函、合同、证书、报告等。" },
+          elements: { title: "元素与标志", body: "添加高棉纹饰、边框、分隔线、图标和占位图，或上传一次您机构的标志，即可在所有文档中使用。" },
+          freeLayout: { title: "自由布局", body: "像幻灯片一样把文本块放在页面任意位置。拖动可移动，拉动角可调整大小，双击可编辑文字。" },
+          undo: { title: "撤销与重做", body: "出错了？按 Ctrl+Z 撤销，按 Ctrl+Y 重做。" },
+          format: { title: "文本格式", body: "选中一个文本块，然后更改其类型、字体、字号、粗体、颜色、高亮、对齐方式或项目符号。" },
+          ai: { title: "AI 写作助手", body: "将选中的文本翻译成高棉语、英语、法语或中文，或让 AI 改写。由您决定接受还是拒绝结果。" },
+          askAi: { title: "就此文档询问 AI", body: "把这份文档发送到聊天中，并就其内容提问。" },
+          page: { title: "您的页面", body: "点击任意文字即可开始输入。选中的文本块会显示边框，工具栏和设计面板会作用于它。" },
+          panel: { title: "设计面板", body: "微调选中的文本块：间距、缩进和颜色。您还可以在这里更改文档样式、编辑表格和排列文本块。" },
+          paper: { title: "纸张", body: "选择纸张大小（A4、Letter…），并将页面设为纵向或横向。" },
+          export: { title: "导出", body: "将文档下载为 Word (.docx)、PDF、Markdown 或纯文本。" },
+          more: { title: "更多", body: "重命名、查找和替换、专注模式、复制全部文本以及界面语言。" },
+          pages: { title: "页面", body: "在页面之间切换、添加新页面并显示页面缩略图。" },
+          zoom: { title: "缩放", body: "放大或缩小、让页面适合屏幕，或进入全屏。" },
+          help: { title: "随时再次查看导览", body: "就这些！按此按钮即可再次查看本导览。" },
+        },
+      },
+      templateCreateFailed: "无法创建文档。",
+      templateApplied: "已添加模板。",
+      templateTooManyPages: "这将超过页数上限。",
+      templateNotIncluded: "身份证、出生证明、护照、地契、文凭等只能由政府机关签发的证件不提供模板。如需数字化，请上传扫描件。",
+      templatePreviewHint: "选择任意模板即可放大查看高棉语排版、版式结构和可填写空白处。",
+      templateExpandPreview: "放大预览区",
+      templateCollapsePreview: "收起预览区",
+      templateClearSearch: "清除搜索",
+      writtenDocument: "文档",
+      tableBorders: "边框",
+      templateCategories: { blank: "空白", legal: "法律文书", office: "公文信函", ceremony: "仪式与社区", career: "工作与证书", business: "商务", agreement: "合同", heritage: "古籍文献", publishing: "出版" },
       align: "对齐",
       alignLeft: "左对齐",
       alignCenter: "居中",
@@ -2280,6 +3593,10 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       page: "第 {n} 页",
       zoomIn: "放大",
       zoomOut: "缩小",
+      zoomFitWidth: "适合宽度",
+      zoomFitPage: "适合整页",
+      zoomActualSize: "实际大小 (100%)",
+      zoomLevel: "缩放",
       stillProcessing: "Sastra AI 正在转写此文件…",
       failedHere: "转写失败：{error}",
       infoName: "名称",
@@ -2386,6 +3703,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       landscape: "横向",
       marginMm: "页边距（毫米）",
       pageSettings: "页面",
+      documentStyle: "文档样式",
       pageOverflow: "文字超出了 {size} 页面的末尾。请缩小文字或选择更大的纸张。",
       tableSection: "表格",
       rowAbove: "在上方插入行",
@@ -2408,6 +3726,10 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       deleteShape: "删除形状",
       tableNoAi: "翻译和改写暂不支持表格。",
       folderActions: "文件夹操作",
+      uncertainBanner: "有 {n} 个词可能识别有误，已用黄色标出。请对照原件核对。",
+      uncertainNext: "下一个",
+      uncertainBlockDone: "此段已核对",
+      uncertainAllDone: "全部标记为已核对",
     },
     message: {
       thinking: "正在思考…",
@@ -2419,6 +3741,33 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       stopped: "已停止生成",
       retry: "重试",
       serviceNotice: "出现问题",
+      regenerate: "重新生成回答",
+    },
+    suggestions: {
+      quickActionsTitle: "快捷操作",
+      followUpsTitle: "推荐的后续问题",
+      refresh: "换一批",
+      refreshing: "正在生成新问题…",
+      loading: "正在准备问题…",
+      failed: "无法生成推荐问题。",
+      tryAgain: "重试",
+      limitReached: "这个回答的新问题已全部显示。",
+      translateTo: "翻译成",
+      askQuestion: "提问：{question}",
+      actions: {
+        explain_more: "详细解释",
+        summarize: "总结",
+        create_table: "生成表格",
+        find_sources: "查找来源",
+        translate: "翻译",
+        get_examples: "举例说明",
+        generate_code: "生成代码",
+        create_quiz: "生成测验",
+        compare: "比较",
+        create_document: "生成文档",
+        extract_text: "提取文字",
+      },
+      languageNames: { km: "高棉语", en: "英语", fr: "法语", zh: "中文" },
     },
     modes: {
       chat: {
@@ -2442,11 +3791,12 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
         desc: "生成具有高棉文化底蕴的艺术图像或编辑照片",
       },
     },
+    modeMenu: { title: "对话模式", hint: "选择 Sastra AI 的回答方式" },
     welcome: {
       greeting: "您好",
       headlineStart: "与 Sastra AI 一起探索",
-      headlineHighlight: "高棉主权智能",
-      subtitle: "融合古代神圣智慧与下一代生成式 AI 的主权智能助手",
+      headlineHighlight: "Sastra AI",
+      subtitle: "识别高棉文手写、与文档对话、速览新闻摘要",
       quickPromptsLabel: "热门快捷提问",
       cards: {
         angkor: {
@@ -2591,6 +3941,95 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       title: "已收藏的消息",
       subtitle: "您在对话中标记保存的重要见解与回复",
       noPins: "暂无收藏的消息",
+    },
+    newsPanel: {
+      title: "新闻",
+      subtitle: "柬埔寨与全球新闻，AI 智能摘要",
+      searchPlaceholder: "搜索新闻…",
+      openSearch: "搜索新闻",
+      closeSearch: "关闭搜索",
+      refresh: "刷新新闻",
+      categoriesLabel: "新闻分类",
+      allNews: "全部新闻",
+      languageLabel: "标题语言",
+      langAll: "所有语言",
+      langKhmer: "高棉语",
+      langEnglish: "英语",
+      clearDate: "清除日期筛选",
+      loading: "正在加载新闻…",
+      empty: "没有符合筛选条件的新闻。",
+      featured: "精选",
+      readDetails: "阅读详情",
+      askAI: "询问 AI",
+      bookmark: "收藏新闻",
+      removeBookmark: "取消收藏",
+      latest: "最新新闻",
+      page: "第 {page}/{pages} 页",
+      moreSoon: "更多新闻即将到来。",
+      prevPage: "上一页",
+      nextPage: "下一页",
+      pageN: "第 {n} 页",
+      filterByDate: "按日期筛选",
+      trending: "热门",
+      updated: "更新于 {time} · 每 15 分钟刷新",
+      prevMonth: "上个月",
+      nextMonth: "下个月",
+      clearFilter: "清除筛选",
+      today: "今天",
+      back: "返回新闻",
+      aiSummary: "AI 摘要",
+      generating: "正在阅读文章并撰写摘要…",
+      summaryFailed: "无法生成摘要。",
+      readOriginal: "阅读原文",
+      readFull: "阅读全文",
+      basisExcerpt: "根据发布方的摘录生成：无法打开全文。",
+      basisHeadline: "无法打开这篇文章，因此没有 AI 摘要。",
+      loadFailed: "无法加载新闻。",
+      justNow: "刚刚",
+      preparing: "正在为对话准备文章…",
+      askPrompt: "请详细介绍这条新闻以及它为什么重要。\n\n标题：{title}\n来源：{source}（{date}）\n摘要：{summary}\n链接：{url}",
+      keyPoints: "要点",
+      translation: "译文",
+      basisArticle: "由 AI 根据 {site} 上的全文生成摘要。",
+      translatedFrom: "译自{language}。",
+      aiCaution: "AI 可能出错。重要信息请核对原文。",
+      showSources: "显示每个要点的出处",
+      hideSources: "隐藏出处",
+      fromArticle: "原文摘录",
+      unchecked: "部分要点无法在原文中找到对应内容，已被删除。请先阅读原文再引用此摘要。",
+      alsoReported: "其他媒体报道",
+      askAboutNews: "向 AI 询问这条新闻",
+      readOriginalShort: "阅读原文",
+      share: "分享",
+      linkCopied: "链接已复制",
+      shareFailed: "无法分享这条新闻。",
+      fullArticle: "全文",
+      openingNote: "这是文章的开头部分。全文请见 {source}。",
+      continueReading: "在 {source} 继续阅读",
+      noOpening: "此处无法显示文章内容。请在 {source} 阅读。",
+      relatedNews: "相关新闻",
+      viewAll: "查看全部",
+      photoCredit: "图片：{source}",
+      video: "视频",
+      videoCredit: "视频：{source}",
+      moreVideos: "文章中的其他视频",
+      categories: {
+        general: "综合",
+        politics: "政治",
+        business: "商业",
+        startups: "初创企业",
+        technology: "科技",
+        agriculture: "农业",
+        sports: "体育",
+        health: "健康",
+        education: "教育",
+        environment: "环境",
+        culture: "文化",
+        world: "国际",
+        region: "区域",
+        government: "政府",
+      },
+      regions: { Cambodia: "柬埔寨", World: "国际" },
     },
   },
 };

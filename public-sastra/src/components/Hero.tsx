@@ -75,10 +75,10 @@ export function Hero() {
             {/* Trust Highlights */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-2">
               {[
-                { labelKm: t.hero.stat1Title, labelEn: "100% Native", desc: t.hero.stat1Desc, accent: "text-gold", delay: "0.4s" },
-                { labelKm: t.hero.stat2Title, labelEn: "3 AI Tiers", desc: t.hero.stat2Desc, accent: "text-sky-400", delay: "0.5s" },
-                { labelKm: t.hero.stat3Title, labelEn: "PDF & Word", desc: t.hero.stat3Desc, accent: "text-emerald-400", delay: "0.6s" },
-                { labelKm: t.hero.stat4Title, labelEn: "Zero Egress", desc: t.hero.stat4Desc, accent: "text-purple-400", delay: "0.7s" },
+                { labelKm: t.hero.stat1Title, labelEn: t.hero.stat1Value, desc: t.hero.stat1Desc, accent: "text-gold", delay: "0.4s" },
+                { labelKm: t.hero.stat2Title, labelEn: t.hero.stat2Value, desc: t.hero.stat2Desc, accent: "text-sky-400", delay: "0.5s" },
+                { labelKm: t.hero.stat3Title, labelEn: t.hero.stat3Value, desc: t.hero.stat3Desc, accent: "text-emerald-400", delay: "0.6s" },
+                { labelKm: t.hero.stat4Title, labelEn: t.hero.stat4Value, desc: t.hero.stat4Desc, accent: "text-purple-400", delay: "0.7s" },
               ].map((item, idx) => (
                 <div
                   key={idx}

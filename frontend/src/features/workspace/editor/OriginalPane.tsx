@@ -23,6 +23,7 @@ interface OriginalPaneProps {
   selectedId: string | null;
   showBoxes: boolean;
   zoom: number;
+  sheetWidth?: number | null;
   mode: ToolMode;
   onSelect: (blockId: string) => void;
   /** A box was moved or resized (region mode). */
@@ -169,11 +170,19 @@ function PageLayer({ pageIndex, content, selectedId, showBoxes, mode, onSelect, 
 /* ───────── Pages ───────── */
 
 function ImagePage(props: OriginalPaneProps & { url: string }) {
+  const scaledWidth = props.sheetWidth && props.sheetWidth > 0 ? props.sheetWidth : null;
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-5" style={{ zoom: props.zoom }}>
-      <div ref={(el) => {
+    <div className={cn("mx-auto flex flex-col items-center px-4 py-5 sm:px-6", scaledWidth ? "w-fit min-w-full" : "w-full max-w-3xl")}>
+      <div
+        ref={(el) => {
           props.pageRef(0, el);
-        }} className="relative rounded-md shadow-xl shadow-black/40">
+        }}
+        style={scaledWidth ? { width: scaledWidth } : undefined}
+        className={cn(
+          "relative rounded-md shadow-[0_2px_12px_rgba(20,24,19,0.08),0_12px_32px_rgba(20,24,19,0.10)] ring-1 ring-black/[0.06] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)] dark:ring-white/10",
+          !scaledWidth && "w-full",
+        )}
+      >
         <img src={props.url} alt="" className="block w-full select-none rounded-md" draggable={false} />
         <PageLayer {...props} pageIndex={0} />
       </div>
@@ -182,8 +191,9 @@ function ImagePage(props: OriginalPaneProps & { url: string }) {
 }
 
 function PdfPages(props: OriginalPaneProps & { doc: PDFDocumentProxy }) {
+  const scaledWidth = props.sheetWidth && props.sheetWidth > 0 ? props.sheetWidth : null;
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-5" style={{ zoom: props.zoom }}>
+    <div className={cn("mx-auto flex flex-col items-center gap-5 px-4 py-5 sm:px-6", scaledWidth ? "w-fit min-w-full" : "w-full max-w-3xl")}>
       {Array.from({ length: props.doc.numPages }, (_, i) => (
         <PdfPage key={i} index={i} {...props} />
       ))}
@@ -194,8 +204,10 @@ function PdfPages(props: OriginalPaneProps & { doc: PDFDocumentProxy }) {
 function PdfPage({ index, doc, ...props }: OriginalPaneProps & { index: number; doc: PDFDocumentProxy }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const holderRef = useRef<HTMLDivElement>(null);
+  const renderedWidthRef = useRef(0);
   const [aspect, setAspect] = useState(1.414);
   const [rendered, setRendered] = useState(false);
+  const scaledWidth = props.sheetWidth && props.sheetWidth > 0 ? props.sheetWidth : null;
 
   // Render when the page scrolls near the viewport.
   useEffect(() => {
@@ -207,9 +219,11 @@ function PdfPage({ index, doc, ...props }: OriginalPaneProps & { index: number; 
       async ([entry]) => {
         if (!entry.isIntersecting || !canvasRef.current) return;
         io.disconnect();
-        const job = await renderPdfPage(doc, index, canvasRef.current, Math.min(holder.clientWidth || 800, 1000));
+        const target = Math.min(2200, Math.max(500, Math.round(scaledWidth ?? (holder.clientWidth || 800))));
+        const job = await renderPdfPage(doc, index, canvasRef.current, target);
         cancel = job.cancel;
         if (stopped) return job.cancel();
+        renderedWidthRef.current = target;
         setAspect(job.aspect);
         await job.done;
         if (!stopped) setRendered(true);
@@ -222,7 +236,30 @@ function PdfPage({ index, doc, ...props }: OriginalPaneProps & { index: number; 
       io.disconnect();
       cancel?.();
     };
-  }, [doc, index, rendered]);
+  }, [doc, index, rendered, scaledWidth]);
+
+  // Re-render sharply when zoomed significantly higher than the last rendered canvas resolution.
+  useEffect(() => {
+    if (!rendered || !scaledWidth || !canvasRef.current) return;
+    const want = Math.min(2200, Math.max(500, Math.round(scaledWidth)));
+    const prev = renderedWidthRef.current;
+    if (prev > 0 && want <= prev * 1.15 && want >= prev * 0.65) return;
+    let stopped = false;
+    let cancel: (() => void) | null = null;
+    const id = window.setTimeout(async () => {
+      if (stopped || !canvasRef.current) return;
+      const job = await renderPdfPage(doc, index, canvasRef.current, want);
+      cancel = job.cancel;
+      if (stopped) return job.cancel();
+      await job.done;
+      if (!stopped) renderedWidthRef.current = want;
+    }, 150);
+    return () => {
+      stopped = true;
+      window.clearTimeout(id);
+      cancel?.();
+    };
+  }, [doc, index, rendered, scaledWidth]);
 
   return (
     <div
@@ -230,8 +267,11 @@ function PdfPage({ index, doc, ...props }: OriginalPaneProps & { index: number; 
         holderRef.current = el;
         props.pageRef(index, el);
       }}
-      className="relative rounded-md bg-white shadow-xl shadow-black/40"
-      style={{ aspectRatio: `1 / ${aspect}` }}
+      className={cn(
+        "relative rounded-md bg-white shadow-[0_2px_12px_rgba(20,24,19,0.08),0_12px_32px_rgba(20,24,19,0.10)] ring-1 ring-black/[0.06] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)] dark:ring-white/10",
+        !scaledWidth && "w-full",
+      )}
+      style={{ aspectRatio: `1 / ${aspect}`, ...(scaledWidth ? { width: scaledWidth } : null) }}
     >
       <canvas ref={canvasRef} className="block h-full w-full rounded-md" />
       {!rendered && <Loader2 className="absolute left-1/2 top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 animate-spin text-stone-400" />}

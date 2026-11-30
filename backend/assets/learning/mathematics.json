@@ -1,0 +1,986 @@
+{
+ "id": "math",
+ "en": "Mathematics",
+ "km": "គណិតវិទ្យា",
+ "children": [
+  {
+   "id": "arithmetic",
+   "en": "Numbers and arithmetic",
+   "km": "ចំនួន និងនព្វន្ត",
+   "children": [
+    {
+     "id": "number-sets",
+     "en": "Kinds of numbers",
+     "km": "ប្រភេទនៃចំនួន",
+     "children": [
+      {
+       "id": "natural-integers",
+       "en": "Natural numbers and integers",
+       "km": "ចំនួនគត់ធម្មជាតិ និងចំនួនគត់រ៉ឺឡាទីប"
+      },
+      {
+       "id": "order-of-operations",
+       "en": "Order of operations",
+       "km": "លំដាប់នៃប្រមាណវិធី"
+      },
+      {
+       "id": "fractions-decimals",
+       "en": "Fractions and decimals",
+       "km": "ប្រភាគ និងចំនួនទសភាគ"
+      },
+      {
+       "id": "rational-real",
+       "en": "Rational, irrational and real numbers",
+       "km": "ចំនួនសនិទាន ចំនួនអសនិទាន និងចំនួនពិត"
+      }
+     ]
+    },
+    {
+     "id": "powers-roots",
+     "en": "Powers and roots",
+     "km": "ស្វ័យគុណ និងឫស",
+     "children": [
+      {
+       "id": "exponents",
+       "en": "Powers and the laws of exponents",
+       "km": "ស្វ័យគុណ និងលក្ខណៈនៃស្វ័យគុណ"
+      },
+      {
+       "id": "roots-radicals",
+       "en": "Square roots and radicals",
+       "km": "ឫសការេ និងរ៉ាឌីកាល់"
+      },
+      {
+       "id": "scientific-notation",
+       "en": "Scientific notation and rounding",
+       "km": "ទម្រង់សរសេរវិទ្យាសាស្ត្រ និងការបង្គត់លេខ"
+      }
+     ]
+    },
+    {
+     "id": "everyday-maths",
+     "en": "Maths in daily life",
+     "km": "គណិតវិទ្យាក្នុងជីវិតប្រចាំថ្ងៃ",
+     "children": [
+      {
+       "id": "ratio-proportion",
+       "en": "Ratios, rates and proportion",
+       "km": "ផលធៀប អត្រា និងសមាមាត្រ"
+      },
+      {
+       "id": "percentages",
+       "en": "Percentages: discounts, VAT and growth",
+       "km": "ភាគរយ៖ ការបញ្ចុះតម្លៃ អាករ (VAT) និងកំណើន"
+      },
+      {
+       "id": "interest",
+       "en": "Simple and compound interest",
+       "km": "ការប្រាក់ធម្មតា និងការប្រាក់សមាស"
+      },
+      {
+       "id": "units-currency",
+       "en": "Units, measurement and converting riel and dollars",
+       "km": "ឯកតា រង្វាស់ និងការប្តូររៀល និងដុល្លារ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "algebra",
+   "en": "Algebra",
+   "km": "ពិជគណិត",
+   "children": [
+    {
+     "id": "expressions",
+     "en": "Algebraic expressions",
+     "km": "កន្សោមពិជគណិត",
+     "children": [
+      {
+       "id": "variables-expressions",
+       "en": "Variables and algebraic expressions",
+       "km": "អថេរ និងកន្សោមពិជគណិត"
+      },
+      {
+       "id": "expanding",
+       "en": "Expanding brackets and special products",
+       "km": "ការពន្លាតកន្សោម និងសមភាពគួរចងចាំ"
+      },
+      {
+       "id": "factorising",
+       "en": "Factorising",
+       "km": "ការដាក់ជាផលគុណកត្តា"
+      },
+      {
+       "id": "algebraic-fractions",
+       "en": "Algebraic fractions",
+       "km": "ប្រភាគពិជគណិត"
+      }
+     ]
+    },
+    {
+     "id": "equations",
+     "en": "Equations and inequalities",
+     "km": "សមីការ និងវិសមីការ",
+     "children": [
+      {
+       "id": "linear-equations",
+       "en": "Linear equations",
+       "km": "សមីការដឺក្រេទី១"
+      },
+      {
+       "id": "linear-inequalities",
+       "en": "Linear inequalities",
+       "km": "វិសមីការដឺក្រេទី១"
+      },
+      {
+       "id": "systems-of-equations",
+       "en": "Systems of linear equations",
+       "km": "ប្រព័ន្ធសមីការលីនេអ៊ែរ"
+      },
+      {
+       "id": "absolute-value",
+       "en": "Absolute value equations and inequalities",
+       "km": "សមីការ និងវិសមីការមានតម្លៃដាច់ខាត"
+      },
+      {
+       "id": "word-problems",
+       "en": "Word problems: from words to equations",
+       "km": "ចំណោទពាក្យ៖ ពីពាក្យទៅជាសមីការ"
+      }
+     ]
+    },
+    {
+     "id": "quadratics-polynomials",
+     "en": "Quadratics and polynomials",
+     "km": "សមីការដឺក្រេទី២ និងពហុធា",
+     "children": [
+      {
+       "id": "quadratic-equations",
+       "en": "Quadratic equations and the discriminant",
+       "km": "សមីការដឺក្រេទី២ និងឌីសគ្រីមីណង់"
+      },
+      {
+       "id": "quadratic-inequalities",
+       "en": "Quadratic inequalities and sign tables",
+       "km": "វិសមីការដឺក្រេទី២ និងតារាងសញ្ញា"
+      },
+      {
+       "id": "polynomials",
+       "en": "Polynomials and polynomial division",
+       "km": "ពហុធា និងវិធីចែកពហុធា"
+      },
+      {
+       "id": "remainder-factor-theorems",
+       "en": "The remainder and factor theorems",
+       "km": "ទ្រឹស្តីបទសំណល់ និងទ្រឹស្តីបទកត្តា"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "functions",
+   "en": "Functions and graphs",
+   "km": "អនុគមន៍ និងក្រាប",
+   "children": [
+    {
+     "id": "function-basics",
+     "en": "What a function is",
+     "km": "អ្វីទៅជាអនុគមន៍",
+     "children": [
+      {
+       "id": "domain-range",
+       "en": "Functions, domain and range",
+       "km": "អនុគមន៍ ដែនកំណត់ និងសំណុំរូបភាព"
+      },
+      {
+       "id": "coordinate-plane",
+       "en": "The coordinate plane and graphs",
+       "km": "តម្រុយកូអរដោនេ និងក្រាប"
+      },
+      {
+       "id": "linear-functions",
+       "en": "Linear functions, slope and lines",
+       "km": "អនុគមន៍លីនេអ៊ែរ មេគុណប្រាប់ទិស និងបន្ទាត់"
+      },
+      {
+       "id": "quadratic-functions",
+       "en": "Quadratic functions and parabolas",
+       "km": "អនុគមន៍ដឺក្រេទី២ និងប៉ារ៉ាបូល"
+      }
+     ]
+    },
+    {
+     "id": "working-with-functions",
+     "en": "Working with functions",
+     "km": "ការប្រើប្រាស់អនុគមន៍",
+     "children": [
+      {
+       "id": "composite-inverse",
+       "en": "Composite and inverse functions",
+       "km": "អនុគមន៍បណ្តាក់ និងអនុគមន៍ច្រាស"
+      },
+      {
+       "id": "graph-transformations",
+       "en": "Transforming graphs: shifts, stretches and reflections",
+       "km": "ការបំប្លែងក្រាប៖ ការរំកិល ការពង្រីក និងការឆ្លុះ"
+      },
+      {
+       "id": "rational-functions",
+       "en": "Rational functions and asymptotes",
+       "km": "អនុគមន៍សនិទាន និងអាស៊ីមតូត"
+      }
+     ]
+    },
+    {
+     "id": "exp-log",
+     "en": "Exponentials and logarithms",
+     "km": "អិចស្ប៉ូណង់ស្យែល និងលោការីត",
+     "children": [
+      {
+       "id": "exponential-functions",
+       "en": "Exponential functions",
+       "km": "អនុគមន៍អិចស្ប៉ូណង់ស្យែល"
+      },
+      {
+       "id": "logarithms",
+       "en": "Logarithms and their laws",
+       "km": "លោការីត និងលក្ខណៈរបស់វា"
+      },
+      {
+       "id": "exp-log-equations",
+       "en": "Exponential and logarithmic equations",
+       "km": "សមីការអិចស្ប៉ូណង់ស្យែល និងលោការីត"
+      },
+      {
+       "id": "growth-decay",
+       "en": "Growth and decay models",
+       "km": "គំរូកំណើន និងការថយចុះ"
+      }
+     ]
+    },
+    {
+     "id": "sequences",
+     "en": "Sequences",
+     "km": "ស្វ៊ីត",
+     "children": [
+      {
+       "id": "arithmetic-sequences",
+       "en": "Arithmetic sequences",
+       "km": "ស្វ៊ីតនព្វន្ត"
+      },
+      {
+       "id": "geometric-sequences",
+       "en": "Geometric sequences and their sums",
+       "km": "ស្វ៊ីតធរណីមាត្រ និងផលបូករបស់វា"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "geometry",
+   "en": "Geometry",
+   "km": "ធរណីមាត្រ",
+   "children": [
+    {
+     "id": "plane-geometry",
+     "en": "Plane geometry",
+     "km": "ធរណីមាត្រប្លង់",
+     "children": [
+      {
+       "id": "angles-lines",
+       "en": "Angles and parallel lines",
+       "km": "មុំ និងបន្ទាត់ស្រប"
+      },
+      {
+       "id": "triangles",
+       "en": "Triangles: congruence and similarity",
+       "km": "ត្រីកោណ៖ ត្រីកោណប៉ុនគ្នា និងត្រីកោណដូចគ្នា"
+      },
+      {
+       "id": "pythagoras",
+       "en": "Pythagoras' theorem",
+       "km": "ទ្រឹស្តីបទពីតាគ័រ"
+      },
+      {
+       "id": "thales",
+       "en": "Thales' theorem and proportional segments",
+       "km": "ទ្រឹស្តីបទតាឡេស និងអង្កត់សមាមាត្រ"
+      },
+      {
+       "id": "circles",
+       "en": "Circles: chords, tangents and angles",
+       "km": "រង្វង់៖ អង្កត់ធ្នូ បន្ទាត់ប៉ះ និងមុំ"
+      },
+      {
+       "id": "geometric-transformations",
+       "en": "Translations, rotations, reflections and enlargements",
+       "km": "ការរំកិល ការបង្វិល ការឆ្លុះ និងហូម៉ូតេទី"
+      }
+     ]
+    },
+    {
+     "id": "measurement",
+     "en": "Area and volume",
+     "km": "ផ្ទៃក្រឡា និងមាឌ",
+     "children": [
+      {
+       "id": "perimeter-area",
+       "en": "Perimeter and area",
+       "km": "បរិមាត្រ និងផ្ទៃក្រឡា"
+      },
+      {
+       "id": "solids",
+       "en": "Surface area and volume of solids",
+       "km": "ផ្ទៃក្រឡា និងមាឌនៃរូបលំហ"
+      }
+     ]
+    },
+    {
+     "id": "analytic-geometry",
+     "en": "Coordinate geometry",
+     "km": "ធរណីមាត្រវិភាគ",
+     "children": [
+      {
+       "id": "distance-midpoint",
+       "en": "Distance, midpoint and equations of lines",
+       "km": "ចម្ងាយ ចំណុចកណ្តាល និងសមីការបន្ទាត់"
+      },
+      {
+       "id": "circle-equations",
+       "en": "Equations of circles",
+       "km": "សមីការរង្វង់"
+      },
+      {
+       "id": "conic-sections",
+       "en": "Conic sections: parabola, ellipse and hyperbola",
+       "km": "កោនិក៖ ប៉ារ៉ាបូល អេលីប និងអ៊ីពែបូល"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trigonometry",
+   "en": "Trigonometry",
+   "km": "ត្រីកោណមាត្រ",
+   "children": [
+    {
+     "id": "triangle-trig",
+     "en": "Trigonometry in triangles",
+     "km": "ត្រីកោណមាត្រក្នុងត្រីកោណ",
+     "children": [
+      {
+       "id": "sin-cos-tan",
+       "en": "Sine, cosine and tangent",
+       "km": "ស៊ីនុស កូស៊ីនុស និងតង់សង់"
+      },
+      {
+       "id": "sine-cosine-rules",
+       "en": "The sine and cosine rules",
+       "km": "ច្បាប់ស៊ីនុស និងច្បាប់កូស៊ីនុស"
+      },
+      {
+       "id": "solving-triangles",
+       "en": "Solving triangles and finding their area",
+       "km": "ការដោះស្រាយត្រីកោណ និងការរកផ្ទៃក្រឡា"
+      }
+     ]
+    },
+    {
+     "id": "unit-circle",
+     "en": "The unit circle",
+     "km": "រង្វង់ត្រីកោណមាត្រ",
+     "children": [
+      {
+       "id": "radians",
+       "en": "Radians and arc length",
+       "km": "រ៉ាដ្យង់ និងប្រវែងធ្នូ"
+      },
+      {
+       "id": "special-angles",
+       "en": "The unit circle and special angles",
+       "km": "រង្វង់ត្រីកោណមាត្រ និងមុំពិសេស"
+      },
+      {
+       "id": "trig-graphs",
+       "en": "Graphs of trigonometric functions",
+       "km": "ក្រាបនៃអនុគមន៍ត្រីកោណមាត្រ"
+      }
+     ]
+    },
+    {
+     "id": "trig-identities",
+     "en": "Identities and equations",
+     "km": "រូបមន្ត និងសមីការត្រីកោណមាត្រ",
+     "children": [
+      {
+       "id": "basic-identities",
+       "en": "Basic identities",
+       "km": "រូបមន្តគ្រឹះនៃត្រីកោណមាត្រ"
+      },
+      {
+       "id": "addition-formulas",
+       "en": "Addition and double-angle formulas",
+       "km": "រូបមន្តផលបូក និងរូបមន្តមុំឌុប"
+      },
+      {
+       "id": "trig-equations",
+       "en": "Trigonometric equations",
+       "km": "សមីការត្រីកោណមាត្រ"
+      },
+      {
+       "id": "inverse-trig",
+       "en": "Inverse trigonometric functions",
+       "km": "អនុគមន៍ត្រីកោណមាត្រច្រាស"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vectors-complex",
+   "en": "Vectors and complex numbers",
+   "km": "វ៉ិចទ័រ និងចំនួនកុំផ្លិច",
+   "children": [
+    {
+     "id": "vectors",
+     "en": "Vectors",
+     "km": "វ៉ិចទ័រ",
+     "children": [
+      {
+       "id": "vector-basics",
+       "en": "Vectors: adding and scaling",
+       "km": "វ៉ិចទ័រ៖ ការបូក និងការគុណនឹងចំនួនពិត"
+      },
+      {
+       "id": "dot-product",
+       "en": "The dot product and angles",
+       "km": "ផលគុណស្កាលែ និងមុំ"
+      },
+      {
+       "id": "cross-product",
+       "en": "The cross product",
+       "km": "ផលគុណវ៉ិចទ័រ"
+      },
+      {
+       "id": "lines-planes-3d",
+       "en": "Lines and planes in space",
+       "km": "បន្ទាត់ និងប្លង់ក្នុងលំហ"
+      }
+     ]
+    },
+    {
+     "id": "complex-numbers",
+     "en": "Complex numbers",
+     "km": "ចំនួនកុំផ្លិច",
+     "children": [
+      {
+       "id": "complex-arithmetic",
+       "en": "Complex numbers and their arithmetic",
+       "km": "ចំនួនកុំផ្លិច និងប្រមាណវិធី"
+      },
+      {
+       "id": "complex-plane",
+       "en": "The complex plane, modulus and argument",
+       "km": "ប្លង់កុំផ្លិច ម៉ូឌុល និងអាគុយម៉ង់"
+      },
+      {
+       "id": "de-moivre",
+       "en": "Trigonometric form and De Moivre's theorem",
+       "km": "ទម្រង់ត្រីកោណមាត្រ និងរូបមន្តដឺម័រ"
+      },
+      {
+       "id": "complex-roots",
+       "en": "Roots of complex numbers",
+       "km": "ឫសនៃចំនួនកុំផ្លិច"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "differential-calculus",
+   "en": "Limits and derivatives",
+   "km": "លីមីត និងដេរីវេ",
+   "children": [
+    {
+     "id": "limits",
+     "en": "Limits and continuity",
+     "km": "លីមីត និងភាពជាប់",
+     "children": [
+      {
+       "id": "what-is-a-limit",
+       "en": "What a limit is",
+       "km": "អ្វីទៅជាលីមីត"
+      },
+      {
+       "id": "computing-limits",
+       "en": "Computing limits and indeterminate forms",
+       "km": "ការគណនាលីមីត និងរាងមិនកំណត់"
+      },
+      {
+       "id": "continuity",
+       "en": "Continuity",
+       "km": "ភាពជាប់នៃអនុគមន៍"
+      }
+     ]
+    },
+    {
+     "id": "derivatives",
+     "en": "Derivatives",
+     "km": "ដេរីវេ",
+     "children": [
+      {
+       "id": "derivative-definition",
+       "en": "The derivative as a rate of change",
+       "km": "ដេរីវេជាអត្រាបម្រែបម្រួល"
+      },
+      {
+       "id": "derivative-rules",
+       "en": "Rules of differentiation",
+       "km": "រូបមន្តគណនាដេរីវេ"
+      },
+      {
+       "id": "chain-rule",
+       "en": "The chain rule",
+       "km": "ដេរីវេនៃអនុគមន៍បណ្តាក់ (Chain rule)"
+      },
+      {
+       "id": "derivatives-of-functions",
+       "en": "Derivatives of trigonometric, exponential and log functions",
+       "km": "ដេរីវេនៃអនុគមន៍ត្រីកោណមាត្រ អិចស្ប៉ូណង់ស្យែល និងលោការីត"
+      },
+      {
+       "id": "implicit-differentiation",
+       "en": "Implicit differentiation and related rates",
+       "km": "ដេរីវេអនុគមន៍អ៊ីមភ្លីស៊ីត និងអត្រាទាក់ទងគ្នា"
+      }
+     ]
+    },
+    {
+     "id": "using-derivatives",
+     "en": "Using derivatives",
+     "km": "ការអនុវត្តដេរីវេ",
+     "children": [
+      {
+       "id": "tangent-lines",
+       "en": "Tangent lines",
+       "km": "បន្ទាត់ប៉ះ"
+      },
+      {
+       "id": "maxima-minima",
+       "en": "Increasing functions, maxima and minima",
+       "km": "អថេរភាព អតិបរមា និងអប្បបរមា"
+      },
+      {
+       "id": "curve-sketching",
+       "en": "Studying and sketching a function",
+       "km": "ការសិក្សាអថេរភាព និងសង់ក្រាបអនុគមន៍"
+      },
+      {
+       "id": "optimisation",
+       "en": "Optimisation problems",
+       "km": "ចំណោទរកតម្លៃអតិបរមា និងអប្បបរមា"
+      },
+      {
+       "id": "lhopital",
+       "en": "L'Hôpital's rule",
+       "km": "វិធានឡូពីតាល់ (L'Hôpital)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "integral-calculus",
+   "en": "Integrals and differential equations",
+   "km": "អាំងតេក្រាល និងសមីការឌីផេរ៉ង់ស្យែល",
+   "children": [
+    {
+     "id": "integrals",
+     "en": "Integrals",
+     "km": "អាំងតេក្រាល",
+     "children": [
+      {
+       "id": "antiderivatives",
+       "en": "Antiderivatives and indefinite integrals",
+       "km": "ព្រីមីទីវ និងអាំងតេក្រាលមិនកំណត់"
+      },
+      {
+       "id": "definite-integrals",
+       "en": "Definite integrals and the fundamental theorem",
+       "km": "អាំងតេក្រាលកំណត់ និងទ្រឹស្តីបទគ្រឹះ"
+      },
+      {
+       "id": "substitution",
+       "en": "Integration by substitution",
+       "km": "អាំងតេក្រាលដោយប្តូរអថេរ"
+      },
+      {
+       "id": "integration-by-parts",
+       "en": "Integration by parts",
+       "km": "អាំងតេក្រាលដោយផ្នែក"
+      },
+      {
+       "id": "rational-integrals",
+       "en": "Integrating rational functions",
+       "km": "អាំងតេក្រាលនៃអនុគមន៍សនិទាន"
+      }
+     ]
+    },
+    {
+     "id": "using-integrals",
+     "en": "Using integrals",
+     "km": "ការអនុវត្តអាំងតេក្រាល",
+     "children": [
+      {
+       "id": "area-between-curves",
+       "en": "Area between curves",
+       "km": "ផ្ទៃក្រឡារវាងខ្សែកោង"
+      },
+      {
+       "id": "volumes-of-revolution",
+       "en": "Volumes of revolution",
+       "km": "មាឌនៃរូបបរិវត្តន៍"
+      }
+     ]
+    },
+    {
+     "id": "differential-equations",
+     "en": "Differential equations",
+     "km": "សមីការឌីផេរ៉ង់ស្យែល",
+     "children": [
+      {
+       "id": "first-order-odes",
+       "en": "First-order differential equations",
+       "km": "សមីការឌីផេរ៉ង់ស្យែលលំដាប់ទី១"
+      },
+      {
+       "id": "second-order-odes",
+       "en": "Second-order linear differential equations",
+       "km": "សមីការឌីផេរ៉ង់ស្យែលលីនេអ៊ែរលំដាប់ទី២"
+      }
+     ]
+    },
+    {
+     "id": "series-multivariable",
+     "en": "Series and several variables",
+     "km": "ស៊េរី និងអនុគមន៍ច្រើនអថេរ",
+     "children": [
+      {
+       "id": "infinite-series",
+       "en": "Infinite series and convergence",
+       "km": "ស៊េរីអនន្ត និងភាពរួម"
+      },
+      {
+       "id": "taylor-series",
+       "en": "Taylor series",
+       "km": "ស៊េរី Taylor"
+      },
+      {
+       "id": "partial-derivatives",
+       "en": "Partial derivatives",
+       "km": "ដេរីវេដោយផ្នែក"
+      },
+      {
+       "id": "double-integrals",
+       "en": "Double integrals",
+       "km": "អាំងតេក្រាលឌុប"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "linear-algebra",
+   "en": "Linear algebra",
+   "km": "ពិជគណិតលីនេអ៊ែរ",
+   "children": [
+    {
+     "id": "matrices",
+     "en": "Matrices",
+     "km": "ម៉ាទ្រីស",
+     "children": [
+      {
+       "id": "matrix-operations",
+       "en": "Matrices and matrix operations",
+       "km": "ម៉ាទ្រីស និងប្រមាណវិធីលើម៉ាទ្រីស"
+      },
+      {
+       "id": "determinants",
+       "en": "Determinants",
+       "km": "ដេទែរមីណង់"
+      },
+      {
+       "id": "inverse-matrices",
+       "en": "Inverse matrices",
+       "km": "ម៉ាទ្រីសច្រាស"
+      },
+      {
+       "id": "gaussian-elimination",
+       "en": "Solving systems by Gaussian elimination",
+       "km": "ការដោះស្រាយប្រព័ន្ធសមីការតាមវិធីហ្គោស (Gaussian elimination)"
+      }
+     ]
+    },
+    {
+     "id": "vector-spaces",
+     "en": "Vector spaces",
+     "km": "លំហវ៉ិចទ័រ",
+     "children": [
+      {
+       "id": "subspaces",
+       "en": "Vector spaces and subspaces",
+       "km": "លំហវ៉ិចទ័រ និងលំហរង"
+      },
+      {
+       "id": "basis-dimension",
+       "en": "Span, linear independence and bases",
+       "km": "Span ភាពឯករាជ្យលីនេអ៊ែរ និងគោល (Basis)"
+      },
+      {
+       "id": "linear-maps",
+       "en": "Linear transformations",
+       "km": "បំប្លែងលីនេអ៊ែរ"
+      }
+     ]
+    },
+    {
+     "id": "eigenvalues-applications",
+     "en": "Eigenvalues and applications",
+     "km": "តម្លៃផ្ទាល់ និងការអនុវត្ត",
+     "children": [
+      {
+       "id": "eigenvalues",
+       "en": "Eigenvalues and eigenvectors",
+       "km": "តម្លៃផ្ទាល់ និងវ៉ិចទ័រផ្ទាល់"
+      },
+      {
+       "id": "diagonalisation",
+       "en": "Diagonalisation",
+       "km": "ការបំប្លែងម៉ាទ្រីសទៅជាម៉ាទ្រីសអង្កត់ទ្រូង"
+      },
+      {
+       "id": "linear-algebra-uses",
+       "en": "Linear algebra in data and computing",
+       "km": "ពិជគណិតលីនេអ៊ែរក្នុងទិន្នន័យ និងកុំព្យូទ័រ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "probability-statistics",
+   "en": "Probability and statistics",
+   "km": "ប្រូបាប និងស្ថិតិ",
+   "children": [
+    {
+     "id": "counting",
+     "en": "Counting",
+     "km": "ការរាប់",
+     "children": [
+      {
+       "id": "counting-principle",
+       "en": "The counting principle",
+       "km": "គោលការណ៍នៃការរាប់"
+      },
+      {
+       "id": "permutations-combinations",
+       "en": "Permutations and combinations",
+       "km": "ចម្លាស់ និងបន្សំ"
+      },
+      {
+       "id": "binomial-theorem",
+       "en": "The binomial theorem",
+       "km": "ទ្វេធាញូតុន"
+      }
+     ]
+    },
+    {
+     "id": "probability",
+     "en": "Probability",
+     "km": "ប្រូបាប",
+     "children": [
+      {
+       "id": "events-probability",
+       "en": "Events and probability",
+       "km": "ព្រឹត្តិការណ៍ និងប្រូបាប"
+      },
+      {
+       "id": "conditional-probability",
+       "en": "Conditional probability and independence",
+       "km": "ប្រូបាបមានលក្ខខណ្ឌ និងព្រឹត្តិការណ៍ឯករាជ្យ"
+      },
+      {
+       "id": "bayes",
+       "en": "Bayes' theorem",
+       "km": "ទ្រឹស្តីបទបេយ៍ (Bayes)"
+      },
+      {
+       "id": "random-variables",
+       "en": "Random variables and expected value",
+       "km": "អថេរចៃដន្យ និងសង្ឃឹមគណិត"
+      },
+      {
+       "id": "binomial-distribution",
+       "en": "The binomial distribution",
+       "km": "ច្បាប់ទ្វេធា"
+      },
+      {
+       "id": "normal-distribution",
+       "en": "The normal distribution",
+       "km": "ច្បាប់ណរម៉ាល់"
+      }
+     ]
+    },
+    {
+     "id": "descriptive-statistics",
+     "en": "Describing data",
+     "km": "ស្ថិតិពិពណ៌នា",
+     "children": [
+      {
+       "id": "data-charts",
+       "en": "Data, tables and charts",
+       "km": "ទិន្នន័យ តារាង និងដ្យាក្រាម"
+      },
+      {
+       "id": "mean-median-mode",
+       "en": "Mean, median and mode",
+       "km": "មធ្យមភាគ មេដ្យាន និងម៉ូដ"
+      },
+      {
+       "id": "spread",
+       "en": "Spread: range, variance and standard deviation",
+       "km": "ការបែកខ្ញែក៖ វិសាល វ៉ារ្យង់ និងគម្លាតស្តង់ដារ"
+      }
+     ]
+    },
+    {
+     "id": "inferential-statistics",
+     "en": "Drawing conclusions from data",
+     "km": "ការសន្និដ្ឋានពីទិន្នន័យ",
+     "children": [
+      {
+       "id": "sampling",
+       "en": "Samples and surveys",
+       "km": "គំរូតាង និងការស្ទង់មតិ"
+      },
+      {
+       "id": "confidence-intervals",
+       "en": "Confidence intervals",
+       "km": "ចន្លោះទំនុកចិត្ត"
+      },
+      {
+       "id": "hypothesis-testing",
+       "en": "Hypothesis testing",
+       "km": "ការធ្វើតេស្តសម្មតិកម្ម"
+      },
+      {
+       "id": "correlation-regression",
+       "en": "Correlation and linear regression",
+       "km": "សហសម្ព័ន្ធ និងតម្រែតម្រង់លីនេអ៊ែរ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "logic-proof",
+   "en": "Logic, proof and discrete maths",
+   "km": "តក្កវិទ្យា ការស្រាយបញ្ជាក់ និងគណិតវិទ្យាដាច់",
+   "children": [
+    {
+     "id": "logic-sets",
+     "en": "Logic and sets",
+     "km": "តក្កវិទ្យា និងសំណុំ",
+     "children": [
+      {
+       "id": "propositional-logic",
+       "en": "Statements and logical connectives",
+       "km": "សំណើ និងតំណភ្ជាប់តក្កវិទ្យា"
+      },
+      {
+       "id": "sets-venn",
+       "en": "Sets and Venn diagrams",
+       "km": "សំណុំ និងដ្យាក្រាមវ៉ិន"
+      }
+     ]
+    },
+    {
+     "id": "proof",
+     "en": "Proof",
+     "km": "ការស្រាយបញ្ជាក់",
+     "children": [
+      {
+       "id": "direct-proof",
+       "en": "Direct proof and counterexamples",
+       "km": "ការស្រាយបញ្ជាក់ផ្ទាល់ និងឧទាហរណ៍ផ្ទុយ"
+      },
+      {
+       "id": "proof-by-contradiction",
+       "en": "Proof by contradiction",
+       "km": "ការស្រាយបញ្ជាក់ដោយភាពផ្ទុយ"
+      },
+      {
+       "id": "induction",
+       "en": "Proof by induction",
+       "km": "វិចារតាមកំណើន"
+      }
+     ]
+    },
+    {
+     "id": "number-theory",
+     "en": "Number theory",
+     "km": "ទ្រឹស្តីចំនួន",
+     "children": [
+      {
+       "id": "primes-divisibility",
+       "en": "Divisibility and prime numbers",
+       "km": "ការចែកដាច់ និងចំនួនបឋម"
+      },
+      {
+       "id": "gcd-lcm",
+       "en": "GCD, LCM and Euclid's algorithm",
+       "km": "តួចែករួមធំបំផុត ពហុគុណរួមតូចបំផុត និងក្បួនអឺគ្លីដ"
+      },
+      {
+       "id": "modular-arithmetic",
+       "en": "Modular arithmetic",
+       "km": "នព្វន្តម៉ូឌុល"
+      }
+     ]
+    },
+    {
+     "id": "graphs-problem-solving",
+     "en": "Graphs and problem solving",
+     "km": "ក្រាប និងការដោះស្រាយចំណោទ",
+     "children": [
+      {
+       "id": "graph-theory",
+       "en": "Graph theory",
+       "km": "ទ្រឹស្តីក្រាប"
+      },
+      {
+       "id": "problem-solving",
+       "en": "Problem-solving strategies",
+       "km": "យុទ្ធសាស្ត្រដោះស្រាយចំណោទ"
+      },
+      {
+       "id": "bacii-exam",
+       "en": "Preparing for the BacII maths exam",
+       "km": "ការត្រៀមប្រឡងគណិតវិទ្យាបាក់ឌុប"
+      },
+      {
+       "id": "maths-careers",
+       "en": "Maths in careers and further study",
+       "km": "គណិតវិទ្យាក្នុងអាជីព និងការសិក្សាបន្ត"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

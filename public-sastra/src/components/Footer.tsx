@@ -30,6 +30,7 @@ export function Footer() {
             <span className="text-[11px] uppercase font-mono font-bold text-gold/90">{t.footer.platformServices}</span>
             <ul className="space-y-1.5 text-stone-400 text-xs font-khmer">
               <li><a href={CHAT_LOGIN_URL} className="hover:text-gold transition-colors">{t.footer.chatAssistant}</a></li>
+              <li><a href="#documents" className="hover:text-gold transition-colors">{t.footer.documentWorkspace}</a></li>
               <li><a href="#features" className="hover:text-gold transition-colors">{t.footer.capabilities}</a></li>
               <li><a href="#models" className="hover:text-gold transition-colors">{t.footer.aiModels}</a></li>
             </ul>
@@ -39,10 +40,11 @@ export function Footer() {
           <div className="space-y-2.5">
             <span className="text-[11px] uppercase font-mono font-bold text-gold/90">{t.footer.aiTechnologies}</span>
             <ul className="space-y-1.5 text-stone-400 text-xs font-sans">
-              <li><span>Google Gemini 3.7 Flash</span></li>
-              <li><span>MiniMax M3 Cloud Engine</span></li>
-              <li><span>Ollama Gemma 4 Local</span></li>
-              <li><span>ReportLab TrueType UTF-8</span></li>
+              <li><span>Google Gemini 4 Hydrogen</span></li>
+              <li><span>MiniMax M3 (Ollama Cloud)</span></li>
+              <li><span>Gemma 4 (Ollama, local)</span></li>
+              <li><span>Edge Neural TTS · Khmer voices</span></li>
+              <li><span>python-docx · ReportLab</span></li>
             </ul>
           </div>
 

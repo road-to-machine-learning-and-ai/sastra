@@ -57,7 +57,7 @@ const MODAL_I18N = {
   },
   en: {
     portalTitle: "Access SASTRA AI",
-    portalSubtitle: "Cambodia's Sovereign Intelligence Portal",
+    portalSubtitle: "Your Assistant for Digitizing Khmer",
     signIn: "Sign In",
     createAccount: "Create Account",
     fullName: "Full Name",

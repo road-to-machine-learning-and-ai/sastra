@@ -1,7 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Toaster, toast } from "react-hot-toast";
-import { Loader2, PanelLeft } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { SidebarControlContext, type SidebarControl } from "./lib/sidebarControl";
 import {
   addMessage,
   setSessionId,
@@ -19,7 +20,10 @@ import {
   switchUserChat,
   setMessages,
   type ChatState,
+  type ReplyLanguage,
 } from "./features/chat/chatSlice";
+import { conversationDocIds, conversationRefs, refKind, type ContextRefPayload } from "./features/chat/conversationDocs";
+import type { MessageRef } from "./types/chat";
 import { setMode } from "./features/modes/modesSlice";
 import { saveConversation, switchUserConversations } from "./features/conversations/conversationsSlice";
 import { switchUserPins } from "./features/pin/pinSlice";
@@ -41,9 +45,9 @@ import {
   LazyAuthModal,
   LazyDocumentsPanel,
   LazyPinnedMessagesDrawer,
-  LazySettingsModal,
 } from "./components/LazyPanels";
-import type { SettingsTab } from "./components/SettingsModal";
+import type { SettingsTab } from "./components/settings/types";
+import { setPanelOpen } from "./features/agent/agentSlice";
 import { logout, setAuthModalOpen, setAuthMode } from "./features/auth/authSlice";
 import KhmerSanctuaryBackdrop from "./components/KhmerSanctuaryBackdrop";
 import { getFontById } from "./data/fonts";
@@ -53,7 +57,9 @@ import type { RootState } from "./store";
 const LoginPage = lazy(() => import("./features/auth/LoginPage"));
 // The Files workspace and its editor (with pdf.js) load only when opened.
 const FilesView = lazy(() => import("./features/workspace/FilesView"));
+const SettingsPage = lazy(() => import("./components/SettingsPage"));
 const EditorView = lazy(() => import("./features/workspace/editor/EditorView"));
+const LearningView = lazy(() => import("./features/learning/LearningView"));
 
 export default function App() {
   const dispatch = useDispatch();
@@ -76,28 +82,43 @@ export default function App() {
     document.documentElement.lang = responseLanguage;
     const titles: Record<string, string> = {
       km: "សាស្ត្រា AI — ជំនួយការឆ្លាតវៃជាតិខ្មែរ",
-      en: "Sastra AI — Sovereign Cambodian AI",
-      fr: "Sastra AI — L'Intelligence Souveraine du Cambodge",
-      zh: "Sastra AI — 柬埔寨主权人工智能助手",
+      en: "Sastra AI — Your Assistant for Digitizing Khmer",
+      fr: "Sastra AI — Votre assistant pour numériser le khmer",
+      zh: "Sastra AI — 高棉文数字化助手",
     };
     document.title = titles[responseLanguage] || titles.km;
   }, [responseLanguage]);
   const [clearSession] = useClearSessionMutation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  // Pages without the Topbar (Documents, the editor) render their own toggle from this.
+  const sidebarControl = useMemo<SidebarControl>(
+    () => ({
+      collapsed: sidebarCollapsed,
+      toggle: () => {
+        if (window.innerWidth < 768) setSidebarOpen((o) => !o);
+        else setSidebarCollapsed((c) => !c);
+      },
+    }),
+    [sidebarCollapsed],
+  );
   const [docsOpen, setDocsOpen] = useState(false);
   const [pinsOpen, setPinsOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [settingsTab, setSettingsTab] = useState<SettingsTab>("general");
   const [showScrollBtn, setShowScrollBtn] = useState(false);
 
-  const handleOpenSettings = (tab: SettingsTab = "appearance") => {
-    setSettingsTab(tab);
-    setSettingsOpen(true);
+  const handleOpenSettings = (tab: SettingsTab = "general") => {
+    dispatch(setPanelOpen(false));
+    navigate({ name: "settings", tab });
   };
 
   const abortRef = useRef<AbortController | null>(null);
-  const lastRequestRef = useRef<{ images: string[]; workspaceFileIds: string[] } | null>(null);
+  const lastRequestRef = useRef<{
+    images: string[];
+    workspaceFileIds: string[];
+    attachedFileIds: string[];
+    contextRefs: ContextRefPayload[];
+    replyLanguage?: ReplyLanguage;
+  } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const nearBottomRef = useRef(true);
 
@@ -215,14 +236,35 @@ export default function App() {
   }, []);
 
   const handleSend = useCallback(
-    /** `workspaceFileIds` overrides the attached Files documents (picking one sends at once, before state updates). */
-    async (text: string, opts?: { workspaceFileIds?: string[]; retry?: boolean }) => {
+    /**
+     * `docs` overrides the attached Files documents (picking one sends at once, before state updates).
+     * `retry` answers the last message again (`regenerate`: replacing an answer that was given).
+     * `replyLanguage` sets this reply's language (e.g. "translate into English" from a Khmer chat).
+     */
+    async (text: string, opts?: { docs?: MessageRef[]; retry?: boolean; regenerate?: boolean; replyLanguage?: ReplyLanguage; images?: string[] }) => {
       const trimmed = text.trim();
-      const currentAttachments = opts?.retry ? lastRequestRef.current?.images ?? [] : attachments.map((a) => a.dataUrl);
-      const workspaceFileIds = opts?.retry ? lastRequestRef.current?.workspaceFileIds ?? [] : opts?.workspaceFileIds ?? workspaceDocs.map((d) => d.id);
+      // Retrying without a remembered request (e.g. after a reload): take what the last
+      // message carried, so the new answer still sees its images and documents.
+      const lastUser = [...messages].reverse().find((m) => m.role === "user");
+      const previous = lastRequestRef.current ?? {
+        images: (lastUser?.images ?? []).filter((src) => src.startsWith("data:")),
+        workspaceFileIds: conversationDocIds(messages, []),
+        attachedFileIds: (lastUser?.documents ?? []).filter((d) => refKind(d) === "doc").map((d) => d.id),
+        contextRefs: conversationRefs(messages, lastUser?.documents ?? []),
+      };
+      const currentAttachments = opts?.retry ? previous.images : opts?.images ?? attachments.map((a) => a.dataUrl);
+      // Documents attached now go on this message; ones sent earlier in the chat ride along too,
+      // so follow-up questions are still answered from them.
+      const newDocs = opts?.retry ? [] : opts?.docs ?? workspaceDocs;
+      const workspaceFileIds = opts?.retry ? previous.workspaceFileIds : conversationDocIds(messages, newDocs);
+      // Which of them came with this very message: a bare "summarise" then means that document.
+      const attachedFileIds = opts?.retry ? previous.attachedFileIds : newDocs.filter((d) => refKind(d) === "doc").map((d) => d.id);
+      // News stories and lessons picked with "@" ride along the same way.
+      const contextRefs = opts?.retry ? previous.contextRefs : conversationRefs(messages, newDocs);
+      const requestReplyLanguage = opts?.retry ? previous.replyLanguage ?? replyLanguage : opts?.replyLanguage ?? replyLanguage;
 
       if (!trimmed && currentAttachments.length === 0) return;
-      if (!opts?.retry) lastRequestRef.current = { images: currentAttachments, workspaceFileIds };
+      if (!opts?.retry) lastRequestRef.current = { images: currentAttachments, workspaceFileIds, attachedFileIds, contextRefs, replyLanguage: opts?.replyLanguage };
 
       abortRef.current?.abort();
       const controller = new AbortController();
@@ -235,10 +277,14 @@ export default function App() {
           content: trimmed,
           timestamp: new Date(now).toISOString(),
           images: currentAttachments.length > 0 ? currentAttachments : undefined,
+          documents: newDocs.length > 0 ? newDocs : undefined,
         }),
       );
 
+      // Sent: the input box empties, like it does for images. The documents now show on the
+      // message itself and stay in this conversation's context (see conversationDocIds).
       dispatch(clearAttachments());
+      if (!opts?.retry) dispatch(setWorkspaceDocs([]));
 
       if (!opts?.retry) dispatch(
         addMessage({
@@ -270,9 +316,12 @@ export default function App() {
             selected_document_ids: selectedDocs,
             document_ids: selectedDocs,
             workspace_file_ids: workspaceFileIds,
+            attached_file_ids: attachedFileIds,
+            context_refs: contextRefs,
             mode: currentMode,
             // "auto" = reply in the language the user wrote in (the backend matches it).
-            response_language: replyLanguage,
+            response_language: requestReplyLanguage,
+            regenerate: opts?.regenerate || undefined,
           }),
         });
 
@@ -309,9 +358,6 @@ export default function App() {
           dispatch(setStreaming(false));
           return;
         }
-
-        // The selected workspace document belongs to this send, not the next prompt.
-        dispatch(setWorkspaceDocs([]));
 
         const decoder = new TextDecoder();
         let buffer = "";
@@ -375,7 +421,7 @@ export default function App() {
         dispatch(persistChat());
       }
     },
-    [dispatch, sessionId, attachments, currentProvider, currentModel, useTools, selectedDocs, workspaceDocs, currentMode, replyLanguage],
+    [dispatch, sessionId, attachments, currentProvider, currentModel, useTools, selectedDocs, workspaceDocs, messages, currentMode, replyLanguage],
   );
 
   const handleStop = useCallback(() => {
@@ -389,6 +435,21 @@ export default function App() {
     const lastUser = [...messages].reverse().find((message) => message.role === "user");
     if (lastUser) void handleSend(lastUser.content, { retry: true });
   }, [isStreaming, generationError, generationStopped, messages, handleSend]);
+
+  // A new answer to the last message, replacing the one given (the server drops the old one too).
+  const handleRegenerate = useCallback(() => {
+    if (isStreaming || messages.at(-1)?.role !== "assistant") return;
+    const lastUser = [...messages].reverse().find((message) => message.role === "user");
+    if (lastUser) void handleSend(lastUser.content, { retry: true, regenerate: true });
+  }, [isStreaming, messages, handleSend]);
+
+  // Quick actions and follow-up questions are sent like typed messages.
+  const handleSuggestion = useCallback(
+    (text: string, opts?: { replyLanguage?: ReplyLanguage; images?: string[] }) => {
+      if (!isStreaming) void handleSend(text, { replyLanguage: opts?.replyLanguage, images: opts?.images });
+    },
+    [isStreaming, handleSend],
+  );
 
   const handleNewChat = useCallback(async () => {
     abortRef.current?.abort();
@@ -489,143 +550,155 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-dvh max-h-dvh w-full max-w-full overflow-hidden bg-basalt text-foreground relative">
-      <Toaster
-        position="bottom-right"
-        gutter={12}
-        containerStyle={{ bottom: 24, right: 24 }}
-        toastOptions={{
-          duration: 3000,
-          style: {
-            background: "rgb(var(--sa-surface))",
-            color: "rgb(var(--sa-ink))",
-            border: "1px solid rgb(var(--sa-line-strong))",
-            borderRadius: "14px",
-            fontSize: "13px",
-            padding: "12px 16px",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
-          },
-          success: {
-            iconTheme: { primary: "#D4AF37", secondary: "#16120C" },
-          },
-          error: {
-            iconTheme: { primary: "#ef4444", secondary: "#fff" },
-          },
-        }}
-      />
+    // Pages that cover or hide the Topbar (News, Documents, the editor) render their own
+    // SidebarToggle from this, so the navigation is reachable after collapsing the sidebar.
+    <SidebarControlContext.Provider value={sidebarControl}>
+      <div className="flex h-dvh max-h-dvh w-full max-w-full overflow-hidden bg-basalt text-foreground relative">
+        <Toaster
+          position="bottom-right"
+          gutter={12}
+          containerStyle={{ bottom: 24, right: 24 }}
+          toastOptions={{
+            duration: 3000,
+            style: {
+              background: "rgb(var(--sa-surface))",
+              color: "rgb(var(--sa-ink))",
+              border: "1px solid rgb(var(--sa-line-strong))",
+              borderRadius: "14px",
+              fontSize: "13px",
+              padding: "12px 16px",
+              boxShadow: "0 8px 32px rgba(0,0,0,0.25)",
+            },
+            success: {
+              iconTheme: { primary: "#D4AF37", secondary: "#16120C" },
+            },
+            error: {
+              iconTheme: { primary: "#ef4444", secondary: "#fff" },
+            },
+          }}
+        />
 
-      {/* Navigation Sidebar */}
-      {/* Full-Screen Unified Ancient Khmer Temple Sanctuary Backdrop */}
-      <KhmerSanctuaryBackdrop />
+        {/* Navigation Sidebar */}
+        {/* Full-Screen Unified Ancient Khmer Temple Sanctuary Backdrop */}
+        <KhmerSanctuaryBackdrop />
 
-      {/* Navigation Sidebar */}
-      {/* Navigation Sidebar */}
-      <Sidebar
-        open={sidebarOpen}
-        collapsed={sidebarCollapsed}
-        onClose={() => setSidebarOpen(false)}
-        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
-        onNewChat={handleNewChat}
-        onOpenDocs={() => setDocsOpen(true)}
-        onOpenPins={() => setPinsOpen(true)}
-        onOpenSettings={() => handleOpenSettings("general")}
-      />
+        {/* Navigation Sidebar */}
+        {/* Navigation Sidebar */}
+        <Sidebar
+          open={sidebarOpen}
+          collapsed={sidebarCollapsed}
+          onClose={() => setSidebarOpen(false)}
+          onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+          onNewChat={handleNewChat}
+          onOpenDocs={() => setDocsOpen(true)}
+          onOpenSettings={() => handleOpenSettings("general")}
+        />
 
-      {/* Main Chat Workspace */}
-      <main className="flex flex-1 flex-col min-w-0 max-w-full h-full relative z-10 bg-transparent overflow-hidden">
-        <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0 bg-basalt transition-opacity duration-500", route.name === "chat" && messages.length > 0 ? "opacity-95" : "opacity-0")} />
-        {/* Sticky Top Header Bar (hidden on the Documents page) */}
-        {route.name !== "files" && route.name !== "edit" && (
-          <Topbar
-            onToggleMobileSidebar={() => setSidebarOpen((o) => !o)}
-            onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
-            sidebarCollapsed={sidebarCollapsed}
-            onOpenDocs={() => setDocsOpen(true)}
-            onOpenPins={() => setPinsOpen(true)}
-            onOpenSettings={(tab) => handleOpenSettings(tab || "general")}
-            onNewChat={handleNewChat}
-          />
-        )}
-
-        {/* Mobile-only nav toggle while the Topbar is hidden on Documents */}
-        {(route.name === "files" || route.name === "edit") && (
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Open navigation"
-            className="fixed bottom-4 left-4 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-gold shadow-lg transition-colors hover:border-gold/60 md:hidden"
-          >
-            <PanelLeft className="h-5 w-5" />
-          </button>
-        )}
-
-        {route.name === "edit" && (
-          <div className="relative z-10 min-h-0 flex-1">
-            <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>}>
-              <EditorView key={route.fileId} fileId={route.fileId} />
-            </Suspense>
-          </div>
-        )}
-
-        {/* My files (the chat stays mounted underneath, so its scroll state survives) */}
-        {route.name === "files" && (
-          <div className="relative z-10 min-h-0 flex-1 bg-transparent">
-            <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>}>
-              <FilesView folderId={route.folderId} />
-            </Suspense>
-          </div>
-        )}
-
-        {/* Chat Stream / Message Feed */}
-        <div
-          ref={scrollRef}
-          className={cn("relative z-10 flex-1 overflow-y-auto scrollbar-thin px-3 sm:px-6 py-5 sm:py-8", route.name !== "chat" && "hidden")}
-        >
-          {messages.length === 0 ? (
-            <WelcomeScreen onPick={(q) => handleSend(q)} />
-          ) : (
-            <ChatContainer
-              messages={messages}
-              isStreaming={isStreaming}
-              processingStage={processingStage}
-              generationError={generationError}
-              generationStopped={generationStopped}
-              onRetry={handleRetry}
-              provider={currentProvider}
+        {/* Main Chat Workspace */}
+        <main className="flex flex-1 flex-col min-w-0 max-w-full h-full relative z-10 bg-transparent overflow-hidden">
+          <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0 bg-basalt transition-opacity duration-500", route.name === "chat" && messages.length > 0 ? "opacity-95" : "opacity-0")} />
+          {/* Floating Top Header Bar — chat only; Documents, the editor and Settings are full pages with their own headers */}
+          {route.name === "chat" && (
+            <Topbar
+              onToggleMobileSidebar={() => setSidebarOpen((o) => !o)}
+              onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+              sidebarCollapsed={sidebarCollapsed}
+              onOpenDocs={() => setDocsOpen(true)}
+              onOpenPins={() => setPinsOpen(true)}
+              onOpenSettings={(tab) => handleOpenSettings(tab || "general")}
+              onNewChat={handleNewChat}
             />
           )}
-        </div>
 
-        {/* Floating Scroll to bottom button */}
-        {showScrollBtn && messages.length > 0 && route.name === "chat" && (
-          <button
-            type="button"
-            onClick={scrollToBottom}
-            className="absolute bottom-32 left-1/2 z-20 -translate-x-1/2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-stone-900 dark:text-[#F5F3EA] shadow-lg transition-colors hover:border-[#DFB646]"
-            title="Scroll to bottom"
+          {route.name === "edit" && (
+            <div className="relative z-10 min-h-0 flex-1">
+              <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>}>
+                <EditorView key={route.fileId} fileId={route.fileId} />
+              </Suspense>
+            </div>
+          )}
+
+          {/* My files (the chat stays mounted underneath, so its scroll state survives) */}
+          {route.name === "files" && (
+            <div className="relative z-10 min-h-0 flex-1 bg-transparent">
+              <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>}>
+                <FilesView folderId={route.folderId} />
+              </Suspense>
+            </div>
+          )}
+
+          {/* Learning: majors, their roadmap as a mind map, and AI lessons (#/learn, #/learn/<major>) */}
+          {route.name === "learn" && (
+            <div className="relative z-10 min-h-0 flex-1 bg-basalt">
+              <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>}>
+                <LearningView major={route.major} />
+              </Suspense>
+            </div>
+          )}
+
+          {/* Settings, a full page like Documents (#/settings/<tab>) */}
+          {route.name === "settings" && (
+            <div className="relative z-10 min-h-0 flex-1 bg-basalt">
+              <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>}>
+                <SettingsPage tab={route.tab} />
+              </Suspense>
+            </div>
+          )}
+
+          {/* Chat Stream / Message Feed */}
+          <div
+            ref={scrollRef}
+            // Top padding = the floating Topbar's height (3.5rem) + the usual spacing, so the
+            // first message starts below the bar but later ones scroll up behind it.
+            className={cn("relative z-10 flex-1 overflow-y-auto scrollbar-thin px-3 pb-5 pt-[4.75rem] sm:px-6 sm:pb-8 sm:pt-[5.5rem]", route.name !== "chat" && "hidden")}
           >
-            ↓ Scroll to bottom
-          </button>
-        )}
+            {messages.length === 0 ? (
+              <WelcomeScreen onPick={(q) => handleSend(q)} />
+            ) : (
+              <ChatContainer
+                messages={messages}
+                isStreaming={isStreaming}
+                processingStage={processingStage}
+                generationError={generationError}
+                generationStopped={generationStopped}
+                onRetry={handleRetry}
+                onRegenerate={handleRegenerate}
+                onSend={handleSuggestion}
+                provider={currentProvider}
+              />
+            )}
+          </div>
 
-        {/* Bottom Chat Input */}
-        <div className={cn("relative z-10", route.name !== "chat" && "hidden")}>
-          <ChatInput
-            onSend={handleSend}
-            onStop={handleStop}
-            disabled={isStreaming}
-            isStreaming={isStreaming}
-            onOpenDocuments={() => setDocsOpen(true)}
-          />
-        </div>
-      </main>
+          {/* Floating Scroll to bottom button */}
+          {showScrollBtn && messages.length > 0 && route.name === "chat" && (
+            <button
+              type="button"
+              onClick={scrollToBottom}
+              className="absolute bottom-32 left-1/2 z-20 -translate-x-1/2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-stone-900 dark:text-[#F5F3EA] shadow-lg transition-colors hover:border-[#DFB646]"
+              title="Scroll to bottom"
+            >
+              ↓ Scroll to bottom
+            </button>
+          )}
 
-      {/* Modals & Drawers */}
-      <LazyDocumentsPanel open={docsOpen} onClose={() => setDocsOpen(false)} />
-      <LazyPinnedMessagesDrawer open={pinsOpen} onClose={() => setPinsOpen(false)} />
-      <LazyAgentPanel sidebarCollapsed={sidebarCollapsed} />
-      <LazySettingsModal open={settingsOpen} initialTab={settingsTab} onClose={() => setSettingsOpen(false)} />
-      <LazyAuthModal />
-    </div>
+          {/* Bottom Chat Input */}
+          <div className={cn("relative z-10", route.name !== "chat" && "hidden")}>
+            <ChatInput
+              onSend={handleSend}
+              onStop={handleStop}
+              disabled={isStreaming}
+              isStreaming={isStreaming}
+              onOpenDocuments={() => setDocsOpen(true)}
+            />
+          </div>
+        </main>
+
+        {/* Modals & Drawers */}
+        <LazyDocumentsPanel open={docsOpen} onClose={() => setDocsOpen(false)} />
+        <LazyPinnedMessagesDrawer open={pinsOpen} onClose={() => setPinsOpen(false)} />
+        <LazyAgentPanel sidebarCollapsed={sidebarCollapsed} />
+        <LazyAuthModal />
+      </div>
+    </SidebarControlContext.Provider>
   );
 }

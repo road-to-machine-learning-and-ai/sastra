@@ -1,17 +1,23 @@
 import { useEffect, useRef, useState, useCallback, type KeyboardEvent, type DragEvent } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
-import { Send, Square, X, Mic, MicOff, Paperclip, FileText } from "lucide-react";
+import { Send, Square, X, Mic, MicOff, Paperclip, FileText, Newspaper, GraduationCap } from "lucide-react";
 import { cn } from "../lib/utils";
 import ModeDropdown from "../features/modes/ModeDropdown";
 import { useTranslation } from "../i18n/useTranslation";
 import {
   addAttachment,
+  addWorkspaceDoc,
+  MAX_MESSAGE_REFS,
   removeAttachment,
   removeWorkspaceDoc,
+  sameRef,
   setWorkspaceDocs,
 } from "../features/chat/chatSlice";
 import DocPicker, { type DocPickerHandle } from "../features/workspace/DocPicker";
+import MentionPicker, { type MentionPickerHandle } from "../features/chat/MentionPicker";
+import { findMention } from "../features/chat/mention";
+import type { MessageRef, RefKind } from "../types/chat";
 import type { WorkspaceFile } from "../features/workspace/types";
 import { fmt } from "../lib/route";
 import type { RootState } from "../store";
@@ -23,9 +29,11 @@ const INPUT_MIN_HEIGHT = 32;
 const INPUT_MAX_HEIGHT = 160;
 const MAX_IMAGE_MB = 8;
 
+const REF_ICONS: Record<RefKind, typeof FileText> = { doc: FileText, news: Newspaper, lesson: GraduationCap };
+
 interface ChatInputProps {
-  /** `workspaceFileIds`: Files documents to send with this message (picking a document sends at once). */
-  onSend: (text: string, opts?: { workspaceFileIds?: string[] }) => void;
+  /** `docs`: Files documents to send with this message (picking a document sends at once). */
+  onSend: (text: string, opts?: { docs?: { id: string; name: string }[] }) => void;
   onStop: () => void;
   disabled: boolean;
   isStreaming: boolean;
@@ -63,11 +71,45 @@ export default function ChatInput({
   // "/" at the start opens the picker of the user's Files folders and documents.
   const pickerOpen = value.startsWith("/");
 
+  // "@" opens the menu of documents, news and lessons to attach (Esc hides it for that "@").
+  const mentionRef = useRef<MentionPickerHandle>(null);
+  const [caret, setCaret] = useState(0);
+  const [dismissedAt, setDismissedAt] = useState<number | null>(null);
+  const mention = pickerOpen ? null : findMention(value, caret);
+  if (!mention && dismissedAt !== null) setDismissedAt(null);
+  const mentionOpen = !!mention && mention.start !== dismissedAt;
+
+  const placeCaret = (at: number) => {
+    setCaret(at);
+    requestAnimationFrame(() => {
+      ref.current?.focus();
+      ref.current?.setSelectionRange(at, at);
+    });
+  };
+
+  /** Attach what was picked, and take the "@…" out of the text. */
+  const pickRef = (item: MessageRef) => {
+    if (!mention) return;
+    if (workspaceDocs.length >= MAX_MESSAGE_REFS && !workspaceDocs.some((d) => sameRef(d, item))) {
+      toast.error(fmt(t.input.mentionLimit, { n: MAX_MESSAGE_REFS }));
+      return;
+    }
+    dispatch(addWorkspaceDoc(item));
+    setValue(value.slice(0, mention.start) + value.slice(caret));
+    placeCaret(mention.start);
+  };
+
+  /** Opening or leaving a list in the menu starts its search afresh: keep just the "@". */
+  const resetMentionQuery = () => {
+    if (!mention) return;
+    setValue(value.slice(0, mention.start + 1) + value.slice(caret));
+    placeCaret(mention.start + 1);
+  };
+
   const pickDocument = (file: WorkspaceFile) => {
     setValue("");
     userTypedRef.current = false;
-    dispatch(setWorkspaceDocs([{ id: file.id, name: file.name }]));
-    onSend(fmt(t.input.summarizeDoc, { name: file.name }), { workspaceFileIds: [file.id] });
+    onSend(fmt(t.input.summarizeDoc, { name: file.name }), { docs: [{ id: file.id, name: file.name }] });
   };
 
   useEffect(() => {
@@ -194,8 +236,9 @@ export default function ChatInput({
   }
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    // The document picker gets the arrow keys, Enter and Escape while it is open.
+    // The document picker (or the "@" menu) gets the arrow keys, Enter and Escape while it is open.
     if (pickerOpen && !composingRef.current && pickerRef.current?.onKey(e)) return;
+    if (mentionOpen && !composingRef.current && mentionRef.current?.onKey(e)) return;
 
     if (e.key === "Enter" && !e.shiftKey && !composingRef.current) {
       e.preventDefault();
@@ -215,7 +258,7 @@ export default function ChatInput({
   };
 
   return (
-    <div className="relative z-20 max-w-full bg-basalt/90 px-3 pb-3 pt-2 sm:px-6 sm:pb-4">
+    <div className="relative z-20 max-w-full px-3 pb-2.5 pt-1.5 sm:px-6 sm:pb-3">
       <div className="relative mx-auto max-w-[860px]">
         {pickerOpen && (
           <DocPicker
@@ -226,6 +269,16 @@ export default function ChatInput({
             onClose={() => setValue("")}
           />
         )}
+        {mentionOpen && mention && (
+          <MentionPicker
+            key={mention.start}
+            ref={mentionRef}
+            query={mention.query}
+            onPick={pickRef}
+            onResetQuery={resetMentionQuery}
+            onClose={() => setDismissedAt(mention.start)}
+          />
+        )}
 
         {/* Main Input Composer Capsule with Khmer Heritage Styling */}
         <div
@@ -233,19 +286,23 @@ export default function ChatInput({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            "group relative flex flex-col rounded-[24px] border border-line-strong bg-surface px-3 py-2.5 sm:px-4 sm:py-3 shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.22)] transition-colors",
+            "group relative flex flex-col rounded-[20px] border border-line-strong bg-surface px-2.5 py-2 sm:px-3 shadow-[0_4px_16px_rgba(0,0,0,0.07)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.2)] transition-colors",
             "focus-within:border-[#DFB646]/80 focus-within:ring-1 focus-within:ring-[#DFB646]/30",
             dragOver && "border-gold ring-2 ring-gold/50 bg-gold/10",
           )}
         >
-          {/* Files documents this conversation is about */}
+          {/* Documents, news stories and lessons the next message is about */}
           {workspaceDocs.length > 0 && (
             <div className="z-10 mb-2 flex flex-wrap items-center gap-2 px-1 pt-0.5">
               <span className="font-khmer text-[11px] text-stone-500">{t.input.askingAbout}</span>
-              {workspaceDocs.map((doc) => (
-                <span key={doc.id} className="inline-flex max-w-[16rem] items-center gap-1.5 rounded-lg border border-gold/40 bg-gold/10 py-1 pl-2 pr-1 text-xs text-gold">
-                  <FileText className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{doc.name}</span>
+              {workspaceDocs.map((doc) => {
+                const kind = doc.kind ?? "doc";
+                const Icon = REF_ICONS[kind];
+                const kindName = kind === "news" ? t.input.mentionKindNews : kind === "lesson" ? t.input.mentionKindLesson : t.input.mentionKindDoc;
+                return (
+                <span key={`${kind}:${doc.id}`} title={`${kindName}: ${doc.name}`} className="inline-flex max-w-[16rem] items-center gap-1.5 rounded-lg border border-gold/40 bg-gold/10 py-1 pl-2 pr-1 text-xs text-gold">
+                  <Icon className="h-3.5 w-3.5 shrink-0" aria-label={kindName} />
+                  <span className="truncate font-khmer">{doc.name}</span>
                   <button
                     type="button"
                     onClick={() => dispatch(removeWorkspaceDoc(doc.id))}
@@ -256,7 +313,8 @@ export default function ChatInput({
                     <X className="h-3 w-3" />
                   </button>
                 </span>
-              ))}
+                );
+              })}
             </div>
           )}
 
@@ -293,8 +351,10 @@ export default function ChatInput({
               value={value}
               onChange={(e) => {
                 setValue(e.target.value);
+                setCaret(e.target.selectionStart ?? e.target.value.length);
                 userTypedRef.current = true;
               }}
+              onSelect={(e) => setCaret(e.currentTarget.selectionStart ?? 0)}
               onKeyDown={handleKeyDown}
               onPaste={handlePaste}
               onCompositionStart={() => (composingRef.current = true)}
@@ -304,6 +364,8 @@ export default function ChatInput({
               rows={1}
               maxLength={MAX_LENGTH}
               aria-label={t.input.placeholder}
+              aria-describedby="chat-input-shortcuts"
+              title={t.input.shortcuts}
               style={{ minHeight: `${INPUT_MIN_HEIGHT}px`, overflowY: "hidden" }}
               className="chat-copy w-full resize-none bg-transparent text-base leading-relaxed text-stone-900 dark:text-[#F5F3EA] placeholder:text-stone-500 dark:placeholder:text-[#A3AA9E] focus:outline-none scrollbar-thin py-0.5"
             />
@@ -328,7 +390,7 @@ export default function ChatInput({
           </div>
 
           {/* Bottom toolbar: mode on the left, attach / voice / send on the right */}
-          <div className="relative z-10 mt-1.5 flex items-center justify-between gap-2 px-0.5">
+          <div className="relative z-10 mt-0.5 flex items-center justify-between gap-2 px-0.5">
             {/* Mode & Language Dropdown Selectors */}
             <div className="flex items-center gap-1.5 sm:gap-2">
               <ModeDropdown />
@@ -357,7 +419,7 @@ export default function ChatInput({
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl text-stone-600 dark:text-stone-400 hover:text-amber-700 dark:hover:text-gold hover:bg-raised transition-colors cursor-pointer"
+                className="flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-xl text-stone-600 dark:text-stone-400 hover:text-amber-700 dark:hover:text-gold hover:bg-raised transition-colors cursor-pointer"
                 title={t.input.attachImages}
                 aria-label={t.input.attachImages}
               >
@@ -370,7 +432,7 @@ export default function ChatInput({
                   type="button"
                   onClick={speech.listening ? speech.stop : speech.start}
                   className={cn(
-                    "flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-xl transition-colors cursor-pointer",
+                    "flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-xl transition-colors cursor-pointer",
                     speech.listening
                       ? "bg-rose-500/20 text-rose-500 dark:text-rose-400 animate-pulse"
                       : "text-stone-600 dark:text-stone-400 hover:text-amber-700 dark:hover:text-gold hover:bg-raised",
@@ -391,7 +453,7 @@ export default function ChatInput({
                 <button
                   type="button"
                   onClick={onStop}
-                  className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[#DFB646] text-[#111510] hover:brightness-110 transition-colors cursor-pointer"
+                  className="flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-[#DFB646] text-[#111510] hover:brightness-110 transition-colors cursor-pointer"
                   title={t.input.stopGenerating}
                   aria-label={t.input.stopGenerating}
                 >
@@ -403,7 +465,7 @@ export default function ChatInput({
                   onClick={handleSubmit}
                   disabled={!value.trim() && attachments.length === 0}
                   className={cn(
-                    "flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full transition-colors cursor-pointer",
+                    "flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-full transition-colors cursor-pointer",
                     value.trim() || attachments.length > 0
                       ? "bg-[#DFB646] text-[#111510] font-bold hover:brightness-110 active:scale-95"
                       : "bg-raised text-stone-400 dark:text-stone-500 cursor-not-allowed border border-line-strong",
@@ -418,10 +480,8 @@ export default function ChatInput({
           </div>
         </div>
 
-        {/* Footer Hint */}
-        <p className="mt-2 hidden sm:block text-center font-khmer text-[11.5px] text-stone-500 dark:text-[#A3AA9E]/80 select-none">
-          {t.input.shortcuts}
-        </p>
+        {/* Keyboard hint: a tooltip on the box (title) and read out by screen readers, instead of a line of its own */}
+        <span id="chat-input-shortcuts" className="sr-only">{t.input.shortcuts}</span>
       </div>
     </div>
   );

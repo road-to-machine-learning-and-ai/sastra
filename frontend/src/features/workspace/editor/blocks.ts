@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { KHMER_FONT_PRESETS } from "../../../data/fonts";
 import type { BlockStyle, BlockType, Paper, PaperSize, Script, WorkspaceBlock, WorkspaceContent } from "../types";
+import type { DocStyle } from "../styles/docStyles";
 import { cellHtmls } from "./table";
 
 /** Style each block type starts with (mirrors the backend's transcription defaults). */
@@ -52,24 +53,47 @@ export const FONT_OPTIONS: { label: string; css: string }[] = [
 ];
 
 export const HIGHLIGHTS = ["#FDE68A", "#BBF7D0", "#FBCFE8", "#BFDBFE"];
+/** Names of HIGHLIGHTS, in the same order (for labels: screen readers shouldn't read hex codes). */
+export const HIGHLIGHT_NAMES = ["yellow", "mint", "pink", "sky"] as const;
+
+/** Text colour used when a block has none of its own. */
+export const DEFAULT_TEXT_COLOUR = "#262624";
+/** Quick text colours: the default ink, then grey, gold, red, blue and green. */
+export const TEXT_COLOURS = [
+  ["ink", DEFAULT_TEXT_COLOUR],
+  ["grey", "#6B6B66"],
+  ["gold", "#9A6B12"],
+  ["red", "#B42318"],
+  ["blue", "#1D4ED8"],
+  ["green", "#15803D"],
+] as const;
 
 /** The block's look on the sheet; sizes scale with the sheet (see paperLen). */
-export function blockCss(block: WorkspaceBlock): CSSProperties {
+export function blockCss(block: WorkspaceBlock, docStyle?: DocStyle): CSSProperties {
   const s = { ...TYPE_DEFAULTS[block.type], ...block.style };
+  const isHeading = block.type === "title" || block.type === "heading";
+  const defaultFamily = docStyle ? (isHeading ? docStyle.headingFont : docStyle.bodyFont) : '"Noto Serif Khmer", "Inter", serif';
+  const rawColor = s.color;
+  const resolvedColor =
+    docStyle?.isDarkPaper && (!rawColor || rawColor === "#20241E" || rawColor === "#262624")
+      ? docStyle.inkColor
+      : rawColor || docStyle?.inkColor || "#20241E";
   return {
-    fontFamily: s.fontFamily || '"Noto Serif Khmer", "Inter", serif',
+    fontFamily: s.fontFamily || defaultFamily,
     fontSize: paperLen(s.fontSize ?? 15),
     fontWeight: s.fontWeight,
     fontStyle: s.italic ? "italic" : undefined,
     textDecoration: s.underline ? "underline" : undefined,
     textAlign: s.align,
-    color: s.color || "#20241E",
+    color: resolvedColor,
     backgroundColor: s.highlight || undefined,
     lineHeight: s.lineHeight,
     letterSpacing: s.letterSpacing ? `${s.letterSpacing / 100}em` : undefined,
     marginTop: s.spacingBefore ? paperLen(s.spacingBefore) : undefined,
     marginBottom: paperLen(s.spacingAfter ?? (block.type === "title" ? 10 : 8)),
     marginLeft: s.indent ? paperLen(s.indent) : undefined,
+    // A long run of blanks ("..........") has nowhere to break: let it wrap at the edge, as the PDF does.
+    overflowWrap: "break-word",
   };
 }
 

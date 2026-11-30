@@ -1,0 +1,1007 @@
+{
+ "id": "cyber",
+ "en": "Cybersecurity",
+ "km": "សន្តិសុខសាយប័រ",
+ "children": [
+  {
+   "id": "foundations",
+   "en": "Security foundations",
+   "km": "មូលដ្ឋានគ្រឹះសន្តិសុខ",
+   "children": [
+    {
+     "id": "security-basics",
+     "en": "Security basics",
+     "km": "មូលដ្ឋានសន្តិសុខ",
+     "children": [
+      {
+       "id": "what-is-cybersecurity",
+       "en": "What cybersecurity is and why it matters",
+       "km": "អ្វីទៅជាសន្តិសុខសាយប័រ និងហេតុអ្វីវាសំខាន់"
+      },
+      {
+       "id": "cia-triad",
+       "en": "Confidentiality, integrity and availability",
+       "km": "ការរក្សាការសម្ងាត់ ភាពត្រឹមត្រូវ និងភាពអាចប្រើបាន"
+      },
+      {
+       "id": "threats-vulnerabilities-risk",
+       "en": "Threats, vulnerabilities and risk",
+       "km": "ការគំរាមកំហែង ភាពងាយរងគ្រោះ និងហានិភ័យ"
+      },
+      {
+       "id": "attackers-motives",
+       "en": "Who attacks and why",
+       "km": "អ្នកណាជាអ្នកវាយប្រហារ និងហេតុអ្វី"
+      },
+      {
+       "id": "security-mindset",
+       "en": "Thinking like an attacker and a defender",
+       "km": "ការគិតដូចអ្នកវាយប្រហារ និងអ្នកការពារ"
+      },
+      {
+       "id": "ethics-law",
+       "en": "Ethics and the law: test only with permission",
+       "km": "ក្រមសីលធម៌ និងច្បាប់៖ ធ្វើតេស្តតែពេលមានការអនុញ្ញាត"
+      }
+     ]
+    },
+    {
+     "id": "personal-security",
+     "en": "Staying safe yourself",
+     "km": "ការការពារខ្លួនឯង",
+     "children": [
+      {
+       "id": "passwords-mfa",
+       "en": "Passwords, password managers and two-factor authentication",
+       "km": "ពាក្យសម្ងាត់ កម្មវិធីគ្រប់គ្រងពាក្យសម្ងាត់ និងការផ្ទៀងផ្ទាត់ពីរជំហាន (2FA)"
+      },
+      {
+       "id": "scams-cambodia",
+       "en": "Phishing and online scams in Cambodia",
+       "km": "Phishing និងការបោកប្រាស់តាមអនឡាញនៅកម្ពុជា"
+      },
+      {
+       "id": "securing-phone-accounts",
+       "en": "Securing your phone, Telegram and Facebook",
+       "km": "ការការពារទូរស័ព្ទ Telegram និង Facebook របស់អ្នក"
+      }
+     ]
+    },
+    {
+     "id": "lab-setup",
+     "en": "Your practice lab",
+     "km": "មន្ទីរពិសោធន៍សម្រាប់អនុវត្ត",
+     "children": [
+      {
+       "id": "virtual-machine-lab",
+       "en": "Building a safe lab with virtual machines",
+       "km": "ការរៀបចំមន្ទីរពិសោធន៍សុវត្ថិភាពជាមួយម៉ាស៊ីននិម្មិត"
+      },
+      {
+       "id": "practice-platforms",
+       "en": "Legal practice platforms: TryHackMe, Hack The Box and CTFs",
+       "km": "វេទិកាអនុវត្តស្របច្បាប់៖ TryHackMe Hack The Box និង CTF"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "systems",
+   "en": "Operating systems for security",
+   "km": "ប្រព័ន្ធប្រតិបត្តិការសម្រាប់សន្តិសុខ",
+   "children": [
+    {
+     "id": "linux",
+     "en": "Linux",
+     "km": "Linux",
+     "children": [
+      {
+       "id": "linux-command-line",
+       "en": "The Linux command line for security",
+       "km": "បន្ទាត់បញ្ជា Linux សម្រាប់សន្តិសុខ"
+      },
+      {
+       "id": "linux-permissions",
+       "en": "Users, groups and file permissions",
+       "km": "អ្នកប្រើ ក្រុម និងសិទ្ធិលើឯកសារ"
+      },
+      {
+       "id": "linux-services-logs",
+       "en": "Processes, services and logs",
+       "km": "ដំណើរការ សេវាកម្ម និង Log"
+      }
+     ]
+    },
+    {
+     "id": "windows",
+     "en": "Windows",
+     "km": "Windows",
+     "children": [
+      {
+       "id": "windows-basics",
+       "en": "Windows users, permissions and the registry",
+       "km": "អ្នកប្រើ សិទ្ធិ និង Registry ក្នុង Windows"
+      },
+      {
+       "id": "powershell",
+       "en": "PowerShell basics",
+       "km": "មូលដ្ឋាន PowerShell"
+      },
+      {
+       "id": "windows-event-logs",
+       "en": "Windows event logs and Sysmon",
+       "km": "Windows Event Log និង Sysmon"
+      },
+      {
+       "id": "active-directory",
+       "en": "Active Directory",
+       "km": "Active Directory"
+      }
+     ]
+    },
+    {
+     "id": "hardening",
+     "en": "Hardening systems",
+     "km": "ការពង្រឹងសុវត្ថិភាពប្រព័ន្ធ",
+     "children": [
+      {
+       "id": "patching",
+       "en": "Patching and updates",
+       "km": "ការដំឡើង Patch និងការធ្វើបច្ចុប្បន្នភាព"
+      },
+      {
+       "id": "linux-hardening",
+       "en": "Hardening a Linux server",
+       "km": "ការពង្រឹងសុវត្ថិភាពម៉ាស៊ីនមេ Linux"
+      },
+      {
+       "id": "windows-hardening",
+       "en": "Hardening Windows",
+       "km": "ការពង្រឹងសុវត្ថិភាព Windows"
+      },
+      {
+       "id": "endpoint-protection",
+       "en": "Antivirus and endpoint protection",
+       "km": "កម្មវិធីកម្ចាត់មេរោគ និងការការពារឧបករណ៍ (Endpoint)"
+      }
+     ]
+    },
+    {
+     "id": "scripting",
+     "en": "Scripting for security",
+     "km": "ការសរសេរស្គ្រីបសម្រាប់សន្តិសុខ",
+     "children": [
+      {
+       "id": "bash-for-security",
+       "en": "Bash scripting for security tasks",
+       "km": "ការសរសេរស្គ្រីប Bash សម្រាប់កិច្ចការសន្តិសុខ"
+      },
+      {
+       "id": "python-for-security",
+       "en": "Python for security tasks",
+       "km": "Python សម្រាប់កិច្ចការសន្តិសុខ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "networking",
+   "en": "Networking and network security",
+   "km": "បណ្តាញ និងសន្តិសុខបណ្តាញ",
+   "children": [
+    {
+     "id": "network-basics",
+     "en": "How networks work",
+     "km": "របៀបដែលបណ្តាញដំណើរការ",
+     "children": [
+      {
+       "id": "osi-tcpip",
+       "en": "The OSI and TCP/IP models",
+       "km": "គំរូ OSI និង TCP/IP"
+      },
+      {
+       "id": "ip-subnetting",
+       "en": "IP addresses and subnetting",
+       "km": "អាសយដ្ឋាន IP និង Subnetting"
+      },
+      {
+       "id": "ports-protocols",
+       "en": "Ports and common protocols",
+       "km": "Port និងពិធីការទូទៅ"
+      },
+      {
+       "id": "dns-dhcp",
+       "en": "DNS and DHCP",
+       "km": "DNS និង DHCP"
+      }
+     ]
+    },
+    {
+     "id": "traffic-analysis",
+     "en": "Looking at traffic",
+     "km": "ការពិនិត្យចរាចរណ៍បណ្តាញ",
+     "children": [
+      {
+       "id": "wireshark",
+       "en": "Capturing traffic with Wireshark",
+       "km": "ការចាប់យកចរាចរណ៍ជាមួយ Wireshark"
+      },
+      {
+       "id": "nmap",
+       "en": "Network scanning with Nmap",
+       "km": "ការស្កេនបណ្តាញជាមួយ Nmap"
+      }
+     ]
+    },
+    {
+     "id": "network-defence",
+     "en": "Defending networks",
+     "km": "ការការពារបណ្តាញ",
+     "children": [
+      {
+       "id": "firewalls",
+       "en": "Firewalls",
+       "km": "ជញ្ជាំងភ្លើង (Firewall)"
+      },
+      {
+       "id": "vpns",
+       "en": "VPNs",
+       "km": "VPN"
+      },
+      {
+       "id": "ids-ips",
+       "en": "Intrusion detection and prevention",
+       "km": "ការរកឃើញ និងការទប់ស្កាត់ការឈ្លានពាន (IDS/IPS)"
+      },
+      {
+       "id": "segmentation-zero-trust",
+       "en": "Network segmentation and zero trust",
+       "km": "ការបែងចែកបណ្តាញ និង Zero trust"
+      },
+      {
+       "id": "email-security",
+       "en": "Email security: SPF, DKIM and DMARC",
+       "km": "សន្តិសុខអ៊ីមែល៖ SPF DKIM និង DMARC"
+      }
+     ]
+    },
+    {
+     "id": "wireless-attacks",
+     "en": "Wireless and network attacks",
+     "km": "បណ្តាញឥតខ្សែ និងការវាយប្រហារបណ្តាញ",
+     "children": [
+      {
+       "id": "wifi-security",
+       "en": "Wi-Fi security: WPA2 and WPA3",
+       "km": "សន្តិសុខ Wi-Fi៖ WPA2 និង WPA3"
+      },
+      {
+       "id": "network-attacks",
+       "en": "Common network attacks: spoofing, MITM and DoS",
+       "km": "ការវាយប្រហារបណ្តាញទូទៅ៖ Spoofing MITM និង DoS"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cryptography",
+   "en": "Cryptography",
+   "km": "គ្រីបតូក្រាហ្វី",
+   "children": [
+    {
+     "id": "crypto-basics",
+     "en": "Cryptography basics",
+     "km": "មូលដ្ឋានគ្រីបតូក្រាហ្វី",
+     "children": [
+      {
+       "id": "classical-ciphers",
+       "en": "Classical ciphers",
+       "km": "ការសរសេរកូដសម្ងាត់បុរាណ (Classical ciphers)"
+      },
+      {
+       "id": "symmetric-encryption",
+       "en": "Symmetric encryption: AES",
+       "km": "ការអ៊ិនគ្រីបស៊ីមេទ្រី៖ AES"
+      },
+      {
+       "id": "public-key",
+       "en": "Public-key cryptography: RSA and elliptic curves",
+       "km": "គ្រីបតូក្រាហ្វីសោសាធារណៈ៖ RSA និង Elliptic curve"
+      },
+      {
+       "id": "hashing",
+       "en": "Hashing and password storage",
+       "km": "Hashing និងការរក្សាទុកពាក្យសម្ងាត់"
+      }
+     ]
+    },
+    {
+     "id": "crypto-in-practice",
+     "en": "Cryptography in practice",
+     "km": "គ្រីបតូក្រាហ្វីក្នុងការអនុវត្ត",
+     "children": [
+      {
+       "id": "signatures-certificates",
+       "en": "Digital signatures and certificates",
+       "km": "ហត្ថលេខាឌីជីថល និងវិញ្ញាបនបត្រ"
+      },
+      {
+       "id": "tls-https",
+       "en": "TLS and HTTPS",
+       "km": "TLS និង HTTPS"
+      },
+      {
+       "id": "pki",
+       "en": "Public key infrastructure (PKI)",
+       "km": "ហេដ្ឋារចនាសម្ព័ន្ធសោសាធារណៈ (PKI)"
+      },
+      {
+       "id": "crypto-mistakes",
+       "en": "Common cryptography mistakes",
+       "km": "កំហុសទូទៅក្នុងការប្រើគ្រីបតូក្រាហ្វី"
+      }
+     ]
+    },
+    {
+     "id": "modern-crypto",
+     "en": "Modern topics",
+     "km": "ប្រធានបទទំនើប",
+     "children": [
+      {
+       "id": "end-to-end-encryption",
+       "en": "End-to-end encryption in messaging apps",
+       "km": "ការអ៊ិនគ្រីបពីចុងដល់ចុងក្នុងកម្មវិធីផ្ញើសារ"
+      },
+      {
+       "id": "blockchain-security",
+       "en": "Blockchain and cryptocurrency security",
+       "km": "Blockchain និងសន្តិសុខរូបិយប័ណ្ណគ្រីបតូ"
+      },
+      {
+       "id": "post-quantum",
+       "en": "Post-quantum cryptography",
+       "km": "គ្រីបតូក្រាហ្វីសម្រាប់សម័យកុំព្យូទ័រក្វាន់ទិច"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "web-security",
+   "en": "Web application security",
+   "km": "សន្តិសុខកម្មវិធីគេហទំព័រ",
+   "children": [
+    {
+     "id": "web-for-security",
+     "en": "The web, seen by a security tester",
+     "km": "គេហទំព័រក្នុងទស្សនៈអ្នកធ្វើតេស្តសន្តិសុខ",
+     "children": [
+      {
+       "id": "http-cookies-sessions",
+       "en": "HTTP, cookies and sessions",
+       "km": "HTTP Cookie និង Session"
+      },
+      {
+       "id": "same-origin-cors",
+       "en": "The same-origin policy and CORS",
+       "km": "គោលការណ៍ Same-origin និង CORS"
+      },
+      {
+       "id": "burp-suite",
+       "en": "Testing web apps with Burp Suite",
+       "km": "ការធ្វើតេស្តកម្មវិធីគេហទំព័រជាមួយ Burp Suite"
+      }
+     ]
+    },
+    {
+     "id": "owasp",
+     "en": "The OWASP Top 10",
+     "km": "OWASP Top 10",
+     "children": [
+      {
+       "id": "sql-injection",
+       "en": "SQL injection",
+       "km": "SQL injection"
+      },
+      {
+       "id": "xss",
+       "en": "Cross-site scripting (XSS)",
+       "km": "Cross-site scripting (XSS)"
+      },
+      {
+       "id": "broken-access-control",
+       "en": "Broken access control and IDOR",
+       "km": "ការគ្រប់គ្រងសិទ្ធិចូលប្រើដែលខូច និង IDOR"
+      },
+      {
+       "id": "authentication-failures",
+       "en": "Authentication failures",
+       "km": "កំហុសក្នុងការផ្ទៀងផ្ទាត់អត្តសញ្ញាណ"
+      },
+      {
+       "id": "csrf-ssrf",
+       "en": "CSRF and SSRF",
+       "km": "CSRF និង SSRF"
+      },
+      {
+       "id": "misconfiguration",
+       "en": "Security misconfiguration and vulnerable components",
+       "km": "ការកំណត់រចនាសម្ព័ន្ធខុស និង Component ដែលងាយរងគ្រោះ"
+      }
+     ]
+    },
+    {
+     "id": "secure-apps",
+     "en": "Building secure apps",
+     "km": "ការបង្កើតកម្មវិធីមានសុវត្ថិភាព",
+     "children": [
+      {
+       "id": "secure-coding",
+       "en": "Secure coding practices",
+       "km": "ការអនុវត្តការសរសេរកូដប្រកបដោយសុវត្ថិភាព"
+      },
+      {
+       "id": "api-security",
+       "en": "API security",
+       "km": "សន្តិសុខ API"
+      },
+      {
+       "id": "sast-dast",
+       "en": "Security testing in the pipeline: SAST and DAST",
+       "km": "ការធ្វើតេស្តសន្តិសុខក្នុង Pipeline៖ SAST និង DAST"
+      },
+      {
+       "id": "mobile-app-security",
+       "en": "Mobile app security",
+       "km": "សន្តិសុខកម្មវិធីទូរស័ព្ទ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethical-hacking",
+   "en": "Ethical hacking and penetration testing",
+   "km": "Ethical hacking និងការធ្វើតេស្តជ្រៀតចូល",
+   "children": [
+    {
+     "id": "pentest-process",
+     "en": "The penetration testing process",
+     "km": "ដំណើរការនៃការធ្វើតេស្តជ្រៀតចូល",
+     "children": [
+      {
+       "id": "scope-rules",
+       "en": "Scope, permission and rules of engagement",
+       "km": "វិសាលភាព ការអនុញ្ញាត និងច្បាប់នៃការធ្វើតេស្ត"
+      },
+      {
+       "id": "pentest-methodology",
+       "en": "Pentest methodology: from reconnaissance to report",
+       "km": "វិធីសាស្ត្រ Pentest៖ ពីការឈ្លបយកការណ៍ ដល់របាយការណ៍"
+      },
+      {
+       "id": "kali-linux",
+       "en": "Kali Linux and the tester's toolkit",
+       "km": "Kali Linux និងឧបករណ៍របស់អ្នកធ្វើតេស្ត"
+      }
+     ]
+    },
+    {
+     "id": "reconnaissance",
+     "en": "Reconnaissance",
+     "km": "ការឈ្លបយកការណ៍ (Reconnaissance)",
+     "children": [
+      {
+       "id": "osint",
+       "en": "Open-source intelligence (OSINT)",
+       "km": "ការស៊ើបការណ៍ពីប្រភពចំហ (OSINT)"
+      },
+      {
+       "id": "enumeration",
+       "en": "Scanning and enumeration",
+       "km": "ការស្កេន និងការរាប់បញ្ជី (Enumeration)"
+      }
+     ]
+    },
+    {
+     "id": "exploitation",
+     "en": "Exploitation",
+     "km": "ការទាញយកប្រយោជន៍ពីចំណុចខ្សោយ (Exploitation)",
+     "children": [
+      {
+       "id": "vulnerability-scanning",
+       "en": "Vulnerability scanning and CVEs",
+       "km": "ការស្កេនរកចំណុចខ្សោយ និង CVE"
+      },
+      {
+       "id": "metasploit",
+       "en": "Exploitation frameworks: Metasploit",
+       "km": "Framework សម្រាប់ Exploitation៖ Metasploit"
+      },
+      {
+       "id": "password-attacks",
+       "en": "Password attacks and how to stop them",
+       "km": "ការវាយប្រហារលើពាក្យសម្ងាត់ និងវិធីទប់ស្កាត់"
+      },
+      {
+       "id": "privilege-escalation",
+       "en": "Privilege escalation on Linux and Windows",
+       "km": "ការដំឡើងសិទ្ធិ (Privilege escalation) លើ Linux និង Windows"
+      },
+      {
+       "id": "active-directory-attacks",
+       "en": "Attacking and defending Active Directory",
+       "km": "ការវាយប្រហារ និងការការពារ Active Directory"
+      }
+     ]
+    },
+    {
+     "id": "after-the-test",
+     "en": "After the test",
+     "km": "ក្រោយការធ្វើតេស្ត",
+     "children": [
+      {
+       "id": "pentest-report",
+       "en": "Writing a penetration test report",
+       "km": "ការសរសេររបាយការណ៍ Pentest"
+      },
+      {
+       "id": "bug-bounties",
+       "en": "Bug bounties and responsible disclosure",
+       "km": "Bug bounty និងការរាយការណ៍ចំណុចខ្សោយប្រកបដោយការទទួលខុសត្រូវ"
+      },
+      {
+       "id": "ctf-practice",
+       "en": "Capture the flag: practising your skills",
+       "km": "Capture the flag៖ ការហ្វឹកហាត់ជំនាញ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "security-operations",
+   "en": "Security operations and defence",
+   "km": "ប្រតិបត្តិការសន្តិសុខ និងការការពារ",
+   "children": [
+    {
+     "id": "soc",
+     "en": "The security operations centre",
+     "km": "មជ្ឈមណ្ឌលប្រតិបត្តិការសន្តិសុខ (SOC)",
+     "children": [
+      {
+       "id": "soc-analyst",
+       "en": "What a SOC analyst does",
+       "km": "អ្វីដែលអ្នកវិភាគ SOC ធ្វើ"
+      },
+      {
+       "id": "logs-siem",
+       "en": "Logs and SIEM",
+       "km": "Log និង SIEM"
+      },
+      {
+       "id": "detection-rules",
+       "en": "Writing detection rules",
+       "km": "ការសរសេរច្បាប់សម្រាប់រកឃើញការវាយប្រហារ"
+      },
+      {
+       "id": "mitre-attack",
+       "en": "MITRE ATT&CK",
+       "km": "MITRE ATT&CK"
+      },
+      {
+       "id": "threat-intelligence",
+       "en": "Threat intelligence",
+       "km": "ការស៊ើបការណ៍ការគំរាមកំហែង (Threat intelligence)"
+      }
+     ]
+    },
+    {
+     "id": "incident-response",
+     "en": "Incident response",
+     "km": "ការឆ្លើយតបនឹងឧប្បត្តិហេតុ",
+     "children": [
+      {
+       "id": "ir-process",
+       "en": "The incident response process",
+       "km": "ដំណើរការឆ្លើយតបនឹងឧប្បត្តិហេតុ"
+      },
+      {
+       "id": "ransomware-response",
+       "en": "Responding to ransomware",
+       "km": "ការឆ្លើយតបនឹង Ransomware"
+      },
+      {
+       "id": "threat-hunting",
+       "en": "Threat hunting",
+       "km": "ការតាមប្រមាញ់ការគំរាមកំហែង (Threat hunting)"
+      }
+     ]
+    },
+    {
+     "id": "forensics",
+     "en": "Digital forensics",
+     "km": "កោសល្យវិច្ច័យឌីជីថល (Digital forensics)",
+     "children": [
+      {
+       "id": "forensics-evidence",
+       "en": "Digital forensics and evidence",
+       "km": "កោសល្យវិច្ច័យឌីជីថល និងភស្តុតាង"
+      },
+      {
+       "id": "disk-memory-forensics",
+       "en": "Disk and memory forensics",
+       "km": "កោសល្យវិច្ច័យថាស និងអង្គចងចាំ"
+      }
+     ]
+    },
+    {
+     "id": "malware",
+     "en": "Malware",
+     "km": "មេរោគ (Malware)",
+     "children": [
+      {
+       "id": "malware-types",
+       "en": "Types of malware",
+       "km": "ប្រភេទមេរោគ"
+      },
+      {
+       "id": "malware-analysis",
+       "en": "Malware analysis basics: static and dynamic",
+       "km": "មូលដ្ឋានការវិភាគមេរោគ៖ Static និង Dynamic"
+      },
+      {
+       "id": "phishing-analysis",
+       "en": "Analysing phishing emails",
+       "km": "ការវិភាគអ៊ីមែល Phishing"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cloud-security",
+   "en": "Cloud and modern infrastructure",
+   "km": "សន្តិសុខ Cloud និងហេដ្ឋារចនាសម្ព័ន្ធទំនើប",
+   "children": [
+    {
+     "id": "cloud",
+     "en": "Cloud security",
+     "km": "សន្តិសុខ Cloud",
+     "children": [
+      {
+       "id": "shared-responsibility",
+       "en": "The shared responsibility model",
+       "km": "គំរូទំនួលខុសត្រូវរួម"
+      },
+      {
+       "id": "cloud-misconfiguration",
+       "en": "Cloud misconfigurations and data leaks",
+       "km": "ការកំណត់រចនាសម្ព័ន្ធ Cloud ខុស និងការលេចធ្លាយទិន្នន័យ"
+      },
+      {
+       "id": "cloud-monitoring",
+       "en": "Logging and monitoring in the cloud",
+       "km": "Log និងការតាមដានលើ Cloud"
+      }
+     ]
+    },
+    {
+     "id": "containers-devsecops",
+     "en": "Containers and DevSecOps",
+     "km": "Container និង DevSecOps",
+     "children": [
+      {
+       "id": "container-security",
+       "en": "Docker and Kubernetes security",
+       "km": "សន្តិសុខ Docker និង Kubernetes"
+      },
+      {
+       "id": "iac-security",
+       "en": "Infrastructure as code security",
+       "km": "សន្តិសុខ Infrastructure as code"
+      },
+      {
+       "id": "secrets-management",
+       "en": "Managing secrets",
+       "km": "ការគ្រប់គ្រងព័ត៌មានសម្ងាត់ (Secrets)"
+      }
+     ]
+    },
+    {
+     "id": "identity",
+     "en": "Identity and access",
+     "km": "អត្តសញ្ញាណ និងសិទ្ធិចូលប្រើ",
+     "children": [
+      {
+       "id": "iam",
+       "en": "Identity and access management (IAM)",
+       "km": "ការគ្រប់គ្រងអត្តសញ្ញាណ និងសិទ្ធិចូលប្រើ (IAM)"
+      },
+      {
+       "id": "sso-oauth-saml",
+       "en": "Single sign-on, OAuth and SAML",
+       "km": "Single sign-on OAuth និង SAML"
+      },
+      {
+       "id": "least-privilege",
+       "en": "Least privilege and privileged access",
+       "km": "គោលការណ៍សិទ្ធិតិចបំផុត និងការគ្រប់គ្រងសិទ្ធិពិសេស"
+      }
+     ]
+    },
+    {
+     "id": "iot-ot",
+     "en": "IoT and industrial systems",
+     "km": "IoT និងប្រព័ន្ធឧស្សាហកម្ម",
+     "children": [
+      {
+       "id": "iot-security",
+       "en": "IoT and smart device security",
+       "km": "សន្តិសុខ IoT និងឧបករណ៍ឆ្លាតវៃ"
+      },
+      {
+       "id": "ics-security",
+       "en": "Industrial control systems (ICS)",
+       "km": "ប្រព័ន្ធត្រួតពិនិត្យឧស្សាហកម្ម (ICS)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "governance",
+   "en": "Governance, risk and compliance",
+   "km": "អភិបាលកិច្ច ហានិភ័យ និងការអនុលោមភាព",
+   "children": [
+    {
+     "id": "risk",
+     "en": "Risk management",
+     "km": "ការគ្រប់គ្រងហានិភ័យ",
+     "children": [
+      {
+       "id": "risk-assessment",
+       "en": "Risk assessment",
+       "km": "ការវាយតម្លៃហានិភ័យ"
+      },
+      {
+       "id": "policies-controls",
+       "en": "Security policies and controls",
+       "km": "គោលនយោបាយ និងវិធានការត្រួតពិនិត្យសន្តិសុខ"
+      },
+      {
+       "id": "business-continuity",
+       "en": "Backups, business continuity and disaster recovery",
+       "km": "ការបម្រុងទុក និរន្តរភាពអាជីវកម្ម និងការស្តារឡើងវិញពីគ្រោះមហន្តរាយ"
+      },
+      {
+       "id": "third-party-risk",
+       "en": "Vendor and third-party risk",
+       "km": "ហានិភ័យពីអ្នកផ្គត់ផ្គង់ និងភាគីទីបី"
+      }
+     ]
+    },
+    {
+     "id": "standards",
+     "en": "Standards and frameworks",
+     "km": "ស្តង់ដារ និងក្របខ័ណ្ឌ",
+     "children": [
+      {
+       "id": "iso-27001",
+       "en": "ISO/IEC 27001",
+       "km": "ISO/IEC 27001"
+      },
+      {
+       "id": "nist-csf",
+       "en": "The NIST Cybersecurity Framework",
+       "km": "ក្របខ័ណ្ឌសន្តិសុខសាយប័រ NIST"
+      },
+      {
+       "id": "pci-dss",
+       "en": "PCI DSS and payment security",
+       "km": "PCI DSS និងសន្តិសុខការទូទាត់"
+      }
+     ]
+    },
+    {
+     "id": "law-policy",
+     "en": "Law and policy",
+     "km": "ច្បាប់ និងគោលនយោបាយ",
+     "children": [
+      {
+       "id": "cambodia-cyber-law",
+       "en": "Cybersecurity and cybercrime law in Cambodia",
+       "km": "ច្បាប់សន្តិសុខសាយប័រ និងឧក្រិដ្ឋកម្មសាយប័រនៅកម្ពុជា"
+      },
+      {
+       "id": "data-protection",
+       "en": "Data protection and privacy laws",
+       "km": "ច្បាប់ការពារទិន្នន័យ និងឯកជនភាព"
+      },
+      {
+       "id": "banking-security-rules",
+       "en": "Security rules for banks and payments in Cambodia",
+       "km": "វិធានសន្តិសុខសម្រាប់ធនាគារ និងការទូទាត់នៅកម្ពុជា"
+      }
+     ]
+    },
+    {
+     "id": "people",
+     "en": "People and awareness",
+     "km": "មនុស្ស និងការយល់ដឹង",
+     "children": [
+      {
+       "id": "social-engineering",
+       "en": "Social engineering",
+       "km": "វិស្វកម្មសង្គម (Social engineering)"
+      },
+      {
+       "id": "awareness-training",
+       "en": "Running security awareness training",
+       "km": "ការរៀបចំវគ្គបណ្តុះបណ្តាលការយល់ដឹងពីសន្តិសុខ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "emerging-threats",
+   "en": "Emerging threats",
+   "km": "ការគំរាមកំហែងថ្មីៗ",
+   "children": [
+    {
+     "id": "ai-security",
+     "en": "AI and security",
+     "km": "AI និងសន្តិសុខ",
+     "children": [
+      {
+       "id": "ai-for-defenders",
+       "en": "AI for defenders",
+       "km": "AI សម្រាប់អ្នកការពារ"
+      },
+      {
+       "id": "ai-powered-attacks",
+       "en": "AI-powered attacks and deepfakes",
+       "km": "ការវាយប្រហារដោយប្រើ AI និង Deepfake"
+      },
+      {
+       "id": "llm-security",
+       "en": "Securing LLM apps: prompt injection",
+       "km": "ការការពារកម្មវិធី LLM៖ Prompt injection"
+      }
+     ]
+    },
+    {
+     "id": "mobile-financial",
+     "en": "Mobile and financial threats",
+     "km": "ការគំរាមកំហែងលើទូរស័ព្ទ និងហិរញ្ញវត្ថុ",
+     "children": [
+      {
+       "id": "mobile-malware",
+       "en": "Mobile malware and fake apps",
+       "km": "មេរោគលើទូរស័ព្ទ និងកម្មវិធីក្លែងក្លាយ"
+      },
+      {
+       "id": "sim-swap",
+       "en": "SIM swapping and account takeover",
+       "km": "ការប្តូរស៊ីម (SIM swap) និងការដណ្តើមគណនី"
+      },
+      {
+       "id": "payment-fraud",
+       "en": "Mobile banking and QR payment fraud",
+       "km": "ការក្លែងបន្លំធនាគារតាមទូរស័ព្ទ និងការទូទាត់តាម QR"
+      },
+      {
+       "id": "investment-scams",
+       "en": "Cryptocurrency and investment scams",
+       "km": "ការបោកប្រាស់រូបិយប័ណ្ណគ្រីបតូ និងការវិនិយោគ"
+      }
+     ]
+    },
+    {
+     "id": "real-attacks",
+     "en": "Lessons from real attacks",
+     "km": "មេរៀនពីការវាយប្រហារពិត",
+     "children": [
+      {
+       "id": "famous-breaches",
+       "en": "Famous breaches and what they teach",
+       "km": "ការលេចធ្លាយដ៏ល្បី និងមេរៀនពីវា"
+      },
+      {
+       "id": "supply-chain-attacks",
+       "en": "Supply chain attacks",
+       "km": "ការវាយប្រហារតាមខ្សែសង្វាក់ផ្គត់ផ្គង់"
+      },
+      {
+       "id": "nation-state-attacks",
+       "en": "Nation-state attacks and cyber conflict",
+       "km": "ការវាយប្រហារដោយរដ្ឋ និងជម្លោះសាយប័រ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "career",
+   "en": "Career and certifications",
+   "km": "អាជីព និងវិញ្ញាបនបត្រ",
+   "children": [
+    {
+     "id": "career-paths",
+     "en": "Career paths",
+     "km": "ផ្លូវអាជីព",
+     "children": [
+      {
+       "id": "security-roles",
+       "en": "Roles: SOC analyst, pentester, security engineer and more",
+       "km": "តួនាទី៖ អ្នកវិភាគ SOC អ្នកធ្វើ Pentest វិស្វករសន្តិសុខ និងផ្សេងៗទៀត"
+      },
+      {
+       "id": "certifications",
+       "en": "Certifications: Security+, CEH, OSCP and CISSP",
+       "km": "វិញ្ញាបនបត្រ៖ Security+ CEH OSCP និង CISSP"
+      },
+      {
+       "id": "security-jobs-cambodia",
+       "en": "Cybersecurity jobs in Cambodia",
+       "km": "ការងារសន្តិសុខសាយប័រនៅកម្ពុជា"
+      }
+     ]
+    },
+    {
+     "id": "building-skills",
+     "en": "Building your skills",
+     "km": "ការកសាងជំនាញ",
+     "children": [
+      {
+       "id": "home-lab-projects",
+       "en": "Home lab projects",
+       "km": "គម្រោងមន្ទីរពិសោធន៍នៅផ្ទះ"
+      },
+      {
+       "id": "write-ups-portfolio",
+       "en": "A security portfolio and write-ups",
+       "km": "Portfolio សន្តិសុខ និងការសរសេរពន្យល់ (Write-up)"
+      },
+      {
+       "id": "security-community",
+       "en": "Communities, conferences and staying current",
+       "km": "សហគមន៍ សន្និសីទ និងការតាមដានព័ត៌មានថ្មីៗ"
+      },
+      {
+       "id": "security-interviews",
+       "en": "Security job interviews",
+       "km": "ការសម្ភាសការងារផ្នែកសន្តិសុខ"
+      }
+     ]
+    },
+    {
+     "id": "capstone",
+     "en": "Capstone projects",
+     "km": "គម្រោងបញ្ចប់",
+     "children": [
+      {
+       "id": "vulnerable-app-project",
+       "en": "Project: audit and fix a vulnerable web app",
+       "km": "គម្រោង៖ ត្រួតពិនិត្យ និងជួសជុលកម្មវិធីគេហទំព័រដែលងាយរងគ្រោះ"
+      },
+      {
+       "id": "mini-soc-project",
+       "en": "Project: build a mini SOC with open-source tools",
+       "km": "គម្រោង៖ បង្កើត SOC តូចមួយជាមួយឧបករណ៍ Open source"
+      },
+      {
+       "id": "small-business-project",
+       "en": "Project: secure a small business in Cambodia",
+       "km": "គម្រោង៖ ការពារសន្តិសុខអាជីវកម្មខ្នាតតូចមួយនៅកម្ពុជា"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -9,7 +9,7 @@ from services.image_service import image_service
 
 def test_prompt_builder():
     chat_prompt = prompt_builder.get_system_prompt("chat")
-    assert "SASTRA AI" in chat_prompt
+    assert "Sastra AI" in chat_prompt and "SASTRA AI" not in chat_prompt  # one name everywhere
     assert "Cambodia" in chat_prompt
 
     code_prompt = prompt_builder.get_system_prompt("code")
@@ -86,24 +86,69 @@ async def test_image_generation_pipeline(monkeypatch):
 def test_speech_acronym_and_honorific_normalization():
     from routes.chat import _normalize_speech_text
 
+    # Khmer text (read by a Khmer voice) gets Khmer readings of English titles and acronyms.
     # 1. Honorific pronouns
-    t1 = _normalize_speech_text("Hello Mr. Phoun and Ms. Sreymom, welcome Dr. Sokha")
+    t1 = _normalize_speech_text("សួស្តី Mr. Phoun និង Ms. Sreymom ស្វាគមន៍ Dr. Sokha")
     assert "លោក" in t1
     assert "កញ្ញា" in t1
     assert "លោកបណ្ឌិត" in t1
 
     # 2. Uppercase acronyms read letter by letter
-    t2 = _normalize_speech_text("Meeting at PNC and SKAI with ABA bank")
+    t2 = _normalize_speech_text("ប្រជុំនៅ PNC និង SKAI ជាមួយធនាគារ ABA")
     assert "ភី អិន ស៊ី" in t2
     assert "អេស ខេ អេ អាយ" in t2
     assert "អេ ប៊ី អេ" in t2
 
     # 3. Other uppercase abbreviations
-    t3 = _normalize_speech_text("RUPP and ITC cooperate with EDC and CADT")
+    t3 = _normalize_speech_text("RUPP និង ITC សហការជាមួយ EDC និង CADT")
     assert "អ័រ យូ ភី ភី" in t3
     assert "អាយ ធី ស៊ី" in t3
     assert "អ៊ី ឌី ស៊ី" in t3
     assert "ស៊ី អេ ឌី ធី" in t3
+
+
+def test_english_speech_is_left_in_english():
+    from routes.chat import _normalize_speech_text
+
+    # An English voice reads this, so it must not be Khmerised.
+    text = _normalize_speech_text("Hello Mr. Phoun, please send the PDF to Dr. Sokha")
+    assert text == "Hello Mr. Phoun, please send the PDF to Dr. Sokha."
+    assert not any("\u1780" <= c <= "\u17ff" for c in text)
+
+
+def test_speech_pauses_at_headings_list_items_and_paragraphs():
+    from routes.chat import _normalize_speech_text
+
+    khmer = _normalize_speech_text("## ប្រវត្តិ\n- ចំណុចទីមួយ\n- ចំណុចទីពីរ។\n\nបញ្ចប់")
+    assert khmer == "ប្រវត្តិ។ ចំណុចទីមួយ។ ចំណុចទីពីរ។ បញ្ចប់។"
+
+    english = _normalize_speech_text("# Early life\nHe grew up in the north\n1. **Indrapura:** first capital\n2. Hariharalaya")
+    assert english == "Early life. He grew up in the north. Indrapura: first capital. Hariharalaya."
+
+    chinese = _normalize_speech_text("## 历史\n吴哥窟")
+    assert chinese == "历史。 吴哥窟。"
+
+
+def test_tts_voice_matches_the_text_language_and_keeps_personas_subtle():
+    import re
+    from routes.chat import TTS_VOICE_PROFILES, _tts_voice
+
+    # The persona picks gender and prosody; the script picks the voice.
+    assert _tts_voice("grandpa-kong", "សួស្តី")[0] == "km-KH-PisethNeural"
+    assert _tts_voice("grandpa-kong", "Hello there") == ("en-US-AndrewMultilingualNeural", "-10%", "-8Hz")
+    assert _tts_voice("teacher-bopha", "Hello")[0] == "en-US-AvaMultilingualNeural"
+    assert _tts_voice("teacher-bopha", "你好")[0] == "zh-CN-XiaoxiaoNeural"
+    assert _tts_voice("en-US-AvaNeural", "សួស្តី")[0] == "km-KH-SreymomNeural"
+    assert _tts_voice(None, "Hi")[0] == "en-US-AndrewMultilingualNeural"
+    assert _tts_voice("fr-FR-RemyMultilingualNeural", "Bonjour") == ("fr-FR-RemyMultilingualNeural", "+0%", "+0Hz")
+
+    # Big pitch/rate shifts make a neural voice sound processed; every persona stays subtle.
+    for name, profile in TTS_VOICE_PROFILES.items():
+        pitch = abs(int(re.fullmatch(r"[+-]\d+Hz", profile["pitch"]).group(0)[:-2]))
+        rate = abs(int(re.fullmatch(r"[+-]\d+%", profile["rate"]).group(0)[:-1]))
+        limit = 12 if "Sreymom" in profile["base"] or "Ava" in profile["base"] else 8
+        assert pitch <= limit, name
+        assert rate <= 10, name
 
 
 def test_auto_reply_language_matches_the_user_and_keeps_khmer_rules():
@@ -130,3 +175,13 @@ def test_auto_reply_language_is_resolved_from_the_message():
     assert r("Bonjour, que peux-tu faire pour moi ?", "auto") == "fr"
     assert r("", "auto") == "km"
     assert r("what can you do?", "km") == "km"  # a fixed choice is kept
+
+
+def test_the_assistant_describes_itself_truthfully():
+    prompt = prompt_builder.get_system_prompt("chat", response_language="km")
+    assert "It was not specially trained on Khmer" in prompt and "It has no dictionary database" in prompt
+    assert "never quote accuracy figures" in prompt and "never say other products can't do something" in prompt
+    assert "world's most advanced" not in prompt
+    # No literal "បាទ/ចាស" to copy, and letter closings stay in letters.
+    assert "Use appropriate Khmer honorifics" not in prompt
+    assert "chat replies don't end with a letter closing" in prompt.lower()

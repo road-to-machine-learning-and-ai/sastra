@@ -18,11 +18,23 @@ export interface Attachment {
   name: string;
 }
 
+/** What a user message is about, picked with "/" or "@": a Files document, a news story or a lesson. */
+export type RefKind = "doc" | "news" | "lesson";
+
+export interface MessageRef {
+  /** A Files id, a news story id, or a lesson's "<major>/<topic>". */
+  id: string;
+  name: string;
+  /** Absent on messages saved before news and lessons could be attached: a Files document. */
+  kind?: RefKind;
+}
+
 export interface Message {
   role: "user" | "assistant";
   content: string;
   timestamp: string;
   images?: string[]; // data URLs shown under a user message
+  documents?: MessageRef[]; // Files documents, news stories and lessons attached to a user message
   tool_calls?: ToolCall[];
   citations?: Citation[];
 }

@@ -167,11 +167,11 @@ class CustomProviderRepository:
             default_providers = [
                 {
                     "id": "gemini",
-                    "name": "Google Gemini 3.7 Flash",
+                    "name": "Google Gemini 4 Hydrogen",
                     "type": "builtin",
                     "status": "active",
                     "base_url": "https://generativelanguage.googleapis.com",
-                    "model": "gemini-2.5-flash",
+                    "model": "gemini-4-hydrogen",
                     "latency_ms": 180,
                     "description": "Primary sovereign multimodal engine with Khmer NLP and web grounding.",
                 },
