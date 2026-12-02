@@ -14,6 +14,10 @@ export interface Major {
   en: string;
   km: string;
   icon: string;
+  /** Groups majors for the filters (see learning.categories). */
+  category?: string;
+  /** "code": its lessons can be practised in the Code Lab. */
+  practice?: string;
   available: boolean;
   desc_en: string;
   desc_km: string;
@@ -95,13 +99,23 @@ export interface StreamResult {
  * POST to /api/learn/lesson or /api/learn/ask and pass the text on as it arrives.
  * Resolves when the server says it's done (or sends an error); rejects on a network failure.
  */
-export async function streamLearning(
+export function streamLearning(
   path: "lesson" | "ask",
   body: Record<string, unknown>,
   onText: (text: string) => void,
   signal?: AbortSignal,
 ): Promise<StreamResult> {
-  const res = await fetch(`${API_BASE}/api/learn/${path}`, {
+  return streamSse(`${API_BASE}/api/learn/${path}`, body, onText, signal);
+}
+
+/** POST `body` to an endpoint that answers with server-sent `data: {content | done | error}` events. */
+export async function streamSse(
+  url: string,
+  body: Record<string, unknown>,
+  onText: (text: string) => void,
+  signal?: AbortSignal,
+): Promise<StreamResult> {
+  const res = await fetch(url, {
     method: "POST",
     headers: { ...authHeaders(), "Content-Type": "application/json" },
     body: JSON.stringify(body),

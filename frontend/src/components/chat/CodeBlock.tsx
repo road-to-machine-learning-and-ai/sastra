@@ -1,9 +1,10 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 import { highlightTokens } from "./syntaxHighlight";
 
 /** Transparent Glassmorphic Code Block with Modern Real-Coding Platform Multi-Color Syntax */
-export function CodeBlock({ code, language }: { code: string; language: string }) {
+/** `action`: an extra button for the header (e.g. "Open in Code Lab" in lessons). */
+export function CodeBlock({ code, language, action }: { code: string; language: string; action?: ReactNode }) {
   const [copied, setCopied] = useState(false);
   const [lineNumbers, setLineNumbers] = useState(false);
 
@@ -36,6 +37,7 @@ export function CodeBlock({ code, language }: { code: string; language: string }
           </span>
         </div>
         <div className="flex items-center gap-2">
+          {action}
           <button type="button" onClick={() => setLineNumbers((value) => !value)} aria-pressed={lineNumbers} className="rounded px-2 py-1 text-[11px] text-[#A3AA9E] hover:bg-[#252D23] hover:text-[#F5F3EA]" title="Toggle line numbers">Lines</button>
         <button
           type="button"

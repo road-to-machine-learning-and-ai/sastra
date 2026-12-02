@@ -37,6 +37,26 @@ export function nextLesson(root: RoadmapNode, id: string): RoadmapNode | null {
   return i >= 0 && i < all.length - 1 ? all[i + 1] : null;
 }
 
+/**
+ * Where to pick a major up: the topic last opened when it's an unfinished lesson, otherwise the next
+ * unfinished lesson after it (or from the start). Null when every lesson is done.
+ */
+export function continueLesson(root: RoadmapNode, lastId: string | undefined, done: ReadonlySet<string>): RoadmapNode | null {
+  const all = lessonsUnder(root);
+  const path = lastId ? pathTo(root, lastId) : [];
+  const first = path.length ? lessonsUnder(path[path.length - 1])[0] : undefined;
+  const start = Math.max(0, first ? all.findIndex((l) => l.id === first.id) : 0);
+  const open = (l: RoadmapNode) => !done.has(l.id);
+  return all.slice(start).find(open) ?? all.find(open) ?? null;
+}
+
+/** Up to `n` unfinished lessons after `id`, in study order. */
+export function lessonsAfter(root: RoadmapNode, id: string, done: ReadonlySet<string>, n: number): RoadmapNode[] {
+  const all = lessonsUnder(root);
+  const i = all.findIndex((l) => l.id === id);
+  return all.slice(i + 1).filter((l) => !done.has(l.id)).slice(0, n);
+}
+
 export function branchIds(n: RoadmapNode): string[] {
   return isLesson(n) ? [] : [n.id, ...(n.children ?? []).flatMap(branchIds)];
 }

@@ -120,6 +120,12 @@ class Settings(BaseSettings):
     # Google Cloud credentials (GOOGLE_APPLICATION_CREDENTIALS) instead of GEMINI_API_KEY; pages it
     # can't read are retried on GEMINI_MODEL.
     transcription_model: str = ""
+    # Where Files transcription runs: "gemini" (Google's API with GEMINI_API_KEY, TRANSCRIPTION_MODEL)
+    # or "coarena" (COARENA_API_KEY; PDF pages are sent as images, since Coarena only reads images).
+    transcription_provider: str = "gemini"
+    # Coarena model that transcribes pages. Empty = COARENA_MODEL, which is also the one pages are
+    # retried on when this model fails.
+    coarena_transcription_model: str = ""
     # Gemini model that writes news summaries. Empty = GEMINI_MODEL.
     news_summary_model: str = ""
     # Gemini model that suggests follow-up questions and quick actions under chat replies:
@@ -169,6 +175,14 @@ class Settings(BaseSettings):
     @property
     def transcription_model_name(self) -> str:
         return self.transcription_model or self.gemini_model
+
+    @property
+    def transcribes_with_coarena(self) -> bool:
+        return self.transcription_provider.strip().lower() == "coarena"
+
+    @property
+    def coarena_transcription_model_name(self) -> str:
+        return self.coarena_transcription_model or self.coarena_model
 
     @property
     def max_image_bytes(self) -> int:

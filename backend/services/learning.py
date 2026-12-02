@@ -228,6 +228,57 @@ STYLES = {
         "Quote only a few lines of a modern work. Follow the spelling of the Chuon Nath dictionary.",
         after_last="how to keep going: read widely in Khmer, write every day and share your work",
     ),
+    "blockchain": SubjectStyle(
+        examples="Include short, correct, runnable code with comments: Python for blockchain basics and cryptography, "
+        "Solidity for smart contracts and JavaScript or TypeScript for dApps. Every hands-on step uses a local chain "
+        "or a public testnet with free test coins, never real money. Use Cambodian situations where they fit, e.g. "
+        "Bakong, money sent home by Cambodians working abroad or tracing rice exports. Use a table when comparing "
+        "chains, consensus methods or tools.",
+        terms="standard technical terms, protocol and token names, and code",
+        accuracy="never invent functions, protocol details, addresses, prices, statistics or details of hacks; if "
+        "something depends on a version or network upgrade, say so. Never give investment advice or tell the learner "
+        "to buy, sell or hold any coin or token; point out the risks and common scams instead. Rules on crypto in "
+        "Cambodia are changing: describe them as you know them, say roughly when they applied and tell the learner "
+        "to check the National Bank of Cambodia and the securities regulator.",
+        after_last="how to keep growing: build on testnets, read audit reports and contribute to open-source projects",
+    ),
+    "mobile-development": SubjectStyle(
+        examples="Include short, correct, runnable code with comments in the language of the topic: Dart for Flutter, "
+        "TypeScript for React Native, Kotlin with Jetpack Compose for Android and Swift with SwiftUI for iOS. For "
+        "topics that apply to every platform, show the idea in Flutter and React Native, or Kotlin and Swift, side by "
+        "side. Say which file the code goes in and how to run it on an emulator, a simulator or a real phone. Build "
+        "apps people in Cambodia use, e.g. a made-up food delivery, school or Khmer dictionary app (say it is made "
+        "up), and remember many learners have Android phones, cheap phones and slow mobile data. iOS work needs a Mac "
+        "with Xcode: say so, and show a way to follow along without one where there is one. Use a table when "
+        "comparing frameworks, libraries or platforms.",
+        terms="standard technical terms, widget, component and API names, tool names and code",
+        accuracy="never invent APIs, widgets, packages, library functions, command options or app store rules. "
+        "Frameworks, SDKs and store requirements change often: say when something depends on a version and tell the "
+        "learner to check the official docs (Flutter, React Native, Expo, Android Developers or Apple Developer). For "
+        "store fees, review rules and payments such as KHQR and Bakong, describe them as you know them, say roughly "
+        "when they applied and tell the learner to check the official source (Google Play, Apple or the National Bank "
+        "of Cambodia).",
+        after_last="how to keep growing: publish your own apps, read the official docs and samples, and contribute "
+        "to open-source projects",
+    ),
+    "telemetry": SubjectStyle(
+        examples="Include short, correct, runnable code and config with comments: Python or JavaScript/TypeScript to "
+        "instrument apps, YAML for the OpenTelemetry Collector, Prometheus and Docker Compose, and PromQL, LogQL or "
+        "TraceQL for queries. Every hands-on step runs on the learner's own computer with Docker Compose or on a free "
+        "plan, against a small demo app they own, e.g. a made-up food delivery API in Phnom Penh or an online shop "
+        "that takes KHQR payments (say it is made up). When a lesson builds a dashboard, describe each panel: its "
+        "query, chart type and what to look for. Use a table when comparing tools, signals or approaches.",
+        terms="standard technical terms, tool names, metric and attribute names, query languages and code",
+        accuracy="never invent tool options, config keys, API functions, metric or attribute names, query syntax, "
+        "prices or free-plan limits; these tools change quickly, so say when something depends on a version or may be "
+        "out of date and tell the learner to check the official docs. Treat users' data with care: collect only what "
+        "is needed, never log passwords, tokens or card numbers, mask personal data in session replays and ask for "
+        "consent where the law requires it. Data protection rules differ by country and Cambodia's are changing: "
+        "describe them as you know them, say roughly when they applied and tell the learner to check the official "
+        "source.",
+        after_last="how to keep growing: instrument your own projects, practise reading dashboards and handling "
+        "incidents, and contribute to open-source projects such as OpenTelemetry",
+    ),
     "business": SubjectStyle(
         examples="Ground it in Cambodia with a short case about a made-up local business (say it is made up), e.g. a "
         "coffee shop in Phnom Penh or a rice exporter in Battambang. For anything with numbers, show a worked "

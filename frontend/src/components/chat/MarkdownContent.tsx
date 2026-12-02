@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks";
@@ -19,7 +20,8 @@ function chatUrlTransform(url: string): string {
  * fetched on demand the first time a message contains math syntax; until then — and for
  * content without math, where the output is identical — only GFM + line breaks run.
  */
-export function MarkdownContent({ content }: { content: string }) {
+/** `codeAction`: an extra button for each code block's header, given its code and language. */
+export function MarkdownContent({ content, codeAction }: { content: string; codeAction?: (code: string, language: string) => ReactNode }) {
   const math = useMathPlugins(contentNeedsMath(content));
 
   return (
@@ -124,6 +126,7 @@ export function MarkdownContent({ content }: { content: string }) {
               <CodeBlock
                 code={codeStr}
                 language={match?.[1] ?? ""}
+                action={codeAction?.(codeStr, match?.[1] ?? "")}
               />
             );
           }

@@ -1,5 +1,6 @@
 """Learning: majors, their roadmaps (Computer Science, English, Business, Software Engineering, Mathematics, Art and Design,
-AI and Data Science, Cybersecurity, Khmer Literature), lessons written once and kept, follow-up questions."""
+AI and Data Science, Cybersecurity, Khmer Literature, Blockchain, Telemetry Tools, Mobile Development),
+lessons written once and kept, follow-up questions."""
 import asyncio
 import json
 import re
@@ -68,6 +69,12 @@ def test_every_ready_major_has_a_sound_roadmap(major):
     assert all(area.get("children") for area in tree["children"])
 
 
+def test_every_major_has_a_category_for_the_filters():
+    # The page's filter chips (frontend learning.categories) know these.
+    known = {"technology", "business", "languages", "science", "engineering", "social", "health", "arts", "agriculture"}
+    assert all(m.get("category") in known for m in learning.majors()), [m["id"] for m in learning.majors() if m.get("category") not in known]
+
+
 def test_the_computer_science_roadmap():
     tree = learning.roadmap("computer-science")
     assert [c["id"] for c in tree["children"]][:3] == ["foundations", "programming", "dsa"]
@@ -77,7 +84,7 @@ def test_the_computer_science_roadmap():
         assert learning.find_topic("computer-science", topic).is_lesson, topic
     assert [m["id"] for m in learning.majors() if m["available"]] == [
         "computer-science", "business", "english", "khmer-literature", "ai-data-science", "software-engineering",
-        "cybersecurity", "mathematics", "art-design",
+        "mobile-development", "cybersecurity", "blockchain", "telemetry", "mathematics", "art-design",
     ]
     assert learning.roadmap("law") is None
 
@@ -290,6 +297,98 @@ def test_khmer_literature_lessons_quote_only_what_they_are_sure_of():
     last = learning.find_topic("khmer-literature", learning.lesson_order("khmer-literature")[-1])
     assert "What to learn next: how to keep going: read widely in Khmer" in learning.lesson_prompt("khmer-literature", last, "en")
     assert "When teaching Khmer literature, quote Khmer in Khmer script" in MODE_PROMPTS["learn"]
+
+
+def test_the_blockchain_roadmap_goes_from_hashes_to_safe_dapps():
+    tree = learning.roadmap("blockchain")
+    assert [c["id"] for c in tree["children"]] == [
+        "foundations", "bitcoin", "consensus", "ethereum", "smart-contract-dev", "dapps", "tokens-defi", "security",
+        "advanced-cryptography", "law-economics", "projects-career",
+    ]
+    for topic in ("hash-functions", "public-private-keys", "merkle-trees", "utxo", "mining", "proof-of-stake",
+                  "bakong-case-study", "rollups", "evm", "gas", "dev-setup", "testing-contracts", "erc20-token",
+                  "connecting-wallets", "dexs-amms", "stablecoins", "seed-phrases", "reentrancy", "crypto-scams",
+                  "wallet-drainers", "zk-explained", "cambodia-crypto-rules", "tiny-blockchain-project", "fake-jobs"):
+        assert learning.find_topic("blockchain", topic).is_lesson, topic
+    order = learning.lesson_order("blockchain")
+    assert order.index("hash-functions") < order.index("mining") < order.index("evm") < order.index("erc20-token")
+    assert order.index("erc20-token") < order.index("reentrancy") < order.index("audit-project")
+
+
+def test_blockchain_lessons_use_testnets_and_never_give_investment_advice():
+    topic = learning.find_topic("blockchain", "erc20-token")
+    km = learning.lesson_prompt("blockchain", topic, "km")
+    assert "Solidity for smart contracts" in km and "local chain or a public testnet" in km and "never real money" in km
+    assert "Keep standard technical terms, protocol and token names, and code in English" in km
+    assert "Never give investment advice" in km and "to buy, sell or hold any coin or token" in km
+    assert "National Bank of Cambodia and the securities regulator" in km and "Bakong" in km
+    last = learning.find_topic("blockchain", learning.lesson_order("blockchain")[-1])
+    assert last.node["id"] == "fake-jobs"
+    assert "What to learn next: how to keep growing: build on testnets" in learning.lesson_prompt("blockchain", last, "en")
+    assert "When teaching blockchain, keep hands-on work to local chains and testnets, never give investment advice" in MODE_PROMPTS["learn"]
+
+
+def test_the_mobile_development_roadmap_covers_flutter_react_native_android_and_ios():
+    tree = learning.roadmap("mobile-development")
+    assert [c["id"] for c in tree["children"]] == [
+        "foundations", "mobile-design", "flutter", "react-native", "android", "ios", "data-networking",
+        "device-features", "quality", "publishing", "projects-career",
+    ]
+    for topic in ("native-vs-cross-platform", "material-design", "human-interface-guidelines", "khmer-text",
+                  "dart-basics", "flutter-layouts", "provider-riverpod", "bloc", "platform-channels",
+                  "expo-setup", "expo-router", "new-architecture", "native-modules",
+                  "kotlin-basics", "coroutines-flow", "composables", "viewmodel-mvvm", "room-datastore",
+                  "kotlin-multiplatform", "swift-basics", "swift-concurrency", "swiftui-state", "swiftdata",
+                  "offline-first", "secure-tokens", "push-notifications", "khqr-payments", "widget-ui-tests",
+                  "google-play", "app-store", "mobile-ci-cd", "project-food-delivery"):
+        assert learning.find_topic("mobile-development", topic).is_lesson, topic
+    order = learning.lesson_order("mobile-development")
+    assert order.index("how-mobile-apps-work") < order.index("flutter-setup") < order.index("expo-setup")
+    assert order.index("expo-setup") < order.index("android-studio") < order.index("xcode") < order.index("google-play")
+
+
+def test_mobile_lessons_teach_with_code_for_each_platform():
+    topic = learning.find_topic("mobile-development", "compose-state")
+    km = learning.lesson_prompt("mobile-development", topic, "km")
+    assert "Dart for Flutter" in km and "TypeScript for React Native" in km and "Kotlin with Jetpack Compose" in km
+    assert "Swift with SwiftUI for iOS" in km and "iOS work needs a Mac with Xcode" in km and "slow mobile data" in km
+    assert "Keep standard technical terms, widget, component and API names, tool names and code in English" in km
+    assert "never invent APIs, widgets, packages" in km and "National Bank of Cambodia" in km
+    last = learning.find_topic("mobile-development", learning.lesson_order("mobile-development")[-1])
+    assert last.node["id"] == "mobile-interviews"
+    assert "What to learn next: how to keep growing: publish your own apps" in learning.lesson_prompt("mobile-development", last, "en")
+    assert "When teaching mobile development, give code for the framework or platform the lesson is about" in MODE_PROMPTS["learn"]
+
+
+def test_the_telemetry_roadmap_covers_the_main_tools_from_signals_to_incidents():
+    tree = learning.roadmap("telemetry")
+    assert [c["id"] for c in tree["children"]] == [
+        "foundations", "opentelemetry", "prometheus", "grafana", "logs", "tracing", "errors-apm", "product-analytics",
+        "alerting-incidents", "production", "projects-career",
+    ]
+    # The tools the request named, and the other common ones.
+    for topic in ("what-is-otel", "collector-config", "promql-basics", "histogram-quantile", "grafana-intro",
+                  "lgtm-stack", "logql", "elk-stack", "jaeger-zipkin", "grafana-tempo", "pyroscope-ebpf",
+                  "sentry-setup", "source-maps-releases", "datadog", "new-relic", "posthog-setup", "posthog-insights",
+                  "posthog-session-replay", "google-analytics", "alertmanager", "burn-rate-alerts", "uptime-checks",
+                  "kube-prometheus-stack", "personal-data", "langfuse", "project-observe-api"):
+        assert learning.find_topic("telemetry", topic).is_lesson, topic
+    order = learning.lesson_order("telemetry")
+    assert order.index("metrics-intro") < order.index("what-is-otel") < order.index("promql-basics") < order.index("grafana-intro")
+    assert order.index("grafana-intro") < order.index("sentry-intro") < order.index("posthog-intro") < order.index("burn-rate-alerts")
+
+
+def test_telemetry_lessons_run_locally_and_keep_personal_data_out():
+    topic = learning.find_topic("telemetry", "collector-config")
+    km = learning.lesson_prompt("telemetry", topic, "km")
+    assert "YAML for the OpenTelemetry Collector" in km and "Docker Compose" in km and "a small demo app they own" in km
+    assert "Keep standard technical terms, tool names, metric and attribute names, query languages and code in English" in km
+    assert "never invent tool options, config keys" in km and "never log passwords, tokens or card numbers" in km
+    assert "mask personal data in session replays" in km and "check the official docs" in km
+    last = learning.find_topic("telemetry", learning.lesson_order("telemetry")[-1])
+    assert last.node["id"] == "open-source-portfolio"
+    assert "What to learn next: how to keep growing: instrument your own projects" in learning.lesson_prompt("telemetry", last, "en")
+    assert "When teaching telemetry and observability tools, keep hands-on work to apps and systems the learner owns" in MODE_PROMPTS["learn"]
 
 
 def test_business_lessons_use_cambodian_cases_and_careful_figures():

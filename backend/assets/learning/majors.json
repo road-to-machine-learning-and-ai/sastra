@@ -4,7 +4,9 @@
   "en": "Computer Science",
   "km": "វិទ្យាសាស្ត្រកុំព្យូទ័រ",
   "icon": "cpu",
+  "category": "technology",
   "available": true,
+  "practice": "code",
   "desc_en": "From how computers work to algorithms, the web, AI and security.",
   "desc_km": "ពីរបៀបដែលកុំព្យូទ័រដំណើរការ ដល់ក្បួនដោះស្រាយ គេហទំព័រ AI និងសន្តិសុខ។"
  },
@@ -13,6 +15,7 @@
   "en": "Business Administration",
   "km": "គ្រប់គ្រងពាណិជ្ជកម្ម",
   "icon": "briefcase",
+  "category": "business",
   "available": true,
   "desc_en": "Management, accounting, finance, marketing, people, operations, strategy and starting a business in Cambodia.",
   "desc_km": "ការគ្រប់គ្រង គណនេយ្យ ហិរញ្ញវត្ថុ ទីផ្សារ ធនធានមនុស្ស ប្រតិបត្តិការ យុទ្ធសាស្ត្រ និងការចាប់ផ្តើមអាជីវកម្មនៅកម្ពុជា។"
@@ -22,6 +25,7 @@
   "en": "Accounting and Finance",
   "km": "គណនេយ្យ និងហិរញ្ញវត្ថុ",
   "icon": "calculator",
+  "category": "business",
   "available": false,
   "desc_en": "Bookkeeping, financial statements, banking and tax.",
   "desc_km": "កត់ត្រាបញ្ជី របាយការណ៍ហិរញ្ញវត្ថុ ធនាគារ និងពន្ធ។"
@@ -31,6 +35,7 @@
   "en": "Law",
   "km": "នីតិសាស្ត្រ",
   "icon": "scale",
+  "category": "social",
   "available": false,
   "desc_en": "Cambodian law, contracts and legal writing.",
   "desc_km": "ច្បាប់កម្ពុជា កិច្ចសន្យា និងការសរសេរបែបច្បាប់។"
@@ -40,6 +45,7 @@
   "en": "Medicine and Health",
   "km": "វេជ្ជសាស្ត្រ និងសុខាភិបាល",
   "icon": "stethoscope",
+  "category": "health",
   "available": false,
   "desc_en": "Anatomy, physiology and public health.",
   "desc_km": "កាយវិភាគសាស្ត្រ សរីរវិទ្យា និងសុខភាពសាធារណៈ។"
@@ -49,6 +55,7 @@
   "en": "Civil Engineering",
   "km": "វិស្វកម្មសំណង់",
   "icon": "building",
+  "category": "engineering",
   "available": false,
   "desc_en": "Structures, materials and construction.",
   "desc_km": "រចនាសម្ព័ន្ធ សម្ភារៈ និងការសាងសង់។"
@@ -58,6 +65,7 @@
   "en": "English Language",
   "km": "ភាសាអង់គ្លេស",
   "icon": "languages",
+  "category": "languages",
   "available": true,
   "desc_en": "From letters and sounds to grammar, speaking, writing, IELTS and English for work.",
   "desc_km": "ពីអក្សរ និងសំឡេង ដល់វេយ្យាករណ៍ ការនិយាយ ការសរសេរ IELTS និងភាសាអង់គ្លេសសម្រាប់ការងារ។",
@@ -68,6 +76,7 @@
   "en": "Khmer Literature",
   "km": "អក្សរសាស្ត្រខ្មែរ",
   "icon": "book",
+  "category": "languages",
   "available": true,
   "desc_en": "From the Khmer script and grammar to poetry, folk tales, the Reamker, Tum Teav, modern novels and writing well in Khmer.",
   "desc_km": "ពីអក្សរ និងវេយ្យាករណ៍ខ្មែរ ដល់កំណាព្យ រឿងនិទាន រាមកេរ្តិ៍ ទុំទាវ ប្រលោមលោកទំនើប និងការតែងសេចក្តីជាភាសាខ្មែរ។"
@@ -77,6 +86,7 @@
   "en": "Agriculture",
   "km": "កសិកម្ម",
   "icon": "sprout",
+  "category": "agriculture",
   "available": false,
   "desc_en": "Crops, soil, irrigation and agribusiness.",
   "desc_km": "ដំណាំ ដី ប្រព័ន្ធធារាសាស្ត្រ និងកសិពាណិជ្ជកម្ម។"
@@ -86,6 +96,7 @@
   "en": "Tourism and Hospitality",
   "km": "ទេសចរណ៍ និងបដិសណ្ឋារកិច្ច",
   "icon": "plane",
+  "category": "business",
   "available": false,
   "desc_en": "Hotel operations, guiding and Cambodian heritage.",
   "desc_km": "ប្រតិបត្តិការសណ្ឋាគារ មគ្គុទ្ទេសក៍ និងបេតិកភណ្ឌខ្មែរ។"
@@ -95,7 +106,9 @@
   "en": "Artificial Intelligence and Data Science",
   "km": "បញ្ញាសិប្បនិម្មិត និងវិទ្យាសាស្ត្រទិន្នន័យ",
   "icon": "brain",
+  "category": "technology",
   "available": true,
+  "practice": "code",
   "desc_en": "From Python, data and statistics to machine learning, deep learning, computer vision, Khmer NLP, LLMs and deploying AI responsibly.",
   "desc_km": "ពី Python ទិន្នន័យ និងស្ថិតិ ដល់ការរៀនរបស់ម៉ាស៊ីន ការរៀនស៊ីជម្រៅ ចក្ខុវិស័យកុំព្យូទ័រ NLP ភាសាខ្មែរ LLM និងការដាក់ AI ឱ្យដំណើរការប្រកបដោយការទទួលខុសត្រូវ។"
  },
@@ -104,24 +117,62 @@
   "en": "Software Engineering",
   "km": "វិស្វកម្មសូហ្វវែរ",
   "icon": "code",
+  "category": "technology",
   "available": true,
+  "practice": "code",
   "desc_en": "From your first program to Git, testing, web, mobile and backend apps, system design and shipping software as a team.",
   "desc_km": "ពីកម្មវិធីដំបូងរបស់អ្នក ដល់ Git ការធ្វើតេស្ត កម្មវិធីគេហទំព័រ ទូរស័ព្ទ និង Backend ការរចនាប្រព័ន្ធ និងការចេញផ្សាយសូហ្វវែរជាក្រុម។"
+ },
+ {
+  "id": "mobile-development",
+  "en": "Mobile Development",
+  "km": "ការអភិវឌ្ឍកម្មវិធីទូរស័ព្ទ",
+  "icon": "smartphone",
+  "category": "technology",
+  "available": true,
+  "practice": "code",
+  "desc_en": "Build real apps with Flutter, React Native, native Android (Kotlin) and iOS (Swift): from your first screen to data, device features, testing and publishing on Google Play and the App Store.",
+  "desc_km": "បង្កើតកម្មវិធីពិតជាមួយ Flutter React Native Android (Kotlin) និង iOS (Swift)៖ ពីអេក្រង់ដំបូងរបស់អ្នក ដល់ទិន្នន័យ មុខងាររបស់ទូរស័ព្ទ ការធ្វើតេស្ត និងការបោះផ្សាយលើ Google Play និង App Store។"
  },
  {
   "id": "cybersecurity",
   "en": "Cybersecurity",
   "km": "សន្តិសុខសាយប័រ",
   "icon": "shield",
+  "category": "technology",
   "available": true,
+  "practice": "code",
   "desc_en": "From networks, Linux and cryptography to web security, ethical hacking in safe labs, security operations, cloud security and a security career.",
   "desc_km": "ពីបណ្តាញ Linux និងគ្រីបតូក្រាហ្វី ដល់សន្តិសុខគេហទំព័រ Ethical hacking ក្នុងមន្ទីរពិសោធន៍សុវត្ថិភាព ប្រតិបត្តិការសន្តិសុខ សន្តិសុខ Cloud និងអាជីពផ្នែកសន្តិសុខ។"
+ },
+ {
+  "id": "blockchain",
+  "en": "Blockchain",
+  "km": "បច្ចេកវិទ្យាប្លុកឆេន",
+  "icon": "blocks",
+  "category": "technology",
+  "available": true,
+  "practice": "code",
+  "desc_en": "From hashes, keys and Bitcoin to Ethereum, smart contracts, dApps, DeFi, security and Bakong, all built and tested on testnets.",
+  "desc_km": "ពី Hash សោ និង Bitcoin ដល់ Ethereum Smart contract dApp DeFi សន្តិសុខ និងបាគង ដោយបង្កើត និងសាកល្បងលើ Testnet ទាំងអស់។"
+ },
+ {
+  "id": "telemetry",
+  "en": "Telemetry Tools",
+  "km": "ឧបករណ៍ Telemetry",
+  "icon": "activity",
+  "category": "technology",
+  "available": true,
+  "practice": "code",
+  "desc_en": "From metrics, logs and traces to OpenTelemetry, Prometheus, Grafana, Sentry and PostHog: instrument apps, build dashboards, set alerts and protect users' privacy.",
+  "desc_km": "ពី Metric Log និង Trace ដល់ OpenTelemetry Prometheus Grafana Sentry និង PostHog៖ ដាក់ Instrumentation ក្នុងកម្មវិធី បង្កើត Dashboard កំណត់ Alert និងការពារឯកជនភាពអ្នកប្រើប្រាស់។"
  },
  {
   "id": "electrical-engineering",
   "en": "Electrical Engineering",
   "km": "វិស្វកម្មអគ្គិសនី",
   "icon": "zap",
+  "category": "engineering",
   "available": false,
   "desc_en": "Electronics, circuits and embedded systems.",
   "desc_km": "អេឡិចត្រូនិក សៀគ្វីអគ្គិសនី និងប្រព័ន្ធបង្កប់ (Embedded Systems)។"
@@ -131,6 +182,7 @@
   "en": "Mathematics",
   "km": "គណិតវិទ្យា",
   "icon": "sigma",
+  "category": "science",
   "available": true,
   "desc_en": "From numbers and algebra to geometry, calculus, linear algebra, probability and statistics, with BacII exam practice.",
   "desc_km": "ពីចំនួន និងពិជគណិត ដល់ធរណីមាត្រ គណនាវិទ្យា ពិជគណិតលីនេអ៊ែរ ប្រូបាប និងស្ថិតិ ព្រមទាំងការត្រៀមប្រឡងបាក់ឌុប។"
@@ -140,6 +192,7 @@
   "en": "Physics",
   "km": "រូបវិទ្យា",
   "icon": "atom",
+  "category": "science",
   "available": false,
   "desc_en": "Mechanics, electricity and modern physics.",
   "desc_km": "មេកានិច អគ្គិសនី និងរូបវិទ្យាទំនើប។"
@@ -149,6 +202,7 @@
   "en": "Chemistry",
   "km": "គីមីវិទ្យា",
   "icon": "flask",
+  "category": "science",
   "available": false,
   "desc_en": "Organic, inorganic and analytical chemistry.",
   "desc_km": "គីមីសរីរាង្គ គីមីអសរីរាង្គ និងគីមីវិភាគ។"
@@ -158,6 +212,7 @@
   "en": "Biology",
   "km": "ជីវវិទ្យា",
   "icon": "dna",
+  "category": "science",
   "available": false,
   "desc_en": "Genetics, ecology and human biology.",
   "desc_km": "ពន្ធុវិទ្យា បរិស្ថានវិទ្យា និងជីវវិទ្យាមនុស្ស។"
@@ -167,6 +222,7 @@
   "en": "Economics",
   "km": "សេដ្ឋកិច្ចវិទ្យា",
   "icon": "trending-up",
+  "category": "social",
   "available": false,
   "desc_en": "Microeconomics, macroeconomics and development.",
   "desc_km": "មីក្រូសេដ្ឋកិច្ច ម៉ាក្រូសេដ្ឋកិច្ច និងការអភិវឌ្ឍសេដ្ឋកិច្ច។"
@@ -176,6 +232,7 @@
   "en": "Psychology",
   "km": "ចិត្តវិទ្យា",
   "icon": "users",
+  "category": "social",
   "available": false,
   "desc_en": "Human behaviour and how the mind works.",
   "desc_km": "ឥរិយាបថមនុស្ស និងរបៀបដែលចិត្តគំនិតដំណើរការ។"
@@ -185,6 +242,7 @@
   "en": "History and Geography",
   "km": "ប្រវត្តិវិទ្យា និងភូមិវិទ្យា",
   "icon": "landmark",
+  "category": "social",
   "available": false,
   "desc_en": "Cambodian and world history, maps and regions.",
   "desc_km": "ប្រវត្តិសាស្ត្រកម្ពុជា និងពិភពលោក ផែនទី និងតំបន់នានា។"
@@ -194,6 +252,7 @@
   "en": "Education",
   "km": "វិទ្យាសាស្ត្រអប់រំ",
   "icon": "school",
+  "category": "social",
   "available": false,
   "desc_en": "Teaching methods and educational technology.",
   "desc_km": "វិធីសាស្ត្របង្រៀន និងបច្ចេកវិទ្យាអប់រំ។"
@@ -203,6 +262,7 @@
   "en": "Art and Design",
   "km": "សិល្បៈ និងការរចនា",
   "icon": "palette",
+  "category": "arts",
   "available": true,
   "desc_en": "From drawing, colour and Khmer art to typography, graphic design, UX/UI, digital illustration and 3D, with a portfolio to show.",
   "desc_km": "ពីការគូរ ពណ៌ និងសិល្បៈខ្មែរ ដល់ការរចនាអក្សរ ការរចនាក្រាហ្វិក UX/UI គំនូរឌីជីថល និង 3D ព្រមទាំងការបង្កើត Portfolio។"
@@ -212,6 +272,7 @@
   "en": "Digital Marketing",
   "km": "ទីផ្សារឌីជីថល",
   "icon": "megaphone",
+  "category": "business",
   "available": false,
   "desc_en": "SEO, advertising and content creation.",
   "desc_km": "SEO ការផ្សាយពាណិជ្ជកម្ម និងការបង្កើតមាតិកា។"
@@ -221,6 +282,7 @@
   "en": "Entrepreneurship",
   "km": "សហគ្រិនភាព",
   "icon": "rocket",
+  "category": "business",
   "available": false,
   "desc_en": "Startups, business models and fundraising.",
   "desc_km": "ការចាប់ផ្តើមអាជីវកម្ម (Startup) គំរូអាជីវកម្ម និងការរកមូលនិធិ។"
@@ -230,6 +292,7 @@
   "en": "Foreign Languages",
   "km": "ភាសាបរទេស",
   "icon": "globe",
+  "category": "languages",
   "available": false,
   "desc_en": "French, Chinese, Japanese and Korean.",
   "desc_km": "ភាសាបារាំង ចិន ជប៉ុន និងកូរ៉េ។"

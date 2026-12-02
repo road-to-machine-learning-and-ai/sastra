@@ -147,7 +147,7 @@ export default memo(function Topbar({
           {currentTheme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
         </button>
 
-        {/* Interface language */}
+        {/* Languages: the AI's replies and the interface */}
         <LanguageDropdown size="sm" placement="bottom" />
 
         {/* Pinned messages: with the chat they were pinned in, once there are any */}

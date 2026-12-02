@@ -118,6 +118,116 @@ export interface TranslationSchema {
     askRealWorld: string;
     thinking: string;
     stop: string;
+    searchPlaceholder: string;
+    clearSearch: string;
+    continueBadge: string;
+    startBadge: string;
+    continueCta: string;
+    reviewCta: string;
+    upNext: string;
+    courseDone: string;
+    progressPct: string;
+    allCourses: string;
+    allPaths: string;
+    searchResults: string;
+    topicResults: string;
+    searching: string;
+    noResults: string;
+    noCourses: string;
+    sortLabel: string;
+    sortRecommended: string;
+    sortName: string;
+    sortProgress: string;
+    gridView: string;
+    listView: string;
+    myLearning: string;
+    coursesStarted: string;
+    lessonsDone: string;
+    lessonsLeft: string;
+    overallProgress: string;
+    myLearningEmpty: string;
+    recommended: string;
+    readyNow: string;
+    readyHint: string;
+    goalTitle: string;
+    goalText: string;
+    goalEmpty: string;
+    goalReached: string;
+    setGoal: string;
+    changeGoal: string;
+    goalPick: string;
+    removeGoal: string;
+    cancel: string;
+    categories: Record<"technology" | "business" | "languages" | "science" | "engineering" | "social" | "health" | "arts" | "agriculture", string>;
+  };
+  codeLab: {
+    title: string;
+    backToLesson: string;
+    backToLearning: string;
+    opening: string;
+    notFound: string;
+    projectTitle: string;
+    saved: string;
+    saving: string;
+    unsaved: string;
+    saveFailed: string;
+    run: string;
+    runShortcut: string;
+    stop: string;
+    loadingPython: string;
+    running: string;
+    finished: string;
+    failed: string;
+    stopped: string;
+    timedOut: string;
+    cantRun: string;
+    needsInput: string;
+    explorer: string;
+    newFile: string;
+    newFilePlaceholder: string;
+    rename: string;
+    deleteFile: string;
+    confirmDelete: string;
+    badName: string;
+    nameTaken: string;
+    closeTab: string;
+    noFileOpen: string;
+    output: string;
+    input: string;
+    preview: string;
+    clearOutput: string;
+    expandPanel: string;
+    shrinkPanel: string;
+    inputHelp: string;
+    noOutput: string;
+    askAboutError: string;
+    exercise: string;
+    checkAnswer: string;
+    checking: string;
+    allPassed: string;
+    somePassed: string;
+    showHint: string;
+    showSolution: string;
+    hideSolution: string;
+    ai: string;
+    aiIntro: string;
+    aiPlaceholder: string;
+    explainError: string;
+    send: string;
+    thinking: string;
+    aiFailed: string;
+    projects: string;
+    noProjects: string;
+    deleteProject: string;
+    lnCol: string;
+    inBrowser: string;
+    closePanel: string;
+    openInLab: string;
+    practice: string;
+    practiceLoading: string;
+    practiceNone: string;
+    practiceFailed: string;
+    openFailed: string;
   };
   topics: {
     angkor: { title: string; sub: string; prompt: string };
@@ -791,7 +901,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     },
     learning: {
       title: "ការសិក្សា",
-      subtitle: "ជ្រើសរើសមុខជំនាញ ហើយរៀនតាមផែនទីបង្ហាញផ្លូវរបស់វា។ ចុចលើប្រធានបទណាមួយ ដើម្បីទទួលមេរៀនពី Sastra AI រួចសួរសំណួរបន្ថែមបាន។",
+      subtitle: "វគ្គសិក្សា មេរៀន និងចំណេះដឹងដែលរៀបចំជាប្រព័ន្ធពី Sastra AI។",
       start: "ចាប់ផ្ដើមរៀន",
       comingSoon: "នឹងមកដល់ឆាប់ៗ",
       lessonsCount: "{n} មេរៀន",
@@ -827,6 +937,116 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       askRealWorld: "តើវាប្រើក្នុងជីវិតពិតនៅឯណា?",
       thinking: "កំពុងគិត…",
       stop: "បញ្ឈប់",
+      searchPlaceholder: "ស្វែងរកមេរៀន វគ្គសិក្សា ប្រធានបទ…",
+      clearSearch: "សម្អាតការស្វែងរក",
+      continueBadge: "បន្តការសិក្សា",
+      startBadge: "ចាប់ផ្ដើមនៅទីនេះ",
+      continueCta: "បន្តរៀន",
+      reviewCta: "រំលឹកមេរៀន",
+      upNext: "បន្ទាប់៖ {name}",
+      courseDone: "អ្នកបានរៀនចប់គ្រប់មេរៀនហើយ។ អាចរំលឹកឡើងវិញបានគ្រប់ពេល។",
+      progressPct: "{done} ក្នុងចំណោម {total} មេរៀន ({pct}%)",
+      allCourses: "វគ្គសិក្សាទាំងអស់",
+      allPaths: "ផ្លូវសិក្សាទាំងអស់",
+      searchResults: "វគ្គសិក្សា",
+      topicResults: "មេរៀន និងប្រធានបទ",
+      searching: "កំពុងស្វែងរក…",
+      noResults: "រកមិនឃើញអ្វីដែលត្រូវនឹង «{q}» ទេ។",
+      noCourses: "មិនទាន់មានវគ្គសិក្សានៅទីនេះទេ។",
+      sortLabel: "តម្រៀប",
+      sortRecommended: "ណែនាំ",
+      sortName: "តាមឈ្មោះ",
+      sortProgress: "តាមវឌ្ឍនភាព",
+      gridView: "បង្ហាញជាក្រឡា",
+      listView: "បង្ហាញជាបញ្ជី",
+      myLearning: "ការសិក្សារបស់ខ្ញុំ",
+      coursesStarted: "វគ្គកំពុងរៀន",
+      lessonsDone: "មេរៀនបានរៀនរួច",
+      lessonsLeft: "មេរៀននៅសល់",
+      overallProgress: "វឌ្ឍនភាព",
+      myLearningEmpty: "ចាប់ផ្ដើមវគ្គសិក្សាមួយ ហើយវឌ្ឍនភាពរបស់អ្នកនឹងបង្ហាញនៅទីនេះ។",
+      recommended: "ណែនាំសម្រាប់អ្នក",
+      readyNow: "រួចរាល់",
+      readyHint: "មេរៀននេះសរសេររួចហើយ៖ បើកបានភ្លាមៗ",
+      goalTitle: "គោលដៅសិក្សា",
+      goalText: "រៀន {n} មេរៀនក្នុងសប្តាហ៍នេះ",
+      goalEmpty: "កំណត់គោលដៅប្រចាំសប្តាហ៍ ដើម្បីរៀនបានទៀងទាត់។",
+      goalReached: "សម្រេចគោលដៅសប្តាហ៍នេះហើយ។ ល្អណាស់!",
+      setGoal: "កំណត់គោលដៅ",
+      changeGoal: "ប្ដូរគោលដៅ",
+      goalPick: "ចំនួនមេរៀនក្នុងមួយសប្តាហ៍",
+      removeGoal: "លុបគោលដៅ",
+      cancel: "បោះបង់",
+      categories: {technology: "បច្ចេកវិទ្យា និង AI", business: "អាជីវកម្ម", languages: "ភាសា", science: "វិទ្យាសាស្ត្រ និងគណិតវិទ្យា", engineering: "វិស្វកម្ម", social: "វិទ្យាសាស្ត្រសង្គម", health: "សុខាភិបាល", arts: "សិល្បៈ និងការរចនា", agriculture: "កសិកម្ម"},
+    },
+    codeLab: {
+      title: "Code Lab",
+      backToLesson: "ត្រឡប់ទៅមេរៀនវិញ",
+      backToLearning: "ត្រឡប់ទៅការសិក្សាវិញ",
+      opening: "កំពុងបើក Code Lab…",
+      notFound: "មិនអាចបើកគម្រោងនេះបានទេ។",
+      projectTitle: "ឈ្មោះគម្រោង",
+      saved: "បានរក្សាទុក",
+      saving: "កំពុងរក្សាទុក…",
+      unsaved: "មិនទាន់រក្សាទុក",
+      saveFailed: "រក្សាទុកមិនបាន",
+      run: "ដំណើរការ",
+      runShortcut: "ដំណើរការ (Ctrl+Enter)",
+      stop: "បញ្ឈប់",
+      loadingPython: "កំពុងផ្ទុក Python… (ការដំណើរការលើកដំបូងត្រូវចំណាយពេលបន្តិច)",
+      running: "កំពុងដំណើរការ…",
+      finished: "បានបញ្ចប់ក្នុងរយៈពេល {s} វិនាទី",
+      failed: "បានឈប់ដោយសារមានកំហុស",
+      stopped: "បានបញ្ឈប់។",
+      timedOut: "បានបញ្ឈប់ក្រោយ {s} វិនាទី។ តើមាន Loop ដែលមិនចេះចប់ទេ?",
+      cantRun: "មិនអាចដំណើរការ {name} បានទេ។ សូមបើកឯកសារ .py .js ឬ .html។",
+      needsInput: "កម្មវិធីរបស់អ្នកសុំទិន្នន័យបញ្ចូល។ សូមវាយក្នុងផ្ទាំងទិន្នន័យបញ្ចូល មួយបន្ទាត់សម្រាប់ input() នីមួយៗ រួចដំណើរការម្ដងទៀត។",
+      explorer: "ឯកសារ (Explorer)",
+      newFile: "ឯកសារថ្មី",
+      newFilePlaceholder: "name.py",
+      rename: "ប្ដូរឈ្មោះ",
+      deleteFile: "លុប {name}",
+      confirmDelete: "ចុចម្ដងទៀតដើម្បីលុប",
+      badName: "ប្រើអក្សរឡាតាំង លេខ - និង _ ហើយបញ្ចប់ដោយ .py .js .html .css .json .txt .md ឬ .csv",
+      nameTaken: "មានឯកសារឈ្មោះ {name} រួចហើយ។",
+      closeTab: "បិទ {name}",
+      noFileOpen: "សូមបើកឯកសារមួយពី Explorer។",
+      output: "លទ្ធផល",
+      input: "ទិន្នន័យបញ្ចូល",
+      preview: "មើលជាមុន",
+      clearOutput: "សម្អាតលទ្ធផល",
+      expandPanel: "ពង្រីកផ្ទាំង",
+      shrinkPanel: "បង្រួមផ្ទាំង",
+      inputHelp: "បន្ទាត់ដែលកម្មវិធីរបស់អ្នកអានដោយ input() មួយបន្ទាត់ម្ដងៗ។",
+      noOutput: "ដំណើរការកូដរបស់អ្នក (Ctrl+Enter) ដើម្បីមើលអ្វីដែលវាបង្ហាញ។",
+      askAboutError: "សួរ Sastra AI អំពីកំហុសនេះ",
+      exercise: "លំហាត់",
+      checkAnswer: "ពិនិត្យចម្លើយរបស់ខ្ញុំ",
+      checking: "កំពុងពិនិត្យ…",
+      allPassed: "ឆ្លងកាត់ការពិនិត្យទាំង {n}។ ល្អណាស់!",
+      somePassed: "ឆ្លងកាត់ {passed} ក្នុងចំណោម {total} ការពិនិត្យ",
+      showHint: "បង្ហាញតម្រុយ",
+      showSolution: "បង្ហាញចម្លើយ",
+      hideSolution: "លាក់ចម្លើយ",
+      ai: "Sastra AI",
+      aiIntro: "សួរអំពីកូដរបស់អ្នក៖ កំហុសមានន័យអ្វី ហេតុអ្វីអ្វីមួយមិនដំណើរការ ឬត្រូវធ្វើអ្វីមួយយ៉ាងដូចម្ដេច។",
+      aiPlaceholder: "សួរអំពីកូដរបស់អ្នក…",
+      explainError: "ពន្យល់កំហុសចុងក្រោយ",
+      send: "ផ្ញើ",
+      thinking: "កំពុងគិត…",
+      aiFailed: "មិនអាចសរសេរចម្លើយបាននៅពេលនេះទេ។",
+      projects: "គម្រោងរបស់ខ្ញុំ",
+      noProjects: "មិនទាន់មានគម្រោងផ្សេងទៀតទេ។",
+      deleteProject: "លុប {name}",
+      lnCol: "បន្ទាត់ {line} ជួរឈរ {col}",
+      inBrowser: "ដំណើរការក្នុង Browser របស់អ្នក",
+      closePanel: "បិទផ្ទាំង",
+      openInLab: "បើកក្នុង Code Lab",
+      practice: "អនុវត្តក្នុង Code Lab",
+      practiceLoading: "កំពុងសរសេរលំហាត់…",
+      practiceNone: "មេរៀននេះគ្មានលំហាត់សរសេរកូដទេ",
+      practiceFailed: "មិនអាចសរសេរលំហាត់បានទេ។ សូមព្យាយាមម្ដងទៀត។",
+      openFailed: "Code Lab មិនអាចបើកវាបានទេ។ សូមព្យាយាមម្ដងទៀត។",
     },
     topics: {
       angkor: {
@@ -1614,7 +1834,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     },
     learning: {
       title: "Learning",
-      subtitle: "Pick a major and follow its roadmap. Click any topic for a lesson from Sastra AI, then ask anything about it.",
+      subtitle: "Structured courses, lessons and knowledge from Sastra AI.",
       start: "Start learning",
       comingSoon: "Coming soon",
       lessonsCount: "{n} lessons",
@@ -1650,6 +1870,116 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       askRealWorld: "Where is this used in real life?",
       thinking: "Thinking…",
       stop: "Stop",
+      searchPlaceholder: "Search lessons, courses, topics…",
+      clearSearch: "Clear search",
+      continueBadge: "Continue learning",
+      startBadge: "Start here",
+      continueCta: "Continue learning",
+      reviewCta: "Review lessons",
+      upNext: "Up next: {name}",
+      courseDone: "You've finished every lesson. Review any time.",
+      progressPct: "{done} of {total} lessons ({pct}%)",
+      allCourses: "All courses",
+      allPaths: "All learning paths",
+      searchResults: "Courses",
+      topicResults: "Lessons and topics",
+      searching: "Searching…",
+      noResults: "Nothing matches “{q}”.",
+      noCourses: "No courses here yet.",
+      sortLabel: "Sort",
+      sortRecommended: "Recommended",
+      sortName: "A–Z",
+      sortProgress: "Progress",
+      gridView: "Grid view",
+      listView: "List view",
+      myLearning: "My learning",
+      coursesStarted: "Courses in progress",
+      lessonsDone: "Lessons completed",
+      lessonsLeft: "Lessons remaining",
+      overallProgress: "Progress",
+      myLearningEmpty: "Start a course and your progress shows up here.",
+      recommended: "Recommended for you",
+      readyNow: "Ready",
+      readyHint: "Already written: opens at once",
+      goalTitle: "Learning goal",
+      goalText: "Learn {n} lessons this week",
+      goalEmpty: "Set a weekly goal to keep a steady pace.",
+      goalReached: "Goal reached this week. Well done!",
+      setGoal: "Set a goal",
+      changeGoal: "Change goal",
+      goalPick: "Lessons per week",
+      removeGoal: "Remove goal",
+      cancel: "Cancel",
+      categories: {technology: "Technology & AI", business: "Business", languages: "Languages", science: "Science & Maths", engineering: "Engineering", social: "Social Science", health: "Health", arts: "Arts & Design", agriculture: "Agriculture"},
+    },
+    codeLab: {
+      title: "Code Lab",
+      backToLesson: "Back to the lesson",
+      backToLearning: "Back to Learning",
+      opening: "Opening the Code Lab…",
+      notFound: "This project couldn't be opened.",
+      projectTitle: "Project name",
+      saved: "Saved",
+      saving: "Saving…",
+      unsaved: "Not saved yet",
+      saveFailed: "Couldn't save",
+      run: "Run",
+      runShortcut: "Run (Ctrl+Enter)",
+      stop: "Stop",
+      loadingPython: "Loading Python… (the first run takes a moment)",
+      running: "Running…",
+      finished: "Finished in {s} s",
+      failed: "Stopped with an error",
+      stopped: "Stopped.",
+      timedOut: "Stopped after {s} seconds. Is there a loop that never ends?",
+      cantRun: "{name} can't be run. Open a .py, .js or .html file.",
+      needsInput: "Your program asked for input. Type it in the Input tab, one line for each input(), then run it again.",
+      explorer: "Explorer",
+      newFile: "New file",
+      newFilePlaceholder: "name.py",
+      rename: "Rename",
+      deleteFile: "Delete {name}",
+      confirmDelete: "Click again to delete",
+      badName: "Use letters, numbers, - and _, and end with .py .js .html .css .json .txt .md or .csv",
+      nameTaken: "There's already a file called {name}.",
+      closeTab: "Close {name}",
+      noFileOpen: "Open a file from the Explorer.",
+      output: "Output",
+      input: "Input",
+      preview: "Preview",
+      clearOutput: "Clear output",
+      expandPanel: "Make the panel bigger",
+      shrinkPanel: "Make the panel smaller",
+      inputHelp: "Lines your program reads with input(), one per line.",
+      noOutput: "Run your code (Ctrl+Enter) to see what it prints.",
+      askAboutError: "Ask Sastra AI about this error",
+      exercise: "Exercise",
+      checkAnswer: "Check my answer",
+      checking: "Checking…",
+      allPassed: "All {n} checks passed. Well done!",
+      somePassed: "{passed} of {total} checks passed",
+      showHint: "Show a hint",
+      showSolution: "Show the solution",
+      hideSolution: "Hide the solution",
+      ai: "Sastra AI",
+      aiIntro: "Ask about your code: what an error means, why something doesn't work, or how to do something.",
+      aiPlaceholder: "Ask about your code…",
+      explainError: "Explain the last error",
+      send: "Send",
+      thinking: "Thinking…",
+      aiFailed: "The answer couldn't be written right now.",
+      projects: "My projects",
+      noProjects: "No other projects yet.",
+      deleteProject: "Delete {name}",
+      lnCol: "Ln {line}, Col {col}",
+      inBrowser: "Runs in your browser",
+      closePanel: "Close panel",
+      openInLab: "Open in Code Lab",
+      practice: "Practise in Code Lab",
+      practiceLoading: "Writing an exercise…",
+      practiceNone: "No coding exercise for this lesson",
+      practiceFailed: "The exercise couldn't be written. Please try again.",
+      openFailed: "The Code Lab couldn't open this. Please try again.",
     },
     topics: {
       angkor: {
@@ -2437,7 +2767,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     },
     learning: {
       title: "Apprentissage",
-      subtitle: "Choisissez une filière et suivez sa feuille de route. Cliquez sur un sujet pour une leçon de Sastra AI, puis posez vos questions.",
+      subtitle: "Cours, leçons et connaissances structurés par Sastra AI.",
       start: "Commencer",
       comingSoon: "Bientôt disponible",
       lessonsCount: "{n} leçons",
@@ -2473,6 +2803,116 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       askRealWorld: "Où l’utilise-t-on dans la vraie vie ?",
       thinking: "Réflexion…",
       stop: "Arrêter",
+      searchPlaceholder: "Rechercher des leçons, cours, sujets…",
+      clearSearch: "Effacer la recherche",
+      continueBadge: "Reprendre",
+      startBadge: "Commencer ici",
+      continueCta: "Continuer",
+      reviewCta: "Revoir les leçons",
+      upNext: "Ensuite : {name}",
+      courseDone: "Vous avez terminé toutes les leçons. Révisez quand vous voulez.",
+      progressPct: "{done} sur {total} leçons ({pct} %)",
+      allCourses: "Tous les cours",
+      allPaths: "Tous les parcours",
+      searchResults: "Cours",
+      topicResults: "Leçons et sujets",
+      searching: "Recherche…",
+      noResults: "Aucun résultat pour « {q} ».",
+      noCourses: "Aucun cours ici pour l'instant.",
+      sortLabel: "Trier",
+      sortRecommended: "Recommandé",
+      sortName: "A–Z",
+      sortProgress: "Progression",
+      gridView: "Vue en grille",
+      listView: "Vue en liste",
+      myLearning: "Mon apprentissage",
+      coursesStarted: "Cours commencés",
+      lessonsDone: "Leçons terminées",
+      lessonsLeft: "Leçons restantes",
+      overallProgress: "Progression",
+      myLearningEmpty: "Commencez un cours et votre progression s'affichera ici.",
+      recommended: "Recommandé pour vous",
+      readyNow: "Prête",
+      readyHint: "Déjà rédigée : s'ouvre tout de suite",
+      goalTitle: "Objectif d'apprentissage",
+      goalText: "Apprendre {n} leçons cette semaine",
+      goalEmpty: "Fixez un objectif hebdomadaire pour garder le rythme.",
+      goalReached: "Objectif atteint cette semaine. Bravo !",
+      setGoal: "Fixer un objectif",
+      changeGoal: "Modifier l'objectif",
+      goalPick: "Leçons par semaine",
+      removeGoal: "Supprimer l'objectif",
+      cancel: "Annuler",
+      categories: {technology: "Technologie et IA", business: "Commerce", languages: "Langues", science: "Sciences et maths", engineering: "Ingénierie", social: "Sciences sociales", health: "Santé", arts: "Arts et design", agriculture: "Agriculture"},
+    },
+    codeLab: {
+      title: "Code Lab",
+      backToLesson: "Retour à la leçon",
+      backToLearning: "Retour à l'apprentissage",
+      opening: "Ouverture du Code Lab…",
+      notFound: "Ce projet n'a pas pu être ouvert.",
+      projectTitle: "Nom du projet",
+      saved: "Enregistré",
+      saving: "Enregistrement…",
+      unsaved: "Pas encore enregistré",
+      saveFailed: "Échec de l'enregistrement",
+      run: "Exécuter",
+      runShortcut: "Exécuter (Ctrl+Entrée)",
+      stop: "Arrêter",
+      loadingPython: "Chargement de Python… (la première exécution prend un moment)",
+      running: "Exécution…",
+      finished: "Terminé en {s} s",
+      failed: "Arrêté sur une erreur",
+      stopped: "Arrêté.",
+      timedOut: "Arrêté après {s} secondes. Y a-t-il une boucle sans fin ?",
+      cantRun: "{name} ne peut pas être exécuté. Ouvrez un fichier .py, .js ou .html.",
+      needsInput: "Votre programme attend une saisie. Tapez-la dans l'onglet Entrée, une ligne par input(), puis relancez-le.",
+      explorer: "Explorateur",
+      newFile: "Nouveau fichier",
+      newFilePlaceholder: "nom.py",
+      rename: "Renommer",
+      deleteFile: "Supprimer {name}",
+      confirmDelete: "Cliquez encore pour supprimer",
+      badName: "Utilisez des lettres, des chiffres, - et _, et terminez par .py .js .html .css .json .txt .md ou .csv",
+      nameTaken: "Un fichier nommé {name} existe déjà.",
+      closeTab: "Fermer {name}",
+      noFileOpen: "Ouvrez un fichier depuis l'explorateur.",
+      output: "Sortie",
+      input: "Entrée",
+      preview: "Aperçu",
+      clearOutput: "Effacer la sortie",
+      expandPanel: "Agrandir le panneau",
+      shrinkPanel: "Réduire le panneau",
+      inputHelp: "Les lignes que votre programme lit avec input(), une par ligne.",
+      noOutput: "Exécutez votre code (Ctrl+Entrée) pour voir ce qu'il affiche.",
+      askAboutError: "Demander à Sastra AI à propos de cette erreur",
+      exercise: "Exercice",
+      checkAnswer: "Vérifier ma réponse",
+      checking: "Vérification…",
+      allPassed: "Les {n} vérifications sont réussies. Bravo !",
+      somePassed: "{passed} vérifications réussies sur {total}",
+      showHint: "Afficher un indice",
+      showSolution: "Afficher la solution",
+      hideSolution: "Masquer la solution",
+      ai: "Sastra AI",
+      aiIntro: "Posez une question sur votre code : ce que veut dire une erreur, pourquoi quelque chose ne marche pas, ou comment faire quelque chose.",
+      aiPlaceholder: "Une question sur votre code…",
+      explainError: "Expliquer la dernière erreur",
+      send: "Envoyer",
+      thinking: "Réflexion…",
+      aiFailed: "La réponse n'a pas pu être rédigée pour l'instant.",
+      projects: "Mes projets",
+      noProjects: "Pas encore d'autres projets.",
+      deleteProject: "Supprimer {name}",
+      lnCol: "Ligne {line}, col. {col}",
+      inBrowser: "S'exécute dans votre navigateur",
+      closePanel: "Fermer le panneau",
+      openInLab: "Ouvrir dans le Code Lab",
+      practice: "S'entraîner dans le Code Lab",
+      practiceLoading: "Rédaction d'un exercice…",
+      practiceNone: "Pas d'exercice de code pour cette leçon",
+      practiceFailed: "L'exercice n'a pas pu être rédigé. Réessayez.",
+      openFailed: "Le Code Lab n'a pas pu l'ouvrir. Réessayez.",
     },
     topics: {
       angkor: {
@@ -3260,7 +3700,7 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
     },
     learning: {
       title: "学习",
-      subtitle: "选择一个专业并按其路线图学习。点击任意主题即可获得 Sastra AI 编写的课程，然后可以随时提问。",
+      subtitle: "Sastra AI 提供的系统化课程、课节与知识。",
       start: "开始学习",
       comingSoon: "即将推出",
       lessonsCount: "{n} 节课",
@@ -3296,6 +3736,116 @@ export const TRANSLATIONS: Record<Locale, TranslationSchema> = {
       askRealWorld: "现实生活中哪里会用到？",
       thinking: "思考中…",
       stop: "停止",
+      searchPlaceholder: "搜索课节、课程、主题…",
+      clearSearch: "清除搜索",
+      continueBadge: "继续学习",
+      startBadge: "从这里开始",
+      continueCta: "继续学习",
+      reviewCta: "复习课节",
+      upNext: "下一节：{name}",
+      courseDone: "你已学完所有课节，可随时复习。",
+      progressPct: "已完成 {done}/{total} 节课（{pct}%）",
+      allCourses: "全部课程",
+      allPaths: "全部学习路线",
+      searchResults: "课程",
+      topicResults: "课节与主题",
+      searching: "搜索中…",
+      noResults: "没有与“{q}”匹配的内容。",
+      noCourses: "这里暂时还没有课程。",
+      sortLabel: "排序",
+      sortRecommended: "推荐",
+      sortName: "按名称",
+      sortProgress: "按进度",
+      gridView: "网格视图",
+      listView: "列表视图",
+      myLearning: "我的学习",
+      coursesStarted: "进行中的课程",
+      lessonsDone: "已完成课节",
+      lessonsLeft: "剩余课节",
+      overallProgress: "进度",
+      myLearningEmpty: "开始一门课程后，你的进度会显示在这里。",
+      recommended: "为你推荐",
+      readyNow: "已就绪",
+      readyHint: "已写好：可立即打开",
+      goalTitle: "学习目标",
+      goalText: "本周学习 {n} 节课",
+      goalEmpty: "设定每周目标，保持稳定的学习节奏。",
+      goalReached: "本周目标已达成，太棒了！",
+      setGoal: "设定目标",
+      changeGoal: "修改目标",
+      goalPick: "每周课节数",
+      removeGoal: "移除目标",
+      cancel: "取消",
+      categories: {technology: "科技与人工智能", business: "商业", languages: "语言", science: "科学与数学", engineering: "工程", social: "社会科学", health: "健康", arts: "艺术与设计", agriculture: "农业"},
+    },
+    codeLab: {
+      title: "Code Lab",
+      backToLesson: "返回课节",
+      backToLearning: "返回学习",
+      opening: "正在打开 Code Lab…",
+      notFound: "无法打开此项目。",
+      projectTitle: "项目名称",
+      saved: "已保存",
+      saving: "正在保存…",
+      unsaved: "尚未保存",
+      saveFailed: "保存失败",
+      run: "运行",
+      runShortcut: "运行 (Ctrl+Enter)",
+      stop: "停止",
+      loadingPython: "正在加载 Python…（首次运行需要一点时间）",
+      running: "正在运行…",
+      finished: "用时 {s} 秒完成",
+      failed: "因错误而停止",
+      stopped: "已停止。",
+      timedOut: "{s} 秒后已停止。是否有永不结束的循环？",
+      cantRun: "无法运行 {name}。请打开 .py、.js 或 .html 文件。",
+      needsInput: "你的程序需要输入。请在“输入”标签中填写，每个 input() 一行，然后再次运行。",
+      explorer: "资源管理器",
+      newFile: "新建文件",
+      newFilePlaceholder: "name.py",
+      rename: "重命名",
+      deleteFile: "删除 {name}",
+      confirmDelete: "再次点击以删除",
+      badName: "请使用字母、数字、- 和 _，并以 .py .js .html .css .json .txt .md 或 .csv 结尾",
+      nameTaken: "已有名为 {name} 的文件。",
+      closeTab: "关闭 {name}",
+      noFileOpen: "请从资源管理器中打开一个文件。",
+      output: "输出",
+      input: "输入",
+      preview: "预览",
+      clearOutput: "清除输出",
+      expandPanel: "放大面板",
+      shrinkPanel: "缩小面板",
+      inputHelp: "程序通过 input() 读取的内容，每行一条。",
+      noOutput: "运行代码（Ctrl+Enter）即可查看输出。",
+      askAboutError: "向 Sastra AI 询问这个错误",
+      exercise: "练习",
+      checkAnswer: "检查我的答案",
+      checking: "正在检查…",
+      allPassed: "全部 {n} 项检查通过，做得好！",
+      somePassed: "{total} 项检查中通过 {passed} 项",
+      showHint: "显示提示",
+      showSolution: "显示答案",
+      hideSolution: "隐藏答案",
+      ai: "Sastra AI",
+      aiIntro: "就你的代码提问：错误是什么意思、为什么不起作用，或者如何实现某个功能。",
+      aiPlaceholder: "就你的代码提问…",
+      explainError: "解释最近的错误",
+      send: "发送",
+      thinking: "思考中…",
+      aiFailed: "暂时无法生成回答。",
+      projects: "我的项目",
+      noProjects: "还没有其他项目。",
+      deleteProject: "删除 {name}",
+      lnCol: "行 {line}，列 {col}",
+      inBrowser: "在你的浏览器中运行",
+      closePanel: "关闭面板",
+      openInLab: "在 Code Lab 中打开",
+      practice: "在 Code Lab 中练习",
+      practiceLoading: "正在编写练习…",
+      practiceNone: "本课节没有编程练习",
+      practiceFailed: "无法生成练习，请重试。",
+      openFailed: "Code Lab 无法打开，请重试。",
     },
     topics: {
       angkor: {

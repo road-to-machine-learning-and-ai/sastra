@@ -317,6 +317,27 @@ def _image_part(data: bytes, mime_type: str) -> PagePart:
     return PagePart(buf.getvalue(), "image/jpeg", width, height)
 
 
+# A PDF page drawn as an image for an AI service that reads images but not PDFs: its long side, in pixels.
+PDF_RENDER_LONG_SIDE = 2400
+
+
+def render_pdf_page(data: bytes, long_side: int = PDF_RENDER_LONG_SIDE) -> PagePart:
+    """A one-page PDF (from split_pages) drawn as a JPEG, upright as displayed (its /Rotate applied)."""
+    import pypdfium2 as pdfium
+
+    pdf = pdfium.PdfDocument(data)
+    try:
+        page = pdf[0]
+        width, height = page.get_size()
+        scale = min(long_side, MAX_IMAGE_SIDE) / max(width, height, 1)
+        img = page.render(scale=scale).to_pil().convert("RGB")
+    finally:
+        pdf.close()
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=90)
+    return PagePart(buf.getvalue(), "image/jpeg", img.size[0], img.size[1])
+
+
 def pdf_page_size(page) -> tuple:
     """A PDF page's displayed size in points (crop box, /Rotate applied), or (None, None)."""
     try:

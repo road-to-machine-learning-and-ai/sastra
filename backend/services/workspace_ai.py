@@ -9,6 +9,7 @@ native box_2d ([ymin, xmin, ymax, xmax] on 0..1000). services.workspace_content
 turns that into the new paper and the editor's blocks.
 """
 import asyncio
+import base64
 import functools
 import json
 import logging
@@ -16,6 +17,7 @@ import re
 import weakref
 from typing import Any, Dict, List, Optional, Tuple
 
+import httpx
 from fastapi.concurrency import run_in_threadpool
 from google import genai
 from google.genai import errors as genai_errors
@@ -33,7 +35,7 @@ from services.workspace_content import (
     convert_page_blocks,
     count_words,
 )
-from services.workspace_files import MAX_INLINE_BYTES, PagePart, UploadRejected
+from services.workspace_files import MAX_INLINE_BYTES, PagePart, UploadRejected, render_pdf_page
 from services.workspace_store import PROCESSING, workspace_repo
 
 logger = logging.getLogger("cambo.services.workspace_ai")
@@ -54,6 +56,7 @@ MAX_BAND_SPLITS = 2
 STALE_PROCESSING_SECONDS = 15 * 60
 
 NO_KEY = "No GEMINI_API_KEY is configured."
+NO_COARENA_KEY = "No COARENA_API_KEY is configured."
 FAILED = "Transcription failed: "
 
 
@@ -146,6 +149,28 @@ def _global_limit() -> asyncio.Semaphore:
     return sem
 
 
+def _daily_quota_used_up(exc: "genai_errors.APIError") -> Optional[str]:
+    """For a 429 that means a daily quota is used up (e.g. Gemini's free tier: a set number of
+    requests per model per day), a message saying when to come back; None for other 429s.
+    Retrying in a few seconds can't help, so "busy, try again" would mislead."""
+    body = getattr(exc, "details", None)
+    error = body.get("error", {}) if isinstance(body, dict) else {}
+    details = error.get("details", []) if isinstance(error, dict) else []
+    details = [d for d in details if isinstance(d, dict)] if isinstance(details, list) else []
+    quota_ids = [str(v.get("quotaId", "")) for d in details for v in d.get("violations", []) if isinstance(v, dict)]
+    if not any("PerDay" in q for q in quota_ids) and "per day" not in str(exc).lower():
+        return None
+    delay = next((str(d["retryDelay"]) for d in details if d.get("retryDelay")), "")
+    seconds = float(delay[:-1]) if re.fullmatch(r"\d+(\.\d+)?s", delay) else 0.0
+    if seconds >= 5400:
+        when = f"in about {round(seconds / 3600)} hours"
+    elif seconds >= 60:
+        when = f"in about {max(1, round(seconds / 60))} minutes"
+    else:
+        when = "later"
+    return f"the daily AI quota is used up. Try again {when}."
+
+
 def describe_error(exc: BaseException) -> AIError:
     """Map SDK / network errors to a short reason (without the "Transcription failed" prefix)."""
     if isinstance(exc, AIError):
@@ -155,6 +180,12 @@ def describe_error(exc: BaseException) -> AIError:
     if isinstance(exc, genai_errors.APIError):
         code = getattr(exc, "code", None) or 0
         status = str(getattr(exc, "status", "") or "").upper()
+        if code == 429 or status == "RESOURCE_EXHAUSTED":
+            used_up = _daily_quota_used_up(exc)
+            if used_up:
+                # Not retryable: the same model stays out of quota. A different model (with its own
+                # quota) is still tried, see _transcribe_with_retry.
+                return AIError(used_up, retryable=False, status_code=503)
         if code in (429, 500, 502, 503, 504) or status in ("RESOURCE_EXHAUSTED", "UNAVAILABLE", "INTERNAL"):
             return AIError("the AI service is busy, try again.", status_code=503)
         # A bad key comes back as 400 INVALID_ARGUMENT with reason API_KEY_INVALID.
@@ -163,12 +194,19 @@ def describe_error(exc: BaseException) -> AIError:
         if code == 404:
             return AIError("the configured AI model is not available.", retryable=False, status_code=502)
         return AIError("the AI service could not process the request.", status_code=502)
-    try:
-        import httpx
-        if isinstance(exc, httpx.TransportError):
-            return AIError("could not reach the AI service, try again.", status_code=503)
-    except ImportError:  # pragma: no cover
-        pass
+    if isinstance(exc, httpx.HTTPStatusError):  # Coarena
+        code = exc.response.status_code
+        if code in (401, 403):
+            return AIError("the Coarena API key was rejected.", retryable=False, status_code=502)
+        if code == 402:
+            return AIError("the Coarena account has run out of credit.", retryable=False, status_code=502)
+        if code == 404:
+            return AIError("the configured AI model is not available.", retryable=False, status_code=502)
+        if code in (408, 429) or code >= 500:
+            return AIError("the AI service is busy, try again.", status_code=503)
+        return AIError("the AI service could not process the request.", status_code=502)
+    if isinstance(exc, httpx.TransportError):
+        return AIError("could not reach the AI service, try again.", status_code=503)
     if isinstance(exc, ConnectionError):
         return AIError("could not reach the AI service, try again.", status_code=503)
     return AIError("an unexpected error occurred, try again.", status_code=502)
@@ -301,10 +339,78 @@ def page_result(data: Any, page_no: int) -> Dict[str, Any]:
     }
 
 
+# The same page schema as JSON Schema, for OpenAI-compatible APIs (Coarena).
+PAGE_JSON_SCHEMA: Dict[str, Any] = PAGE_SCHEMA.json_schema.model_dump(exclude_none=True, mode="json")
+
+
+def _coarena_http() -> httpx.AsyncClient:
+    """The HTTP client for Coarena calls (tests swap in a mock transport here)."""
+    return httpx.AsyncClient(timeout=PAGE_TIMEOUT_SECONDS)
+
+
+def parse_coarena_transcription(body: Any, page_no: int) -> Dict[str, Any]:
+    """A Coarena /chat/completions reply -> {"blocks", "paper_size", "orientation"} (like parse_transcription)."""
+    choices = body.get("choices") if isinstance(body, dict) else None
+    choice = choices[0] if isinstance(choices, list) and choices and isinstance(choices[0], dict) else {}
+    finish = choice.get("finish_reason")
+    if finish == "length":
+        raise _TooMuchText(f"page {page_no} has more text than the AI can return at once.", retryable=False)
+    message = choice.get("message") if isinstance(choice.get("message"), dict) else {}
+    if finish == "content_filter" or message.get("refusal"):
+        raise AIError(f"the AI service declined to read page {page_no}.", retryable=False)
+    text = (message.get("content") or "").strip()
+    # Some models wrap the JSON in a ```json fence even when asked for JSON only.
+    fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", text, re.S)
+    text = fenced.group(1) if fenced else text
+    if not text:
+        raise AIError(f"the AI returned no result for page {page_no}.")
+    try:
+        data = json.loads(text)
+    except ValueError:
+        raise AIError(f"the AI returned an unreadable result for page {page_no}.")
+    return page_result(data, page_no)
+
+
+async def _coarena_transcribe_band(
+    part: PagePart, page_no: int, page_total: int, model: str, band: Optional[Tuple[int, int]]
+) -> Dict[str, Any]:
+    """Like transcribe_band, through Coarena's OpenAI-compatible API. Coarena reads images only,
+    so a PDF page is drawn as an image first."""
+    if part.mime_type == "application/pdf":
+        part = await run_in_threadpool(render_pdf_page, part.data)
+    image = "data:%s;base64,%s" % (part.mime_type, base64.b64encode(part.data).decode("ascii"))
+    payload = {
+        "model": model,
+        "temperature": 0,
+        "max_tokens": TRANSCRIPTION_MAX_OUTPUT_TOKENS,
+        "response_format": {"type": "json_schema", "json_schema": {"name": "page", "schema": PAGE_JSON_SCHEMA}},
+        "messages": [{"role": "user", "content": [
+            {"type": "text", "text": transcription_prompt(page_no, page_total, band)},
+            {"type": "image_url", "image_url": {"url": image}},
+        ]}],
+    }
+    async with _coarena_http() as client:
+        response = await client.post(
+            f"{settings.coarena_base_url.rstrip('/')}/chat/completions",
+            headers={"Authorization": f"Bearer {settings.coarena_api_key}"},
+            json=payload,
+        )
+        response.raise_for_status()
+        try:
+            body = response.json()
+        except ValueError:
+            raise AIError(f"the AI returned an unreadable result for page {page_no}.")
+    return parse_coarena_transcription(body, page_no)
+
+
 async def transcribe_band(
     part: PagePart, page_no: int, page_total: int, model: Optional[str] = None, band: Optional[Tuple[int, int]] = None
 ) -> Dict[str, Any]:
     """The page (or one horizontal band of it) -> {"blocks", "paper_size", "orientation"}."""
+    if settings.transcribes_with_coarena:
+        return await _coarena_transcribe_band(
+            part, page_no, page_total, model or settings.coarena_transcription_model_name, band
+        )
     target_model = model or settings.transcription_model_name
     resp = await _generate_content(
         model=target_model,
@@ -359,10 +465,13 @@ def attempt_plan() -> List[tuple]:
     When TRANSCRIPTION_MODEL is a stronger (and often busier) model than
     GEMINI_MODEL, a page that fails or is too slow on it is retried once on
     GEMINI_MODEL, so a busy or misconfigured model never makes an upload fail.
-    With a single model, the page is simply retried once.
+    With a single model, the page is simply retried once. Through Coarena, the same goes for
+    COARENA_TRANSCRIPTION_MODEL and COARENA_MODEL.
     """
-    primary = settings.transcription_model_name
-    fallback = settings.gemini_model
+    if settings.transcribes_with_coarena:
+        primary, fallback = settings.coarena_transcription_model_name, settings.coarena_model
+    else:
+        primary, fallback = settings.transcription_model_name, settings.gemini_model
     if fallback and fallback != primary:
         return [(primary, PRIMARY_TIMEOUT_SECONDS), (fallback, PAGE_TIMEOUT_SECONDS)]
     return [(primary, PAGE_TIMEOUT_SECONDS), (primary, PAGE_TIMEOUT_SECONDS)]
@@ -402,7 +511,10 @@ async def _transcribe_file(file_id: str) -> None:
         return
     if not rec["storage_path"]:
         raise AIError("this document was written in the editor; there is no scan to read.", retryable=False)
-    if not settings.gemini_key_list and not is_tuned_model(settings.transcription_model_name):
+    if settings.transcribes_with_coarena:
+        if not settings.coarena_api_key:
+            raise AIError(NO_COARENA_KEY, retryable=False)
+    elif not settings.gemini_key_list and not is_tuned_model(settings.transcription_model_name):
         raise AIError(NO_KEY, retryable=False)
     try:
         data = await run_in_threadpool(workspace_files.read_original, rec["storage_path"])
@@ -489,7 +601,7 @@ async def run_transcription(file_id: str) -> None:
     except _Abandoned:
         logger.info("Workspace file %s was deleted or re-queued during transcription", file_id)
     except AIError as e:
-        msg = e.message if e.message == NO_KEY else FAILED + e.message
+        msg = e.message if e.message in (NO_KEY, NO_COARENA_KEY) else FAILED + e.message
         await _fail(file_id, msg)
     except asyncio.CancelledError:
         await _fail(file_id, "Transcription was interrupted. Run it again.")

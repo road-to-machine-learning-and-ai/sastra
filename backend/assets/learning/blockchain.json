@@ -1,0 +1,972 @@
+{
+ "id": "bc",
+ "en": "Blockchain",
+ "km": "បច្ចេកវិទ្យាប្លុកឆេន",
+ "children": [
+  {
+   "id": "foundations",
+   "en": "Blockchain foundations",
+   "km": "មូលដ្ឋានគ្រឹះ Blockchain",
+   "children": [
+    {
+     "id": "why-blockchain",
+     "en": "Why blockchain",
+     "km": "ហេតុអ្វីបានជា Blockchain",
+     "children": [
+      {
+       "id": "what-is-blockchain",
+       "en": "What a blockchain is",
+       "km": "អ្វីទៅជា Blockchain"
+      },
+      {
+       "id": "money-trust-ledgers",
+       "en": "Money, trust and ledgers: a short history",
+       "km": "ប្រាក់ ការជឿទុកចិត្ត និងសៀវភៅបញ្ជី៖ ប្រវត្តិសង្ខេប"
+      },
+      {
+       "id": "bitcoin-white-paper",
+       "en": "The Bitcoin white paper",
+       "km": "ឯកសារ White paper របស់ Bitcoin"
+      },
+      {
+       "id": "when-to-use-blockchain",
+       "en": "When to use a blockchain, and when not to",
+       "km": "ពេលណាគួរប្រើ Blockchain និងពេលណាមិនគួរប្រើ"
+      },
+      {
+       "id": "blockchain-in-cambodia",
+       "en": "Blockchain in Cambodia today",
+       "km": "Blockchain នៅកម្ពុជាសព្វថ្ងៃ"
+      }
+     ]
+    },
+    {
+     "id": "crypto-building-blocks",
+     "en": "Cryptography building blocks",
+     "km": "មូលដ្ឋានគ្រីបតូក្រាហ្វី",
+     "children": [
+      {
+       "id": "hash-functions",
+       "en": "Hash functions",
+       "km": "អនុគមន៍ Hash"
+      },
+      {
+       "id": "public-private-keys",
+       "en": "Public and private keys",
+       "km": "សោសាធារណៈ និងសោឯកជន"
+      },
+      {
+       "id": "digital-signatures",
+       "en": "Digital signatures",
+       "km": "ហត្ថលេខាឌីជីថល"
+      },
+      {
+       "id": "merkle-trees",
+       "en": "Merkle trees",
+       "km": "Merkle tree"
+      }
+     ]
+    },
+    {
+     "id": "distributed-systems",
+     "en": "Distributed systems",
+     "km": "ប្រព័ន្ធចែកចាយ",
+     "children": [
+      {
+       "id": "peer-to-peer",
+       "en": "Peer-to-peer networks",
+       "km": "បណ្តាញ Peer-to-peer"
+      },
+      {
+       "id": "byzantine-generals",
+       "en": "The Byzantine generals problem",
+       "km": "បញ្ហាឧត្តមសេនីយ៍ Byzantine"
+      },
+      {
+       "id": "finality-forks",
+       "en": "Consistency, finality and forks",
+       "km": "ភាពស៊ីសង្វាក់ ភាពចុងក្រោយ (Finality) និង Fork"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bitcoin",
+   "en": "How Bitcoin works",
+   "km": "របៀបដែល Bitcoin ដំណើរការ",
+   "children": [
+    {
+     "id": "blocks-transactions",
+     "en": "Blocks and transactions",
+     "km": "ប្លុក និងប្រតិបត្តិការ",
+     "children": [
+      {
+       "id": "blocks-and-chain",
+       "en": "Blocks and the chain",
+       "km": "ប្លុក និងខ្សែសង្វាក់"
+      },
+      {
+       "id": "utxo",
+       "en": "Transactions and the UTXO model",
+       "km": "ប្រតិបត្តិការ និងគំរូ UTXO"
+      },
+      {
+       "id": "bitcoin-script",
+       "en": "Bitcoin Script",
+       "km": "Bitcoin Script"
+      },
+      {
+       "id": "addresses",
+       "en": "Addresses and address formats",
+       "km": "អាសយដ្ឋាន និងទម្រង់អាសយដ្ឋាន"
+      },
+      {
+       "id": "block-explorer",
+       "en": "Reading a real transaction in a block explorer",
+       "km": "ការអានប្រតិបត្តិការពិតក្នុង Block explorer"
+      }
+     ]
+    },
+    {
+     "id": "proof-of-work",
+     "en": "Proof of work",
+     "km": "Proof of work",
+     "children": [
+      {
+       "id": "mining",
+       "en": "Mining and proof of work",
+       "km": "ការជីកយក (Mining) និង Proof of work"
+      },
+      {
+       "id": "difficulty-halving",
+       "en": "Difficulty, rewards and halving",
+       "km": "កម្រិតលំបាក រង្វាន់ និង Halving"
+      },
+      {
+       "id": "pools-energy",
+       "en": "Mining pools and energy use",
+       "km": "Mining pool និងការប្រើប្រាស់ថាមពល"
+      }
+     ]
+    },
+    {
+     "id": "bitcoin-network",
+     "en": "The network",
+     "km": "បណ្តាញ",
+     "children": [
+      {
+       "id": "nodes-mempool",
+       "en": "Nodes and the mempool",
+       "km": "Node និង Mempool"
+      },
+      {
+       "id": "fees",
+       "en": "Transaction fees",
+       "km": "ថ្លៃប្រតិបត្តិការ"
+      },
+      {
+       "id": "lightning",
+       "en": "Scaling Bitcoin: the Lightning Network",
+       "km": "ការពង្រីក Bitcoin៖ Lightning Network"
+      },
+      {
+       "id": "testnet-node",
+       "en": "Running a node on testnet",
+       "km": "ការដំណើរការ Node លើ Testnet"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "consensus",
+   "en": "Consensus and blockchain design",
+   "km": "Consensus និងការរចនា Blockchain",
+   "children": [
+    {
+     "id": "consensus-mechanisms",
+     "en": "Consensus mechanisms",
+     "km": "យន្តការ Consensus",
+     "children": [
+      {
+       "id": "proof-of-stake",
+       "en": "Proof of stake",
+       "km": "Proof of stake"
+      },
+      {
+       "id": "bft-consensus",
+       "en": "BFT consensus: PBFT and Tendermint",
+       "km": "Consensus បែប BFT៖ PBFT និង Tendermint"
+      },
+      {
+       "id": "other-consensus",
+       "en": "Other approaches: delegated stake and proof of authority",
+       "km": "វិធីផ្សេងទៀត៖ Delegated stake និង Proof of authority"
+      },
+      {
+       "id": "consensus-attacks",
+       "en": "Attacks: 51%, double spending and selfish mining",
+       "km": "ការវាយប្រហារ៖ 51% ការចាយពីរដង និង Selfish mining"
+      }
+     ]
+    },
+    {
+     "id": "kinds-of-blockchain",
+     "en": "Kinds of blockchain",
+     "km": "ប្រភេទ Blockchain",
+     "children": [
+      {
+       "id": "public-private-chains",
+       "en": "Public, private and permissioned blockchains",
+       "km": "Blockchain សាធារណៈ ឯកជន និងប្រភេទត្រូវការការអនុញ្ញាត"
+      },
+      {
+       "id": "enterprise-blockchains",
+       "en": "Enterprise blockchains: Hyperledger Fabric and Besu",
+       "km": "Blockchain សម្រាប់សហគ្រាស៖ Hyperledger Fabric និង Besu"
+      },
+      {
+       "id": "bakong-case-study",
+       "en": "Case study: Bakong, Cambodia's payment system",
+       "km": "ករណីសិក្សា៖ បាគង ប្រព័ន្ធទូទាត់របស់កម្ពុជា"
+      },
+      {
+       "id": "cbdcs",
+       "en": "Central bank digital currencies (CBDC)",
+       "km": "រូបិយប័ណ្ណឌីជីថលរបស់ធនាគារកណ្តាល (CBDC)"
+      }
+     ]
+    },
+    {
+     "id": "scaling",
+     "en": "Scaling",
+     "km": "ការពង្រីកសមត្ថភាព",
+     "children": [
+      {
+       "id": "trilemma",
+       "en": "The blockchain trilemma",
+       "km": "បញ្ហាបីជ្រុងនៃ Blockchain (Trilemma)"
+      },
+      {
+       "id": "rollups",
+       "en": "Layer 2: optimistic and zero-knowledge rollups",
+       "km": "Layer 2៖ Optimistic rollup និង ZK rollup"
+      },
+      {
+       "id": "data-availability",
+       "en": "Data availability",
+       "km": "ភាពអាចរកបាននៃទិន្នន័យ (Data availability)"
+      },
+      {
+       "id": "sharding-modular",
+       "en": "Sharding and modular blockchains",
+       "km": "Sharding និង Blockchain បែបម៉ូឌុល"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ethereum",
+   "en": "Ethereum and smart contracts",
+   "km": "Ethereum និង Smart contract",
+   "children": [
+    {
+     "id": "how-ethereum-works",
+     "en": "How Ethereum works",
+     "km": "របៀបដែល Ethereum ដំណើរការ",
+     "children": [
+      {
+       "id": "accounts-state",
+       "en": "Accounts and state",
+       "km": "គណនី និង State"
+      },
+      {
+       "id": "evm",
+       "en": "The Ethereum Virtual Machine (EVM)",
+       "km": "Ethereum Virtual Machine (EVM)"
+      },
+      {
+       "id": "gas",
+       "en": "Gas and fees",
+       "km": "Gas និងថ្លៃ"
+      },
+      {
+       "id": "ethereum-validators",
+       "en": "Ethereum's proof of stake and validators",
+       "km": "Proof of stake និង Validator ក្នុង Ethereum"
+      },
+      {
+       "id": "ethereum-history",
+       "en": "Ethereum's history: The DAO, the Merge and upgrades",
+       "km": "ប្រវត្តិ Ethereum៖ The DAO The Merge និងការធ្វើបច្ចុប្បន្នភាព"
+      }
+     ]
+    },
+    {
+     "id": "smart-contracts",
+     "en": "Smart contracts",
+     "km": "Smart contract",
+     "children": [
+      {
+       "id": "what-are-smart-contracts",
+       "en": "What smart contracts are",
+       "km": "អ្វីទៅជា Smart contract"
+      },
+      {
+       "id": "token-standards",
+       "en": "Token standards: ERC-20 and ERC-721",
+       "km": "ស្តង់ដារ Token៖ ERC-20 និង ERC-721"
+      },
+      {
+       "id": "oracles",
+       "en": "Oracles: bringing outside data on-chain",
+       "km": "Oracle៖ ការនាំទិន្នន័យខាងក្រៅចូល Blockchain"
+      }
+     ]
+    },
+    {
+     "id": "other-platforms",
+     "en": "Other smart contract platforms",
+     "km": "វេទិកា Smart contract ផ្សេងទៀត",
+     "children": [
+      {
+       "id": "evm-chains",
+       "en": "EVM-compatible chains",
+       "km": "Blockchain ដែលត្រូវគ្នានឹង EVM"
+      },
+      {
+       "id": "solana",
+       "en": "Solana and its programming model",
+       "km": "Solana និងគំរូនៃការសរសេរកម្មវិធីរបស់វា"
+      },
+      {
+       "id": "cosmos-polkadot",
+       "en": "Cosmos, Polkadot and interoperability",
+       "km": "Cosmos Polkadot និងការតភ្ជាប់រវាង Blockchain"
+      },
+      {
+       "id": "bridges",
+       "en": "Cross-chain bridges",
+       "km": "ស្ពានឆ្លង Blockchain (Bridge)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "smart-contract-dev",
+   "en": "Smart contract development",
+   "km": "ការអភិវឌ្ឍ Smart contract",
+   "children": [
+    {
+     "id": "solidity-basics",
+     "en": "Solidity basics",
+     "km": "មូលដ្ឋាន Solidity",
+     "children": [
+      {
+       "id": "dev-setup",
+       "en": "Setting up: Remix, wallets and testnets",
+       "km": "ការរៀបចំ៖ Remix Wallet និង Testnet"
+      },
+      {
+       "id": "solidity-types-functions",
+       "en": "Types, variables and functions",
+       "km": "ប្រភេទទិន្នន័យ អថេរ និងអនុគមន៍"
+      },
+      {
+       "id": "storage-mappings",
+       "en": "Storage, memory and mappings",
+       "km": "Storage Memory និង Mapping"
+      },
+      {
+       "id": "events-errors-modifiers",
+       "en": "Events, errors and modifiers",
+       "km": "Event Error និង Modifier"
+      },
+      {
+       "id": "inheritance-interfaces",
+       "en": "Inheritance, interfaces and libraries",
+       "km": "ការទទួលមរតក Interface និង Library"
+      }
+     ]
+    },
+    {
+     "id": "dev-tools",
+     "en": "Development tools",
+     "km": "ឧបករណ៍អភិវឌ្ឍ",
+     "children": [
+      {
+       "id": "foundry-hardhat",
+       "en": "Foundry and Hardhat",
+       "km": "Foundry និង Hardhat"
+      },
+      {
+       "id": "testing-contracts",
+       "en": "Testing smart contracts",
+       "km": "ការធ្វើតេស្ត Smart contract"
+      },
+      {
+       "id": "deploy-verify",
+       "en": "Deploying and verifying contracts",
+       "km": "ការដាក់ឱ្យដំណើរការ និងការផ្ទៀងផ្ទាត់ Contract"
+      },
+      {
+       "id": "gas-optimisation",
+       "en": "Gas optimisation",
+       "km": "ការសន្សំ Gas"
+      }
+     ]
+    },
+    {
+     "id": "real-contracts",
+     "en": "Building real contracts",
+     "km": "ការបង្កើត Contract ពិត",
+     "children": [
+      {
+       "id": "openzeppelin",
+       "en": "Using OpenZeppelin",
+       "km": "ការប្រើ OpenZeppelin"
+      },
+      {
+       "id": "erc20-token",
+       "en": "Building an ERC-20 token",
+       "km": "ការបង្កើត Token ERC-20"
+      },
+      {
+       "id": "nft-contract",
+       "en": "Building an NFT contract",
+       "km": "ការបង្កើត Contract NFT"
+      },
+      {
+       "id": "upgradeable-contracts",
+       "en": "Upgradeable contracts and proxies",
+       "km": "Contract ដែលអាចធ្វើបច្ចុប្បន្នភាពបាន និង Proxy"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dapps",
+   "en": "Building decentralised apps",
+   "km": "ការបង្កើតកម្មវិធីវិមជ្ឈការ (dApp)",
+   "children": [
+    {
+     "id": "web3-front-ends",
+     "en": "Web3 front ends",
+     "km": "Frontend Web3",
+     "children": [
+      {
+       "id": "dapp-architecture",
+       "en": "How a dApp is built",
+       "km": "របៀបដែល dApp ត្រូវបានបង្កើត"
+      },
+      {
+       "id": "connecting-wallets",
+       "en": "Connecting wallets",
+       "km": "ការភ្ជាប់ Wallet"
+      },
+      {
+       "id": "ethers-viem",
+       "en": "Reading and writing contracts with ethers.js and viem",
+       "km": "ការអាន និងសរសេរទៅ Contract ជាមួយ ethers.js និង viem"
+      },
+      {
+       "id": "transaction-ux",
+       "en": "Transaction UX: pending, confirmed and failed",
+       "km": "UX ប្រតិបត្តិការ៖ កំពុងរង់ចាំ បានបញ្ជាក់ និងបរាជ័យ"
+      }
+     ]
+    },
+    {
+     "id": "data-infrastructure",
+     "en": "Data and infrastructure",
+     "km": "ទិន្នន័យ និងហេដ្ឋារចនាសម្ព័ន្ធ",
+     "children": [
+      {
+       "id": "rpc-providers",
+       "en": "Nodes and RPC providers",
+       "km": "Node និង RPC provider"
+      },
+      {
+       "id": "indexing",
+       "en": "Indexing blockchain data: events and subgraphs",
+       "km": "ការធ្វើលិបិក្រមទិន្នន័យ Blockchain៖ Event និង Subgraph"
+      },
+      {
+       "id": "decentralised-storage",
+       "en": "Decentralised storage: IPFS and Arweave",
+       "km": "ការរក្សាទុកទិន្នន័យវិមជ្ឈការ៖ IPFS និង Arweave"
+      },
+      {
+       "id": "off-chain-data",
+       "en": "When to keep data off-chain",
+       "km": "ពេលណាគួររក្សាទិន្នន័យនៅក្រៅ Blockchain"
+      },
+      {
+       "id": "account-abstraction",
+       "en": "Account abstraction and smart wallets",
+       "km": "Account abstraction និង Smart wallet"
+      }
+     ]
+    },
+    {
+     "id": "dapp-projects",
+     "en": "Projects",
+     "km": "គម្រោង",
+     "children": [
+      {
+       "id": "voting-dapp",
+       "en": "Project: a voting dApp",
+       "km": "គម្រោង៖ dApp សម្រាប់បោះឆ្នោត"
+      },
+      {
+       "id": "certificates-project",
+       "en": "Project: school certificates anyone can verify",
+       "km": "គម្រោង៖ សញ្ញាបត្រសាលាដែលអ្នកណាក៏អាចផ្ទៀងផ្ទាត់បាន"
+      },
+      {
+       "id": "rice-tracing-project",
+       "en": "Project: tracing Cambodian rice from farm to market",
+       "km": "គម្រោង៖ តាមដានអង្ករខ្មែរពីស្រែដល់ទីផ្សារ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tokens-defi",
+   "en": "Tokens, DeFi and NFTs",
+   "km": "Token DeFi និង NFT",
+   "children": [
+    {
+     "id": "tokens",
+     "en": "Tokens and stablecoins",
+     "km": "Token និង Stablecoin",
+     "children": [
+      {
+       "id": "tokenomics",
+       "en": "Tokens and tokenomics",
+       "km": "Token និង Tokenomics"
+      },
+      {
+       "id": "stablecoins",
+       "en": "Stablecoins",
+       "km": "Stablecoin"
+      },
+      {
+       "id": "real-world-assets",
+       "en": "Tokenised real-world assets",
+       "km": "ទ្រព្យសកម្មក្នុងពិភពពិតដែលបម្លែងជា Token"
+      }
+     ]
+    },
+    {
+     "id": "defi",
+     "en": "Decentralised finance",
+     "km": "ហិរញ្ញវត្ថុវិមជ្ឈការ (DeFi)",
+     "children": [
+      {
+       "id": "dexs-amms",
+       "en": "Decentralised exchanges and AMMs",
+       "km": "ផ្សារប្តូរវិមជ្ឈការ (DEX) និង AMM"
+      },
+      {
+       "id": "lending-protocols",
+       "en": "Lending and borrowing protocols",
+       "km": "ពិធីការផ្តល់ និងខ្ចីប្រាក់"
+      },
+      {
+       "id": "defi-risks",
+       "en": "DeFi risks: liquidations, depegs and hacks",
+       "km": "ហានិភ័យ DeFi៖ Liquidation Depeg និងការលួចចូល"
+      },
+      {
+       "id": "mev",
+       "en": "MEV and front-running",
+       "km": "MEV និង Front-running"
+      }
+     ]
+    },
+    {
+     "id": "nfts-daos",
+     "en": "NFTs and DAOs",
+     "km": "NFT និង DAO",
+     "children": [
+      {
+       "id": "nfts",
+       "en": "NFTs: what they are and what they are not",
+       "km": "NFT៖ អ្វីដែលវាជា និងអ្វីដែលវាមិនមែន"
+      },
+      {
+       "id": "daos",
+       "en": "DAOs and on-chain governance",
+       "km": "DAO និងអភិបាលកិច្ចលើ Blockchain"
+      }
+     ]
+    },
+    {
+     "id": "beyond-finance",
+     "en": "Real uses beyond finance",
+     "km": "ការប្រើប្រាស់ក្រៅពីហិរញ្ញវត្ថុ",
+     "children": [
+      {
+       "id": "supply-chain-identity",
+       "en": "Supply chains, identity and records",
+       "km": "ខ្សែសង្វាក់ផ្គត់ផ្គង់ អត្តសញ្ញាណ និងកំណត់ត្រា"
+      },
+      {
+       "id": "remittances",
+       "en": "Remittances and cross-border payments",
+       "km": "ការផ្ញើប្រាក់ និងការទូទាត់ឆ្លងព្រំដែន"
+      },
+      {
+       "id": "why-projects-fail",
+       "en": "Why many blockchain projects fail",
+       "km": "ហេតុអ្វីគម្រោង Blockchain ជាច្រើនបរាជ័យ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "en": "Blockchain security",
+   "km": "សន្តិសុខ Blockchain",
+   "children": [
+    {
+     "id": "wallets-keys",
+     "en": "Wallets and keys",
+     "km": "Wallet និងសោ",
+     "children": [
+      {
+       "id": "wallet-types",
+       "en": "Wallet types: custodial, non-custodial and hardware",
+       "km": "ប្រភេទ Wallet៖ Custodial Non-custodial និង Hardware"
+      },
+      {
+       "id": "seed-phrases",
+       "en": "Seed phrases and key backups",
+       "km": "Seed phrase និងការបម្រុងទុកសោ"
+      },
+      {
+       "id": "multisig",
+       "en": "Multisig and shared custody",
+       "km": "Multisig និងការរក្សាទុករួមគ្នា"
+      }
+     ]
+    },
+    {
+     "id": "contract-vulnerabilities",
+     "en": "Smart contract vulnerabilities",
+     "km": "ចំណុចខ្សោយរបស់ Smart contract",
+     "children": [
+      {
+       "id": "reentrancy",
+       "en": "Reentrancy",
+       "km": "Reentrancy"
+      },
+      {
+       "id": "access-control-logic",
+       "en": "Access control and logic bugs",
+       "km": "កំហុសការគ្រប់គ្រងសិទ្ធិ និងកំហុសតក្កវិទ្យា"
+      },
+      {
+       "id": "oracle-flash-loans",
+       "en": "Oracle manipulation and flash loan attacks",
+       "km": "ការបោកបញ្ឆោត Oracle និងការវាយប្រហារដោយ Flash loan"
+      },
+      {
+       "id": "famous-hacks",
+       "en": "Famous hacks and what they teach",
+       "km": "ការលួចចូលដ៏ល្បី និងមេរៀនពីវា"
+      }
+     ]
+    },
+    {
+     "id": "auditing",
+     "en": "Auditing",
+     "km": "សវនកម្ម",
+     "children": [
+      {
+       "id": "security-tools",
+       "en": "Security tools: Slither and fuzzing",
+       "km": "ឧបករណ៍សន្តិសុខ៖ Slither និង Fuzzing"
+      },
+      {
+       "id": "audit-process",
+       "en": "How a smart contract audit works",
+       "km": "របៀបដែលសវនកម្ម Smart contract ដំណើរការ"
+      },
+      {
+       "id": "bug-bounties",
+       "en": "Bug bounties and responsible disclosure",
+       "km": "Bug bounty និងការរាយការណ៍ចំណុចខ្សោយប្រកបដោយការទទួលខុសត្រូវ"
+      }
+     ]
+    },
+    {
+     "id": "scams",
+     "en": "Scams",
+     "km": "ការបោកប្រាស់",
+     "children": [
+      {
+       "id": "crypto-scams",
+       "en": "Common crypto scams: rug pulls, Ponzi schemes and fake apps",
+       "km": "ការបោកប្រាស់គ្រីបតូទូទៅ៖ Rug pull Ponzi និងកម្មវិធីក្លែងក្លាយ"
+      },
+      {
+       "id": "wallet-drainers",
+       "en": "Wallet drainers and token approvals",
+       "km": "Wallet drainer និងការអនុញ្ញាត Token"
+      },
+      {
+       "id": "protecting-family",
+       "en": "Protecting yourself and your family",
+       "km": "ការការពារខ្លួនឯង និងគ្រួសារ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "advanced-cryptography",
+   "en": "Advanced cryptography and privacy",
+   "km": "គ្រីបតូក្រាហ្វីកម្រិតខ្ពស់ និងឯកជនភាព",
+   "children": [
+    {
+     "id": "zero-knowledge",
+     "en": "Zero-knowledge proofs",
+     "km": "Zero-knowledge proof",
+     "children": [
+      {
+       "id": "zk-explained",
+       "en": "Zero-knowledge proofs explained",
+       "km": "ការពន្យល់អំពី Zero-knowledge proof"
+      },
+      {
+       "id": "snarks-starks",
+       "en": "SNARKs and STARKs",
+       "km": "SNARK និង STARK"
+      },
+      {
+       "id": "circom-noir",
+       "en": "Building with zero-knowledge: Circom and Noir",
+       "km": "ការបង្កើតជាមួយ Zero-knowledge៖ Circom និង Noir"
+      }
+     ]
+    },
+    {
+     "id": "privacy",
+     "en": "Privacy",
+     "km": "ឯកជនភាព",
+     "children": [
+      {
+       "id": "pseudonymity",
+       "en": "Pseudonymity and chain analysis",
+       "km": "ភាពអនាមិកមិនពេញលេញ (Pseudonymity) និងការវិភាគ Blockchain"
+      },
+      {
+       "id": "privacy-tech",
+       "en": "Privacy technologies: mixers and privacy coins",
+       "km": "បច្ចេកវិទ្យាឯកជនភាព៖ Mixer និង Privacy coin"
+      },
+      {
+       "id": "decentralised-identity",
+       "en": "Decentralised identity",
+       "km": "អត្តសញ្ញាណវិមជ្ឈការ"
+      }
+     ]
+    },
+    {
+     "id": "more-cryptography",
+     "en": "More cryptography",
+     "km": "គ្រីបតូក្រាហ្វីបន្ថែម",
+     "children": [
+      {
+       "id": "elliptic-curves",
+       "en": "Elliptic curves in blockchains",
+       "km": "Elliptic curve ក្នុង Blockchain"
+      },
+      {
+       "id": "threshold-mpc",
+       "en": "Threshold signatures and MPC wallets",
+       "km": "Threshold signature និង MPC wallet"
+      },
+      {
+       "id": "commitments-randomness",
+       "en": "Commitments and verifiable randomness",
+       "km": "Commitment និងភាពចៃដន្យដែលអាចផ្ទៀងផ្ទាត់បាន"
+      },
+      {
+       "id": "quantum-threat",
+       "en": "Quantum computers and blockchains",
+       "km": "កុំព្យូទ័រក្វាន់ទិច និង Blockchain"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "law-economics",
+   "en": "Law, economics and society",
+   "km": "ច្បាប់ សេដ្ឋកិច្ច និងសង្គម",
+   "children": [
+    {
+     "id": "crypto-economics",
+     "en": "Crypto economics",
+     "km": "សេដ្ឋកិច្ចគ្រីបតូ",
+     "children": [
+      {
+       "id": "money-supply",
+       "en": "Money, inflation and fixed supply",
+       "km": "ប្រាក់ អតិផរណា និងការផ្គត់ផ្គង់ថេរ"
+      },
+      {
+       "id": "markets-volatility",
+       "en": "Crypto markets and volatility",
+       "km": "ទីផ្សារគ្រីបតូ និងភាពប្រែប្រួលតម្លៃ"
+      },
+      {
+       "id": "incentives-game-theory",
+       "en": "Incentives and game theory",
+       "km": "ការលើកទឹកចិត្ត និងទ្រឹស្តីល្បែង"
+      },
+      {
+       "id": "token-valuation",
+       "en": "Why valuing a token is hard",
+       "km": "ហេតុអ្វីការវាយតម្លៃ Token ពិបាក"
+      }
+     ]
+    },
+    {
+     "id": "regulation",
+     "en": "Law and regulation",
+     "km": "ច្បាប់ និងបទប្បញ្ញត្តិ",
+     "children": [
+      {
+       "id": "cambodia-crypto-rules",
+       "en": "Crypto rules in Cambodia",
+       "km": "បទប្បញ្ញត្តិគ្រីបតូនៅកម្ពុជា"
+      },
+      {
+       "id": "global-regulation",
+       "en": "Regulation around the world",
+       "km": "បទប្បញ្ញត្តិនៅជុំវិញពិភពលោក"
+      },
+      {
+       "id": "aml-kyc",
+       "en": "Anti-money laundering and KYC",
+       "km": "ការប្រឆាំងការលាងប្រាក់ និង KYC"
+      },
+      {
+       "id": "tax-accounting",
+       "en": "Tax and accounting for crypto",
+       "km": "ពន្ធ និងគណនេយ្យសម្រាប់គ្រីបតូ"
+      }
+     ]
+    },
+    {
+     "id": "society",
+     "en": "Society",
+     "km": "សង្គម",
+     "children": [
+      {
+       "id": "energy-environment",
+       "en": "Energy and the environment",
+       "km": "ថាមពល និងបរិស្ថាន"
+      },
+      {
+       "id": "hype-reality",
+       "en": "Hype and reality: reading crypto news critically",
+       "km": "ការផ្សព្វផ្សាយហួសហេតុ និងការពិត៖ ការអានព័ត៌មានគ្រីបតូដោយការគិតពិចារណា"
+      },
+      {
+       "id": "financial-inclusion",
+       "en": "Financial inclusion in Cambodia",
+       "km": "បរិយាប័ន្នហិរញ្ញវត្ថុនៅកម្ពុជា"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "projects-career",
+   "en": "Projects and career",
+   "km": "គម្រោង និងអាជីព",
+   "children": [
+    {
+     "id": "capstone",
+     "en": "Capstone projects",
+     "km": "គម្រោងបញ្ចប់",
+     "children": [
+      {
+       "id": "tiny-blockchain-project",
+       "en": "Project: build a tiny blockchain in Python",
+       "km": "គម្រោង៖ បង្កើត Blockchain តូចមួយដោយ Python"
+      },
+      {
+       "id": "multisig-wallet-project",
+       "en": "Project: a simple multisig wallet",
+       "km": "គម្រោង៖ Multisig wallet សាមញ្ញមួយ"
+      },
+      {
+       "id": "full-dapp-project",
+       "en": "Project: a full dApp on a testnet",
+       "km": "គម្រោង៖ dApp ពេញលេញលើ Testnet"
+      },
+      {
+       "id": "audit-project",
+       "en": "Project: audit a vulnerable contract",
+       "km": "គម្រោង៖ ធ្វើសវនកម្មលើ Contract ដែលងាយរងគ្រោះ"
+      }
+     ]
+    },
+    {
+     "id": "careers",
+     "en": "Careers",
+     "km": "អាជីព",
+     "children": [
+      {
+       "id": "blockchain-roles",
+       "en": "Roles: smart contract developer, auditor, researcher and more",
+       "km": "តួនាទី៖ អ្នកអភិវឌ្ឍ Smart contract អ្នកធ្វើសវនកម្ម អ្នកស្រាវជ្រាវ និងផ្សេងៗទៀត"
+      },
+      {
+       "id": "blockchain-portfolio",
+       "en": "Building a blockchain portfolio",
+       "km": "ការបង្កើត Portfolio ផ្នែក Blockchain"
+      },
+      {
+       "id": "reading-eips-papers",
+       "en": "Reading EIPs and research papers",
+       "km": "ការអាន EIP និងអត្ថបទស្រាវជ្រាវ"
+      },
+      {
+       "id": "hackathons-grants",
+       "en": "Hackathons, grants and communities",
+       "km": "Hackathon ជំនួយឧបត្ថម្ភ (Grants) និងសហគមន៍"
+      },
+      {
+       "id": "blockchain-interviews",
+       "en": "Blockchain developer interviews",
+       "km": "ការសម្ភាសការងារអ្នកអភិវឌ្ឍ Blockchain"
+      },
+      {
+       "id": "blockchain-jobs-cambodia",
+       "en": "Blockchain and fintech jobs in Cambodia",
+       "km": "ការងារ Blockchain និង Fintech នៅកម្ពុជា"
+      },
+      {
+       "id": "fake-jobs",
+       "en": "Spotting fake job offers and staying safe",
+       "km": "ការសម្គាល់ការផ្តល់ការងារក្លែងក្លាយ និងការរក្សាសុវត្ថិភាព"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

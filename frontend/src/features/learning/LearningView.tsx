@@ -2,33 +2,33 @@
  * Learning (#/learn): cards for each major; a major (#/learn/<id>) opens its roadmap as a mind
  * map, and a topic opens its lesson beside the map, with follow-up questions.
  */
-import { useCallback, useMemo, useRef, useState, type ComponentType, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
-import {
-  ArrowLeft, ArrowRight, Atom, BookOpen, Brain, Briefcase, Building2, Calculator, CodeXml, Cpu, Dna, FlaskConical, Globe, GraduationCap, Landmark,
-  Languages, Loader2, Megaphone, Palette, Plane, Rocket, Scale, School, ShieldCheck, Sigma, Sprout, Stethoscope, TrendingUp, Users, Zap,
-} from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
+import { ArrowLeft, GraduationCap, Loader2 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { fmt, navigate } from "../../lib/route";
 import { useTranslation } from "../../i18n/useTranslation";
 import { SidebarToggle } from "../../components/SidebarToggle";
-import { useGetMajorQuery, useListMajorsQuery, type LessonLanguage, type Major, type RoadmapNode } from "./learningApi";
+import { useGetMajorQuery, type LessonLanguage, type RoadmapNode } from "./learningApi";
 import { branchIds, label, lessonsUnder, nextLesson, pathTo } from "./roadmap";
-import { useProgress } from "./progress";
+import { recordVisit, useProgress } from "./progress";
 import { MindMap } from "./MindMap";
 import { LessonPanel } from "./LessonPanel";
+import { MajorsHome } from "./MajorsHome";
 
-const ICONS: Record<string, ComponentType<{ className?: string }>> = {
-  cpu: Cpu, briefcase: Briefcase, calculator: Calculator, scale: Scale, stethoscope: Stethoscope, building: Building2,
-  languages: Languages, book: BookOpen, sprout: Sprout, plane: Plane,
-  brain: Brain, code: CodeXml, shield: ShieldCheck, zap: Zap, sigma: Sigma, atom: Atom, flask: FlaskConical, dna: Dna,
-  "trending-up": TrendingUp, users: Users, landmark: Landmark, school: School, palette: Palette, megaphone: Megaphone,
-  rocket: Rocket, globe: Globe,
-};
+// The Code Lab carries the editor (Monaco), so it loads only when a project is opened.
+const CodeLab = lazy(() => import("../codelab/CodeLab"));
 
 const lessonLanguage = (locale: string): LessonLanguage => (["km", "en", "fr", "zh"].includes(locale) ? (locale as LessonLanguage) : "en");
 
-export default function LearningView({ major }: { major?: string }) {
-  return major ? <Roadmap major={major} /> : <Majors />;
+export default function LearningView({ major, topic, code }: { major?: string; topic?: string; code?: string }) {
+  if (code) {
+    return (
+      <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>}>
+        <CodeLab projectId={code} />
+      </Suspense>
+    );
+  }
+  return major ? <Roadmap major={major} topic={topic} /> : <MajorsHome />;
 }
 
 /**
@@ -58,76 +58,8 @@ function PageHeader({ title, subtitle, back, floating }: { title: string; subtit
   );
 }
 
-function Majors() {
-  const { t: all, locale } = useTranslation();
-  const t = all.learning;
-  const { data: majors, isLoading, isError } = useListMajorsQuery();
-  const km = locale === "km";
-  return (
-    <div className="flex h-full min-h-0 flex-col">
-      <PageHeader title={t.title} />
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 scrollbar-thin sm:px-8">
-        <p className="mx-auto mb-6 max-w-5xl font-khmer text-sm leading-relaxed text-stone-700 dark:text-stone-300">{t.subtitle}</p>
-        {isLoading ? (
-          <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>
-        ) : isError ? (
-          <p className="text-center font-khmer text-sm text-rose-700 dark:text-rose-300">{t.loadFailed}</p>
-        ) : (
-          <ul className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {(majors ?? []).map((m) => <MajorCard key={m.id} m={m} km={km} t={t} />)}
-          </ul>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function MajorCard({ m, km, t }: { m: Major; km: boolean; t: ReturnType<typeof useTranslation>["t"]["learning"] }) {
-  const Icon = ICONS[m.icon] ?? BookOpen;
-  const { done } = useProgress(m.id);
-  const open = () => m.available && navigate({ name: "learn", major: m.id });
-  return (
-    <li>
-      <button
-        type="button"
-        onClick={open}
-        disabled={!m.available}
-        className={cn(
-          "group flex h-full w-full flex-col gap-3 rounded-2xl border p-4 text-left transition-all",
-          m.available
-            ? "border-gold/50 bg-surface shadow-sm hover:-translate-y-0.5 hover:border-gold hover:shadow-lg cursor-pointer"
-            : "border-line bg-surface/60 opacity-70 cursor-not-allowed",
-        )}
-      >
-        <div className="flex items-center gap-3">
-          <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", m.available ? "bg-gold/15 text-amber-700 dark:text-gold" : "bg-raised text-stone-500")}>
-            <Icon className="h-6 w-6" />
-          </span>
-          <div className="min-w-0">
-            <p className="font-khmer text-[15px] font-semibold leading-snug text-stone-900 dark:text-[#F5F3EA]">{km ? m.km : m.en}</p>
-            <p className="truncate text-xs text-stone-500 dark:text-stone-400">{km ? m.en : m.km}</p>
-          </div>
-        </div>
-        <p className="flex-1 font-khmer text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{km ? m.desc_km : m.desc_en}</p>
-        {m.available ? (
-          <div className="space-y-2">
-            <div className="h-1.5 overflow-hidden rounded-full bg-raised" aria-hidden="true">
-              <div className="h-full rounded-full bg-gold" style={{ width: `${m.lessons ? (done.size / m.lessons) * 100 : 0}%` }} />
-            </div>
-            <div className="flex items-center justify-between gap-2 font-khmer text-xs">
-              <span className="text-stone-600 dark:text-stone-400">{fmt(t.progress, { done: done.size, total: m.lessons })}</span>
-              <span className="inline-flex items-center gap-1 font-semibold text-amber-800 group-hover:gap-1.5 dark:text-gold">{t.start} <ArrowRight className="h-3.5 w-3.5" /></span>
-            </div>
-          </div>
-        ) : (
-          <span className="w-fit rounded-full bg-raised px-2.5 py-1 font-khmer text-[11px] font-medium text-stone-600 dark:text-stone-400">{t.comingSoon}</span>
-        )}
-      </button>
-    </li>
-  );
-}
-
-function Roadmap({ major }: { major: string }) {
+/** A topic in the URL (#/learn/<major>/<topic>) opens its lesson; every topic opened is remembered for "Continue learning". */
+function Roadmap({ major, topic: linkedTopic }: { major: string; topic?: string }) {
   const { t: all, locale } = useTranslation();
   const t = all.learning;
   const language = lessonLanguage(locale);
@@ -163,7 +95,16 @@ function Roadmap({ major }: { major: string }) {
       return next;
     });
     setSelectedId(node.id);
-  }, [tree]);
+    recordVisit(major, node.id);
+  }, [tree, major]);
+
+  const linked = useRef<string | null>(null);
+  useEffect(() => {
+    if (!tree || !linkedTopic || linked.current === linkedTopic) return;
+    linked.current = linkedTopic;
+    const found = pathTo(tree, linkedTopic);
+    if (found.length > 1) select(found[found.length - 1]);
+  }, [tree, linkedTopic, select]);
 
   if (isLoading) {
     return (
@@ -211,6 +152,7 @@ function Roadmap({ major }: { major: string }) {
               key={`${topic.id}|${language}`}
               t={t}
               major={major}
+              practice={data.major.practice === "code"}
               path={path}
               language={language}
               locale={locale}

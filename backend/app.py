@@ -15,7 +15,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from contextlib import asynccontextmanager
 
 from config import settings
-from routes import chat, health, documents, tools, auth, admin, agent, workspace, news, demo, learning
+from routes import chat, health, documents, tools, auth, admin, agent, workspace, news, demo, learning, code_lab
 from services.telemetry_service import telemetry_service
 
 #Implementation granfana
@@ -222,6 +222,7 @@ app.include_router(workspace.router)
 app.include_router(news.router)
 app.include_router(demo.router)
 app.include_router(learning.router)
+app.include_router(code_lab.router)
 
 
 if __name__ == "__main__":

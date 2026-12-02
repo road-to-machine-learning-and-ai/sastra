@@ -272,12 +272,14 @@ describe("EditorView", () => {
 
   it("explains a failed transcription and offers a retry", async () => {
     mockFetch({
-      "GET /api/workspace/files/f1": () => json({ file: { ...file, status: "failed", error: "The AI service is busy." }, content: null }),
+      // The server's message already starts with "Transcription failed:"; it must be shown once.
+      "GET /api/workspace/files/f1": () => json({ file: { ...file, status: "failed", error: "Transcription failed: the AI service is busy, try again." }, content: null }),
       "GET /api/workspace/files/f1/original": () => new Response(new Uint8Array([137, 80, 78, 71])),
       "GET /api/workspace/folders": () => json([]),
     });
     render(<Provider store={setup()}><EditorView fileId="f1" /></Provider>);
-    expect(await screen.findByText(/Transcription failed: The AI service is busy\./)).toBeTruthy();
+    expect(await screen.findByText("Transcription failed: the AI service is busy, try again.")).toBeTruthy();
+    expect(screen.queryByText(/Transcription failed: Transcription failed/)).toBeNull();
     expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
   });
 

@@ -1,0 +1,1000 @@
+{
+ "id": "tm",
+ "en": "Telemetry Tools",
+ "km": "ឧបករណ៍ Telemetry",
+ "children": [
+  {
+   "id": "foundations",
+   "en": "Telemetry foundations",
+   "km": "មូលដ្ឋានគ្រឹះ Telemetry",
+   "children": [
+    {
+     "id": "why-telemetry",
+     "en": "Why telemetry",
+     "km": "ហេតុអ្វីត្រូវការ Telemetry",
+     "children": [
+      {
+       "id": "what-is-telemetry",
+       "en": "What telemetry is",
+       "km": "អ្វីទៅជា Telemetry"
+      },
+      {
+       "id": "monitoring-vs-observability",
+       "en": "Monitoring and observability",
+       "km": "Monitoring និង Observability"
+      },
+      {
+       "id": "product-vs-system-telemetry",
+       "en": "Product analytics and system telemetry",
+       "km": "ការវិភាគផលិតផល និង Telemetry ប្រព័ន្ធ"
+      },
+      {
+       "id": "telemetry-in-cambodia",
+       "en": "Telemetry in Cambodian apps: banks, delivery and online shops",
+       "km": "Telemetry ក្នុងកម្មវិធីនៅកម្ពុជា៖ ធនាគារ សេវាដឹកជញ្ជូន និងហាងអនឡាញ"
+      }
+     ]
+    },
+    {
+     "id": "signals",
+     "en": "The signals",
+     "km": "ប្រភេទសញ្ញា (Signal)",
+     "children": [
+      {
+       "id": "metrics-intro",
+       "en": "Metrics",
+       "km": "រង្វាស់ (Metric)"
+      },
+      {
+       "id": "logs-intro",
+       "en": "Logs",
+       "km": "កំណត់ហេតុ (Log)"
+      },
+      {
+       "id": "traces-intro",
+       "en": "Traces and spans",
+       "km": "Trace និង Span"
+      },
+      {
+       "id": "events-errors-profiles",
+       "en": "Events, errors and profiles",
+       "km": "Event កំហុស និង Profile"
+      }
+     ]
+    },
+    {
+     "id": "key-ideas",
+     "en": "Key ideas and a practice lab",
+     "km": "គំនិតសំខាន់ៗ និងមន្ទីរពិសោធន៍",
+     "children": [
+      {
+       "id": "golden-signals",
+       "en": "The golden signals, RED and USE",
+       "km": "Golden signals RED និង USE"
+      },
+      {
+       "id": "percentiles",
+       "en": "Averages, percentiles and histograms",
+       "km": "មធ្យមភាគ Percentile និង Histogram"
+      },
+      {
+       "id": "cardinality-sampling",
+       "en": "Cardinality and sampling",
+       "km": "Cardinality និង Sampling"
+      },
+      {
+       "id": "practice-lab",
+       "en": "Your practice lab with Docker Compose",
+       "km": "មន្ទីរពិសោធន៍របស់អ្នកជាមួយ Docker Compose"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "opentelemetry",
+   "en": "OpenTelemetry",
+   "km": "OpenTelemetry",
+   "children": [
+    {
+     "id": "otel-basics",
+     "en": "OpenTelemetry basics",
+     "km": "មូលដ្ឋាន OpenTelemetry",
+     "children": [
+      {
+       "id": "what-is-otel",
+       "en": "What OpenTelemetry is",
+       "km": "អ្វីទៅជា OpenTelemetry"
+      },
+      {
+       "id": "otel-architecture",
+       "en": "API, SDK, exporters and OTLP",
+       "km": "API SDK Exporter និង OTLP"
+      },
+      {
+       "id": "semantic-conventions",
+       "en": "Resources and semantic conventions",
+       "km": "Resource និង Semantic convention"
+      },
+      {
+       "id": "context-propagation",
+       "en": "Context propagation and W3C Trace Context",
+       "km": "ការបញ្ជូន Context និង W3C Trace Context"
+      }
+     ]
+    },
+    {
+     "id": "otel-instrumenting",
+     "en": "Instrumenting apps",
+     "km": "ការដាក់ Instrumentation ក្នុងកម្មវិធី",
+     "children": [
+      {
+       "id": "auto-instrumentation",
+       "en": "Automatic instrumentation",
+       "km": "Instrumentation ស្វ័យប្រវត្តិ"
+      },
+      {
+       "id": "otel-python",
+       "en": "Instrumenting a Python API",
+       "km": "ការដាក់ Instrumentation ក្នុង Python API"
+      },
+      {
+       "id": "otel-javascript",
+       "en": "Instrumenting Node.js and the browser",
+       "km": "ការដាក់ Instrumentation ក្នុង Node.js និង Browser"
+      },
+      {
+       "id": "manual-instrumentation",
+       "en": "Manual spans, metrics and logs",
+       "km": "ការបង្កើត Span Metric និង Log ដោយដៃ"
+      }
+     ]
+    },
+    {
+     "id": "otel-collector",
+     "en": "The OpenTelemetry Collector",
+     "km": "OpenTelemetry Collector",
+     "children": [
+      {
+       "id": "collector-intro",
+       "en": "Receivers, processors and exporters",
+       "km": "Receiver Processor និង Exporter"
+      },
+      {
+       "id": "collector-config",
+       "en": "Writing a Collector config",
+       "km": "ការសរសេរ Config របស់ Collector"
+      },
+      {
+       "id": "collector-deployment",
+       "en": "Running the Collector as an agent or a gateway",
+       "km": "ការដំណើរការ Collector ជា Agent ឬ Gateway"
+      },
+      {
+       "id": "tail-sampling",
+       "en": "Tail sampling and filtering",
+       "km": "Tail sampling និងការច្រោះទិន្នន័យ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "prometheus",
+   "en": "Metrics with Prometheus",
+   "km": "Metric ជាមួយ Prometheus",
+   "children": [
+    {
+     "id": "prometheus-basics",
+     "en": "Prometheus basics",
+     "km": "មូលដ្ឋាន Prometheus",
+     "children": [
+      {
+       "id": "prometheus-architecture",
+       "en": "How Prometheus works, and installing it",
+       "km": "Prometheus ដំណើរការយ៉ាងដូចម្តេច និងការដំឡើងវា"
+      },
+      {
+       "id": "metric-types",
+       "en": "Counters, gauges, histograms and summaries",
+       "km": "Counter Gauge Histogram និង Summary"
+      },
+      {
+       "id": "labels-naming",
+       "en": "Labels and naming metrics well",
+       "km": "Label និងការដាក់ឈ្មោះ Metric ឱ្យបានល្អ"
+      }
+     ]
+    },
+    {
+     "id": "collecting-metrics",
+     "en": "Collecting metrics",
+     "km": "ការប្រមូល Metric",
+     "children": [
+      {
+       "id": "client-libraries",
+       "en": "Instrumenting code with client libraries",
+       "km": "ការដាក់ Instrumentation ក្នុងកូដជាមួយ Client library"
+      },
+      {
+       "id": "exporters",
+       "en": "Node Exporter, cAdvisor and other exporters",
+       "km": "Node Exporter cAdvisor និង Exporter ផ្សេងទៀត"
+      },
+      {
+       "id": "service-discovery",
+       "en": "Scrape configs and service discovery",
+       "km": "Scrape config និង Service discovery"
+      }
+     ]
+    },
+    {
+     "id": "promql",
+     "en": "PromQL",
+     "km": "PromQL",
+     "children": [
+      {
+       "id": "promql-basics",
+       "en": "PromQL basics: selectors and ranges",
+       "km": "មូលដ្ឋាន PromQL៖ Selector និង Range"
+      },
+      {
+       "id": "rate-increase",
+       "en": "Counting rates: rate() and increase()",
+       "km": "ការគណនាអត្រា៖ rate() និង increase()"
+      },
+      {
+       "id": "aggregation",
+       "en": "Aggregation: sum, avg and by",
+       "km": "Aggregation៖ sum avg និង by"
+      },
+      {
+       "id": "histogram-quantile",
+       "en": "Latency percentiles with histogram_quantile()",
+       "km": "Percentile នៃ Latency ជាមួយ histogram_quantile()"
+      }
+     ]
+    },
+    {
+     "id": "beyond-prometheus",
+     "en": "Beyond one Prometheus",
+     "km": "លើសពី Prometheus មួយ",
+     "children": [
+      {
+       "id": "long-term-storage",
+       "en": "Long-term storage: Thanos, Mimir and VictoriaMetrics",
+       "km": "ការរក្សាទុករយៈពេលវែង៖ Thanos Mimir និង VictoriaMetrics"
+      },
+      {
+       "id": "other-monitoring-tools",
+       "en": "Other monitoring tools: InfluxDB, Zabbix and Nagios",
+       "km": "ឧបករណ៍ Monitoring ផ្សេងទៀត៖ InfluxDB Zabbix និង Nagios"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grafana",
+   "en": "Dashboards with Grafana",
+   "km": "Dashboard ជាមួយ Grafana",
+   "children": [
+    {
+     "id": "grafana-basics",
+     "en": "Grafana basics",
+     "km": "មូលដ្ឋាន Grafana",
+     "children": [
+      {
+       "id": "grafana-intro",
+       "en": "What Grafana is, and installing it",
+       "km": "អ្វីទៅជា Grafana និងការដំឡើងវា"
+      },
+      {
+       "id": "data-sources",
+       "en": "Data sources",
+       "km": "ប្រភពទិន្នន័យ (Data source)"
+      },
+      {
+       "id": "panels",
+       "en": "Panels and visualizations",
+       "km": "Panel និង Visualization"
+      },
+      {
+       "id": "variables",
+       "en": "Variables and reusable dashboards",
+       "km": "Variable និង Dashboard ដែលប្រើឡើងវិញបាន"
+      }
+     ]
+    },
+    {
+     "id": "dashboard-design",
+     "en": "Designing useful dashboards",
+     "km": "ការរចនា Dashboard ដែលមានប្រយោជន៍",
+     "children": [
+      {
+       "id": "dashboard-principles",
+       "en": "What makes a dashboard useful",
+       "km": "អ្វីដែលធ្វើឱ្យ Dashboard មានប្រយោជន៍"
+      },
+      {
+       "id": "service-dashboard",
+       "en": "Building a dashboard for a service",
+       "km": "ការបង្កើត Dashboard សម្រាប់ Service មួយ"
+      },
+      {
+       "id": "dashboards-as-code",
+       "en": "Dashboards as code",
+       "km": "Dashboard ជាកូដ"
+      }
+     ]
+    },
+    {
+     "id": "grafana-stack",
+     "en": "The Grafana stack",
+     "km": "Grafana stack",
+     "children": [
+      {
+       "id": "lgtm-stack",
+       "en": "Loki, Grafana, Tempo and Mimir together",
+       "km": "Loki Grafana Tempo និង Mimir រួមគ្នា"
+      },
+      {
+       "id": "grafana-alloy",
+       "en": "Collecting telemetry with Grafana Alloy",
+       "km": "ការប្រមូល Telemetry ជាមួយ Grafana Alloy"
+      },
+      {
+       "id": "grafana-cloud",
+       "en": "Grafana Cloud or self-hosting",
+       "km": "Grafana Cloud ឬការដំណើរការដោយខ្លួនឯង"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "logs",
+   "en": "Logs",
+   "km": "កំណត់ហេតុ (Log)",
+   "children": [
+    {
+     "id": "logging-well",
+     "en": "Logging well",
+     "km": "ការសរសេរ Log ឱ្យបានល្អ",
+     "children": [
+      {
+       "id": "log-levels",
+       "en": "Log levels and what to log",
+       "km": "កម្រិត Log និងអ្វីដែលគួរ Log"
+      },
+      {
+       "id": "structured-logging",
+       "en": "Structured logging in JSON",
+       "km": "Structured logging ជា JSON"
+      },
+      {
+       "id": "log-correlation",
+       "en": "Request IDs and trace IDs in logs",
+       "km": "Request ID និង Trace ID ក្នុង Log"
+      },
+      {
+       "id": "no-secrets-in-logs",
+       "en": "Keeping passwords and personal data out of logs",
+       "km": "ការរក្សាពាក្យសម្ងាត់ និងទិន្នន័យផ្ទាល់ខ្លួនកុំឱ្យចូលក្នុង Log"
+      }
+     ]
+    },
+    {
+     "id": "log-pipelines",
+     "en": "Shipping logs",
+     "km": "ការបញ្ជូន Log",
+     "children": [
+      {
+       "id": "log-pipeline-intro",
+       "en": "How logs travel: agents and pipelines",
+       "km": "របៀបដែល Log ធ្វើដំណើរ៖ Agent និង Pipeline"
+      },
+      {
+       "id": "fluent-bit",
+       "en": "Fluent Bit and Fluentd",
+       "km": "Fluent Bit និង Fluentd"
+      },
+      {
+       "id": "vector",
+       "en": "Vector",
+       "km": "Vector"
+      }
+     ]
+    },
+    {
+     "id": "loki",
+     "en": "Grafana Loki",
+     "km": "Grafana Loki",
+     "children": [
+      {
+       "id": "loki-intro",
+       "en": "How Loki stores logs",
+       "km": "របៀបដែល Loki រក្សាទុក Log"
+      },
+      {
+       "id": "logql",
+       "en": "Searching logs with LogQL",
+       "km": "ការស្វែងរក Log ជាមួយ LogQL"
+      },
+      {
+       "id": "metrics-from-logs",
+       "en": "Turning logs into metrics",
+       "km": "ការបំប្លែង Log ទៅជា Metric"
+      }
+     ]
+    },
+    {
+     "id": "search-platforms",
+     "en": "Elastic, OpenSearch and others",
+     "km": "Elastic OpenSearch និងផ្សេងៗទៀត",
+     "children": [
+      {
+       "id": "elk-stack",
+       "en": "The ELK stack: Elasticsearch, Logstash and Kibana",
+       "km": "ELK stack៖ Elasticsearch Logstash និង Kibana"
+      },
+      {
+       "id": "opensearch-graylog-splunk",
+       "en": "OpenSearch, Graylog and Splunk",
+       "km": "OpenSearch Graylog និង Splunk"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tracing",
+   "en": "Tracing and profiling",
+   "km": "Tracing និង Profiling",
+   "children": [
+    {
+     "id": "tracing-concepts",
+     "en": "Tracing concepts",
+     "km": "គំនិតមូលដ្ឋាននៃ Tracing",
+     "children": [
+      {
+       "id": "trace-anatomy",
+       "en": "Anatomy of a trace",
+       "km": "សមាសធាតុនៃ Trace មួយ"
+      },
+      {
+       "id": "reading-waterfall",
+       "en": "Reading a trace waterfall",
+       "km": "ការអាន Trace waterfall"
+      },
+      {
+       "id": "span-details",
+       "en": "Span attributes, events and status",
+       "km": "Attribute Event និង Status របស់ Span"
+      },
+      {
+       "id": "tracing-async",
+       "en": "Tracing queues and background jobs",
+       "km": "Tracing Queue និងការងារនៅផ្ទៃខាងក្រោយ"
+      }
+     ]
+    },
+    {
+     "id": "tracing-backends",
+     "en": "Tracing backends",
+     "km": "Backend សម្រាប់ Tracing",
+     "children": [
+      {
+       "id": "jaeger-zipkin",
+       "en": "Jaeger and Zipkin",
+       "km": "Jaeger និង Zipkin"
+      },
+      {
+       "id": "grafana-tempo",
+       "en": "Grafana Tempo and TraceQL",
+       "km": "Grafana Tempo និង TraceQL"
+      },
+      {
+       "id": "exemplars",
+       "en": "From metrics to traces with exemplars",
+       "km": "ពី Metric ទៅ Trace ជាមួយ Exemplar"
+      }
+     ]
+    },
+    {
+     "id": "tracing-practice",
+     "en": "Tracing in practice",
+     "km": "Tracing ក្នុងការអនុវត្ត",
+     "children": [
+      {
+       "id": "find-slow-request",
+       "en": "Finding a slow request",
+       "km": "ការស្វែងរកសំណើ (Request) ដែលយឺត"
+      },
+      {
+       "id": "database-http-calls",
+       "en": "Tracing database and HTTP calls",
+       "km": "Tracing ការហៅទៅមូលដ្ឋានទិន្នន័យ និង HTTP"
+      },
+      {
+       "id": "service-maps",
+       "en": "Service maps",
+       "km": "ផែនទី Service (Service map)"
+      }
+     ]
+    },
+    {
+     "id": "profiling",
+     "en": "Continuous profiling",
+     "km": "Continuous profiling",
+     "children": [
+      {
+       "id": "flame-graphs",
+       "en": "Profiles and flame graphs",
+       "km": "Profile និង Flame graph"
+      },
+      {
+       "id": "pyroscope-ebpf",
+       "en": "Grafana Pyroscope and eBPF",
+       "km": "Grafana Pyroscope និង eBPF"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "errors-apm",
+   "en": "Error tracking and APM",
+   "km": "ការតាមដានកំហុស និង APM",
+   "children": [
+    {
+     "id": "error-tracking",
+     "en": "Error tracking with Sentry",
+     "km": "ការតាមដានកំហុសជាមួយ Sentry",
+     "children": [
+      {
+       "id": "sentry-intro",
+       "en": "What Sentry does",
+       "km": "អ្វីដែល Sentry ធ្វើ"
+      },
+      {
+       "id": "sentry-setup",
+       "en": "Adding Sentry to a web app and an API",
+       "km": "ការបន្ថែម Sentry ទៅក្នុង Web app និង API"
+      },
+      {
+       "id": "source-maps-releases",
+       "en": "Stack traces, source maps and releases",
+       "km": "Stack trace Source map និង Release"
+      },
+      {
+       "id": "issues-triage",
+       "en": "Grouping, triaging and fixing issues",
+       "km": "ការដាក់ជាក្រុម ការចាត់អាទិភាព និងការជួសជុល Issue"
+      },
+      {
+       "id": "sentry-tracing-replay",
+       "en": "Sentry tracing and session replay",
+       "km": "Tracing និង Session replay ក្នុង Sentry"
+      },
+      {
+       "id": "self-hosted-sentry",
+       "en": "Self-hosted Sentry and GlitchTip",
+       "km": "Sentry ដែលដំណើរការដោយខ្លួនឯង និង GlitchTip"
+      },
+      {
+       "id": "other-error-trackers",
+       "en": "Crashlytics, Bugsnag and Rollbar",
+       "km": "Crashlytics Bugsnag និង Rollbar"
+      }
+     ]
+    },
+    {
+     "id": "apm-platforms",
+     "en": "All-in-one platforms",
+     "km": "វេទិកាគ្រប់មុខងារ (All-in-one)",
+     "children": [
+      {
+       "id": "datadog",
+       "en": "Datadog",
+       "km": "Datadog"
+      },
+      {
+       "id": "new-relic",
+       "en": "New Relic",
+       "km": "New Relic"
+      },
+      {
+       "id": "dynatrace-appdynamics",
+       "en": "Dynatrace and AppDynamics",
+       "km": "Dynatrace និង AppDynamics"
+      },
+      {
+       "id": "honeycomb",
+       "en": "Honeycomb and wide events",
+       "km": "Honeycomb និង Wide event"
+      },
+      {
+       "id": "open-source-apm",
+       "en": "Open-source platforms: SigNoz, Uptrace and Elastic APM",
+       "km": "វេទិកា Open source៖ SigNoz Uptrace និង Elastic APM"
+      },
+      {
+       "id": "cloud-monitoring",
+       "en": "Cloud monitoring: CloudWatch, Azure Monitor and Google Cloud",
+       "km": "Monitoring លើ Cloud៖ CloudWatch Azure Monitor និង Google Cloud"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "product-analytics",
+   "en": "Product analytics",
+   "km": "ការវិភាគផលិតផល",
+   "children": [
+    {
+     "id": "analytics-basics",
+     "en": "Analytics basics",
+     "km": "មូលដ្ឋាននៃការវិភាគ",
+     "children": [
+      {
+       "id": "tracking-plan",
+       "en": "A tracking plan: which events to track and how to name them",
+       "km": "Tracking plan៖ Event ណាដែលត្រូវតាមដាន និងរបៀបដាក់ឈ្មោះ"
+      },
+      {
+       "id": "identify-users",
+       "en": "Anonymous and identified users",
+       "km": "អ្នកប្រើអនាមិក និងអ្នកប្រើដែលបានកំណត់អត្តសញ្ញាណ"
+      },
+      {
+       "id": "product-metrics",
+       "en": "Product metrics: active users, activation, retention and churn",
+       "km": "Metric ផលិតផល៖ អ្នកប្រើសកម្ម Activation Retention និង Churn"
+      }
+     ]
+    },
+    {
+     "id": "posthog",
+     "en": "PostHog",
+     "km": "PostHog",
+     "children": [
+      {
+       "id": "posthog-intro",
+       "en": "What PostHog is: cloud or self-hosted",
+       "km": "អ្វីទៅជា PostHog៖ Cloud ឬដំណើរការដោយខ្លួនឯង"
+      },
+      {
+       "id": "posthog-setup",
+       "en": "Adding PostHog to a website and an app",
+       "km": "ការបន្ថែម PostHog ទៅក្នុងគេហទំព័រ និងកម្មវិធី"
+      },
+      {
+       "id": "posthog-events",
+       "en": "Autocapture and custom events",
+       "km": "Autocapture និង Custom event"
+      },
+      {
+       "id": "posthog-insights",
+       "en": "Insights: trends, funnels and retention",
+       "km": "Insight៖ Trend Funnel និង Retention"
+      },
+      {
+       "id": "posthog-session-replay",
+       "en": "Session replay and masking private data",
+       "km": "Session replay និងការលាក់ទិន្នន័យឯកជន"
+      },
+      {
+       "id": "posthog-flags-experiments",
+       "en": "Feature flags and A/B tests",
+       "km": "Feature flag និង A/B test"
+      }
+     ]
+    },
+    {
+     "id": "other-analytics",
+     "en": "Other analytics tools",
+     "km": "ឧបករណ៍វិភាគផ្សេងទៀត",
+     "children": [
+      {
+       "id": "google-analytics",
+       "en": "Google Analytics 4 and Firebase",
+       "km": "Google Analytics 4 និង Firebase"
+      },
+      {
+       "id": "mixpanel-amplitude",
+       "en": "Mixpanel and Amplitude",
+       "km": "Mixpanel និង Amplitude"
+      },
+      {
+       "id": "privacy-analytics",
+       "en": "Privacy-friendly analytics: Plausible, Umami and Matomo",
+       "km": "ការវិភាគដែលគោរពឯកជនភាព៖ Plausible Umami និង Matomo"
+      }
+     ]
+    },
+    {
+     "id": "real-user-monitoring",
+     "en": "Real user monitoring",
+     "km": "ការតាមដានបទពិសោធន៍អ្នកប្រើពិត (Real user monitoring)",
+     "children": [
+      {
+       "id": "core-web-vitals",
+       "en": "Core Web Vitals",
+       "km": "Core Web Vitals"
+      },
+      {
+       "id": "rum-tools",
+       "en": "RUM tools: web-vitals, Grafana Faro and Sentry",
+       "km": "ឧបករណ៍ RUM៖ web-vitals Grafana Faro និង Sentry"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alerting-incidents",
+   "en": "Alerts, SLOs and incidents",
+   "km": "Alert SLO និងឧប្បត្តិហេតុ",
+   "children": [
+    {
+     "id": "alerting",
+     "en": "Alerting",
+     "km": "ការជូនដំណឹង (Alerting)",
+     "children": [
+      {
+       "id": "good-alerts",
+       "en": "What makes a good alert",
+       "km": "អ្វីដែលធ្វើឱ្យ Alert មួយល្អ"
+      },
+      {
+       "id": "alertmanager",
+       "en": "Prometheus alert rules and Alertmanager",
+       "km": "Alert rule របស់ Prometheus និង Alertmanager"
+      },
+      {
+       "id": "grafana-alerting",
+       "en": "Grafana alerting",
+       "km": "Alerting ក្នុង Grafana"
+      },
+      {
+       "id": "alert-channels",
+       "en": "Sending alerts to Telegram, Slack and email",
+       "km": "ការផ្ញើ Alert ទៅ Telegram Slack និងអ៊ីមែល"
+      }
+     ]
+    },
+    {
+     "id": "slos",
+     "en": "SLOs and error budgets",
+     "km": "SLO និង Error budget",
+     "children": [
+      {
+       "id": "sli-slo-sla",
+       "en": "SLIs, SLOs and SLAs",
+       "km": "SLI SLO និង SLA"
+      },
+      {
+       "id": "error-budgets",
+       "en": "Error budgets",
+       "km": "Error budget"
+      },
+      {
+       "id": "burn-rate-alerts",
+       "en": "Burn-rate alerts",
+       "km": "Alert តាម Burn rate"
+      }
+     ]
+    },
+    {
+     "id": "uptime",
+     "en": "Uptime and status pages",
+     "km": "Uptime និង Status page",
+     "children": [
+      {
+       "id": "uptime-checks",
+       "en": "Uptime checks: Uptime Kuma and hosted services",
+       "km": "ការពិនិត្យ Uptime៖ Uptime Kuma និងសេវាតាមអនឡាញ"
+      },
+      {
+       "id": "status-pages",
+       "en": "Status pages",
+       "km": "Status page"
+      }
+     ]
+    },
+    {
+     "id": "incidents",
+     "en": "On-call and incidents",
+     "km": "On-call និងឧប្បត្តិហេតុ",
+     "children": [
+      {
+       "id": "on-call",
+       "en": "On-call rotations and paging tools",
+       "km": "វេនប្រចាំការ (On-call) និងឧបករណ៍ហៅជូនដំណឹង"
+      },
+      {
+       "id": "incident-response",
+       "en": "Responding to an incident",
+       "km": "ការឆ្លើយតបនឹងឧប្បត្តិហេតុ"
+      },
+      {
+       "id": "postmortems",
+       "en": "Runbooks and blameless postmortems",
+       "km": "Runbook និង Postmortem ដោយមិនបន្ទោសគ្នា"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "production",
+   "en": "Telemetry in production",
+   "km": "Telemetry ក្នុងប្រព័ន្ធដែលកំពុងដំណើរការពិត (Production)",
+   "children": [
+    {
+     "id": "kubernetes",
+     "en": "Kubernetes",
+     "km": "Kubernetes",
+     "children": [
+      {
+       "id": "kube-prometheus-stack",
+       "en": "Monitoring Kubernetes with kube-prometheus-stack",
+       "km": "ការតាមដាន Kubernetes ជាមួយ kube-prometheus-stack"
+      },
+      {
+       "id": "kubernetes-signals",
+       "en": "Kubernetes metrics, logs and events",
+       "km": "Metric Log និង Event របស់ Kubernetes"
+      },
+      {
+       "id": "otel-operator",
+       "en": "The OpenTelemetry Operator",
+       "km": "OpenTelemetry Operator"
+      }
+     ]
+    },
+    {
+     "id": "privacy-security",
+     "en": "Privacy and security",
+     "km": "ឯកជនភាព និងសន្តិសុខ",
+     "children": [
+      {
+       "id": "personal-data",
+       "en": "Personal data in telemetry",
+       "km": "ទិន្នន័យផ្ទាល់ខ្លួនក្នុង Telemetry"
+      },
+      {
+       "id": "consent",
+       "en": "Consent and cookie banners",
+       "km": "ការយល់ព្រម និង Cookie banner"
+      },
+      {
+       "id": "data-protection-laws",
+       "en": "Data protection laws: GDPR and Cambodia",
+       "km": "ច្បាប់ការពារទិន្នន័យ៖ GDPR និងកម្ពុជា"
+      },
+      {
+       "id": "securing-telemetry",
+       "en": "Securing keys, endpoints and dashboards",
+       "km": "ការការពារ Key Endpoint និង Dashboard"
+      }
+     ]
+    },
+    {
+     "id": "cost",
+     "en": "Cost and volume",
+     "km": "ការចំណាយ និងបរិមាណទិន្នន័យ",
+     "children": [
+      {
+       "id": "telemetry-costs",
+       "en": "Where telemetry costs come from",
+       "km": "ការចំណាយលើ Telemetry មកពីណា"
+      },
+      {
+       "id": "reducing-volume",
+       "en": "Cutting volume: sampling, filtering and retention",
+       "km": "ការកាត់បន្ថយបរិមាណ៖ Sampling ការច្រោះ និងរយៈពេលរក្សាទុក"
+      }
+     ]
+    },
+    {
+     "id": "ai-apps",
+     "en": "Observing AI apps",
+     "km": "ការតាមដានកម្មវិធី AI",
+     "children": [
+      {
+       "id": "llm-observability",
+       "en": "What to measure in an LLM app",
+       "km": "អ្វីដែលត្រូវវាស់ក្នុងកម្មវិធី LLM"
+      },
+      {
+       "id": "langfuse",
+       "en": "Langfuse and OpenTelemetry for LLM apps",
+       "km": "Langfuse និង OpenTelemetry សម្រាប់កម្មវិធី LLM"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "projects-career",
+   "en": "Projects and career",
+   "km": "គម្រោង និងអាជីព",
+   "children": [
+    {
+     "id": "projects",
+     "en": "Projects",
+     "km": "គម្រោង",
+     "children": [
+      {
+       "id": "project-observe-api",
+       "en": "Project: observe a web API from end to end",
+       "km": "គម្រោង៖ តាមដាន Web API ពីដើមដល់ចប់"
+      },
+      {
+       "id": "project-shop-analytics",
+       "en": "Project: analytics for a small online shop",
+       "km": "គម្រោង៖ ការវិភាគសម្រាប់ហាងអនឡាញតូចមួយ"
+      },
+      {
+       "id": "project-server-monitoring",
+       "en": "Project: monitor your own server",
+       "km": "គម្រោង៖ តាមដាន Server ផ្ទាល់ខ្លួនរបស់អ្នក"
+      },
+      {
+       "id": "project-slo-alerts",
+       "en": "Project: SLOs and alerts for a payment service",
+       "km": "គម្រោង៖ SLO និង Alert សម្រាប់សេវាទូទាត់ប្រាក់"
+      }
+     ]
+    },
+    {
+     "id": "choosing-tools",
+     "en": "Choosing tools",
+     "km": "ការជ្រើសរើសឧបករណ៍",
+     "children": [
+      {
+       "id": "tool-comparison",
+       "en": "Comparing the main tools",
+       "km": "ការប្រៀបធៀបឧបករណ៍សំខាន់ៗ"
+      },
+      {
+       "id": "stack-small-team",
+       "en": "A stack for a small team or startup",
+       "km": "Stack សម្រាប់ក្រុមតូច ឬ Startup"
+      },
+      {
+       "id": "migrating-to-otel",
+       "en": "Moving to OpenTelemetry",
+       "km": "ការផ្លាស់ទៅប្រើ OpenTelemetry"
+      }
+     ]
+    },
+    {
+     "id": "career",
+     "en": "Career",
+     "km": "អាជីព",
+     "children": [
+      {
+       "id": "observability-roles",
+       "en": "Jobs: SRE, DevOps, platform and observability engineers",
+       "km": "ការងារ៖ SRE DevOps Platform engineer និង Observability engineer"
+      },
+      {
+       "id": "certifications",
+       "en": "Certifications for Prometheus and OpenTelemetry",
+       "km": "វិញ្ញាបនបត្រសម្រាប់ Prometheus និង OpenTelemetry"
+      },
+      {
+       "id": "open-source-portfolio",
+       "en": "Contributing to open source and building a portfolio",
+       "km": "ការចូលរួមចំណែកក្នុង Open source និងការកសាង Portfolio"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

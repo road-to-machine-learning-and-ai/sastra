@@ -198,6 +198,39 @@ class WorkspaceFolderDB(Base):
     updated_at = Column(Float, default=time.time, onupdate=time.time, nullable=False)
 
 
+class CodeProjectDB(Base):
+    """A learner's Code Lab project: a few small text files, saved to their account.
+
+    `major` and `topic` name the lesson it came from (if any); `exercise` holds the practice task
+    it was made for (the task, starter code and the checks run in the browser)."""
+    __tablename__ = "code_projects"
+
+    id = Column(String(32), primary_key=True)
+    owner_id = Column(String(64), index=True, nullable=False)
+    title = Column(String(200), nullable=False)
+    files = Column(JSON, nullable=False, default=list)  # [{"path": "main.py", "content": "..."}]
+    major = Column(String(64), nullable=True)
+    topic = Column(String(64), nullable=True)
+    exercise = Column(JSON, nullable=True)
+    created_at = Column(Float, default=time.time, nullable=False)
+    updated_at = Column(Float, default=time.time, nullable=False)
+
+
+class LearningExerciseDB(Base):
+    """A coding exercise the AI wrote for a lesson, kept like the lesson itself (one per major,
+    topic, language and prompt version). `content` is the exercise as JSON, or null when the
+    lesson has nothing to practise in code."""
+    __tablename__ = "learning_exercises"
+
+    id = Column(String(64), primary_key=True)
+    major = Column(String(64), index=True, nullable=False)
+    topic = Column(String(64), nullable=False)
+    language = Column(String(8), nullable=False)
+    content = Column(JSON, nullable=True)
+    model = Column(String(128), nullable=False, default="")
+    created_at = Column(Float, default=time.time, nullable=False)
+
+
 class LearningLessonDB(Base):
     """A lesson the AI wrote for a roadmap topic, kept so the next learner gets it at once.
 

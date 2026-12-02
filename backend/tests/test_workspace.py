@@ -355,6 +355,50 @@ def test_busy_ai_service_marks_file_failed_after_one_retry(client):
     assert len(client.fake.calls) == 2
 
 
+def test_coarena_transcription_needs_a_coarena_key(client, monkeypatch):
+    monkeypatch.setattr(settings, "transcription_provider", "coarena")
+    monkeypatch.setattr(settings, "coarena_api_key", "")
+    monkeypatch.setattr(settings, "gemini_api_key", "")  # no Gemini key needed either
+    _, h = _user("alice@example.com")
+    folder = _folder(client, h)
+    fid = _upload(client, h, folder["id"], _png()).json()["id"]
+    f = client.get(f"{API}/files/{fid}", headers=h).json()["file"]
+    assert f["status"] == "failed" and f["error"] == "No COARENA_API_KEY is configured."
+    assert client.fake.calls == []
+
+
+def _daily_quota_error(retry_delay="28352s"):
+    """What Gemini returns once a free-tier key has made its requests for the day."""
+    return genai_errors.ClientError(429, {"error": {
+        "code": 429, "status": "RESOURCE_EXHAUSTED",
+        "message": "You exceeded your current quota. Generate content requests per day limit exceeded on Free Tier.",
+        "details": [
+            {"@type": "type.googleapis.com/google.rpc.QuotaFailure",
+             "violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier", "quotaValue": "20"}]},
+            {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": retry_delay},
+        ],
+    }})
+
+
+@pytest.mark.parametrize("models, tried", [
+    # Quotas are per model, so the other model is still worth one try...
+    (("gemini-strong", "gemini-light"), ["gemini-strong", "gemini-light"]),
+    # ...but the same model a few seconds later is not.
+    (("gemini-light", "gemini-light"), ["gemini-light"]),
+])
+def test_a_used_up_daily_quota_says_when_to_come_back(client, monkeypatch, models, tried):
+    _setup_models(monkeypatch, *models)
+    _, h = _user("alice@example.com")
+    folder = _folder(client, h)
+    client.fake.fail_with = _daily_quota_error()
+    fid = _upload(client, h, folder["id"], _png()).json()["id"]
+
+    f = client.get(f"{API}/files/{fid}", headers=h).json()
+    assert f["file"]["status"] == "failed"
+    assert f["file"]["error"] == "Transcription failed: the daily AI quota is used up. Try again in about 8 hours."
+    assert [c["model"] for c in client.fake.calls] == tried
+
+
 def test_one_failing_pdf_page_fails_the_file(client, monkeypatch):
     _, h = _user("alice@example.com")
     folder = _folder(client, h)
@@ -401,8 +445,16 @@ def test_ai_errors_become_short_messages():
     err = workspace_ai.describe_error(bad_key)
     assert err.message == "the Gemini API key was rejected." and not err.retryable
     quota = genai_errors.ClientError(429, {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED"}})
-    assert workspace_ai.describe_error(quota).message == "the AI service is busy, try again."
+    assert workspace_ai.describe_error(quota).message == "the AI service is busy, try again."  # a short-term limit
     assert workspace_ai.describe_error(asyncio.TimeoutError()).message.startswith("the AI service took too long")
+    # A used-up daily quota says when it resets instead of "busy", and isn't retried.
+    daily = workspace_ai.describe_error(_daily_quota_error("28352s"))
+    assert daily.message == "the daily AI quota is used up. Try again in about 8 hours." and not daily.retryable
+    assert workspace_ai.describe_error(_daily_quota_error("1500s")).message.endswith("Try again in about 25 minutes.")
+    assert workspace_ai.describe_error(_daily_quota_error("")).message.endswith("Try again later.")
+    text_only = genai_errors.ClientError(429, {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED",
+                                                         "message": "Quota exceeded: requests per day limit exceeded."}})
+    assert workspace_ai.describe_error(text_only).message == "the daily AI quota is used up. Try again later."
 
 
 def test_parse_transcription_reports_bad_model_output():

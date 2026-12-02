@@ -1,0 +1,972 @@
+{
+ "id": "mob",
+ "en": "Mobile Development",
+ "km": "ការអភិវឌ្ឍកម្មវិធីទូរស័ព្ទ",
+ "children": [
+  {
+   "id": "foundations",
+   "en": "Mobile foundations",
+   "km": "មូលដ្ឋានគ្រឹះនៃការអភិវឌ្ឍកម្មវិធីទូរស័ព្ទ",
+   "children": [
+    {
+     "id": "mobile-world",
+     "en": "The mobile world",
+     "km": "ពិភពទូរស័ព្ទចល័ត",
+     "children": [
+      {
+       "id": "how-mobile-apps-work",
+       "en": "How mobile apps work",
+       "km": "របៀបដែលកម្មវិធីទូរស័ព្ទដំណើរការ"
+      },
+      {
+       "id": "android-and-ios",
+       "en": "Android and iOS: two platforms",
+       "km": "Android និង iOS៖ វេទិកាពីរ"
+      },
+      {
+       "id": "native-vs-cross-platform",
+       "en": "Native, cross-platform and web apps",
+       "km": "កម្មវិធី Native Cross-platform និង Web app"
+      },
+      {
+       "id": "mobile-in-cambodia",
+       "en": "Mobile apps in Cambodia: banking, delivery and super apps",
+       "km": "កម្មវិធីទូរស័ព្ទនៅកម្ពុជា៖ ធនាគារ ការដឹកជញ្ជូន និង Super app"
+      }
+     ]
+    },
+    {
+     "id": "programming-basics",
+     "en": "Programming you need first",
+     "km": "ការសរសេរកម្មវិធីដែលត្រូវដឹងជាមុន",
+     "children": [
+      {
+       "id": "programming-refresher",
+       "en": "Variables, functions and classes: a refresher",
+       "km": "អថេរ អនុគមន៍ និង Class៖ ការរំលឹកឡើងវិញ"
+      },
+      {
+       "id": "async-basics",
+       "en": "Asynchronous code: waiting without freezing the app",
+       "km": "កូដ Asynchronous៖ ការរង់ចាំដោយមិនឱ្យកម្មវិធីគាំង"
+      },
+      {
+       "id": "git-for-mobile",
+       "en": "Git and GitHub for app projects",
+       "km": "Git និង GitHub សម្រាប់គម្រោងកម្មវិធី"
+      },
+      {
+       "id": "json-apis",
+       "en": "JSON and APIs in plain words",
+       "km": "JSON និង API ជាពាក្យសាមញ្ញ"
+      }
+     ]
+    },
+    {
+     "id": "dev-environment",
+     "en": "Your development setup",
+     "km": "ការរៀបចំឧបករណ៍អភិវឌ្ឍរបស់អ្នក",
+     "children": [
+      {
+       "id": "computer-setup",
+       "en": "What computer you need: Windows, Mac or Linux",
+       "km": "កុំព្យូទ័រដែលអ្នកត្រូវការ៖ Windows Mac ឬ Linux"
+      },
+      {
+       "id": "emulators-simulators",
+       "en": "Emulators, simulators and real phones",
+       "km": "Emulator Simulator និងទូរស័ព្ទពិត"
+      },
+      {
+       "id": "app-lifecycle",
+       "en": "The app lifecycle",
+       "km": "វដ្តជីវិតរបស់កម្មវិធី (App lifecycle)"
+      },
+      {
+       "id": "choosing-a-path",
+       "en": "Choosing your path: Flutter, React Native, Android or iOS",
+       "km": "ការជ្រើសរើសផ្លូវរបស់អ្នក៖ Flutter React Native Android ឬ iOS"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mobile-design",
+   "en": "Designing mobile apps",
+   "km": "ការរចនាកម្មវិធីទូរស័ព្ទ",
+   "children": [
+    {
+     "id": "design-guidelines",
+     "en": "Platform design guidelines",
+     "km": "គោលការណ៍រចនារបស់វេទិកា",
+     "children": [
+      {
+       "id": "material-design",
+       "en": "Material Design 3",
+       "km": "Material Design 3"
+      },
+      {
+       "id": "human-interface-guidelines",
+       "en": "Apple's Human Interface Guidelines",
+       "km": "Human Interface Guidelines របស់ Apple"
+      },
+      {
+       "id": "navigation-patterns",
+       "en": "Navigation patterns: tabs, stacks and drawers",
+       "km": "លំនាំការរុករក៖ Tab Stack និង Drawer"
+      }
+     ]
+    },
+    {
+     "id": "designing-screens",
+     "en": "Designing screens",
+     "km": "ការរចនាអេក្រង់",
+     "children": [
+      {
+       "id": "layout-touch",
+       "en": "Layout, spacing and touch targets",
+       "km": "ប្លង់ គម្លាត និងទំហំសម្រាប់ចុច (Touch target)"
+      },
+      {
+       "id": "screen-sizes",
+       "en": "Screen sizes, tablets and orientation",
+       "km": "ទំហំអេក្រង់ Tablet និងទិសដៅអេក្រង់"
+      },
+      {
+       "id": "dark-mode-theming",
+       "en": "Themes and dark mode",
+       "km": "Theme និង Dark mode"
+      },
+      {
+       "id": "figma-for-mobile",
+       "en": "Designing and prototyping in Figma",
+       "km": "ការរចនា និងការបង្កើតគំរូ (Prototype) ក្នុង Figma"
+      }
+     ]
+    },
+    {
+     "id": "inclusive-apps",
+     "en": "Apps for everyone",
+     "km": "កម្មវិធីសម្រាប់មនុស្សគ្រប់គ្នា",
+     "children": [
+      {
+       "id": "mobile-accessibility",
+       "en": "Accessibility: screen readers and text size",
+       "km": "ភាពងាយស្រួលប្រើ (Accessibility)៖ Screen reader និងទំហំអក្សរ"
+      },
+      {
+       "id": "khmer-text",
+       "en": "Khmer text and fonts in apps",
+       "km": "អក្សរខ្មែរ និង Font ក្នុងកម្មវិធី"
+      },
+      {
+       "id": "localization",
+       "en": "Translating an app: Khmer and English",
+       "km": "ការបកប្រែកម្មវិធី៖ ខ្មែរ និងអង់គ្លេស"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flutter",
+   "en": "Flutter and Dart",
+   "km": "Flutter និង Dart",
+   "children": [
+    {
+     "id": "dart",
+     "en": "The Dart language",
+     "km": "ភាសា Dart",
+     "children": [
+      {
+       "id": "dart-basics",
+       "en": "Dart basics: variables, functions, classes and collections",
+       "km": "មូលដ្ឋាន Dart៖ អថេរ អនុគមន៍ Class និង Collection"
+      },
+      {
+       "id": "null-safety",
+       "en": "Null safety",
+       "km": "Null safety"
+      },
+      {
+       "id": "dart-async",
+       "en": "Futures, async/await and streams",
+       "km": "Future async/await និង Stream"
+      }
+     ]
+    },
+    {
+     "id": "flutter-ui",
+     "en": "Building UIs with widgets",
+     "km": "ការបង្កើត UI ជាមួយ Widget",
+     "children": [
+      {
+       "id": "flutter-setup",
+       "en": "Setting up Flutter and your first app",
+       "km": "ការដំឡើង Flutter និងកម្មវិធីដំបូងរបស់អ្នក"
+      },
+      {
+       "id": "widgets",
+       "en": "Everything is a widget",
+       "km": "អ្វីៗគ្រប់យ៉ាងជា Widget"
+      },
+      {
+       "id": "flutter-layouts",
+       "en": "Layouts: Row, Column, Stack and Expanded",
+       "km": "ប្លង់៖ Row Column Stack និង Expanded"
+      },
+      {
+       "id": "flutter-lists-forms",
+       "en": "Lists, forms and user input",
+       "km": "List Form និងការបញ្ចូលទិន្នន័យពីអ្នកប្រើ"
+      },
+      {
+       "id": "flutter-navigation",
+       "en": "Navigation and go_router",
+       "km": "ការរុករក និង go_router"
+      }
+     ]
+    },
+    {
+     "id": "flutter-state",
+     "en": "State and architecture",
+     "km": "State និងស្ថាបត្យកម្ម",
+     "children": [
+      {
+       "id": "stateful-widgets",
+       "en": "Stateless and stateful widgets",
+       "km": "Stateless widget និង Stateful widget"
+      },
+      {
+       "id": "provider-riverpod",
+       "en": "State management with Provider and Riverpod",
+       "km": "ការគ្រប់គ្រង State ជាមួយ Provider និង Riverpod"
+      },
+      {
+       "id": "bloc",
+       "en": "State management with Bloc",
+       "km": "ការគ្រប់គ្រង State ជាមួយ Bloc"
+      },
+      {
+       "id": "flutter-architecture",
+       "en": "Structuring a Flutter app",
+       "km": "ការរៀបចំរចនាសម្ព័ន្ធកម្មវិធី Flutter"
+      }
+     ]
+    },
+    {
+     "id": "flutter-beyond",
+     "en": "Going further with Flutter",
+     "km": "Flutter កម្រិតខ្ពស់",
+     "children": [
+      {
+       "id": "pub-packages",
+       "en": "Packages from pub.dev",
+       "km": "Package ពី pub.dev"
+      },
+      {
+       "id": "platform-channels",
+       "en": "Talking to native code: platform channels",
+       "km": "ការទំនាក់ទំនងជាមួយកូដ Native៖ Platform channel"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "react-native",
+   "en": "React Native",
+   "km": "React Native",
+   "children": [
+    {
+     "id": "rn-basics",
+     "en": "React Native basics",
+     "km": "មូលដ្ឋាន React Native",
+     "children": [
+      {
+       "id": "js-ts-for-rn",
+       "en": "JavaScript and TypeScript for React Native",
+       "km": "JavaScript និង TypeScript សម្រាប់ React Native"
+      },
+      {
+       "id": "react-basics",
+       "en": "React basics: components, props and hooks",
+       "km": "មូលដ្ឋាន React៖ Component Props និង Hook"
+      },
+      {
+       "id": "expo-setup",
+       "en": "Starting with Expo",
+       "km": "ការចាប់ផ្តើមជាមួយ Expo"
+      },
+      {
+       "id": "core-components",
+       "en": "Core components: View, Text, Image and Pressable",
+       "km": "Component មូលដ្ឋាន៖ View Text Image និង Pressable"
+      },
+      {
+       "id": "rn-styling",
+       "en": "Styling and Flexbox",
+       "km": "ការកំណត់រចនាប័ទ្ម (Styling) និង Flexbox"
+      }
+     ]
+    },
+    {
+     "id": "rn-app-building",
+     "en": "Building apps",
+     "km": "ការបង្កើតកម្មវិធី",
+     "children": [
+      {
+       "id": "rn-lists",
+       "en": "Lists: FlatList and FlashList",
+       "km": "List៖ FlatList និង FlashList"
+      },
+      {
+       "id": "rn-forms",
+       "en": "Forms and the keyboard",
+       "km": "Form និង Keyboard"
+      },
+      {
+       "id": "expo-router",
+       "en": "Navigation with Expo Router and React Navigation",
+       "km": "ការរុករកជាមួយ Expo Router និង React Navigation"
+      },
+      {
+       "id": "rn-state",
+       "en": "State: Context, Zustand and Redux Toolkit",
+       "km": "State៖ Context Zustand និង Redux Toolkit"
+      },
+      {
+       "id": "rn-data-fetching",
+       "en": "Fetching data with TanStack Query",
+       "km": "ការទាញទិន្នន័យជាមួយ TanStack Query"
+      }
+     ]
+    },
+    {
+     "id": "rn-under-the-hood",
+     "en": "Under the hood",
+     "km": "ផ្នែកខាងក្នុងរបស់ React Native",
+     "children": [
+      {
+       "id": "new-architecture",
+       "en": "How React Native works: the New Architecture",
+       "km": "របៀបដែល React Native ដំណើរការ៖ New Architecture"
+      },
+      {
+       "id": "native-modules",
+       "en": "Native modules and Expo Modules",
+       "km": "Native module និង Expo Modules"
+      },
+      {
+       "id": "rn-animations",
+       "en": "Animations and gestures with Reanimated",
+       "km": "Animation និង Gesture ជាមួយ Reanimated"
+      },
+      {
+       "id": "expo-dev-builds",
+       "en": "Development builds and prebuild",
+       "km": "Development build និង Prebuild"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "android",
+   "en": "Native Android with Kotlin",
+   "km": "Android Native ជាមួយ Kotlin",
+   "children": [
+    {
+     "id": "kotlin",
+     "en": "The Kotlin language",
+     "km": "ភាសា Kotlin",
+     "children": [
+      {
+       "id": "kotlin-basics",
+       "en": "Kotlin basics: val, var, functions and classes",
+       "km": "មូលដ្ឋាន Kotlin៖ val var អនុគមន៍ និង Class"
+      },
+      {
+       "id": "kotlin-null-safety",
+       "en": "Null safety and data classes",
+       "km": "Null safety និង Data class"
+      },
+      {
+       "id": "kotlin-collections-lambdas",
+       "en": "Collections and lambdas",
+       "km": "Collection និង Lambda"
+      },
+      {
+       "id": "coroutines-flow",
+       "en": "Coroutines and Flow",
+       "km": "Coroutine និង Flow"
+      }
+     ]
+    },
+    {
+     "id": "android-basics",
+     "en": "Android basics",
+     "km": "មូលដ្ឋាន Android",
+     "children": [
+      {
+       "id": "android-studio",
+       "en": "Android Studio and your first app",
+       "km": "Android Studio និងកម្មវិធីដំបូងរបស់អ្នក"
+      },
+      {
+       "id": "android-project-structure",
+       "en": "Project structure, Gradle and the manifest",
+       "km": "រចនាសម្ព័ន្ធគម្រោង Gradle និង Manifest"
+      },
+      {
+       "id": "activities-lifecycle",
+       "en": "Activities and the Android lifecycle",
+       "km": "Activity និងវដ្តជីវិតរបស់ Android"
+      },
+      {
+       "id": "views-vs-compose",
+       "en": "Views and Jetpack Compose",
+       "km": "View និង Jetpack Compose"
+      }
+     ]
+    },
+    {
+     "id": "jetpack-compose",
+     "en": "Jetpack Compose",
+     "km": "Jetpack Compose",
+     "children": [
+      {
+       "id": "composables",
+       "en": "Composables, layouts and modifiers",
+       "km": "Composable Layout និង Modifier"
+      },
+      {
+       "id": "compose-state",
+       "en": "State in Compose",
+       "km": "State ក្នុង Compose"
+      },
+      {
+       "id": "compose-lists-navigation",
+       "en": "Lists and Navigation Compose",
+       "km": "List និង Navigation Compose"
+      },
+      {
+       "id": "material3-compose",
+       "en": "Material 3 components and theming",
+       "km": "Component និង Theme របស់ Material 3"
+      }
+     ]
+    },
+    {
+     "id": "android-architecture",
+     "en": "Android app architecture",
+     "km": "ស្ថាបត្យកម្មកម្មវិធី Android",
+     "children": [
+      {
+       "id": "viewmodel-mvvm",
+       "en": "ViewModel and MVVM",
+       "km": "ViewModel និង MVVM"
+      },
+      {
+       "id": "room-datastore",
+       "en": "Room and DataStore",
+       "km": "Room និង DataStore"
+      },
+      {
+       "id": "hilt",
+       "en": "Dependency injection with Hilt",
+       "km": "Dependency injection ជាមួយ Hilt"
+      },
+      {
+       "id": "kotlin-multiplatform",
+       "en": "Sharing code with Kotlin Multiplatform",
+       "km": "ការចែករំលែកកូដជាមួយ Kotlin Multiplatform"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ios",
+   "en": "Native iOS with Swift",
+   "km": "iOS Native ជាមួយ Swift",
+   "children": [
+    {
+     "id": "swift",
+     "en": "The Swift language",
+     "km": "ភាសា Swift",
+     "children": [
+      {
+       "id": "swift-basics",
+       "en": "Swift basics: let, var, functions and structs",
+       "km": "មូលដ្ឋាន Swift៖ let var អនុគមន៍ និង Struct"
+      },
+      {
+       "id": "optionals",
+       "en": "Optionals",
+       "km": "Optional"
+      },
+      {
+       "id": "protocols-generics",
+       "en": "Protocols, enums and generics",
+       "km": "Protocol Enum និង Generic"
+      },
+      {
+       "id": "swift-concurrency",
+       "en": "Swift concurrency: async/await and actors",
+       "km": "Concurrency ក្នុង Swift៖ async/await និង Actor"
+      }
+     ]
+    },
+    {
+     "id": "ios-basics",
+     "en": "iOS basics",
+     "km": "មូលដ្ឋាន iOS",
+     "children": [
+      {
+       "id": "xcode",
+       "en": "Xcode and your first app",
+       "km": "Xcode និងកម្មវិធីដំបូងរបស់អ្នក"
+      },
+      {
+       "id": "ios-project-structure",
+       "en": "Project structure, targets and Info.plist",
+       "km": "រចនាសម្ព័ន្ធគម្រោង Target និង Info.plist"
+      },
+      {
+       "id": "swiftui-vs-uikit",
+       "en": "SwiftUI and UIKit",
+       "km": "SwiftUI និង UIKit"
+      }
+     ]
+    },
+    {
+     "id": "swiftui",
+     "en": "SwiftUI",
+     "km": "SwiftUI",
+     "children": [
+      {
+       "id": "swiftui-views",
+       "en": "Views, stacks and modifiers",
+       "km": "View Stack និង Modifier"
+      },
+      {
+       "id": "swiftui-state",
+       "en": "State, bindings and @Observable",
+       "km": "State Binding និង @Observable"
+      },
+      {
+       "id": "swiftui-lists-navigation",
+       "en": "Lists and NavigationStack",
+       "km": "List និង NavigationStack"
+      },
+      {
+       "id": "swiftui-forms",
+       "en": "Forms, sheets and alerts",
+       "km": "Form Sheet និង Alert"
+      },
+      {
+       "id": "swiftui-animations",
+       "en": "Animations in SwiftUI",
+       "km": "Animation ក្នុង SwiftUI"
+      }
+     ]
+    },
+    {
+     "id": "ios-architecture",
+     "en": "iOS app architecture",
+     "km": "ស្ថាបត្យកម្មកម្មវិធី iOS",
+     "children": [
+      {
+       "id": "ios-mvvm",
+       "en": "MVVM in SwiftUI",
+       "km": "MVVM ក្នុង SwiftUI"
+      },
+      {
+       "id": "swiftdata",
+       "en": "Saving data with SwiftData and Core Data",
+       "km": "ការរក្សាទុកទិន្នន័យជាមួយ SwiftData និង Core Data"
+      },
+      {
+       "id": "swift-packages",
+       "en": "Swift Package Manager",
+       "km": "Swift Package Manager"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "data-networking",
+   "en": "Data, networking and backends",
+   "km": "ទិន្នន័យ បណ្តាញ និង Backend",
+   "children": [
+    {
+     "id": "networking",
+     "en": "Talking to servers",
+     "km": "ការទំនាក់ទំនងជាមួយ Server",
+     "children": [
+      {
+       "id": "rest-http",
+       "en": "Calling REST APIs",
+       "km": "ការហៅ REST API"
+      },
+      {
+       "id": "json-parsing",
+       "en": "Turning JSON into models",
+       "km": "ការបំប្លែង JSON ទៅជា Model"
+      },
+      {
+       "id": "loading-error-states",
+       "en": "Loading, error and empty states",
+       "km": "ស្ថានភាពកំពុងផ្ទុក កំហុស និងទទេ"
+      },
+      {
+       "id": "realtime",
+       "en": "Real-time data with WebSockets",
+       "km": "ទិន្នន័យពេលជាក់ស្តែង (Real-time) ជាមួយ WebSocket"
+      }
+     ]
+    },
+    {
+     "id": "local-data",
+     "en": "Storing data on the phone",
+     "km": "ការរក្សាទុកទិន្នន័យលើទូរស័ព្ទ",
+     "children": [
+      {
+       "id": "key-value-storage",
+       "en": "Settings and key-value storage",
+       "km": "ការកំណត់ (Settings) និង Key-value storage"
+      },
+      {
+       "id": "local-databases",
+       "en": "Local databases with SQLite",
+       "km": "មូលដ្ឋានទិន្នន័យក្នុងទូរស័ព្ទជាមួយ SQLite"
+      },
+      {
+       "id": "offline-first",
+       "en": "Offline-first apps and syncing",
+       "km": "កម្មវិធី Offline-first និងការធ្វើសមកាលកម្ម (Sync)"
+      },
+      {
+       "id": "images-caching",
+       "en": "Loading and caching images",
+       "km": "ការផ្ទុក និងការរក្សាទុក (Cache) រូបភាព"
+      }
+     ]
+    },
+    {
+     "id": "backends",
+     "en": "Backends for mobile apps",
+     "km": "Backend សម្រាប់កម្មវិធីទូរស័ព្ទ",
+     "children": [
+      {
+       "id": "authentication",
+       "en": "Sign-in: email, Google and Apple",
+       "km": "ការចូលគណនី៖ អ៊ីមែល Google និង Apple"
+      },
+      {
+       "id": "secure-tokens",
+       "en": "Storing tokens safely: Keychain and Keystore",
+       "km": "ការរក្សាទុក Token ដោយសុវត្ថិភាព៖ Keychain និង Keystore"
+      },
+      {
+       "id": "firebase",
+       "en": "Firebase: Auth, Firestore and Storage",
+       "km": "Firebase៖ Auth Firestore និង Storage"
+      },
+      {
+       "id": "supabase",
+       "en": "Supabase and your own API",
+       "km": "Supabase និង API ផ្ទាល់ខ្លួនរបស់អ្នក"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "device-features",
+   "en": "Device features",
+   "km": "មុខងាររបស់ទូរស័ព្ទ",
+   "children": [
+    {
+     "id": "hardware-permissions",
+     "en": "Hardware and permissions",
+     "km": "Hardware និងការអនុញ្ញាត (Permission)",
+     "children": [
+      {
+       "id": "permissions",
+       "en": "Asking for permissions",
+       "km": "ការស្នើសុំការអនុញ្ញាត (Permission)"
+      },
+      {
+       "id": "camera-photos",
+       "en": "Camera and photos",
+       "km": "កាមេរ៉ា និងរូបថត"
+      },
+      {
+       "id": "location-maps",
+       "en": "Location and maps",
+       "km": "ទីតាំង និងផែនទី"
+      },
+      {
+       "id": "biometrics",
+       "en": "Fingerprint and Face ID sign-in",
+       "km": "ការចូលដោយស្នាមម្រាមដៃ និង Face ID"
+      }
+     ]
+    },
+    {
+     "id": "notifications-background",
+     "en": "Notifications and background work",
+     "km": "ការជូនដំណឹង និងការងារនៅផ្ទៃខាងក្រោយ",
+     "children": [
+      {
+       "id": "push-notifications",
+       "en": "Push notifications: FCM and APNs",
+       "km": "Push notification៖ FCM និង APNs"
+      },
+      {
+       "id": "local-notifications",
+       "en": "Local notifications and reminders",
+       "km": "Local notification និងការរំលឹក"
+      },
+      {
+       "id": "background-tasks",
+       "en": "Background tasks",
+       "km": "ការងារនៅផ្ទៃខាងក្រោយ (Background task)"
+      }
+     ]
+    },
+    {
+     "id": "payments-links",
+     "en": "Payments and links",
+     "km": "ការទូទាត់ និងតំណភ្ជាប់",
+     "children": [
+      {
+       "id": "khqr-payments",
+       "en": "QR codes and KHQR payments",
+       "km": "QR code និងការទូទាត់តាម KHQR"
+      },
+      {
+       "id": "in-app-purchases",
+       "en": "In-app purchases and subscriptions",
+       "km": "ការទិញក្នុងកម្មវិធី (In-app purchase) និងការជាវ"
+      },
+      {
+       "id": "deep-links",
+       "en": "Deep links and sharing",
+       "km": "Deep link និងការចែករំលែក"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quality",
+   "en": "Testing, performance and security",
+   "km": "ការធ្វើតេស្ត ប្រសិទ្ធភាព និងសន្តិសុខ",
+   "children": [
+    {
+     "id": "testing",
+     "en": "Testing",
+     "km": "ការធ្វើតេស្ត",
+     "children": [
+      {
+       "id": "unit-tests",
+       "en": "Unit tests",
+       "km": "Unit test"
+      },
+      {
+       "id": "widget-ui-tests",
+       "en": "Widget and UI tests",
+       "km": "Widget test និង UI test"
+      },
+      {
+       "id": "end-to-end-tests",
+       "en": "End-to-end tests with Maestro and integration tests",
+       "km": "End-to-end test ជាមួយ Maestro និង Integration test"
+      },
+      {
+       "id": "testing-devices",
+       "en": "Testing on many devices",
+       "km": "ការធ្វើតេស្តលើទូរស័ព្ទច្រើនប្រភេទ"
+      }
+     ]
+    },
+    {
+     "id": "performance",
+     "en": "Performance",
+     "km": "ប្រសិទ្ធភាព",
+     "children": [
+      {
+       "id": "debugging-tools",
+       "en": "Debugging tools: DevTools, Android Studio and Xcode",
+       "km": "ឧបករណ៍ Debug៖ DevTools Android Studio និង Xcode"
+      },
+      {
+       "id": "smooth-ui",
+       "en": "Smooth scrolling and avoiding jank",
+       "km": "ការរំកិលរលូន និងការជៀសវាង Jank"
+      },
+      {
+       "id": "startup-memory-battery",
+       "en": "Startup time, memory and battery",
+       "km": "ពេលបើកកម្មវិធី Memory និងថ្ម"
+      },
+      {
+       "id": "app-size",
+       "en": "Smaller apps for cheap phones and slow networks",
+       "km": "កម្មវិធីតូចសម្រាប់ទូរស័ព្ទតម្លៃថោក និងបណ្តាញយឺត"
+      }
+     ]
+    },
+    {
+     "id": "mobile-security",
+     "en": "Security",
+     "km": "សន្តិសុខ",
+     "children": [
+      {
+       "id": "mobile-security-basics",
+       "en": "Mobile app security basics: OWASP MASVS",
+       "km": "មូលដ្ឋានសន្តិសុខកម្មវិធីទូរស័ព្ទ៖ OWASP MASVS"
+      },
+      {
+       "id": "secrets-api-keys",
+       "en": "Keeping API keys and secrets out of your app",
+       "km": "ការរក្សា API key និងទិន្នន័យសម្ងាត់កុំឱ្យនៅក្នុងកម្មវិធី"
+      },
+      {
+       "id": "secure-connections",
+       "en": "Secure connections: HTTPS and certificate pinning",
+       "km": "ការតភ្ជាប់សុវត្ថិភាព៖ HTTPS និង Certificate pinning"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "publishing",
+   "en": "Publishing and releases",
+   "km": "ការបោះផ្សាយ និងការចេញកំណែ",
+   "children": [
+    {
+     "id": "app-stores",
+     "en": "The app stores",
+     "km": "ហាងកម្មវិធី (App store)",
+     "children": [
+      {
+       "id": "app-signing",
+       "en": "App signing, versions and builds",
+       "km": "ការចុះហត្ថលេខាលើកម្មវិធី (App signing) កំណែ និង Build"
+      },
+      {
+       "id": "google-play",
+       "en": "Publishing on Google Play",
+       "km": "ការបោះផ្សាយលើ Google Play"
+      },
+      {
+       "id": "app-store",
+       "en": "Publishing on the App Store with TestFlight",
+       "km": "ការបោះផ្សាយលើ App Store ជាមួយ TestFlight"
+      },
+      {
+       "id": "store-listing",
+       "en": "Store listings, screenshots and reviews",
+       "km": "Store listing រូបថតអេក្រង់ និងការវាយតម្លៃ"
+      }
+     ]
+    },
+    {
+     "id": "mobile-devops",
+     "en": "Mobile DevOps",
+     "km": "Mobile DevOps",
+     "children": [
+      {
+       "id": "mobile-ci-cd",
+       "en": "CI/CD: GitHub Actions, Codemagic and EAS",
+       "km": "CI/CD៖ GitHub Actions Codemagic និង EAS"
+      },
+      {
+       "id": "fastlane",
+       "en": "Automating releases with Fastlane",
+       "km": "ការធ្វើឱ្យការចេញកំណែដំណើរការដោយស្វ័យប្រវត្តិជាមួយ Fastlane"
+      },
+      {
+       "id": "ota-updates",
+       "en": "Over-the-air updates and staged rollouts",
+       "km": "ការធ្វើបច្ចុប្បន្នភាពតាមអ៊ីនធឺណិត (OTA) និង Staged rollout"
+      },
+      {
+       "id": "crash-reporting",
+       "en": "Crash reporting and analytics after launch",
+       "km": "ការរាយការណ៍ការគាំង និងការវិភាគក្រោយពេលចេញផ្សាយ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "projects-career",
+   "en": "Projects and career",
+   "km": "គម្រោង និងអាជីព",
+   "children": [
+    {
+     "id": "projects",
+     "en": "Projects",
+     "km": "គម្រោង",
+     "children": [
+      {
+       "id": "project-todo",
+       "en": "Project: a to-do app that works offline",
+       "km": "គម្រោង៖ កម្មវិធី To-do ដែលដំណើរការ Offline"
+      },
+      {
+       "id": "project-khmer-dictionary",
+       "en": "Project: a Khmer–English dictionary app",
+       "km": "គម្រោង៖ កម្មវិធីវចនានុក្រមខ្មែរ-អង់គ្លេស"
+      },
+      {
+       "id": "project-food-delivery",
+       "en": "Project: a food delivery app with maps and payments",
+       "km": "គម្រោង៖ កម្មវិធីដឹកជញ្ជូនអាហារជាមួយផែនទី និងការទូទាត់"
+      },
+      {
+       "id": "project-chat",
+       "en": "Project: a chat app with push notifications",
+       "km": "គម្រោង៖ កម្មវិធីជជែកជាមួយ Push notification"
+      }
+     ]
+    },
+    {
+     "id": "career",
+     "en": "Career",
+     "km": "អាជីព",
+     "children": [
+      {
+       "id": "choosing-tech",
+       "en": "Choosing a technology for a real project",
+       "km": "ការជ្រើសរើសបច្ចេកវិទ្យាសម្រាប់គម្រោងពិត"
+      },
+      {
+       "id": "mobile-portfolio",
+       "en": "Building a portfolio of published apps",
+       "km": "ការកសាង Portfolio ដោយកម្មវិធីដែលបានបោះផ្សាយ"
+      },
+      {
+       "id": "mobile-jobs",
+       "en": "Mobile developer jobs and freelancing in Cambodia",
+       "km": "ការងារអ្នកអភិវឌ្ឍកម្មវិធីទូរស័ព្ទ និងការងារ Freelance នៅកម្ពុជា"
+      },
+      {
+       "id": "mobile-interviews",
+       "en": "Preparing for mobile developer interviews",
+       "km": "ការត្រៀមសម្ភាសន៍ការងារអ្នកអភិវឌ្ឍកម្មវិធីទូរស័ព្ទ"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

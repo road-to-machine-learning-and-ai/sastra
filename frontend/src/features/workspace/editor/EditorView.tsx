@@ -1406,7 +1406,8 @@ export default function EditorView({ fileId }: { fileId: string }) {
           {file.status === "failed" ? (
             <>
               <AlertTriangle className="h-8 w-8 text-rose-300" />
-              <p className="max-w-md font-khmer text-stone-800 dark:text-stone-200">{fmt(t.failedHere, { error: file.error ?? "" })}</p>
+              {/* The server's message may already start with "Transcription failed:"; show it once, in the user's language. */}
+              <p className="max-w-md font-khmer text-stone-800 dark:text-stone-200">{fmt(t.failedHere, { error: (file.error ?? "").replace(/^\s*Transcription failed:\s*/i, "") })}</p>
               <button type="button" onClick={() => retranscribe(file.id)} className="inline-flex items-center gap-2 rounded-xl bg-gold px-4 py-2 text-sm font-semibold text-black cursor-pointer">
                 <RotateCcw className="h-4 w-4" />
                 {t.retry}

@@ -14,7 +14,9 @@ import { makeStore } from "../../store";
 import { setResponseLanguage } from "../chat/chatSlice";
 import LearningView from "./LearningView";
 import type { RoadmapNode } from "./learningApi";
-import { EDGE, GAP_X, layoutMap, lessonsUnder, nextLesson, panInto, pathTo } from "./roadmap";
+import { continueLesson, EDGE, GAP_X, layoutMap, lessonsAfter, lessonsUnder, nextLesson, panInto, pathTo } from "./roadmap";
+import { lessonsThisWeek, startOfWeek } from "./progress";
+import { parseHash, routeToHash } from "../../lib/route";
 
 const TREE: RoadmapNode = {
   id: "cs", en: "Computer Science", km: "វិទ្យាសាស្ត្រកុំព្យូទ័រ",
@@ -63,6 +65,33 @@ describe("roadmap helpers", () => {
     expect(nextLesson(TREE, "systems")?.id).toBe("unix-linux"); // an area starts with its first lesson
     expect(nextLesson(TREE, "dockerfile")).toBeNull();
   });
+
+  it("knows where to pick a major up, and what comes next", () => {
+    const none = new Set<string>();
+    expect(continueLesson(TREE, undefined, none)?.id).toBe("unix-linux");
+    expect(continueLesson(TREE, "file-systems", none)?.id).toBe("file-systems"); // the last one opened, unfinished
+    expect(continueLesson(TREE, "file-systems", new Set(["file-systems"]))?.id).toBe("dockerfile");
+    expect(continueLesson(TREE, "devops", new Set(["dockerfile"]))?.id).toBe("unix-linux"); // wraps round to what's left
+    expect(continueLesson(TREE, "systems", new Set(["unix-linux", "file-systems", "dockerfile"]))).toBeNull();
+    expect(lessonsAfter(TREE, "unix-linux", new Set(["file-systems"]), 3).map((n) => n.id)).toEqual(["dockerfile"]);
+  });
+
+  it("links straight to a topic", () => {
+    expect(parseHash("#/learn/computer-science/unix-linux")).toEqual({ name: "learn", major: "computer-science", topic: "unix-linux" });
+    expect(parseHash("#/learn/computer-science")).toEqual({ name: "learn", major: "computer-science" });
+    expect(routeToHash({ name: "learn", major: "computer-science", topic: "unix-linux" })).toBe("#/learn/computer-science/unix-linux");
+  });
+
+  it("counts the lessons done since Monday", () => {
+    const wed = new Date(2026, 11, 2, 15, 0); // Wednesday 2 December 2026
+    expect(new Date(startOfWeek(wed))).toEqual(new Date(2026, 10, 30)); // Monday 30 November, midnight
+    const log = [
+      { major: "cs", topic: "a", at: new Date(2026, 10, 29, 23, 0).getTime() }, // last Sunday
+      { major: "cs", topic: "b", at: new Date(2026, 10, 30, 8, 0).getTime() },
+      { major: "cs", topic: "c", at: new Date(2026, 11, 2, 9, 0).getTime() },
+    ];
+    expect(lessonsThisWeek(log, wed)).toBe(2);
+  });
 });
 
 type Call = { method: string; url: string; body: unknown };
@@ -83,17 +112,20 @@ function mockFetch(handlers: Record<string, (body: unknown) => Response>) {
 }
 
 const MAJORS = [
-  { id: "computer-science", en: "Computer Science", km: "វិទ្យាសាស្ត្រកុំព្យូទ័រ", icon: "cpu", available: true, desc_en: "Algorithms and more.", desc_km: "ក្បួនដោះស្រាយ", lessons: 3 },
-  { id: "law", en: "Law", km: "នីតិសាស្ត្រ", icon: "scale", available: false, desc_en: "Cambodian law.", desc_km: "ច្បាប់", lessons: 0 },
+  { id: "computer-science", en: "Computer Science", km: "វិទ្យាសាស្ត្រកុំព្យូទ័រ", icon: "cpu", category: "technology", available: true, desc_en: "Algorithms and more.", desc_km: "ក្បួនដោះស្រាយ", lessons: 3 },
+  { id: "law", en: "Law", km: "នីតិសាស្ត្រ", icon: "scale", category: "social", available: false, desc_en: "Cambodian law.", desc_km: "ច្បាប់", lessons: 0 },
 ];
 
-function show(major?: string) {
+function show(major?: string, topic?: string) {
   const store = makeStore();
   store.dispatch(setResponseLanguage("en"));
-  return render(<Provider store={store}><LearningView major={major} /></Provider>);
+  return render(<Provider store={store}><LearningView major={major} topic={topic} /></Provider>);
 }
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  window.location.hash = "";
+});
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -104,12 +136,84 @@ describe("LearningView", () => {
     mockFetch({ "GET /api/learn/majors": () => json(MAJORS) });
     show();
     const cs = await screen.findByRole("button", { name: /Computer Science/ });
-    expect(within(cs).getByText("0 of 3 done")).toBeTruthy();
+    expect(within(cs).getByText("0 of 3 lessons (0%)")).toBeTruthy();
     const law = screen.getByRole("button", { name: /Law/ }) as HTMLButtonElement;
     expect(law.disabled).toBe(true);
     expect(within(law).getByText("Coming soon")).toBeTruthy();
     fireEvent.click(cs);
     expect(window.location.hash).toBe("#/learn/computer-science");
+  });
+
+  it("starts with a first course, then picks up where the learner left off", async () => {
+    mockFetch({
+      "GET /api/learn/majors": () => json(MAJORS),
+      "GET /api/learn/majors/computer-science": () => json({ major: MAJORS[0], tree: TREE, ready: ["dockerfile"] }),
+    });
+    const first = show();
+    const hero = await screen.findByRole("region", { name: "Computer Science" });
+    expect(within(hero).getByText("Start here")).toBeTruthy();
+    expect(screen.getByText("Start a course and your progress shows up here.")).toBeTruthy();
+    fireEvent.click(within(hero).getByRole("button", { name: /Start learning/ }));
+    expect(window.location.hash).toBe("#/learn/computer-science"); // the map first, not a lesson
+    first.unmount();
+
+    localStorage.setItem("sastra_learning_done:computer-science", JSON.stringify(["unix-linux"]));
+    localStorage.setItem("sastra_learning_recent", JSON.stringify({ "computer-science": { topic: "unix-linux", at: 1 } }));
+    show();
+    const again = await screen.findByRole("region", { name: "Computer Science" });
+    expect(await within(again).findByText("Up next: Files and file systems")).toBeTruthy();
+    expect(within(again).getByText("1 of 3 lessons (33%)")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Progress: 33%" })).toBeTruthy();
+    // Recommended: what comes after, with lessons already written marked as ready.
+    const recommended = screen.getByRole("button", { name: /Building images with a Dockerfile/ });
+    expect(within(recommended).getByText("DevOps")).toBeTruthy(); // its area
+    expect(within(recommended).getByText("Ready")).toBeTruthy();
+    fireEvent.click(within(again).getByRole("button", { name: /Continue learning/ }));
+    expect(window.location.hash).toBe("#/learn/computer-science/file-systems");
+  });
+
+  it("filters courses by category and finds lessons by name", async () => {
+    mockFetch({
+      "GET /api/learn/majors": () => json(MAJORS),
+      "GET /api/learn/majors/computer-science": () => json({ major: MAJORS[0], tree: TREE, ready: [] }),
+    });
+    show();
+    fireEvent.click(await screen.findByRole("button", { name: /^Social Science/ }));
+    expect(screen.queryByRole("button", { name: /Algorithms and more/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /Law/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^All courses/ }));
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search lessons, courses, topics…" }), { target: { value: "docker" } });
+    const results = await screen.findByRole("region", { name: "Lessons and topics" });
+    const hit = await within(results).findByRole("button", { name: /Building images with a Dockerfile/ });
+    expect(within(hit).getByText("Computer Science › DevOps")).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Computer Science" })).toBeNull(); // the hero makes room for results
+    fireEvent.click(hit);
+    expect(window.location.hash).toBe("#/learn/computer-science/dockerfile");
+  });
+
+  it("keeps a weekly goal", async () => {
+    mockFetch({ "GET /api/learn/majors": () => json(MAJORS) });
+    show();
+    fireEvent.click(await screen.findByRole("button", { name: /Set a goal/ }));
+    fireEvent.click(screen.getByRole("button", { name: "5" }));
+    expect(screen.getByText("Learn 5 lessons this week")).toBeTruthy();
+    expect(screen.getByText("0 / 5")).toBeTruthy();
+    expect(localStorage.getItem("sastra_learning_goal")).toBe("5");
+  });
+
+  it("opens the topic in the link, and remembers it for next time", async () => {
+    mockFetch({
+      "GET /api/learn/majors/computer-science": () => json({ major: MAJORS[0], tree: TREE, ready: [] }),
+      "POST /api/learn/lesson": () => sse({ content: "# Files\n\nText." }, { done: true, cached: true }),
+    });
+    show("computer-science", "file-systems");
+    const panel = await screen.findByRole("complementary", { name: "Files and file systems" });
+    fireEvent.click(within(panel).getByRole("button", { name: "Mark as done" }));
+    const recent = JSON.parse(localStorage.getItem("sastra_learning_recent")!);
+    expect(recent["computer-science"].topic).toBe("file-systems");
+    const log = JSON.parse(localStorage.getItem("sastra_learning_log")!);
+    expect(log.map((e: { topic: string }) => e.topic)).toEqual(["file-systems"]);
   });
 
   it("opens topics on the mind map, streams a lesson, tracks progress and answers follow-ups", async () => {

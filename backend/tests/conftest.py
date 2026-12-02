@@ -38,13 +38,24 @@ def db(tmp_path, monkeypatch):
     from services.user_chat_store import user_chat_store
     from services.learning import lesson_store
     from services.workspace_store import workspace_repo
+    from services.code_lab import code_projects, exercise_store
     monkeypatch.setattr(lesson_store, "_session_maker", session_maker)
     monkeypatch.setattr(user_repo, "_session_maker", session_maker)
     monkeypatch.setattr(user_chat_store, "_session_maker", session_maker)
     monkeypatch.setattr(workspace_repo, "_session_maker", session_maker)
+    monkeypatch.setattr(code_projects, "_session_maker", session_maker)
+    monkeypatch.setattr(exercise_store, "_session_maker", session_maker)
 
     yield session_maker, engine
     asyncio.run(engine.dispose())
+
+
+@pytest.fixture(autouse=True)
+def gemini_transcription_by_default(monkeypatch):
+    """backend/.env may set TRANSCRIPTION_PROVIDER=coarena; tests use Gemini unless they opt in."""
+    from config import settings
+
+    monkeypatch.setattr(settings, "transcription_provider", "gemini")
 
 
 @pytest.fixture

@@ -631,7 +631,7 @@ export default function App() {
           {route.name === "learn" && (
             <div className="relative z-10 min-h-0 flex-1 bg-basalt">
               <Suspense fallback={<div className="flex h-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>}>
-                <LearningView major={route.major} />
+                <LearningView major={route.major} topic={route.topic} code={route.code} />
               </Suspense>
             </div>
           )}

@@ -3,12 +3,15 @@
  * answered from it. Lessons and answers stream in as they are written.
  */
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, BookOpen, CheckCircle2, Circle, Loader2, RotateCcw, Send, Square, X } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Circle, CodeXml, Loader2, RotateCcw, Send, Square, X } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { MarkdownContent } from "../../components/chat/MarkdownContent";
 import type { TranslationSchema } from "../../i18n/translations";
 import { streamLearning, type LessonLanguage, type RoadmapNode } from "./learningApi";
 import { isLesson, label } from "./roadmap";
+import { useTranslation } from "../../i18n/useTranslation";
+import { fileForSnippet } from "../codelab/files";
+import { useLessonCodeLab } from "../codelab/useLessonCodeLab";
 
 type T = TranslationSchema["learning"];
 
@@ -24,9 +27,11 @@ const SLOW_AFTER_MS = 8000;
 const lessons = new Map<string, string>();
 const threads = new Map<string, QA[]>();
 
-export function LessonPanel({ t, major, path, language, locale, done, onToggleDone, next, onNext, onClose }: {
+export function LessonPanel({ t, major, practice = false, path, language, locale, done, onToggleDone, next, onNext, onClose }: {
   t: T;
   major: string;
+  /** The major's lessons can be practised in the Code Lab. */
+  practice?: boolean;
   /** From the root to the topic. */
   path: RoadmapNode[];
   language: LessonLanguage;
@@ -39,6 +44,8 @@ export function LessonPanel({ t, major, path, language, locale, done, onToggleDo
 }) {
   const topic = path[path.length - 1];
   const key = `${major}|${topic.id}|${language}`;
+  const codeT = useTranslation().t.codeLab;
+  const lab = useLessonCodeLab({ major, topic: topic.id, title: label(topic, locale), language });
   const [lesson, setLesson] = useState(() => lessons.get(key) ?? "");
   const [status, setStatus] = useState<"loading" | "streaming" | "done" | "error">(() => (lessons.has(key) ? "done" : "loading"));
   const [qas, setQas] = useState<QA[]>(() => threads.get(key) ?? []);
@@ -163,6 +170,7 @@ export function LessonPanel({ t, major, path, language, locale, done, onToggleDo
               {done ? t.doneLabel : t.markDone}
             </button>
           )}
+          {practice && isLesson(topic) && <PracticeButton lab={lab} t={codeT} />}
           {next && (
             <button type="button" onClick={() => onNext(next)} className="inline-flex min-w-0 items-center gap-1.5 rounded-lg bg-gold px-2.5 py-1.5 font-khmer text-xs font-semibold text-black hover:brightness-110 cursor-pointer">
               <span className="shrink-0">{t.nextTopic}:</span>
@@ -190,7 +198,10 @@ export function LessonPanel({ t, major, path, language, locale, done, onToggleDo
         )}
         {lesson && (
           <article className="lesson-content" aria-busy={status === "streaming"}>
-            <MarkdownContent content={lesson} />
+            <MarkdownContent
+              content={lesson}
+              codeAction={(code, lang) => (status === "done" && fileForSnippet(lang) ? <OpenExample code={code} language={lang} lab={lab} label={codeT.openInLab} failed={codeT.openFailed} /> : null)}
+            />
           </article>
         )}
 
@@ -253,5 +264,66 @@ export function LessonPanel({ t, major, path, language, locale, done, onToggleDo
         </form>
       </footer>
     </aside>
+  );
+}
+
+type Lab = ReturnType<typeof useLessonCodeLab>;
+
+/** "Open in Code Lab" on a lesson's code example. */
+function OpenExample({ code, language, lab, label: text, failed }: { code: string; language: string; lab: Lab; label: string; failed: string }) {
+  const [state, setState] = useState<"idle" | "opening" | "error">("idle");
+  const open = async () => {
+    setState("opening");
+    try {
+      await lab.openExample(language, code);
+    } catch {
+      setState("error");
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={() => void open()}
+      disabled={state === "opening"}
+      title={state === "error" ? failed : text}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold cursor-pointer disabled:opacity-60",
+        state === "error" ? "text-rose-300" : "bg-[#D4AF37]/15 text-[#F5D061] hover:bg-[#D4AF37]/25",
+      )}
+    >
+      {state === "opening" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CodeXml className="h-3.5 w-3.5" />}
+      <span className="font-khmer">{state === "error" ? failed : text}</span>
+    </button>
+  );
+}
+
+/** Practise the lesson in the Code Lab: a small exercise with checks, written the first time it's asked for. */
+function PracticeButton({ lab, t }: { lab: Lab; t: TranslationSchema["codeLab"] }) {
+  const [state, setState] = useState<"idle" | "loading" | "none" | "error">("idle");
+  const go = async () => {
+    setState("loading");
+    try {
+      setState((await lab.openPractice()) === "none" ? "none" : "idle");
+    } catch {
+      setState("error");
+    }
+  };
+  if (state === "none") {
+    return <span className="inline-flex items-center rounded-lg px-2.5 py-1.5 font-khmer text-xs text-stone-500">{t.practiceNone}</span>;
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => void go()}
+      disabled={state === "loading"}
+      title={state === "error" ? t.practiceFailed : undefined}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-khmer text-xs font-medium transition-colors cursor-pointer disabled:opacity-70",
+        state === "error" ? "border-rose-500/50 text-rose-700 dark:text-rose-300" : "border-gold/60 text-amber-800 hover:bg-gold/10 dark:text-gold",
+      )}
+    >
+      {state === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : <CodeXml className="h-4 w-4" />}
+      {state === "loading" ? t.practiceLoading : state === "error" ? t.practiceFailed : t.practice}
+    </button>
   );
 }
